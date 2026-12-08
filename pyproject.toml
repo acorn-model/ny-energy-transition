@@ -1,5 +1,5 @@
 [project]
-name = "genx-acorn"
+name = "ny-energy-transition"
 version = "0.1.0"
 description = "Experiments that run New York GenX capacity-expansion solutions through ACORN (sienna_ny)"
 readme = "README.md"

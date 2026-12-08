@@ -1,4 +1,4 @@
-# genx-acorn
+# ny-energy-transition
 
 Experiments that run New York capacity-expansion solutions from GenX through ACORN (A Climate-informed Operational
 Reliability Network), the Anderson Research Group's hourly production-cost model of the New York grid, in its Sienna
