@@ -1,0 +1,6 @@
+[submodule "genx-downscale"]
+	path = genx-downscale
+	url = https://github.com/vsrikrish/genx-downscale
+[submodule "sienna_ny"]
+	path = sienna_ny
+	url = https://github.com/vsrikrish/sienna_ny
