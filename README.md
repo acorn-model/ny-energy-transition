@@ -87,9 +87,8 @@ default solver (Gurobi on Hopper, the lab's SLURM cluster). `workflow/get_genx.s
 | genx-downscale | submodule commit | https://github.com/vsrikrish/genx-downscale | -- |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |
 
-The `sienna_ny` submodule is pinned at 78d94b6 (branch `derating-genx-ties`), which does not yet accept the
-`"tie_limits": "hourly"` setting these runs use. Until the submodule moves to the `standalone` branch, set
-`SIENNA_NY` to a checkout of `standalone` when running `workflow/run_local.sh` or `workflow/build_run.sh`.
+The `sienna_ny` submodule is pinned at 1358a84, on the fork's `standalone` branch (the model without GenX material).
+These runs need it, or a later commit, for the `"tie_limits": "hourly"` setting.
 
 ## How to reproduce the experiment
 
