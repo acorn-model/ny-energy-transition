@@ -11,7 +11,10 @@ and reports unserved energy, curtailment, imports and emissions. The load comes 
 driven by the 2 m temperature of the Thermodynamic Global Warming (TGW) simulations: the load without new
 electrification, at its 2019 level, plus residential and commercial heat pumps, whose level `load_scaling` sets. Two
 inputs are stand-ins for now: the EV load is `test_run`'s, and each new wind and solar unit takes the 1983 series of
-the nearest `test_run` unit. Only the 1983 weather year has been built.
+the nearest `test_run` unit. The wind and solar series will come from TGW's hourly weather at each unit's site,
+which `workflow/weather/extract_tgw_sites.sbatch` extracts on Hopper (after `uv sync --extra tgw`; the script's
+header gives the commands); the step that turns it into capacity factors is not written yet. Only the 1983 weather
+year has been built.
 
 This repository holds the experiments: the runs built from GenX solutions, the batch specifications and the analysis.
 The model and the downscaling code are separate repositories, included as submodules at fixed commits.
