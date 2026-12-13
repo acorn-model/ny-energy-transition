@@ -7,9 +7,11 @@ implementation, `sienna_ny`.
 GenX chooses a 2040 portfolio by optimizing over 30 representative days. genx-downscale places that portfolio on
 ACORN's buses; its `docs/design.md` lists what changes on the way, such as the 171 MW of biomass it leaves out. ACORN
 then dispatches the portfolio hour by hour over a full weather year, with the transmission network inside New York,
-and reports unserved energy, curtailment, imports and emissions. Two inputs are stand-ins for now: the load is
-`test_run`'s 1983 load rather than GenX's demand, and each new wind and solar unit takes the 1983 series of the
-nearest `test_run` unit. Only the 1983 weather year has been built.
+and reports unserved energy, curtailment, imports and emissions. The load comes from ny-load-model's networks,
+driven by the 2 m temperature of the Thermodynamic Global Warming (TGW) simulations: the load without new
+electrification, at its 2019 level, plus residential and commercial heat pumps, whose level `load_scaling` sets. Two
+inputs are stand-ins for now: the EV load is `test_run`'s, and each new wind and solar unit takes the 1983 series of
+the nearest `test_run` unit. Only the 1983 weather year has been built.
 
 This repository holds the experiments: the runs built from GenX solutions, the batch specifications and the analysis.
 The model and the downscaling code are separate repositories, included as submodules at fixed commits.
@@ -29,8 +31,8 @@ In preparation.
 No release of this repository (https://github.com/vsrikrish/ny-energy-transition) or of the submodules yet. The
 submodules are pinned at these commits:
 
-- `sienna_ny`, https://github.com/vsrikrish/sienna_ny, at 0d555a9;
-- `ny-load-model`, https://github.com/vsrikrish/ny-load-model, at ec3f752, as a submodule of `sienna_ny`;
+- `sienna_ny`, https://github.com/vsrikrish/sienna_ny, at f7f6428;
+- `ny-load-model`, https://github.com/vsrikrish/ny-load-model, at cbd71e5, as a submodule of `sienna_ny`;
 - `genx-downscale`, https://github.com/vsrikrish/genx-downscale, at 587c7cd.
 
 ## Data reference
@@ -46,7 +48,13 @@ submodules are pinned at these commits:
   Both are in shared Google Drive folders and are not yet archived. `workflow/get_genx.sh` copies them into
   `data/genx/` (not tracked); it needs read access to both folders.
 - ACORN's own inputs (the `test_run` grid and fleet, the 1983 historical-weather series and weekly 2023 fuel prices)
-  are in the `sienna_ny` submodule.
+  are in the `sienna_ny` submodule. The runs take the EV load and the hydro series from them.
+- The load series come from ny-load-model's networks, trained on NYISO's hourly zonal load for 2002-2019 and on
+  NREL's ResStock and ComStock load profiles for New York (ny-load-model's README lists the sources), with zonal
+  temperatures that acorn-julia averages from TGW's 2 m temperature (`zonal_T2C_<experiment>.csv`, one file per TGW
+  experiment, in the lab's copy of acorn-julia on Hopper). The TGW simulations are Jones et al. (2022),
+  https://doi.org/10.57931/1885756. The networks and the series are not archived; ny-load-model's
+  `scripts/hopper/train_tgw.sbatch` and `build_tgw.sbatch` make them.
 - `analysis/heating_compare.py` also reads NOAA ISD-Lite hourly observations for one airport per NYISO zone (the
   stations are listed in the script), for 2012 (the weather year of GenX's demand) and for the run's weather year.
   NOAA serves one file per station and year, at
@@ -87,15 +95,15 @@ Gurobi needs a license and HiGHS does not. `runs/genx_lc/simulation.json` select
 
 | Model | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| sienna_ny (ACORN) | commit 0d555a9, on the fork's `derating-genx-ties` branch | https://github.com/vsrikrish/sienna_ny (fork of https://github.com/britols/sienna_ny) | -- |
-| ny-load-model | commit ec3f752, a submodule of `sienna_ny` (not used by these runs yet) | https://github.com/vsrikrish/ny-load-model | -- |
+| sienna_ny (ACORN) | commit f7f6428, on the fork's `bump-load-model` branch (from `derating-genx-ties`) | https://github.com/vsrikrish/sienna_ny (fork of https://github.com/britols/sienna_ny) | -- |
+| ny-load-model | commit cbd71e5, a submodule of `sienna_ny`; writes the runs' load series | https://github.com/vsrikrish/ny-load-model | -- |
 | genx-downscale | commit 587c7cd (package version 0.1.0) | https://github.com/vsrikrish/genx-downscale | -- |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |
 
 The `derating-genx-ties` branch includes the fork's `standalone` branch (the model without GenX material) and adds the
 load model `ny-load-model` as a submodule. These runs need a commit of the fork that contains 1358a84 (on
-`standalone`) for the `"tie_limits": "hourly"` setting. They do not use `ny-load-model`'s series yet: their load is
-`test_run`'s 1983 load.
+`standalone`) for the `"tie_limits": "hourly"` setting. Their baseline, residential and commercial load series come
+from `ny-load-model` (below); their EV load is `test_run`'s.
 
 ## Layout
 
@@ -120,14 +128,25 @@ load model `ny-load-model` as a submodule. These runs need a commit of the fork 
    ```
 2. Set up an rclone remote for Google Drive with read access to the two folders that hold the GenX inputs
    ([Input data](#input-data)).
-3. From the repository root, copy the GenX inputs with `workflow/get_genx.sh`, build the run with
+3. Train ny-load-model's networks on TGW's historical temperatures and write the load series of every TGW
+   experiment, on Hopper, from `sienna_ny/ny-load-model` (or another checkout of ny-load-model at the same commit;
+   ny-load-model's README, "Getting Started", describes each script):
+   ```
+   bash scripts/hopper/prepare.sh <historical zonal temperature CSV>
+   sbatch scripts/hopper/train_tgw.sbatch <historical zonal temperature CSV>
+   sbatch scripts/hopper/build_tgw.sbatch <folder of zonal temperature CSVs>
+   ```
+   The series are written to `models/tgw/series/<experiment>/`, with the bus participation files in
+   `models/tgw/series/config/`. Copy the historical experiment's folder and `config/` together if the runs are built
+   on another machine.
+4. From the repository root, copy the GenX inputs with `workflow/get_genx.sh`, build the run with
    `workflow/build_run.sh`, then run it on this machine with `workflow/run_local.sh` or on a cluster from a batch
    specification (commands below):
 
 | Script Name | Description | How to Run |
 | --- | --- | --- |
 | `workflow/get_genx.sh` | copies the GenX case and MGA tables into `data/genx/` with rclone (set `RCLONE_REMOTE` to your Google Drive remote) | `RCLONE_REMOTE=<remote> workflow/get_genx.sh` |
-| `workflow/build_run.sh` | builds a run under `runs/<run>/` from a GenX solution with genx-downscale, starting from `sienna_ny`'s `test_run`: the run's configs, its series for one weather year with GenX tie limits, and the series for the HTP/VFT sensitivity (below); then sets the study's options in `simulation.json` | `workflow/build_run.sh data/genx/Current_Policy_p3 data/genx/MGA_p3/CPA_downscaled_capacity_p3.csv genx_lc 1983` |
+| `workflow/build_run.sh` | builds a run under `runs/<run>/` from a GenX solution with genx-downscale, starting from `sienna_ny`'s `test_run`: the run's configs, its series for one weather year with ny-load-model's load and GenX tie limits, and the series for the HTP/VFT sensitivity (below); then sets the study's options in `simulation.json` | `workflow/build_run.sh data/genx/Current_Policy_p3 data/genx/MGA_p3/CPA_downscaled_capacity_p3.csv genx_lc <load series>/historical_1980_2019 1983` |
 | `workflow/run_local.sh` | runs one weather year on this machine with Julia 1.12 and the model's environment; output in `runs/<run>/output/` (`JULIA_CMD` selects the Julia command) | `JULIA_CMD="julia +1.12" workflow/run_local.sh genx_lc 1983` |
 | `workflow/batch/genx_lc_htp.toml` | batch specification: the base run and the HTP/VFT sensitivity, for weather year 1983 | commands below |
 | `workflow/batch/solver_timing.toml` | batch specification: HiGHS against Gurobi on the same full year of `runs/genx_lc`, to compare run times on Hopper | commands in the file's header |
@@ -162,8 +181,9 @@ export DATA_ROOT=$PWD                     # runs/ and the series folders
 export CODE_ROOT=$PWD/sienna_ny           # the model, on a site that runs jobs without the container
 sienna_ny/batch/slurm/submit.sh hopper workflow/batch/genx_lc_htp.csv
 ```
-`runs/<run>/time_series/` is not in git, and its load and hydro files are symbolic links into
-`sienna_ny/time_series/historical/` on the machine that built it. Build it on the cluster with
+`runs/<run>/time_series/` is not in git. Its baseline, residential and commercial load files are symbolic links
+into the load series folder, and its EV load and hydro files into `sienna_ny/time_series/historical/`, on the machine
+that built it. Build it on the cluster with
 `workflow/build_run.sh`, or copy it there with the links replaced by the files they point to (`rsync -L`). A container
 image runs its own copy of the model, so it has to be built from the submodule's commit.
 
