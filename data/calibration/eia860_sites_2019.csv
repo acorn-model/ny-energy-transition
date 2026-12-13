@@ -1,0 +1,1461 @@
+Name,plant_code,generator_id,plant_name,state,ba,kind,latitude,longitude,capacity_mw,online,retired,turbines,manufacturer,model,hub_height_m,design_wind_speed_ms,dc_capacity_mw,tracking,tilt,azimuth
+7381_1,7381,1,Searsburg Wind Turbine,VT,ISNE,onshore_wind,42.8625,-72.9628,6,1997-06-01,,11,Zond,Z-40,40.2336,8.04672,,,,
+7501_2,7501,2,Princeton Wind Farm,MA,ISNE,onshore_wind,42.4789,-71.9,3,2010-01-01,,2,Fuhrlander,FL 1500-77,70.104,7.15264,,,,
+10823_WT101,10823,WT101,Deer Island Treatment Plant,MA,ISNE,onshore_wind,42.3533,-70.9628,0.6,2009-11-01,,1,Vestas,PS-600,59.436,9.11962,,,,
+10823_WT102,10823,WT102,Deer Island Treatment Plant,MA,ISNE,onshore_wind,42.3533,-70.9628,0.6,2009-11-01,,1,Vestas,PS-600,59.436,9.11962,,,,
+56399_1,56399,1,Lempster Wind LLC,NH,ISNE,onshore_wind,43.233,-72.1455,24,2008-12-01,,12,Gamesa,G87-2.0,78.0288,6.7056,,,,
+56800_HW2,56800,HW2,Hull Wind II,MA,ISNE,onshore_wind,42.2611,-70.8564,1.8,2006-05-01,,1,Vestas,V80-1.8,67.056,5.36448,,,,
+56829_1,56829,1,Kibby Wind Facility,ME,ISNE,onshore_wind,45.3853,-70.5258,66,2009-10-01,,22,Vestas,V90-3.0,79.8576,10.0137,,,,
+56829_2,56829,2,Kibby Wind Facility,ME,ISNE,onshore_wind,45.3853,-70.5258,66,2010-10-01,,22,Vestas,V90-3.0,79.8576,10.0137,,,,
+56989_1,56989,1,Stetson Wind I,ME,ISNE,onshore_wind,45.4822,-67.9944,57,2009-01-01,,38,GE,1.5 SLE,79.9795,8.49376,,,,
+56990_1,56990,1,Rollins Wind Project,ME,ISNE,onshore_wind,45.346,-68.3802,60,2011-07-01,,40,GE,1.5 SLE,79.9795,8.49376,,,,
+56991_1,56991,1,Stetson Wind II,ME,ISNE,onshore_wind,45.615,-67.971,25.5,2010-03-01,,17,GE,1.5 SLE,79.9795,8.49376,,,,
+57002_1,57002,1,Oakfield Wind Project,ME,ISNE,onshore_wind,46.0581,-68.1472,148,2015-10-01,,48,Vestas,V112-3.0,84.4296,5.76682,,,,
+57080_1,57080,1,Sheffield Wind,VT,ISNE,onshore_wind,44.676,-72.1013,40,2011-10-01,,16,Clipper,Liberty C93,79.9795,8.04672,,,,
+57083_1,57083,1,Bull Hill Wind Project,ME,ISNE,onshore_wind,44.7231,-68.2425,34.5,2012-10-01,,19,Vestas,V100-1.8,95.0976,7.59968,,,,
+57130_BR1,57130,BR1,Beaver Ridge Wind,ME,ISNE,onshore_wind,44.4967,-69.35,4.5,2008-11-01,,3,GE,1.5 SLE,79.8576,8.49376,,,,
+57253_1,57253,1,MA Military Reservation Wind Project,MA,ISNE,onshore_wind,41.6647,-70.5942,1.5,2009-12-01,,1,Fuhrlander,FL 1500-77,79.8576,6.48208,,,,
+57253_2,57253,2,MA Military Reservation Wind Project,MA,ISNE,onshore_wind,41.6647,-70.5942,1.5,2011-11-01,,1,GE,1.5 SLE,79.8576,6.12445,,,,
+57253_3,57253,3,MA Military Reservation Wind Project,MA,ISNE,onshore_wind,41.6647,-70.5942,1.5,2011-11-01,,1,GE,1.5 SLE,79.8576,6.12445,,,,
+57354_1,57354,1,Fox Island Wind LLC,ME,ISNE,onshore_wind,44.0942,-68.8658,4.5,2009-11-01,,3,GE,1.5 SLE,79.8576,6.48208,,,,
+57380_1,57380,1,New England Wind LLC,MA,ISNE,onshore_wind,42.7297,-73.0236,28.5,2012-12-01,,19,GE,1.5 SLE,64.9224,7.46557,,,,
+57414_1,57414,1,Notus Wind 1,MA,ISNE,onshore_wind,41.6083,-70.6089,1.7,2010-07-01,,1,Vestas,V82-1.65,79.8576,8.49376,,,,
+57531_1,57531,1,Bingham Wind,ME,ISNE,onshore_wind,45.1033,-69.7619,186,2016-12-01,,56,Vestas,V112-3.3,84.4296,10.0137,,,,
+57568_RHW,57568,RHW,Record Hill Wind,ME,ISNE,onshore_wind,44.6336,-70.6278,50.6,2012-01-01,,22,Siemens,SWT-2.3-93,79.9795,7.59968,,,,
+57721_BWP,57721,BWP,Berkshire Wind Power Project,MA,ISNE,onshore_wind,42.5867,-73.275,15,2011-05-01,,10,GE,1.5 SLE,79.8576,7.15264,,,,
+57721_HN-8,57721,HN-8,Berkshire Wind Power Project,MA,ISNE,onshore_wind,42.5867,-73.275,2.3,2019-09-01,,1,GE,2.3-116,80.01,7.15264,,,,
+57721_HN-9,57721,HN-9,Berkshire Wind Power Project,MA,ISNE,onshore_wind,42.5867,-73.275,2.3,2019-09-01,,1,GE,2.3-116,80.01,7.15264,,,,
+57855_1,57855,1,Ipswich Wind Turbine,MA,ISNE,onshore_wind,42.7164,-70.8419,1.6,2011-05-01,,1,GE,1.6-82.5,91.44,6.83971,,,,
+57979_KCW,57979,KCW,Kingdom Community Wind,VT,ISNE,onshore_wind,44.7483,-72.4253,65,2012-11-01,,21,Vestas,V112-3.0,83.82,7.59968,,,,
+58004_1,58004,1,Granite Reliable Power,NH,ISNE,onshore_wind,44.7044,-71.2925,99,2012-02-01,,33,Vestas,V90-3.0,81.2902,8.71728,,,,
+58025_WTG1,58025,WTG1,Mt Wachusett Community College,MA,ISNE,onshore_wind,42.5886,-71.9842,1.7,2011-03-01,,1,Vestas,V82-1.65,79.8576,8.49376,,,,
+58025_WTG2,58025,WTG2,Mt Wachusett Community College,MA,ISNE,onshore_wind,42.5886,-71.9842,1.7,2011-03-01,,1,Vestas,V82-1.65,79.8576,8.49376,,,,
+58026_1,58026,1,Spruce Mountain WInd,ME,ISNE,onshore_wind,44.4156,-70.5598,20,2011-12-01,,10,Gamesa,G90-2.0,78.0288,8.49376,,,,
+58035_BIWF,58035,BIWF,Block Island Wind Farm,RI,ISNE,onshore_wind,41.1147,-71.5211,30,2016-12-01,,5,Alstom,Haliade 150,105.979,9.43254,,,,
+58065_CWT1,58065,CWT1,Charlestown Wind Turbine,MA,ISNE,onshore_wind,42.3914,-71.0708,1.5,2011-10-01,,1,Sinovel,SL1500/82,70.104,3.79984,,,,
+58141_1,58141,1,Groton Wind LLC,NH,ISNE,onshore_wind,43.7681,-71.8189,48,2012-12-01,,24,Gamesa,G78-2.0,78.0288,6.61619,,,,
+58238_GMCW,58238,GMCW,Georgia Mountain Community Wind Farm,VT,ISNE,onshore_wind,44.6617,-73.07,10,2012-12-01,,4,Goldwind,GW 100/2500,79.9795,7.8232,,,,
+58608_SRW1,58608,SRW1,Saddleback Ridge Wind Farm,ME,ISNE,onshore_wind,44.5933,-70.3811,8.5,2014-12-01,,3,GE,2.85-103,85.0392,8.49376,,,,
+58608_SRW2,58608,SRW2,Saddleback Ridge Wind Farm,ME,ISNE,onshore_wind,44.5933,-70.3811,25.7,2015-09-01,,9,GE,2.85-103,85.0392,8.49376,,,,
+58620_1,58620,1,Canton Mountain Wind,ME,ISNE,onshore_wind,44.5147,-70.3031,22.8,2017-11-01,,8,GE,2.85-103,85.0392,8.49376,,,,
+58661_GE-3,58661,GE-3,Cape Cod Air Force Station - 6 SWS,MA,ISNE,onshore_wind,41.7525,-70.5389,1.7,2014-01-01,,1,GE,1.68-82.5,79.9795,8.49376,,,,
+58661_GE-4,58661,GE-4,Cape Cod Air Force Station - 6 SWS,MA,ISNE,onshore_wind,41.7525,-70.5389,1.7,2014-01-01,,1,GE,1.68-82.5,79.9795,8.49376,,,,
+58686_HANC1,58686,HANC1,Hancock Wind Plant,ME,ISNE,onshore_wind,44.7608,-68.1469,51,2016-12-01,,17,Vestas,V117-3.3,79.8576,10.0137,,,,
+58958_CMLTW,58958,CMLTW,Camelot Wind LLC,MA,ISNE,onshore_wind,41.9253,-70.64,1.5,2012-10-01,,1,Goldwind,GW 82/1500,69.9821,7.15264,,,,
+58992_WND-1,58992,WND-1,Dept of Corrections NCCI Wind,MA,ISNE,onshore_wind,42.5722,-71.9447,1.7,2013-11-01,,1,Vestas,V82-1.65,79.9795,9.16432,,,,
+58992_WND-2,58992,WND-2,Dept of Corrections NCCI Wind,MA,ISNE,onshore_wind,42.5722,-71.9447,1.7,2013-11-01,,1,Vestas,V82-1.65,79.9795,9.16432,,,,
+59022_1,59022,1,Kingston Wind Independence,MA,ISNE,onshore_wind,41.9789,-70.7158,2,2012-05-01,,1,Hyundai,HQ2000/86,79.9795,11.176,,,,
+59023_GEN 1,59023,GEN 1,Ipswich Wind Independence,MA,ISNE,onshore_wind,42.7172,-70.8464,2,2012-12-01,,1,Hyundai,HQ2000/86,79.9795,11.176,,,,
+59070_WT 1,59070,WT 1,Jericho Power,NH,ISNE,onshore_wind,44.4669,-71.225,14.3,2016-01-01,,5,GE,2.85-103,85.0392,6.16915,,,,
+59222_Q357,59222,Q357,Passadumkeag Windpark LLC,ME,ISNE,onshore_wind,45.07,-68.21,42.9,2016-07-01,,13,Vestas,V112-3.3,84.0029,8.67258,,,,
+59295_NKG1,59295,NKG1,WED NK Green,RI,ISNE,onshore_wind,41.5817,-71.4867,1.5,2012-03-01,,1,Goldwind,GW 82/1500,84.9782,4.60451,,,,
+59301_WEDC1,59301,WEDC1,WED Coventry 1,RI,ISNE,onshore_wind,41.6758,-71.7075,1.5,2016-10-01,,1,VENSYS,VENSYS82,84.9782,5.36448,,,,
+59302_COV2,59302,COV2,WED Coventry 2,RI,ISNE,onshore_wind,41.6725,-71.7058,1.5,2016-08-01,,1,VENSYS,VENSYS82,84.9782,5.588,,,,
+59302_COV2A,59302,COV2A,WED Coventry 2,RI,ISNE,onshore_wind,41.6725,-71.7058,1.5,2016-08-01,,1,VENSYS,VENSYS82,84.9782,5.6327,,,,
+59302_COV2B,59302,COV2B,WED Coventry 2,RI,ISNE,onshore_wind,41.6725,-71.7058,1.5,2016-08-01,,1,VENSYS,VENSYS82,84.9782,5.72211,,,,
+59305_WEDC3,59305,WEDC3,WED Coventry 3,RI,ISNE,onshore_wind,41.6956,-71.7208,1.5,2016-08-01,,1,VENSYS,VENSYS82,84.9782,5.6327,,,,
+59306_WEDC4,59306,WEDC4,WED Coventry 4,RI,ISNE,onshore_wind,41.6864,-71.7283,1.5,2016-08-01,,1,VENSYS,VENSYS82,84.9782,5.27507,,,,
+59313_COV5,59313,COV5,WED Coventry 5,RI,ISNE,onshore_wind,41.6597,-71.6997,1.5,2017-03-01,,1,VENSYS,VENSYS82,84.9782,5.85622,,,,
+59314_COV6,59314,COV6,WED Coventry 6,RI,ISNE,onshore_wind,41.6697,-71.7083,1.5,2016-08-01,,1,VENSYS,VENSYS82,84.9782,5.5433,,,,
+59314_COV6A,59314,COV6A,WED Coventry 6,RI,ISNE,onshore_wind,41.6697,-71.7083,1.5,2016-08-01,,1,VENSYS,VENSYS82,84.9782,5.27507,,,,
+59314_COV6B,59314,COV6B,WED Coventry 6,RI,ISNE,onshore_wind,41.6697,-71.7083,1.5,2016-08-01,,1,VENSYS,VENSYS82,84.9782,5.49859,,,,
+59622_FGMA,59622,FGMA,Future Generation Wind,MA,ISNE,onshore_wind,41.7744,-70.6158,8,2016-08-01,,4,Gamesa,G97-2.0,89.916,6.7056,,,,
+59639_LIGHT,59639,LIGHT,Lightolier Wind I Turbine,MA,ISNE,onshore_wind,41.7456,-71.1172,2,2012-02-01,,1,SANY,SE9320III-3,79.8576,6.25856,,,,
+59692_FPWTG,59692,FPWTG,NBC Field's Point Wind Farm,RI,ISNE,onshore_wind,41.7941,-71.3892,4.5,2012-10-01,,3,Goldwind,GW 82/1500,70.104,10.4607,,,,
+59724_SCIWT,59724,SCIWT,Scituate Wind,MA,ISNE,onshore_wind,42.1751,-70.7285,1.5,2012-03-01,,1,Sinovel,SL1500/82,79.8576,7.01853,,,,
+59725_FHWTG,59725,FHWTG,Fairhaven Wind,MA,ISNE,onshore_wind,41.6391,-70.8734,3,2012-04-01,,2,Sinovel,SL1500/82,79.8576,6.6609,,,,
+59953_AWND1,59953,AWND1,Antrim Wind,NH,ISNE,onshore_wind,43.0643,-72.0063,28.8,2019-12-01,,9,Siemens,SWT-3.2-113,92.0496,7.51027,,,,
+60404_PISGA,60404,PISGA,Pisgah Mountain Wind,ME,ISNE,onshore_wind,44.7773,-68.5234,9.1,2016-12-01,,5,Vestas,V90-1.8,95.0976,7.01853,,,,
+60700_WCS,60700,WCS,Wind Colebrook South,CT,ISNE,onshore_wind,41.9611,-73.1408,5,2015-11-01,,2,GE,2.85-103,98.1456,8.35965,,,,
+60865_WT1,60865,WT1,Equity Industrial Turbines,MA,ISNE,onshore_wind,42.6256,-70.6565,4,2012-12-01,,2,Gamesa,G90-2.0,78.0288,7.10794,,,,
+61002_PORT1,61002,PORT1,"WED Portsmouth One, LLC",RI,ISNE,onshore_wind,41.612,-71.2493,1.5,2016-08-01,,1,VENSYS,VENSYS82,84.9782,6.88442,,,,
+61039_WT1,61039,WT1,Deerfield Wind LLC,VT,ISNE,onshore_wind,42.8772,-72.9937,30,2017-12-01,,17,Gamesa,G114-2.0,78.0288,7.46557,,,,
+61775_OT196,61775,OT196,Town of Otis Wind Energy Project,MA,ISNE,onshore_wind,42.2258,-73.0258,1.5,2018-03-01,,1,VENSYS,VENSYS82,25.908,5.36448,,,,
+62106_GHILL,62106,GHILL,"WED Green Hill, LLC",RI,ISNE,onshore_wind,41.7978,-71.5297,3,2019-01-01,,1,VENSYS,VENSYS120,90.0074,5.49859,,,,
+62107_PLAI2,62107,PLAI2,"WED Plainfield II, LLC",RI,ISNE,onshore_wind,41.7946,-71.54,3,2019-01-01,,1,VENSYS,VENSYS120,90.0074,5.72211,,,,
+62108_PLAI3,62108,PLAI3,"WED Plainfield III, LLC",RI,ISNE,onshore_wind,41.7935,-71.5306,3,2019-01-01,,1,VENSYS,VENSYS120,90.0074,5.31978,,,,
+62109_PLAI1,62109,PLAI1,"WED Plainfield, LLC",RI,ISNE,onshore_wind,41.7961,-71.5358,3,2019-01-01,,1,VENSYS,VENSYS120,90.0074,5.5433,,,,
+62110_SHUN1,62110,SHUN1,"WED Shun I, LLC",RI,ISNE,onshore_wind,41.7985,-71.5407,3,2019-01-01,,1,VENSYS,VENSYS120,90.0074,5.27507,,,,
+62111_SHUN2,62111,SHUN2,"WED Shun II, LLC",RI,ISNE,onshore_wind,41.8001,-71.5362,3,2019-01-01,,1,VENSYS,VENSYS120,90.0074,5.67741,,,,
+62112_SHUN3,62112,SHUN3,"WED Shun III, LLC",RI,ISNE,onshore_wind,41.7991,-71.5493,3,2019-01-01,,1,VENSYS,VENSYS120,90.0074,5.72211,,,,
+62570_32651,62570,32651,Jiminy Peak Wind QF,MA,ISNE,onshore_wind,42.5437,-73.2926,1.5,2007-08-01,,1,GE,1.5 SLE,86.106,7.19734,,,,
+62897_HHCW1,62897,HHCW1,Holiday Hill Community Wind,MA,ISNE,onshore_wind,42.2125,-72.8713,5,2019-12-01,,2,,,,,,,,
+55368_V47,55368,V47,Wethersfield Wind Farm,NY,NYIS,onshore_wind,42.6788,-78.2438,6.6,2000-08-01,,10,Vestas,V47-660,54.864,10.729,,,,
+55769_MADW,55769,MADW,Madison Windpower LLC,NY,NYIS,onshore_wind,42.8947,-75.4517,11.5,2000-10-01,,7,Vestas,V66-1.65,67.056,9.83488,,,,
+55790_1,55790,1,Fenner Wind,NY,NYIS,onshore_wind,42.989,-75.7625,30,2001-10-01,,20,GE,1.5 SE,79.8576,10.729,,,,
+56290_1,56290,1,Maple Ridge Wind Farm,NY,NYIS,onshore_wind,43.7853,-75.5753,137,2005-12-01,,83,Vestas,V82-1.65,79.8576,8.49376,,,,
+56290_1A,56290,1A,Maple Ridge Wind Farm,NY,NYIS,onshore_wind,43.7853,-75.5753,61,2006-01-01,,37,Vestas,V82-1.65,79.8576,8.49376,,,,
+56290_2,56290,2,Maple Ridge Wind Farm,NY,NYIS,onshore_wind,43.7853,-75.5753,33,2006-06-01,,20,Vestas,V82-1.65,79.8576,8.49376,,,,
+56290_3,56290,3,Maple Ridge Wind Farm,NY,NYIS,onshore_wind,43.7853,-75.5753,91,2006-12-01,,55,Vestas,V82-1.65,79.8576,8.49376,,,,
+56575_1,56575,1,Steel Winds Wind Farm,NY,NYIS,onshore_wind,42.8167,-78.8675,20,2007-06-01,,8,Clipper,Liberty C96,79.9795,8.49376,,,,
+56594_MU1,56594,MU1,Munnsville Wind Farm LLC,NY,NYIS,onshore_wind,42.9086,-75.5697,34.5,2007-10-01,,23,GE,1.5 SLE,79.9795,7.10794,,,,
+56618_1,56618,1,Noble Clinton Windpark LLC,NY,NYIS,onshore_wind,44.8914,-74.0061,100.5,2008-05-01,,67,GE,1.5 SLE,79.8576,8.49376,,,,
+56619_1,56619,1,Noble Ellenburg Windpark LLC,NY,NYIS,onshore_wind,44.8914,-74.0061,81,2008-05-01,,54,GE,1.5 SLE,79.8576,8.49376,,,,
+56620_1,56620,1,Noble Bliss Windpark LLC,NY,NYIS,onshore_wind,42.5367,-78.3047,100.5,2008-05-01,,67,GE,1.5 SLE,79.8576,8.49376,,,,
+56633_1,56633,1,Dutch Hill Wind Project,NY,NYIS,onshore_wind,42.5456,-77.4967,37.5,2009-01-01,,15,Clipper,Liberty C96,79.9795,8.49376,,,,
+56634_1,56634,1,Cohocton Wind Project,NY,NYIS,onshore_wind,42.45,-77.52,87.5,2009-01-01,,35,Clipper,Liberty C96,79.9795,8.49376,,,,
+56857_GEN1,56857,GEN1,Marble River Wind Farm,NY,NYIS,onshore_wind,44.9758,-73.9297,215,2012-11-01,,70,Vestas,V112-3.0,93.8784,8.49376,,,,
+56901_1,56901,1,Noble Altona Windpark LLC,NY,NYIS,onshore_wind,44.8216,-73.6509,97.5,2009-04-01,,65,GE,1.5 SLE,79.8576,8.49376,,,,
+56902_1,56902,1,Noble Wethersfield Windpark LLC,NY,NYIS,onshore_wind,42.6697,-78.2278,126,2009-04-01,,84,GE,1.5 SLE,79.8576,8.49376,,,,
+56904_1,56904,1,Noble Chateaugay Windpark LLC,NY,NYIS,onshore_wind,44.8917,-74.0299,106.5,2009-04-01,,71,GE,1.5 SLE,79.8576,8.49376,,,,
+56953_1,56953,1,High Sheldon Wind Farm,NY,NYIS,onshore_wind,42.7794,-78.4269,112,2009-02-01,,75,GE,1.5 SLE,80.1624,6.7056,,,,
+57078_1,57078,1,Steel Winds II,NY,NYIS,onshore_wind,42.8072,-78.8617,15,2012-01-01,,6,Clipper,Liberty C96,79.9795,8.49376,,,,
+57287_1,57287,1,Hardscrabble Wind Power LLC,NY,NYIS,onshore_wind,43.1122,-74.8789,74,2011-01-01,,37,Gamesa,G90-2.0,99.9744,7.15264,,,,
+57648_WT1,57648,WT1,Zotos International WPGF,NY,NYIS,onshore_wind,42.8869,-76.9683,1.7,2012-01-01,,1,Hyundai,HQ1650,82.296,8.9408,,,,
+57648_WT2,57648,WT2,Zotos International WPGF,NY,NYIS,onshore_wind,42.8869,-76.9683,1.7,2012-01-01,,1,Hyundai,HQ1650,82.296,8.9408,,,,
+57867_1,57867,1,Howard Wind Farm,NY,NYIS,onshore_wind,42.3153,-77.5383,55.4,2011-12-01,,25,Senvion,MM92,79.9795,8.49376,,,,
+57867_2,57867,2,Howard Wind Farm,NY,NYIS,onshore_wind,42.3153,-77.5383,4.1,2012-12-01,,2,Senvion,MM92,79.9795,8.49376,,,,
+58088_1,58088,1,Stony Creek Wind Farm NY,NY,NYIS,onshore_wind,42.7676,-78.4158,94.4,2013-11-01,,58,GE,1.6-100,80.01,7.10794,,,,
+58768_1,58768,1,Marsh Hill Wind Farm,NY,NYIS,onshore_wind,42.1639,-77.5289,16.2,2014-11-01,,10,GE,1.6-103,79.8576,7.46557,,,,
+58979_CPHGN,58979,CPHGN,Copenhagen Wind Farm,NY,NYIS,onshore_wind,43.9131,-75.6986,79.9,2018-12-01,,40,Vestas,V110-2.0,95.0976,6.7056,,,,
+59629_GEN1,59629,GEN1,Jericho Rise Wind Farm LLC,NY,NYIS,onshore_wind,44.8889,-74.1033,77.7,2016-12-01,,47,Gamesa,G114-2.0,92.964,7.46557,,,,
+61673_WT,61673,WT,Arkwright Summit Wind Farm LLC,NY,NYIS,onshore_wind,42.4149,-79.2427,79.8,2018-08-01,,36,Vestas,V110-2.0,95.0976,8.49376,,,,
+61734_1,61734,1,Seneca Nation Cattaraugus Wind Turbine,NY,NYIS,onshore_wind,42.5809,-79.1027,1.5,2017-03-01,,1,VENSYS,VENSYS82,82.9056,6.97382,,,,
+62736_250KW,62736,250KW,Harbec Energy,NY,NYIS,onshore_wind,43.2273,-77.3641,0.3,2001-12-01,,1,Fuhrlander,FL 250,39.9288,4.4704,,,,
+62736_850KW,62736,850KW,Harbec Energy,NY,NYIS,onshore_wind,43.2273,-77.3641,0.9,2011-12-01,,1,Gamesa,G58-850,54.864,4.4704,,,,
+55370_N60,55370,N60,"Green Mountain Storage, LLC",PA,PJM,onshore_wind,39.8514,-79.0706,10.4,2000-05-01,2015-11-01,8,Nordex,N60/1300,60.0151,8.49376,,,,
+55803_EW,55803,EW,Somerset Windpower LLC,PA,PJM,onshore_wind,39.9792,-79.0128,9,2001-12-01,,6,GE,1.5 S,65.0138,6.25856,,,,
+55805_G1,55805,G1,Mill Run Windpower LLC,PA,PJM,onshore_wind,39.9134,-79.3936,15,2001-12-01,,10,GE,1.5 S,65.0138,7.15264,,,,
+55986_WT1,55986,WT1,Mountaineer Wind Energy Center,WV,PJM,onshore_wind,39.1828,-79.5372,66,2002-12-01,,44,NEG-Micon,NM72C/1500,70.0126,6.25856,,,,
+56001_GE15,56001,GE15,Waymart Wind,PA,PJM,onshore_wind,41.5533,-75.4542,64.5,2003-10-01,,43,GE,1.5 S,65.0138,6.7056,,,,
+56052_GE15,56052,GE15,"Meyersdale Windpower, LLC",PA,PJM,onshore_wind,39.7907,-79.002,30,2003-12-01,,20,NEG-Micon,NM72C/1500,79.8576,7.15264,,,,
+56160_GEN1,56160,GEN1,"Mendota Hills, LLC",IL,PJM,onshore_wind,41.7194,-89.0492,76.2,2003-11-01,,29,Gamesa,G126-2.5,83.82,7.15264,,,,
+56226_1,56226,1,Bowling Green Wind,OH,PJM,onshore_wind,41.3786,-83.7383,1.8,2004-12-01,,1,Vestas,V80-1.8,77.9983,6.6609,,,,
+56226_2,56226,2,Bowling Green Wind,OH,PJM,onshore_wind,41.3786,-83.7383,1.8,2003-11-01,,1,Vestas,V80-1.8,77.9983,6.7056,,,,
+56226_3,56226,3,Bowling Green Wind,OH,PJM,onshore_wind,41.3786,-83.7383,1.8,2003-11-01,,1,Vestas,V80-1.8,77.9983,6.6609,,,,
+56226_4,56226,4,Bowling Green Wind,OH,PJM,onshore_wind,41.3786,-83.7383,1.8,2004-11-01,,1,Vestas,V80-1.8,77.9983,6.88442,,,,
+56297_1,56297,1,Crescent Ridge,IL,PJM,onshore_wind,41.25,-89.5708,53,2005-12-01,,33,NEG-Micon,NM82/1650,78.0288,9.38784,,,,
+56299_1,56299,1,Wind Park Bear Creek,PA,PJM,onshore_wind,41.2353,-75.7531,24,2006-03-01,,12,Gamesa,G87-2.0,78.0288,8.49376,,,,
+56300_1,56300,1,Jersey-Atlantic Wind Farm,NJ,PJM,onshore_wind,39.3822,-74.4475,7.5,2006-03-01,,5,GE,1.5 SLE,79.8576,8.49376,,,,
+56338_1,56338,1,High Trail Wind Farm LLC,IL,PJM,onshore_wind,40.4792,-88.7989,198,2007-03-01,,120,Vestas,V82-1.65,79.8576,8.49376,,,,
+56369_1,56369,1,Casselman Wind Power Project,PA,PJM,onshore_wind,39.85,-79.138,34.5,2007-12-01,,23,GE,1.5 SLE,79.8576,6.92912,,,,
+56450_1,56450,1,GSG LLC,IL,PJM,onshore_wind,41.6436,-89.1731,80,2007-06-01,,40,Gamesa,G87-2.0,78.0288,8.49376,,,,
+56451_1,56451,1,Allegheny Ridge Wind Farm,PA,PJM,onshore_wind,40.3839,-78.5794,80,2007-06-01,,40,Gamesa,G87-2.0,78.0288,8.49376,,,,
+56470_LRWF,56470,LRWF,Locust Ridge,PA,PJM,onshore_wind,40.855,-76.1292,26,2007-03-01,,13,Gamesa,G87-2.0,78.0288,7.15264,,,,
+56495_MS1,56495,MS1,NedPower Mount Storm,WV,PJM,onshore_wind,39.2175,-79.2094,164,2008-03-01,,82,Gamesa,G80-2.0,77.9983,8.18083,,,,
+56495_MS2,56495,MS2,NedPower Mount Storm,WV,PJM,onshore_wind,39.2175,-79.2094,100,2008-12-01,,50,Gamesa,G80-2.0,77.9983,8.18083,,,,
+56614_2,56614,2,Old Trail Wind Farm,IL,PJM,onshore_wind,40.4792,-88.7989,198,2007-12-01,,120,Vestas,V82-1.65,79.8576,8.49376,,,,
+56622_1,56622,1,Providence Heights Wind LLC,IL,PJM,onshore_wind,41.2294,-89.5572,72,2008-08-01,,36,Gamesa,G87-2.0,78.0288,7.01853,,,,
+56640_1,56640,1,Camp Grove Wind Farm,IL,PJM,onshore_wind,41.0906,-89.6398,150,2007-12-01,,100,GE,1.5 SLE,79.8576,6.92912,,,,
+56651_1,56651,1,North Allegheny Windpower Project,PA,PJM,onshore_wind,40.4381,-78.5436,70,2009-09-01,,35,Gamesa,G87-2.0,82.9056,6.6609,,,,
+56699_1,56699,1,Forward Windpower LLC,PA,PJM,onshore_wind,40.0853,-78.8633,29.4,2008-04-01,,14,Suzlon,S88-2100,79.9795,8.49376,,,,
+56700_1,56700,1,Lookout Windpower LLC,PA,PJM,onshore_wind,39.8794,-78.9183,37.8,2008-10-01,,18,Suzlon,S88-2100,79.9795,8.49376,,,,
+56770_1,56770,1,Locust Ridge II LLC,PA,PJM,onshore_wind,40.8411,-76.1547,102,2009-05-01,,51,Gamesa,G87-2.0,78.0288,6.92912,,,,
+56777_FIA,56777,FIA,Fowler Ridge Wind Farm LLC,IN,PJM,onshore_wind,40.5839,-87.3336,201.3,2009-03-01,,122,Vestas,V82-1.65,79.9795,8.49376,,,,
+56777_FIB,56777,FIB,Fowler Ridge Wind Farm LLC,IN,PJM,onshore_wind,40.5839,-87.3336,100,2009-03-01,,40,Clipper,Liberty C96,79.9795,8.49376,,,,
+56777_FII,56777,FII,Fowler Ridge Wind Farm LLC,IN,PJM,onshore_wind,40.5839,-87.3336,200,2009-12-01,,133,GE,1.5 SLE,79.9795,8.49376,,,,
+56777_FIII,56777,FIII,Fowler Ridge Wind Farm LLC,IN,PJM,onshore_wind,40.5839,-87.3336,99,2009-02-01,,60,Vestas,V82-1.65,79.9795,8.49376,,,,
+56796_1,56796,1,South Chestnut LLC,PA,PJM,onshore_wind,39.7513,-79.7271,50.4,2012-04-01,,23,Gamesa,G90-2.0,78.0288,7.28675,,,,
+56805_1,56805,1,EcoGrove Wind LLC,IL,PJM,onshore_wind,42.4515,-89.8784,100.5,2009-07-01,,67,Acciona,AW82/1500,79.9795,7.51027,,,,
+56941_1,56941,1,Grand Ridge Wind Energy Center,IL,PJM,onshore_wind,41.2269,-88.6836,99,2008-10-01,,66,GE,1.5 SLE,80.1624,8.18083,,,,
+56941_2,56941,2,Grand Ridge Wind Energy Center,IL,PJM,onshore_wind,41.2269,-88.6836,51,2009-12-01,,34,GE,1.5 SLE,80.1624,7.68909,,,,
+56941_3,56941,3,Grand Ridge Wind Energy Center,IL,PJM,onshore_wind,41.2269,-88.6836,49.5,2009-12-01,,33,GE,1.5 SLE,80.1624,7.68909,,,,
+56941_4,56941,4,Grand Ridge Wind Energy Center,IL,PJM,onshore_wind,41.2269,-88.6836,10.5,2009-12-01,,7,GE,1.5 SLE,80.1624,7.68909,,,,
+56980_1,56980,1,Stony Creek Wind Farm LLC,PA,PJM,onshore_wind,40.0311,-78.8153,52.5,2009-11-01,,35,GE,1.5 SLE,79.9795,7.7785,,,,
+57044_1,57044,1,Armenia Mountain Wind Farm,PA,PJM,onshore_wind,41.7619,-76.8553,100.5,2009-12-01,,67,GE,1.5 SLE,79.8576,8.49376,,,,
+57094_1,57094,1,Streator Cayuga Ridge South,IL,PJM,onshore_wind,40.9969,-88.49,300,2010-03-01,,150,Gamesa,G87-2.0,78.0288,7.19734,,,,
+57109_GEN 1,57109,GEN 1,Meadow Lake Wind Farm LLC,IN,PJM,onshore_wind,40.6275,-86.935,199.7,2009-10-01,,121,Vestas,V82-1.65,79.8576,8.49376,,,,
+57110_GEN 1,57110,GEN 1,Blackstone Wind Farm LLC,IL,PJM,onshore_wind,41.1508,-88.6233,102,2009-10-01,,68,GE,1.5 SLE,79.8576,8.49376,,,,
+57112_GEN1,57112,GEN1,Meadow Lake Wind Farm II LLC,IN,PJM,onshore_wind,40.6431,-87.0242,99,2010-08-01,,66,Acciona,AW82/1500,79.9795,7.59968,,,,
+57113_GEN 1,57113,GEN 1,Blackstone Wind Farm II LLC,IL,PJM,onshore_wind,41.1406,-88.53,200,2010-08-01,,132,GE,1.5 SLE,79.8576,8.49376,,,,
+57115_GEN 1,57115,GEN 1,Meadow Lake Wind Farm III LLC,IN,PJM,onshore_wind,40.5986,-87.0194,103.5,2010-09-01,,69,GE,1.5 SLE,79.8576,8.49376,,,,
+57135_1,57135,1,Big Sky Wind LLC,IL,PJM,onshore_wind,41.5992,-89.4561,240,2011-02-01,,114,Suzlon,S88-2100,79.9795,8.49376,,,,
+57139_1,57139,1,Highland Wind Project (PA),PA,PJM,onshore_wind,40.3042,-78.6908,62.5,2009-08-01,,25,Nordex,N90/2500,79.9795,9.83488,,,,
+57151_GEN1,57151,GEN1,Beech Ridge Energy LLC,WV,PJM,onshore_wind,38.0878,-80.4925,100.5,2010-01-01,,67,GE,1.5 SLE,80.1624,7.59968,,,,
+57176_FSMW,57176,FSMW,University of Delaware Wind Turbine,DE,PJM,onshore_wind,38.7829,-75.1649,2,2010-07-01,,1,Gamesa,G90-2.0,78.0288,6.92912,,,,
+57177_GEN 1,57177,GEN 1,Meadow Lake Wind Farm IV,IN,PJM,onshore_wind,40.6778,-87.0328,98.7,2010-10-01,,48,Suzlon,S88-2100,79.9795,8.49376,,,,
+57182_1,57182,1,PPL Frey Farm Landfill Wind,PA,PJM,onshore_wind,39.9592,-76.4556,3.2,2011-01-01,,2,GE,1.6 XLE,79.9795,5.36448,,,,
+57239_SRRW1,57239,SRRW1,Roth Rock Wind Farm LLC,MD,PJM,onshore_wind,39.2544,-79.4672,40,2011-08-01,,16,Nordex,N90/2500,79.8576,8.49376,,,,
+57240_SRRNW,57240,SRRNW,"Roth Rock North Wind Farm, LLC",MD,PJM,onshore_wind,39.2872,-79.4344,10,2011-08-01,,4,Nordex,N90/2500,79.8576,8.49376,,,,
+57268_1,57268,1,Chestnut Flats Wind Farm,PA,PJM,onshore_wind,40.5228,-78.4769,38,2011-12-01,,19,Gamesa,G90-2.0,100.005,8.49376,,,,
+57284_1,57284,1,Minonk Wind Farm,IL,PJM,onshore_wind,40.8886,-88.9972,200,2012-11-01,,100,Gamesa,G90-2.0,100.005,8.18083,,,,
+57285_1,57285,1,Sandy Ridge Wind Farm,PA,PJM,onshore_wind,40.7292,-78.2874,50,2012-02-01,,25,Gamesa,G90-2.0,100.005,7.8679,,,,
+57300_1,57300,1,Criterion,MD,PJM,onshore_wind,39.4047,-79.29,70,2010-12-01,,28,Clipper,Liberty C93,79.9795,7.73379,,,,
+57325_GE1.5,57325,GE1.5,FPL Energy Illinois Wind LLC Hybrid,IL,PJM,onshore_wind,41.7678,-88.8867,217.5,2009-12-01,,145,GE,1.5 XLE,79.9795,8.00202,,,,
+57447_1,57447,1,Laurel Mountain Hybrid,WV,PJM,onshore_wind,39.0072,-79.8866,97.6,2011-08-01,,61,GE,1.6 SLE,79.8576,7.19734,,,,
+57449_1,57449,1,Blue Creek Wind Project,OH,PJM,onshore_wind,40.9315,-84.5618,302,2011-12-01,,152,Gamesa,G90-2.0,99.9744,7.37616,,,,
+57463_1,57463,1,Bishop Hill Energy LLC,IL,PJM,onshore_wind,41.2153,-90.1208,200,2012-06-01,,113,GE,1.5 XLE,80.1624,7.19734,,,,
+57570_WTG,57570,WTG,Cooper Farms VW Project,OH,PJM,onshore_wind,40.9058,-84.5703,4.5,2012-03-01,,3,Goldwind,GW 87/1500,80.1624,5.81152,,,,
+57595_1,57595,1,Pinnacle Wind Force LLC,WV,PJM,onshore_wind,39.445,-79.03,55.2,2011-12-01,,23,Mitsubishi,MWT-95/2.4,79.9795,8.49376,,,,
+57613_WTG1,57613,WTG1,LE Wind Turbine 1,OH,PJM,onshore_wind,41.5844,-81.5256,2.5,2011-07-01,,1,Kenersys,K100 2.5,84.7344,6.25856,,,,
+57620_GEN1,57620,GEN1,Paulding Wind Farm II,OH,PJM,onshore_wind,41.0253,-84.7792,99,2011-07-01,,55,Vestas,V100-1.8,95.0062,7.51027,,,,
+57623_GEN1,57623,GEN1,Bright Stalk Wind Farm I,IL,PJM,onshore_wind,40.7012,-88.7011,205.2,2019-12-01,,57,Vestas,V136-3.45,99.06,8.13613,,,,
+57628_GEN1,57628,GEN1,Meadow Lake Wind Farm V LLC,IN,PJM,onshore_wind,40.7161,-87.0211,100,2017-07-01,,56,Vestas,V110-2.0,94.7928,8.49376,,,,
+57637_1,57637,1,Union City Wind Turbine,IN,PJM,onshore_wind,40.1908,-84.8172,1,2010-03-01,,1,Nordex,N54/1000,69.9821,5.49859,,,,
+57638_1,57638,1,Randolph Eastern School Wind Turbine,IN,PJM,onshore_wind,40.2097,-84.8219,1,2010-03-01,,1,Nordex,N54/1000,69.9821,5.49859,,,,
+57744_1,57744,1,Laurel Hill Wind,PA,PJM,onshore_wind,41.5323,-77.0296,69,2012-09-01,,30,Siemens,SWT-2.3-108,82.9056,5.72211,,,,
+57769_1,57769,1,Mehoopany Wind Energy LLC,PA,PJM,onshore_wind,41.4206,-76.0492,140.8,2012-12-01,,88,GE,1.6-82.5,99.9744,8.49376,,,,
+57862_1,57862,1,"Wildcat Wind Farm I, LLC",IN,PJM,onshore_wind,40.3494,-85.8431,200,2012-12-01,,118,GE,1.6 XLE,99.9744,8.09142,,,,
+57964_1,57964,1,Shady Oaks Wind Farm,IL,PJM,onshore_wind,41.6669,-89.0597,109.5,2012-05-01,,71,Goldwind,GW 82/1500,100.005,7.59968,,,,
+57991_1,57991,1,Highland North Wind Farm,PA,PJM,onshore_wind,40.3196,-78.6806,75,2012-03-01,,30,Nordex,N100/2500,100.005,8.27024,,,,
+57998_1,57998,1,Twin Ridges Wind Farm,PA,PJM,onshore_wind,39.7606,-78.8747,139.4,2012-12-01,,68,Senvion,MM92,100.005,8.49376,,,,
+57999_1,57999,1,Patton Wind Farm,PA,PJM,onshore_wind,40.6307,-78.6961,30,2012-12-01,,15,Gamesa,G97-2.0,90.0074,7.51027,,,,
+58220_WTGA,58220,WTGA,Haviland Plastic Products,OH,PJM,onshore_wind,41.0161,-84.5875,1.5,2013-05-01,,1,Goldwind,GW 87/1500,80.1624,5.81152,,,,
+58220_WTGB,58220,WTGB,Haviland Plastic Products,OH,PJM,onshore_wind,41.0161,-84.5875,1.5,2013-05-01,,1,Goldwind,GW 87/1500,80.1624,5.81152,,,,
+58220_WTGC,58220,WTGC,Haviland Plastic Products,OH,PJM,onshore_wind,41.0161,-84.5875,1.5,2013-06-01,,1,Goldwind,GW 87/1500,80.1624,5.81152,,,,
+58416_1,58416,1,Headwaters Wind Farm LLC,IN,PJM,onshore_wind,40.0667,-85.0133,200,2014-12-01,,100,Vestas,V110-2.0,94.7928,7.46557,,,,
+58630_RPOH,58630,RPOH,RP Wind,OH,PJM,onshore_wind,40.4494,-83.8933,3.4,2013-12-01,,2,GE,1.7-100,80.01,7.51027,,,,
+58694_1,58694,1,Walnut Ridge Wind Farm,IL,PJM,onshore_wind,41.4967,-89.5803,212,2018-12-01,,106,Vestas,V100-2.0,95.0976,7.01853,,,,
+58887_ADAM,58887,ADAM,Com Adam 1WF-1,IL,PJM,onshore_wind,41.6603,-89.2497,2.5,2007-10-01,,1,Clipper,Liberty C93,79.9795,7.59968,,,,
+58887_EVE,58887,EVE,Com Adam 1WF-1,IL,PJM,onshore_wind,41.6603,-89.2497,2.5,2007-10-01,,1,Clipper,Liberty C96,99.9744,7.59968,,,,
+58898_K4-1,58898,K4-1,Pilot Hill Wind Farm,IL,PJM,onshore_wind,40.9992,-88.0562,175,2015-08-01,,103,GE,1.7-100,79.9795,8.49376,,,,
+58904_1,58904,1,Fourmile Ridge,MD,PJM,onshore_wind,39.6411,-79.0111,40,2014-12-01,,16,Nordex,N100/2500,99.9744,8.18083,,,,
+59024_N-54,59024,N-54,"Euclid Farm, Stamco N-54",OH,PJM,onshore_wind,41.6022,-81.4969,1,2012-10-01,,1,Nordex,N54/1000,69.7992,8.49376,,,,
+59061_WT1,59061,WT1,Radfords Run Wind Farm,IL,PJM,onshore_wind,40.0111,-89.0472,278,2017-12-01,,139,Vestas,V110-2.0,28.956,6.48208,,,,
+59147_1,59147,1,Fair Wind,MD,PJM,onshore_wind,39.4046,-79.2911,30,2015-11-01,,12,Nordex,N100/2500,100.005,8.09142,,,,
+59296_NWOH1,59296,NWOH1,Northwest Ohio Wind,OH,PJM,onshore_wind,41.0169,-84.5936,105,2018-09-01,,42,GE,2.5-120,89.916,7.19734,,,,
+59547_1,59547,1,Fowler Ridge IV Wind Farm LLC,IN,PJM,onshore_wind,40.6206,-87.3781,150,2016-01-01,,65,Siemens,SWT-2.3-108,79.8576,5.81152,,,,
+59797_WT1,59797,WT1,Bayonne MUA- Leitner-Poma Wind Turbine,NJ,PJM,onshore_wind,40.6528,-74.1178,1.5,2012-07-01,,1,Leitwind,LTW77 1.500,79.8576,6.7056,,,,
+59968_1,59968,1,"Desert Wind Farm, LLC",NC,PJM,onshore_wind,36.31,-76.42,208,2016-12-01,,104,Gamesa,G114-2.0,92.964,5.76682,,,,
+60015_WNDW1,60015,WNDW1,Findlay Wind Farm,OH,PJM,onshore_wind,41.1012,-83.6444,3,2015-12-01,,2,Goldwind,GW 87/1500,79.8576,5.85622,,,,
+60126_H1,60126,H1,Harpster Wind,OH,PJM,onshore_wind,40.7183,-83.2287,1.5,2016-01-01,,1,Goldwind,GW 87/1500,86.2584,6.25856,,,,
+60128_Z1,60128,Z1,Zephyr Wind,OH,PJM,onshore_wind,41.0961,-83.6414,1.5,2015-12-01,,1,Goldwind,GW 87/1500,79.8576,5.81152,,,,
+60128_Z2,60128,Z2,Zephyr Wind,OH,PJM,onshore_wind,41.0961,-83.6414,1.5,2015-12-01,,1,Goldwind,GW 87/1500,79.8576,5.81152,,,,
+60128_Z3,60128,Z3,Zephyr Wind,OH,PJM,onshore_wind,41.0961,-83.6414,1.5,2015-12-01,,1,Goldwind,GW 87/1500,79.8576,5.81152,,,,
+60132_NCG01,60132,NCG01,New Creek Wind,WV,PJM,onshore_wind,39.2006,-79.1406,103,2016-12-01,,49,Gamesa,G97-2.0,77.9983,8.04672,,,,
+60329_RINGR,60329,RINGR,"Ringer Hill Wind Farm, LLC",PA,PJM,onshore_wind,39.7447,-79.1881,39.9,2016-12-01,,14,GE,2.85-103,90.0074,8.49376,,,,
+60470_1,60470,1,Paulding Wind Farm III,OH,PJM,onshore_wind,41.121,-84.751,100.8,2016-12-01,,48,Gamesa,G114-2.0,92.964,7.46557,,,,
+60471_GRNRV,60471,GRNRV,Green River Wind Farm,IL,PJM,onshore_wind,41.6203,-89.557,194.3,2019-11-01,,74,Gamesa,G126-2.5,84.0029,7.01853,,,,
+60551_BLW01,60551,BLW01,Big Level Wind,PA,PJM,onshore_wind,41.8693,-77.6659,90,2019-12-01,,25,GE,3.6 SL,131.064,7.28675,,,,
+60587_WND1,60587,WND1,Kelly Creek Wind Project,IL,PJM,onshore_wind,40.9675,-88.1975,184,2016-12-01,,92,Vestas,V100-2.0,80.01,8.49376,,,,
+61004_W1,61004,W1,Whirlpool Corporation - Ottawa Wind Farm,OH,PJM,onshore_wind,41.0028,-84.0337,1.5,2018-01-01,,1,Goldwind,GW 87/1500,79.8576,5.81152,,,,
+61005_W1,61005,W1,Whirlpool Corporation - Marion Wind Farm,OH,PJM,onshore_wind,40.5912,-83.1785,1.5,2017-10-01,,1,Goldwind,GW 87/1500,79.8576,5.81152,,,,
+61005_W2,61005,W2,Whirlpool Corporation - Marion Wind Farm,OH,PJM,onshore_wind,40.5912,-83.1785,1.5,2017-10-01,,1,Goldwind,GW 87/1500,79.8576,5.81152,,,,
+61005_W3,61005,W3,Whirlpool Corporation - Marion Wind Farm,OH,PJM,onshore_wind,40.5912,-83.1785,1.5,2017-10-01,,1,Goldwind,GW 87/1500,79.8576,5.81152,,,,
+61303_BLUFF,61303,BLUFF,Bluff Point Wind Facility,IN,PJM,onshore_wind,40.319,-84.9769,119.7,2017-12-01,,56,GE,2.0-116,91.7448,8.04672,,,,
+61330_WT1,61330,WT1,Hog Creek Wind Project,OH,PJM,onshore_wind,40.7931,-83.7287,66,2017-12-01,,30,Vestas,V110-2.0,95.0976,6.48208,,,,
+61356_W1,61356,W1,Valfilm Wind Project,OH,PJM,onshore_wind,41.0843,-83.6441,1.5,2018-09-01,,1,Goldwind,GW 87/1500,79.8576,6.25856,,,,
+61356_W2,61356,W2,Valfilm Wind Project,OH,PJM,onshore_wind,41.0843,-83.6441,1.5,2018-09-01,,1,Goldwind,GW 87/1500,79.8576,6.25856,,,,
+61660_WTG1,61660,WTG1,Whirlpool Corp-Greenville Wind Farm,OH,PJM,onshore_wind,40.1313,-84.6099,1.5,2018-09-01,,1,Goldwind,GW 87/1500,79.8576,5.81152,,,,
+61660_WTG2,61660,WTG2,Whirlpool Corp-Greenville Wind Farm,OH,PJM,onshore_wind,40.1313,-84.6099,1.5,2018-09-01,,1,Goldwind,GW 87/1500,79.8576,5.81152,,,,
+61660_WTG3,61660,WTG3,Whirlpool Corp-Greenville Wind Farm,OH,PJM,onshore_wind,40.1313,-84.6099,1.5,2018-09-01,,1,Goldwind,GW 87/1500,79.8576,5.81152,,,,
+61735_WT1,61735,WT1,Hilltopper Wind Project,IL,PJM,onshore_wind,39.9529,-89.3102,185,2019-01-01,,74,GE,2.5-100,115.824,11.176,,,,
+6125_S1,6125,S1,Shrewsbury,MA,ISNE,utility_pv,42.2747,-71.7172,3,2018-06-01,,,,,,,3.9,fixed,15,0
+10029_PV,10029,PV,General Electric Aircraft Engines,MA,ISNE,utility_pv,42.45,-70.9739,2.1,2017-05-01,,,,,,,2.1,fixed,25,180
+10823_PV101,10823,PV101,Deer Island Treatment Plant,MA,ISNE,utility_pv,42.3533,-70.9628,0.1,2008-05-01,,,,,,,0.7,fixed,15,180
+57265_1,57265,1,Dorchester Solar Site,MA,ISNE,utility_pv,42.3008,-71.0472,1,2012-01-01,,,,,,,1.3,fixed,20,180
+57269_1,57269,1,Haverhill Solar Power Project,MA,ISNE,utility_pv,42.7811,-71.0926,1,2010-12-01,,,,,,,1,fixed,20,160.5
+57270_1,57270,1,NEDC Solar Site,MA,ISNE,utility_pv,42.1052,-71.703,1,2010-06-01,,,,,,,1,fixed,2.4,180
+57473_DSMA,57473,DSMA,Dartmouth Solar,MA,ISNE,utility_pv,41.7158,-70.9744,1.6,2011-03-01,,,,,,,2,fixed,25,180
+57481_01,57481,01,Chittenden County Solar Partners,VT,ISNE,utility_pv,44.4361,-73.1453,2.2,2011-05-01,,,,,,,2.2,dual_axis,,
+57674_1,57674,1,Indian Orchard PV Facility,MA,ISNE,utility_pv,42.1514,-72.4989,2.3,2011-12-01,,,,,,,2.3,fixed,20,180
+57676_1,57676,1,Silver Lake Solar Photovoltaic Facility,MA,ISNE,utility_pv,42.4525,-73.2403,1.8,2010-12-01,,,,,,,1.8,fixed,20,180
+57838_D2MA,57838,D2MA,Dartmouth II Solar,MA,ISNE,utility_pv,41.6806,-71.0308,2,2012-06-01,,,,,,,2.5,fixed,25,180
+57931_PV1,57931,PV1,Holyoke Solar Cooperative at Mueller,MA,ISNE,utility_pv,42.1909,-72.6824,2.7,2011-12-01,,,,,,,3.5,fixed,15,177
+57934_DOMA,57934,DOMA,Douglas Solar,MA,ISNE,utility_pv,42.06,-71.73,2,2012-12-01,,,,,,,2.5,fixed,25,180
+57941_PV1,57941,PV1,Town of Uxbridge MA at Commerce Dr,MA,ISNE,utility_pv,42.0439,-71.6175,1.8,2012-06-01,,,,,,,2.3,fixed,20,180
+57942_PV1,57942,PV1,Town of Norfolk MA at Medway Branch,MA,ISNE,utility_pv,42.1278,-71.3403,1.2,2012-06-01,,,,,,,1.6,fixed,20,180
+57989_GSMA,57989,GSMA,Groveland Solar,MA,ISNE,utility_pv,42.7511,-71.0372,3.2,2012-12-01,,,,,,,3.5,fixed,25,180
+57990_SSMA,57990,SSMA,Shrewsbury Solar,MA,ISNE,utility_pv,42.2661,-71.6958,2.5,2012-10-01,,,,,,,3.5,fixed,25,180
+57992_BSMA,57992,BSMA,Boston Scientific Solar,MA,ISNE,utility_pv,42.2933,-71.0339,1.1,2012-12-01,,,,,,,1.3,fixed,10,170
+58032_PSMA,58032,PSMA,Padelford Solar,MA,ISNE,utility_pv,41.8533,-71.065,2.2,2012-12-01,,,,,,,2.9,fixed,25,180
+58097_1,58097,1,Green Meadows,MA,ISNE,utility_pv,41.6694,-70.5319,3.5,2014-05-01,,,,,,,4.3,fixed,25,180
+58144_SVEP1,58144,SVEP1,SVEP Solar Project Company,VT,ISNE,utility_pv,42.7536,-73.2261,2,2012-12-01,,,,,,,2.2,single_axis,30,0
+58145_WTS_1,58145,WTS_1,Williamstown Solar,VT,ISNE,utility_pv,44.1131,-72.6058,2,2012-12-01,,,,,,,2.5,fixed,30,180
+58174_WSMA,58174,WSMA,Wilson Solar,MA,ISNE,utility_pv,42.2642,-71.98,2,2013-06-01,,,,,,,2.5,fixed,25,180
+58210_1,58210,1,NFM Solar Power LLC,MA,ISNE,utility_pv,42.6108,-72.4742,1.9,2012-03-01,,,,,,,2,fixed,20,180
+58214_WGRI,58214,WGRI,West Greenwich Solar,RI,ISNE,utility_pv,41.6494,-71.71,1.9,2013-05-01,,,,,,,2,fixed,25,180
+58270_1,58270,1,Acushnet AD Makepeace,MA,ISNE,utility_pv,41.7989,-70.7436,4.7,2012-07-01,,,,,,,4.7,fixed,30,180
+58271_1,58271,1,Acushnet Hawes Reed Road,MA,ISNE,utility_pv,41.6622,-71.0425,1,2012-07-01,,,,,,,1.3,fixed,25,172
+58272_1,58272,1,Easthampton Landfill-City of Easthampton,MA,ISNE,utility_pv,42.2869,-72.7014,1.9,2012-06-01,,,,,,,2.3,fixed,30,180
+58275_1,58275,1,Mass Midstate Solar 3,MA,ISNE,utility_pv,42.2197,-71.8786,4,2014-05-01,,,,,,,5.2,fixed,25,180
+58276_1,58276,1,Mass Midstate Solar 2,MA,ISNE,utility_pv,42.1704,-72.2001,5,2014-05-01,,,,,,,6,fixed,25,180
+58279_1,58279,1,Mass Midstate Solar 1,MA,ISNE,utility_pv,42.2197,-71.8783,5,2014-05-01,,,,,,,6,fixed,25,180
+58280_1,58280,1,Millbury Solar,MA,ISNE,utility_pv,42.1647,-71.795,3,2014-04-01,,,,,,,3.9,fixed,25,180
+58282_1,58282,1,Leicester One MA Solar LLC,MA,ISNE,utility_pv,42.2228,-71.8786,6,2015-01-01,,,,,,,6,fixed,10,180
+58283_1,58283,1,Freetown Solar,MA,ISNE,utility_pv,41.7664,-70.9808,4.5,2015-03-01,,,,,,,5.8,fixed,25,180
+58362_QPMA,58362,QPMA,Quittacas Pond Solar,MA,ISNE,utility_pv,41.7819,-70.9133,3.5,2013-12-01,,,,,,,4.2,fixed,30,180
+58385_NSMA,58385,NSMA,Northbridge Solar,MA,ISNE,utility_pv,42.1664,-71.6456,1.9,2013-08-01,,,,,,,2.5,fixed,25,180
+58387_1,58387,1,CES Sterling LLC,MA,ISNE,utility_pv,42.4419,-71.7222,2.4,2013-02-01,,,,,,,2.4,fixed,0,180
+58403_SO032,58403,SO032,Bellingham PV,MA,ISNE,utility_pv,42.075,-71.7031,3,2013-10-01,,,,,,,3.8,fixed,25,180
+58410_SO032,58410,SO032,Marshfield PV,MA,ISNE,utility_pv,42.1117,-70.7094,3,2013-12-01,,,,,,,4,fixed,22,177
+58411_SO023,58411,SO023,Orange PV,MA,ISNE,utility_pv,42.585,-72.2939,2,2013-07-01,,,,,,,2.4,fixed,30,180
+58412_SO026,58412,SO026,Maynard PV,MA,ISNE,utility_pv,42.4283,-71.4356,1,2014-01-01,,,,,,,1.2,fixed,30,180
+58423_SO022,58423,SO022,Southbridge PV,MA,ISNE,utility_pv,42.0474,-71.9929,3,2014-01-01,,,,,,,3.4,fixed,30,180
+58534_1,58534,1,Westford Solar Park,MA,ISNE,utility_pv,42.6364,-71.4194,4,2012-04-01,,,,,,,4.5,fixed,20,180
+58541_1,58541,1,SunGen Sharon 1 LLC,VT,ISNE,utility_pv,43.79,-72.49,1.8,2012-08-01,,,,,,,2.5,fixed,25,185
+58554_1,58554,1,"Somers Solar Center, LLC",CT,ISNE,utility_pv,41.955,-72.4458,5,2013-12-01,,,,,,,7.4,single_axis,38,180
+58561_MSMA,58561,MSMA,Merrimac Solar,MA,ISNE,utility_pv,42.8331,-70.9919,1.5,2013-12-01,,,,,,,2,fixed,25,180
+58568_PV-3,58568,PV-3,Cottage Street Solar Facility,MA,ISNE,utility_pv,42.1453,-72.5383,3.2,2014-05-01,,,,,,,3.9,fixed,20,180
+58583_FSS1,58583,FSS1,Forbes Street Solar,RI,ISNE,utility_pv,41.7731,-71.3389,3,2013-12-01,,,,,,,3.7,fixed,20,180
+58586_1,58586,1,Town of East Bridgewater CSG,MA,ISNE,utility_pv,42.0511,-70.9558,2,2013-06-01,,,,,,,2.4,single_axis,20,180
+58624_BER1,58624,BER1,Berkshire 1,MA,ISNE,utility_pv,42.1144,-73.4053,1.8,2011-12-01,,,,,,,2,single_axis,30,178
+58650_PV1,58650,PV1,North Brookfield,MA,ISNE,utility_pv,42.2781,-72.0531,3,2014-06-01,,,,,,,3.6,fixed,25,180
+58680_PV1,58680,PV1,Braley Road 2,MA,ISNE,utility_pv,41.7517,-70.9669,2.6,2015-03-01,,,,,,,3.5,fixed,25,180
+58682_PV1,58682,PV1,Dartmouth,MA,ISNE,utility_pv,41.6761,-70.9969,6.3,2014-04-01,,,,,,,7.5,fixed,25,180
+58702_1,58702,1,Axio Green LLC,MA,ISNE,utility_pv,42.5761,-72.61,2,2012-06-01,,,,,,,2,fixed,20,180
+58749_TSMA,58749,TSMA,Tihonet Solar,MA,ISNE,utility_pv,41.7875,-70.7233,1,2014-05-01,,,,,,,1.4,fixed,30,180
+58824_I402,58824,I402,Sheldon Solar,VT,ISNE,utility_pv,44.9106,-72.9794,2.3,2013-09-01,,,,,,,2.5,fixed,30,180
+58839_INV1,58839,INV1,Sudbury Landfill,MA,ISNE,utility_pv,42.3639,-71.385,0.5,2013-12-01,,,,,,,0.6,fixed,25,180
+58839_INV2,58839,INV2,Sudbury Landfill,MA,ISNE,utility_pv,42.3639,-71.385,0.3,2013-12-01,,,,,,,0.4,fixed,25,180
+58839_INV3,58839,INV3,Sudbury Landfill,MA,ISNE,utility_pv,42.3639,-71.385,0.5,2013-12-01,,,,,,,0.6,fixed,25,180
+58871_1,58871,1,Berkley East Solar LLC,MA,ISNE,utility_pv,41.8239,-71.0414,3,2013-07-01,,,,,,,3.8,fixed,0,0
+58876_PV,58876,PV,Fusion Solar Center LLC,CT,ISNE,utility_pv,41.6239,-72.0431,20,2018-03-01,,,,,,,31.2,single_axis,25,0
+58934_ASH-R,58934,ASH-R,"Integrys MA Solar, LLC - Ashburnham Site",MA,ISNE,utility_pv,42.5994,-71.9419,2.6,2013-12-01,,,,,,,3.7,fixed,10,180
+58934_ASH10,58934,ASH10,"Integrys MA Solar, LLC - Ashburnham Site",MA,ISNE,utility_pv,42.5994,-71.9419,0.3,2013-12-01,,,,,,,0.3,fixed,10,180
+58935_PV,58935,PV,Open View Solar Farm,VT,ISNE,utility_pv,44.1394,-73.2039,2,2013-09-01,,,,,,,2.5,fixed,25,180
+58936_WLPL1,58936,WLPL1,Walpole Solar 2,MA,ISNE,utility_pv,42.1172,-71.2658,2.4,2014-04-01,,,,,,,2.9,fixed,25,180
+58937_GRDN1,58937,GRDN1,Gardner Solar 1,MA,ISNE,utility_pv,42.5864,-72.0308,2,2014-05-01,,,,,,,2.5,fixed,25,180
+58964_PV1,58964,PV1,Technology Drive Solar,VT,ISNE,utility_pv,42.8761,-72.5658,2,2014-09-01,,,,,,,2.5,single_axis,15,180
+58974_PV1,58974,PV1,Fairview Farms Solar,MA,ISNE,utility_pv,42.4597,-72.6103,2,2014-06-01,,,,,,,2.3,fixed,25,180
+59013_SCT,59013,SCT,Scituate PV,MA,ISNE,utility_pv,42.1775,-70.7406,2.5,2013-10-01,,,,,,,3,fixed,25,180
+59014_BLT,59014,BLT,Bolton PV,MA,ISNE,utility_pv,42.4497,-71.6431,4.9,2013-12-01,,,,,,,6,fixed,25,180
+59015_STW,59015,STW,Stow PV,MA,ISNE,utility_pv,42.4369,-71.5061,2,2013-12-01,,,,,,,2.5,fixed,25,180
+59028_0028,59028,0028,Agawam Solar,MA,ISNE,utility_pv,42.0819,-72.6144,1.5,2012-03-01,,,,,,,1.8,fixed,32,180
+59029_0040,59029,0040,Rehoboth Solar,MA,ISNE,utility_pv,41.9017,-71.2425,2,2013-12-01,,,,,,,2.6,fixed,25,180
+59030_0036,59030,0036,Chicopee Solar,MA,ISNE,utility_pv,42.1856,-72.5825,3,2013-12-01,,,,,,,3.9,fixed,25,180
+59031_0027,59031,0027,Route 57 Solar,MA,ISNE,utility_pv,42.0589,-72.6642,1.5,2013-03-01,,,,,,,1.8,fixed,32,180
+59032_0031,59032,0031,EBZ Solar,MA,ISNE,utility_pv,42.5706,-71.625,2.5,2013-01-01,,,,,,,3,fixed,32,180
+59033_0024,59033,0024,Whately Solar,MA,ISNE,utility_pv,42.4461,-72.6236,1.5,2013-03-01,,,,,,,1.8,fixed,32,180
+59043_PV1,59043,PV1,West Davisville Solar,RI,ISNE,utility_pv,41.6036,-71.4772,2,2013-12-01,,,,,,,2.4,fixed,27,200
+59046_PV1,59046,PV1,651 Chase Solar NG,MA,ISNE,utility_pv,42.6267,-71.7428,2.5,2014-06-01,,,,,,,3.4,fixed,25,180
+59049_PS01,59049,PS01,Whitcomb Solar Farm,VT,ISNE,utility_pv,44.4856,-73.1369,2.2,2014-10-01,,,,,,,3.6,fixed,20,180
+59060_WWPV,59060,WWPV,Waste Water Treatment Plant,MA,ISNE,utility_pv,42.41,-73.24,1.5,2012-01-01,,,,,,,1.6,fixed,20,200
+59075_BRE1,59075,BRE1,Brewster Landfill,MA,ISNE,utility_pv,41.7456,-70.1031,1,2014-09-01,,,,,,,1.2,fixed,25,180
+59077_CHA,59077,CHA,Chatham Landfill,MA,ISNE,utility_pv,41.6861,-70.0061,1.5,2014-09-01,,,,,,,1.8,fixed,25,180
+59078_HAR1,59078,HAR1,Harwich Landfill,MA,ISNE,utility_pv,41.6961,-70.0919,4,2014-08-01,,,,,,,4.5,fixed,25,180
+59079_KAT1,59079,KAT1,Katama Farm,MA,ISNE,utility_pv,41.3611,-70.5169,1,2014-06-01,,,,,,,1.3,fixed,25,180
+59080_NUN1,59080,NUN1,Nunnepog,MA,ISNE,utility_pv,41.3589,-70.505,1,2014-06-01,,,,,,,1.4,fixed,25,180
+59081_HAR1,59081,HAR1,Barnstable Landfill,MA,ISNE,utility_pv,41.6597,-70.3956,4,2014-09-01,,,,,,,4.5,fixed,25,180
+59082_DEN1,59082,DEN1,Dennis Landfill,MA,ISNE,utility_pv,41.6931,-70.145,5,2014-09-01,,,,,,,5.9,fixed,25,180
+59085_INV-1,59085,INV-1,Lepomis PV Energy LLC,MA,ISNE,utility_pv,41.8572,-70.5583,4.5,2014-06-01,,,,,,,6,single_axis,0,0
+59090_GEN1,59090,GEN1,Rockland Solar CSG,MA,ISNE,utility_pv,42.0892,-70.8978,2,2013-12-01,,,,,,,2.6,fixed,10,180
+59121_57449,59121,57449,Acushnet-Braley Road 1,MA,ISNE,utility_pv,41.7517,-70.9706,1.9,2013-01-01,,,,,,,2,single_axis,25,180
+59128_57449,59128,57449,Acushnet- High Hill,MA,ISNE,utility_pv,41.7144,-70.9972,3.2,2013-03-01,,,,,,,3.2,fixed,25,180
+59131_57449,59131,57449,Dartmouth Landfill,MA,ISNE,utility_pv,41.5811,-70.9981,1.3,2013-02-01,,,,,,,1.3,fixed,25,180
+59134_57449,59134,57449,Easton Landfill,MA,ISNE,utility_pv,42.0103,-71.0922,1.9,2013-10-01,,,,,,,1.9,fixed,20,180
+59135_57449,59135,57449,Ludlow Landfill,MA,ISNE,utility_pv,42.1822,-72.5075,2.6,2013-08-01,,,,,,,2.6,fixed,25,180
+59136_57449,59136,57449,Methuen Landfill,MA,ISNE,utility_pv,42.7447,-71.175,1.3,2013-07-01,,,,,,,1.3,fixed,20,180
+59137_57449,59137,57449,Plymouth Site 1,MA,ISNE,utility_pv,41.96,-70.7786,5.6,2013-10-01,,,,,,,5.6,fixed,25,180
+59140_INV-1,59140,INV-1,EDF Lancaster,MA,ISNE,utility_pv,42.5292,-71.6653,4.5,2014-07-01,,,,,,,5.9,fixed,22,183
+59178_KRS04,59178,KRS04,Franklin 1,MA,ISNE,utility_pv,42.0406,-71.3936,3,2013-11-01,,,,,,,3.6,fixed,25,180
+59179_KRS05,59179,KRS05,Franklin 2,MA,ISNE,utility_pv,42.0542,-71.3917,4,2013-12-01,,,,,,,4.8,fixed,25,180
+59241_BROCK,59241,BROCK,Brockelman,MA,ISNE,utility_pv,42.4814,-71.7169,3,2013-11-01,,,,,,,4,fixed,25,180
+59242_BVRLY,59242,BVRLY,Beverly,MA,ISNE,utility_pv,42.59,-70.9119,2,2014-05-01,,,,,,,2.7,fixed,20,180
+59358_MA2,59358,MA2,Devens,MA,ISNE,utility_pv,42.5592,-71.6259,3,2014-06-01,,,,,,,3.7,fixed,25,180
+59361_PV1,59361,PV1,Browne Solar LLC,MA,ISNE,utility_pv,42.2008,-72.3222,1.4,2014-04-01,,,,,,,1.4,fixed,30,180
+59362_PV1,59362,PV1,Indian Hill Solar LLC,MA,ISNE,utility_pv,42.2008,-72.3222,1.4,2014-04-01,,,,,,,1.4,fixed,30,180
+59363_PV1,59363,PV1,State Street Solar LLC,MA,ISNE,utility_pv,42.2008,-72.3222,1.4,2014-04-01,,,,,,,1.4,fixed,30,180
+59368_PV1,59368,PV1,Westborough Solar LLC,MA,ISNE,utility_pv,42.2633,-71.6092,2.2,2014-04-01,,,,,,,2.2,fixed,10,180
+59390_TNE1,59390,TNE1,True North,MA,ISNE,utility_pv,42.8475,-70.8983,4.8,2012-08-01,,,,,,,5.7,fixed,30,180
+59394_KRS03,59394,KRS03,Grafton Solar,MA,ISNE,utility_pv,42.1992,-71.6792,1.5,2013-10-01,,,,,,,1.7,fixed,25,180
+59396_SHF01,59396,SHF01,Shaffer,MA,ISNE,utility_pv,42.5942,-71.2494,5,2014-09-01,,,,,,,6,fixed,10,180
+59445_PV1,59445,PV1,St. Albans SPEED Project,VT,ISNE,utility_pv,44.7878,-73.0886,2,2013-12-01,,,,,,,2,fixed,25,180
+59463_1,59463,1,Ayers Village Solar,MA,ISNE,utility_pv,42.7919,-71.1775,2,2014-06-01,,,,,,,2.4,fixed,23,180
+59464_2,59464,2,Monson Solar,MA,ISNE,utility_pv,42.1244,-72.3325,3,2014-07-01,,,,,,,3.6,fixed,20,180
+59465_1,59465,1,Sullivan Solar,MA,ISNE,utility_pv,41.655,-70.9564,1.5,2014-08-01,,,,,,,2,fixed,17,180
+59466_3,59466,3,Winchendon Solar,MA,ISNE,utility_pv,42.6594,-71.9917,1.9,2014-04-01,,,,,,,2.4,fixed,20,180
+59468_HUBB,59468,HUBB,KS Solar Six LLC,MA,ISNE,utility_pv,42.4708,-72.045,2.5,2013-12-01,,,,,,,2.5,fixed,20,180
+59476_VT001,59476,VT001,Clarendon Solar Farm,VT,ISNE,utility_pv,43.5397,-72.9558,2,2014-07-01,,,,,,,2.4,fixed,27,180
+59477_CSF1,59477,CSF1,Claire Solar Farm,VT,ISNE,utility_pv,44.4261,-73.1564,2.2,2014-07-01,,,,,,,2.2,dual_axis,,
+59484_PV1,59484,PV1,"Hadley Solar NG, LLC",MA,ISNE,utility_pv,42.3521,-72.5389,3,2014-07-01,,,,,,,2.9,fixed,25,180
+59485_PV2,59485,PV2,"265 Pleasant Solar NG, LLC",MA,ISNE,utility_pv,42.5814,-71.7622,2.2,2014-07-01,,,,,,,2.2,fixed,25,180
+59495_GRE01,59495,GRE01,Antares-GRE 314 East Lyme LLC,CT,ISNE,utility_pv,41.4169,-72.2344,4,2014-06-01,,,,,,,5,fixed,30,180
+59543_ACTON,59543,ACTON,Acton Solar Landfill,MA,ISNE,utility_pv,42.4733,-71.4306,1.6,2013-12-01,,,,,,,1.6,fixed,25,180
+59573_TIS1,59573,TIS1,Tisbury Landfill Solar,MA,ISNE,utility_pv,41.4447,-70.6131,1.1,2014-07-01,,,,,,,1.2,fixed,25,180
+59624_PV1,59624,PV1,Twiss Street Solar,MA,ISNE,utility_pv,42.1483,-72.7481,1.5,2015-01-01,,,,,,,2,fixed,25,180
+59625_PV1,59625,PV1,Chicopee River Solar,MA,ISNE,utility_pv,42.1503,-72.5522,2,2015-01-01,,,,,,,2.6,fixed,25,180
+59626_PV1,59626,PV1,Chicopee Granby Road Solar,MA,ISNE,utility_pv,42.1581,-72.5958,1.6,2015-01-01,,,,,,,2.1,fixed,25,180
+59636_37021,59636,37021,Charlton Solar I CSG,MA,ISNE,utility_pv,42.1275,-71.9964,4.4,2014-12-01,,,,,,,4.4,fixed,21,188
+59682_MS258,59682,MS258,Main Street Solar Project,VT,ISNE,utility_pv,43.6264,-72.9756,1.5,2014-12-01,,,,,,,1.5,fixed,25,180
+59717_ACPV,59717,ACPV,Framingham State University Plant,MA,ISNE,utility_pv,42.2979,-71.4361,0.7,2011-04-01,,,,,,,0.7,single_axis,,165
+59717_CCPV,59717,CCPV,Framingham State University Plant,MA,ISNE,utility_pv,42.2979,-71.4361,0.3,2011-04-01,,,,,,,0.3,fixed,10,165
+59719_CS001,59719,CS001,Charlotte Solar LLC VT,VT,ISNE,utility_pv,44.322,-73.1976,2,2014-07-01,,,,,,,2.5,fixed,25,188
+59731_TEMPL,59731,TEMPL,Templeton,MA,ISNE,utility_pv,42.5212,-72.0673,3,2014-12-01,,,,,,,4.5,fixed,20,180
+59741_BARTN,59741,BARTN,Barton Solar Farm,VT,ISNE,utility_pv,44.7254,-72.184,1.9,2014-11-01,,,,,,,2.6,fixed,25,180
+59745_1,59745,1,Leominster (MA)-South Street-R&D,MA,ISNE,utility_pv,42.6062,-71.1772,3.5,2013-12-01,,,,,,,3.5,fixed,25,180
+59750_1,59750,1,Bourne (MA) - Holliston I,MA,ISNE,utility_pv,42.1779,-71.4546,2.9,2014-12-01,,,,,,,2.9,fixed,20,180
+59752_1,59752,1,BlueWave Capital - Grafton (SREC II),MA,ISNE,utility_pv,42.2255,-71.6627,1.3,2015-03-01,,,,,,,1.6,fixed,25,180
+59755_PVS1,59755,PVS1,Chester Power Partners,VT,ISNE,utility_pv,43.2809,-72.5976,2.2,2014-11-01,,,,,,,2.3,fixed,25,180
+59765_BI,59765,BI,Stetson Road Solar - Barre I,MA,ISNE,utility_pv,42.4029,-72.1027,2,2014-05-01,,,,,,,2.4,fixed,20,180
+59766_BII,59766,BII,Barre II Solar Project,MA,ISNE,utility_pv,42.362,-72.109,1.5,2014-04-01,,,,,,,1.9,fixed,20,180
+59767_CHSTR,59767,CHSTR,Chester Solar Farm,MA,ISNE,utility_pv,42.312,-72.949,4.8,2014-06-01,,,,,,,6,fixed,20,180
+59768_CMLP,59768,CMLP,Concord Solar Farm,MA,ISNE,utility_pv,42.444,-71.335,1.5,2014-04-01,,,,,,,1.7,fixed,15,180
+59775_ADAMS,59775,ADAMS,Adams Farm Solar,MA,ISNE,utility_pv,42.6,-72.2,3,2013-10-01,,,,,,,3.5,fixed,25,180
+59777_1,59777,1,RGS-Rutland VNM SREC II Project (MA),MA,ISNE,utility_pv,42.4318,-71.9782,2.6,2015-11-01,,,,,,,2.6,fixed,20,180
+59780_1,59780,1,New Bedford (MA) Plymouth,MA,ISNE,utility_pv,41.9254,-70.649,4.3,2014-07-01,,,,,,,5.6,fixed,20,180
+59781_1,59781,1,Upper Blackstone (MA) Treasure Valley,MA,ISNE,utility_pv,42.3328,-71.9876,5,2014-07-01,,,,,,,6,fixed,20,180
+59788_PV1,59788,PV1,"Advance Stores Company, Inc",CT,ISNE,utility_pv,42.015,-72.5119,1,2014-11-01,,,,,,,1.2,single_axis,10,170
+59820_HUNTF,59820,HUNTF,Hunt Farm Solar,MA,ISNE,utility_pv,42.5537,-72.2997,3,2013-09-01,,,,,,,3.3,fixed,25,180
+59821_STURA,59821,STURA,205 Sturbridge A,MA,ISNE,utility_pv,42.1093,-72.1705,3,2014-06-01,,,,,,,4,fixed,30,180
+59822_STURB,59822,STURB,201 Sturbridge B,MA,ISNE,utility_pv,42.1091,-72.1712,2,2014-06-01,,,,,,,2.2,fixed,30,180
+59839_SHRD1,59839,SHRD1,Spring Hill Road,MA,ISNE,utility_pv,42.419,-72.1807,1.9,2015-12-01,,,,,,,2.6,fixed,25,180
+59858_JSI01,59858,JSI01,Johnston Solar,RI,ISNE,utility_pv,41.8009,-71.5595,1,2015-07-01,,,,,,,1.5,fixed,25,180
+59866_11111,59866,11111,Palmer Solar LLC,MA,ISNE,utility_pv,42.1872,-72.3656,2.5,2013-12-01,,,,,,,2.5,single_axis,20,180
+59873_PV,59873,PV,Lowell Solar Landfill,MA,ISNE,utility_pv,42.6265,-71.3579,1.3,2013-12-01,,,,,,,1.5,fixed,25,180
+59927_PV1,59927,PV1,Hunt Road Solar,MA,ISNE,utility_pv,42.8298,-70.9602,4.5,2016-12-01,,,,,,,6,fixed,25,180
+59980_MASH,59980,MASH,Mashpee Landfill Solar,MA,ISNE,utility_pv,41.63,-70.4779,1.5,2014-09-01,,,,,,,1.8,fixed,20,180
+60022_OXFRD,60022,OXFRD,Oxford,MA,ISNE,utility_pv,42.1413,-71.8508,2.8,2014-07-01,,,,,,,3.5,fixed,25,180
+60054_BPPV,60054,BPPV,UI RCP Bridgeport Seaside,CT,ISNE,utility_pv,41.1576,-73.2081,2.2,2016-04-01,,,,,,,2.8,single_axis,20,180
+60056_SYNPA,60056,SYNPA,"Syncarpha Palmer, LLC",MA,ISNE,utility_pv,42.2228,-72.3095,4.8,2015-12-01,,,,,,,6,fixed,25,180
+60065_FEDRD,60065,FEDRD,"Federal Road Solar 1, LLC CSG",MA,ISNE,utility_pv,41.8069,-70.7257,4.4,2015-12-01,,,,,,,6,fixed,25,180
+60067_SPRMA,60067,SPRMA,BWC Swan Pond River CSG,MA,ISNE,utility_pv,41.7956,-71.2266,1.6,2015-12-01,,,,,,,2.4,fixed,20,180
+60073_SNLEO,60073,SNLEO,Leominster,MA,ISNE,utility_pv,42.5616,-71.7554,2,2015-05-01,,,,,,,2.5,fixed,20,180
+60074_SNNOA,60074,SNNOA,North Adams Landfill,MA,ISNE,utility_pv,42.6691,-73.092,2.2,2015-10-01,,,,,,,3.5,fixed,20,180
+60075_SYFRS,60075,SYFRS,Fisher Road Solar,MA,ISNE,utility_pv,41.5933,-71.0181,4.6,2015-05-01,,,,,,,6,fixed,25,180
+60076_SYNPL,60076,SYNPL,Palmer Landfill,MA,ISNE,utility_pv,42.2166,-72.3155,4,2016-12-01,,,,,,,5,fixed,25,180
+60099_PV1,60099,PV1,"Hewlett-Packard (HP) - Andover, MA",MA,ISNE,utility_pv,42.6247,-71.1829,1.7,2017-06-01,,,,,,,2.3,single_axis,12,150
+60110_PV1,60110,PV1,Town of Needham VNEM CSG,MA,ISNE,utility_pv,42.2767,-71.2594,3,2016-02-01,,,,,,,3.6,fixed,25,180
+60111_PV1,60111,PV1,Williamsburg Solar LLC VNEM CSG,MA,ISNE,utility_pv,42.3871,-72.7134,2.2,2016-02-01,,,,,,,3,fixed,20,180
+60114_PV1,60114,PV1,Oneida County- DPW,NY,ISNE,utility_pv,43.1508,-75.3713,1.5,2017-10-01,,,,,,,2,fixed,25,180
+60115_PV1,60115,PV1,Town of Halfmoon,NY,ISNE,utility_pv,42.835,-73.6757,1,2017-06-01,,,,,,,1.3,fixed,30,180
+60116_PV1,60116,PV1,"BJ's Wholesale Club, Inc- Uxbridge",MA,ISNE,utility_pv,42.0197,-71.6041,1,2017-07-01,,,,,,,1.3,single_axis,12,165
+60225_PV1,60225,PV1,CMEEC - Bozrah,CT,ISNE,utility_pv,41.5706,-72.1586,2.5,2016-12-01,,,,,,,3.2,fixed,25,180
+60228_PV1,60228,PV1,Conn Mun Electric Energy Coop,CT,ISNE,utility_pv,41.5383,-72.1225,1,2016-12-01,,,,,,,1.2,fixed,20,180
+60229_PV1,60229,PV1,Orange County Solar Farm (NY),NY,ISNE,utility_pv,41.4049,-74.3595,1.5,2017-05-01,,,,,,,2.1,fixed,20,180
+60274_WFMA,60274,WFMA,"CED Westfield Solar, LLC",MA,ISNE,utility_pv,42.1756,-72.7552,2,2016-08-01,,,,,,,2.6,fixed,25,180
+60278_SBRDG,60278,SBRDG,Southbridge Solar,MA,ISNE,utility_pv,42.0909,-72.0117,1.9,2016-03-01,,,,,,,2.6,fixed,25,180
+60344_SUD,60344,SUD,Sudbury Solar,VT,ISNE,utility_pv,43.833,-73.192,2,2016-05-01,,,,,,,2.8,fixed,30,180
+60391_SJAPV,60391,SJAPV,SJA Solar LLC-Solterra Monastery CSG,MA,ISNE,utility_pv,42.2834,-72.0085,20.1,2016-12-01,,,,,,,20.1,fixed,20,180
+60411_COVEN,60411,COVEN,"Coventry Photovoltaic, LLC",VT,ISNE,utility_pv,44.9102,-72.2198,2.2,2014-08-01,,,,,,,2.7,fixed,25,180
+60423_FCPV,60423,FCPV,Fairhaven C CSG,MA,ISNE,utility_pv,41.663,-70.8632,1.6,2017-05-01,,,,,,,2.4,fixed,25,180
+60424_WBAB,60424,WBAB,West Bridgewater AB CSG,MA,ISNE,utility_pv,42.0253,-71.0336,1.7,2017-06-01,,,,,,,2.2,fixed,25,180
+60442_CMA1,60442,CMA1,Carver MA 1 Community Solar,MA,ISNE,utility_pv,41.9428,-70.7611,2,2016-09-01,,,,,,,2.7,fixed,20,180
+60443_WMA1,60443,WMA1,Wareham MA 1 Community Solar,MA,ISNE,utility_pv,41.8017,-70.7046,2,2016-09-01,,,,,,,2.7,fixed,25,180
+60451_PVBR,60451,PVBR,Brookside,RI,ISNE,utility_pv,41.9876,-71.584,1,2015-11-01,,,,,,,1.2,fixed,30,180
+60458_HAEH,60458,HAEH,Hardwick-Athol & Eagle Hill,MA,ISNE,utility_pv,42.3084,-72.1896,2.8,2015-07-01,,,,,,,3.4,fixed,25,180
+60462_PV1,60462,PV1,Onondaga County- Clearwater,NY,ISNE,utility_pv,43.4293,-76.5157,2,2017-07-01,,,,,,,2.5,fixed,25,180
+60463_PV1,60463,PV1,Greene County Meter #1,NY,ISNE,utility_pv,42.2948,-74.0008,1.6,2018-02-01,,,,,,,2.3,single_axis,25,180
+60473_WPMA1,60473,WPMA1,Westport MA 1 Community Solar,MA,ISNE,utility_pv,41.6211,-71.057,1.3,2016-09-01,,,,,,,1.8,fixed,20,180
+60476_WPMA2,60476,WPMA2,Westport MA 2 Community Solar,MA,ISNE,utility_pv,41.6211,-71.057,1.2,2016-09-01,,,,,,,1.6,fixed,20,180
+60492_PV1,60492,PV1,Rail Trail,MA,ISNE,utility_pv,42.2431,-73.3638,2,2016-05-01,,,,,,,2.8,fixed,25,180
+60493_1,60493,1,Rising Paper,MA,ISNE,utility_pv,42.2286,-73.3445,2.5,2016-05-01,,,,,,,3.3,fixed,15,180
+60494_1,60494,1,Hampden,MA,ISNE,utility_pv,42.0447,-72.4388,3.2,2015-07-01,,,,,,,4.3,fixed,20,180
+60495_1,60495,1,Little Bay,RI,ISNE,utility_pv,41.7992,-71.436,1.3,2014-03-01,,,,,,,1.5,fixed,14,180
+60498_1,60498,1,Shirley Water,MA,ISNE,utility_pv,42.5546,-71.6235,2,2016-08-01,,,,,,,2.6,fixed,15,180
+60518_PV1,60518,PV1,Stafford Hill Solar Hybrid,VT,ISNE,utility_pv,43.6194,-72.9503,2,2015-03-01,,,,,,,2,fixed,25,180
+60537_8027,60537,8027,Limerick Road Solar Farm,VT,ISNE,utility_pv,44.3689,-73.2471,2.2,2013-12-01,,,,,,,3,fixed,30,194
+60542_900,60542,900,158th Fighter Wing Solar Farm,VT,ISNE,utility_pv,44.4777,-73.1534,1.3,2011-09-01,,,,,,,1.5,dual_axis,30,170
+60547_PV1,60547,PV1,GMP Solar - Richmond,VT,ISNE,utility_pv,44.4269,-73.0085,1.9,2016-10-01,,,,,,,2,fixed,20,180
+60562_GMPSP,60562,GMPSP,GMP Solar - Panton Hybrid,VT,ISNE,utility_pv,44.0858,-73.1954,4.9,2016-12-01,,,,,,,4.9,single_axis,0,180
+60605_PV1,60605,PV1,CMEEC - Rogers Rd Solar,CT,ISNE,utility_pv,41.5383,-72.1225,1.5,2017-02-01,,,,,,,1.5,fixed,25,180
+60607_PV1,60607,PV1,CMEEC - Polaris Park Solar Hybrid,CT,ISNE,utility_pv,41.3813,-72.0769,3.5,2017-08-01,,,,,,,4.8,fixed,25,180
+60608_PV1,60608,PV1,CMEEC - Navy NE Trident,CT,ISNE,utility_pv,41.3955,-72.0792,1,2017-06-01,,,,,,,1.4,fixed,20,180
+60609_PV1,60609,PV1,CMEEC - Norwich Stott St Solar Hybrid,CT,ISNE,utility_pv,41.5769,-72.1046,3.5,2016-12-01,,,,,,,4.8,fixed,15,180
+60612_MORIN,60612,MORIN,Morin Solar 2013 LLC,MA,ISNE,utility_pv,42.167,-72.1929,4,2013-12-01,,,,,,,5.6,fixed,25,180
+60613_NBKFD,60613,NBKFD,Brookfield Solar 2013 LLC,MA,ISNE,utility_pv,42.2561,-72.0679,2,2013-12-01,,,,,,,2.5,fixed,25,180
+60614_PALMR,60614,PALMR,WYM 1250 Palmer LLC,MA,ISNE,utility_pv,42.1511,-72.2697,1,2013-09-01,,,,,,,1.2,fixed,25,180
+60615_BRKLY,60615,BRKLY,Southern Sky Renew Energy Berkley LLC,MA,ISNE,utility_pv,41.8378,-71.0913,3,2014-06-01,,,,,,,3.6,fixed,30,180
+60621_WL,60621,WL,Worcester Landfill,MA,ISNE,utility_pv,42.219,-71.791,6.5,2017-05-01,,,,,,,8.2,fixed,25,180
+60625_CANAL,60625,CANAL,Renew Canal 1 CSG LLC,MA,ISNE,utility_pv,41.767,-70.5212,1.2,2017-06-01,,,,,,,1.5,fixed,20,180
+60640_COLBY,60640,COLBY,"Solar Mule, LLC",ME,ISNE,utility_pv,44.5577,-69.6714,1.5,2017-09-01,,,,,,,1.8,fixed,30,180
+60644_WBRK,60644,WBRK,"West Brookfield Solar, LLC",MA,ISNE,utility_pv,42.2228,-72.1295,1.4,2016-01-01,,,,,,,1.8,fixed,35,180
+60653_PV1,60653,PV1,Belchertown,MA,ISNE,utility_pv,42.2595,-72.4004,1,2015-12-01,,,,,,,1.3,fixed,20,180
+60710_PV1,60710,PV1,Stone Hill Solar CSG,MA,ISNE,utility_pv,42.0591,-71.0892,2,2014-07-01,,,,,,,2.7,fixed,25,180
+60730_PV1,60730,PV1,Bridgewater Solar CSG,MA,ISNE,utility_pv,41.9641,-70.9719,1.3,2015-08-01,,,,,,,2.9,fixed,25,180
+60730_PV2,60730,PV2,Bridgewater Solar CSG,MA,ISNE,utility_pv,41.9641,-70.9719,1,2015-08-01,,,,,,,1.1,fixed,25,180
+60731_PV1,60731,PV1,Holliston Solar CSG,MA,ISNE,utility_pv,42.1696,-71.4682,1,2015-07-01,,,,,,,1.4,fixed,17,180
+60736_PV1,60736,PV1,Wilmington Solar,MA,ISNE,utility_pv,42.5463,-71.1753,2,2015-11-01,,,,,,,2.8,fixed,10,141
+60738_PV1,60738,PV1,Fall River Solar CSG,MA,ISNE,utility_pv,41.7513,-71.1145,2,2013-02-01,,,,,,,2.5,fixed,1,43
+60753_PV1,60753,PV1,Shirley Landfill,MA,ISNE,utility_pv,42.5417,-71.6764,1,2017-05-01,,,,,,,1.3,fixed,20,180
+60754_PV1,60754,PV1,DDR Shoppers World,MA,ISNE,utility_pv,42.3007,-71.3962,1.3,2017-11-01,,,,,,,1.7,fixed,10,177
+60756_PV1,60756,PV1,Meadow Solar,MA,ISNE,utility_pv,42.2301,-71.1333,3,2016-12-01,,,,,,,4,single_axis,5,38
+60757_PV1,60757,PV1,Cedarville CSG,MA,ISNE,utility_pv,41.8027,-70.5498,0.5,2017-07-01,,,,,,,0.7,single_axis,20,180
+60757_PV2,60757,PV2,Cedarville CSG,MA,ISNE,utility_pv,41.8027,-70.5498,1,2017-07-01,,,,,,,1.4,single_axis,20,180
+60757_PV3,60757,PV3,Cedarville CSG,MA,ISNE,utility_pv,41.8027,-70.5498,1,2017-07-01,,,,,,,1.2,single_axis,20,180
+60775_PV1,60775,PV1,Deerfield CSG Solar,MA,ISNE,utility_pv,42.5629,-72.5892,6,2017-12-01,,,,,,,6,single_axis,20,21
+60799_PV1,60799,PV1,"Iron Horse Solar 4, LLC",MA,ISNE,utility_pv,42.58,-71.2603,4.5,2017-06-01,,,,,,,5.9,fixed,20,180
+60815_PV1,60815,PV1,Hampshire College Hybrid,MA,ISNE,utility_pv,42.3769,-72.4691,1.7,2017-05-01,,,,,,,2.3,fixed,20,180
+60815_PV2,60815,PV2,Hampshire College Hybrid,MA,ISNE,utility_pv,42.3769,-72.4691,1.7,2017-12-01,,,,,,,2.3,fixed,20,180
+60816_PV1,60816,PV1,Town of Lexington Solar,MA,ISNE,utility_pv,42.4691,-71.2555,1.6,2017-05-01,,,,,,,2.2,fixed,10,180
+60851_PV1,60851,PV1,Curtis Hill Solar CSG,MA,ISNE,utility_pv,42.175,-71.986,2,2016-10-01,,,,,,,2.9,fixed,25,25
+60852_PV1,60852,PV1,Depot Hill Solar CSG,MA,ISNE,utility_pv,42.153,-71.988,2,2016-10-01,,,,,,,2.9,fixed,25,180
+60854_BRDMA,60854,BRDMA,Bird Machine Solar Farm,MA,ISNE,utility_pv,42.1096,-71.2667,3.5,2017-08-01,,,,,,,4.6,fixed,25,180
+60855_DOW,60855,DOW,Iron Horse Solar I CSG,MA,ISNE,utility_pv,42.5829,-71.2464,2.9,2016-12-01,,,,,,,3.7,fixed,20,180
+60858_PV1,60858,PV1,126 Grove Solar LLC,MA,ISNE,utility_pv,42.0761,-71.4227,2,2012-06-01,,,,,,,2.2,fixed,5,183
+60860_PV1,60860,PV1,VEC Alburgh Array,VT,ISNE,utility_pv,44.9623,-73.2741,1,2016-12-01,,,,,,,1.2,fixed,25,180
+60866_4MID,60866,4MID,"Bashaw Solar CSG 1, LLC",MA,ISNE,utility_pv,42.7893,-70.88,2,2017-04-01,,,,,,,2.4,fixed,20,180
+60867_SOU,60867,SOU,Kearsarge Southwick LLC,MA,ISNE,utility_pv,42.0163,-72.7752,3.3,2015-03-01,,,,,,,4.9,fixed,35,180
+60874_GMPSH,60874,GMPSH,GMP Solar - Hartford,VT,ISNE,utility_pv,43.6321,-72.4186,5,2016-12-01,,,,,,,5,fixed,21,180
+60875_GMPSW,60875,GMPSW,GMP Solar - Williston,VT,ISNE,utility_pv,44.4655,-73.1032,4.7,2016-11-01,,,,,,,4.7,fixed,20,180
+60877_GMPSN,60877,GMPSN,GMP Solar - Williamstown,VT,ISNE,utility_pv,44.1361,-72.5105,5,2016-12-01,,,,,,,5,fixed,21,180
+60878_54508,60878,54508,Sutton Solar CSG,MA,ISNE,utility_pv,42.1024,-71.6977,1.9,2016-11-01,,,,,,,1.9,single_axis,25,180
+60879_02731,60879,02731,Nexamp Peak CSG,MA,ISNE,utility_pv,42.5621,-73.2871,2,2015-12-01,,,,,,,1.7,fixed,22,202
+60880_MS1,60880,MS1,Stafford MS Ground Mount Community Solar,CT,ISNE,utility_pv,41.964,-72.309,1,2016-07-01,,,,,,,1.3,fixed,20,180
+60880_MS2,60880,MS2,Stafford MS Ground Mount Community Solar,CT,ISNE,utility_pv,41.964,-72.309,1,2016-07-01,,,,,,,1.3,fixed,20,180
+60906_PV1,60906,PV1,Mt. Tom Solar Project Hybrid,MA,ISNE,utility_pv,42.2686,-72.603,4.5,2017-01-01,,,,,,,4.5,fixed,25,180
+60908_62380,60908,62380,Northampton Landfill Solar PV,MA,ISNE,utility_pv,42.2937,-72.714,2.4,2017-11-01,,,,,,,2.4,fixed,20,180
+60909_PV1,60909,PV1,Hartford Landfill Solar EGF,CT,ISNE,utility_pv,41.7915,-72.6509,1,2014-06-01,,,,,,,1.2,fixed,30,180
+60912_PV1,60912,PV1,Cold River Road Solar,VT,ISNE,utility_pv,43.5857,-72.952,2.3,2016-12-01,,,,,,,2.3,single_axis,15,180
+60954_PV1,60954,PV1,VEC Magee Hill Solar,VT,ISNE,utility_pv,44.3682,-73.0608,1.3,2017-11-01,,,,,,,1.7,fixed,25,180
+60986_SO212,60986,SO212,AIS Solar Project,MA,ISNE,utility_pv,42.5019,-71.7378,2.5,2016-12-01,,,,,,,3.2,single_axis,12,147
+61007_REDBR,61007,REDBR,Redbrook Community Solar 1,MA,ISNE,utility_pv,41.8291,-70.6148,4,2017-10-01,,,,,,,5.6,fixed,20,180
+61008_BROOK,61008,BROOK,Brook Street Solar 1 CSG,MA,ISNE,utility_pv,41.9559,-70.7861,5,2017-08-01,,,,,,,6.5,fixed,20,180
+61009_SPRIN,61009,SPRIN,Spring Street Solar 1 CSG,MA,ISNE,utility_pv,41.9425,-70.7664,2,2017-03-01,,,,,,,2.5,fixed,20,180
+61010_BULLO,61010,BULLO,Bullock Road Solar 1,MA,ISNE,utility_pv,41.7289,-70.9905,1.9,2018-07-01,,,,,,,2.9,fixed,25,180
+61016_STAF1,61016,STAF1,Stafford St Solar 1 CSG,MA,ISNE,utility_pv,42.224,-71.8706,2,2017-12-01,,,,,,,6.9,fixed,25,180
+61017_STAF2,61017,STAF2,Stafford St 2 Community Solar,MA,ISNE,utility_pv,42.224,-71.8706,1.9,2018-05-01,,,,,,,2.8,fixed,25,180
+61018_STAF3,61018,STAF3,Stafford St Solar 3 CSG,MA,ISNE,utility_pv,42.224,-71.8706,1,2017-12-01,,,,,,,6.9,fixed,25,180
+61069_62381,61069,62381,"BWC Wading River One, Two, Three CSG",MA,ISNE,utility_pv,42.0853,-71.5267,3,2017-11-01,,,,,,,3,fixed,20,180
+61097_SYNFR,61097,SYNFR,Syncarpha Freetown,MA,ISNE,utility_pv,41.7689,-70.7865,3.9,2016-11-01,,,,,,,5.2,fixed,25,180
+61124_EMS1,61124,EMS1,Elizabeth Mines Solar 1,VT,ISNE,utility_pv,43.8236,-72.3311,5,2017-11-01,,,,,,,7,fixed,21,180
+61125_NVSF,61125,NVSF,Nebraska Valley Solar Farm,VT,ISNE,utility_pv,44.4623,-72.7709,1,2016-08-01,,,,,,,1.4,fixed,20,190
+61163_ONSE,61163,ONSE,Onset East Community Solar Facility,MA,ISNE,utility_pv,41.757,-70.6537,1,2016-04-01,,,,,,,1.4,fixed,25,180
+61164_ONSW,61164,ONSW,Onset West Community Solar Facility,MA,ISNE,utility_pv,41.757,-70.6537,1,2016-04-01,,,,,,,1.4,fixed,25,180
+61237_5402,61237,5402,"433 Purchase Solar NG, LLC",MA,ISNE,utility_pv,41.8094,-71.1922,2.5,2012-04-01,,,,,,,2.5,fixed,25,180
+61243_5406,61243,5406,Old Wardour Solar,MA,ISNE,utility_pv,42.2376,-72.0375,5.5,2016-01-01,,,,,,,6,fixed,25,180
+61244_5404,61244,5404,Shuman Solar,MA,ISNE,utility_pv,42.1149,-71.066,2.2,2016-04-01,,,,,,,2.5,fixed,25,180
+61245_5405,61245,5405,Vuelta Solar,MA,ISNE,utility_pv,42.2376,-72.0375,5.5,2016-01-01,,,,,,,6,fixed,25,180
+61294_02419,61294,02419,Farley Road Community Solar,MA,ISNE,utility_pv,42.1,-72,1.9,2017-08-01,,,,,,,2.4,fixed,25,180
+61295_02675,61295,02675,Belchertown Renewables Community Solar,MA,ISNE,utility_pv,42.3,-72.3,4,2018-03-01,,,,,,,5.1,fixed,20,180
+61296_02529,61296,02529,Theodore Drive Community Solar,MA,ISNE,utility_pv,42.5,-71.8,1.5,2018-03-01,,,,,,,2,fixed,25,2
+61297_02567,61297,02567,Upton Community Solar,MA,ISNE,utility_pv,42.1,-71.7,2,2017-09-01,,,,,,,2.5,fixed,26.5,170
+61298_02112,61298,02112,Pleasantdale Road Community Solar,MA,ISNE,utility_pv,42.3222,-71.987,1,2017-09-01,,,,,,,1.3,fixed,20,187
+61299_02599,61299,02599,Hatfield Renewables Community Solar,MA,ISNE,utility_pv,42.3,-72.7,1.9,2017-09-01,,,,,,,2.5,fixed,30,180
+61307_02076,61307,02076,Peterson Road Solar,MA,ISNE,utility_pv,42.1,-72.3,2.5,2017-04-01,,,,,,,3.6,fixed,30,175
+61308_02696,61308,02696,Sampson Road Community Solar,MA,ISNE,utility_pv,42.1,-72,2,2017-12-01,,,,,,,2.6,fixed,25.5,185
+61315_02196,61315,02196,Golden Hills Solar,MA,ISNE,utility_pv,42.4,-72,4.7,2017-09-01,,,,,,,6,fixed,27,177
+61340_NGSF1,61340,NGSF1,Next Generation Solar Farm,VT,ISNE,utility_pv,44.0848,-73.2266,2.2,2017-12-01,,,,,,,3.2,fixed,20,180
+61341_MSBW1,61341,MSBW1,Grafton PV,MA,ISNE,utility_pv,42.2255,-71.6626,2.7,2016-10-01,,,,,,,3.7,fixed,20,180
+61342_MSBW2,61342,MSBW2,Barrett PV,MA,ISNE,utility_pv,42.1622,-71.8645,11.9,2016-11-01,,,,,,,16.4,fixed,25,180
+61350_SO145,61350,SO145,MDFA Devens-Saratoga,MA,ISNE,utility_pv,42.5441,-71.5988,2.5,2016-03-01,,,,,,,3.2,single_axis,12,176
+61367_PV1,61367,PV1,Smith & Wesson at Springfield MA PV,MA,ISNE,utility_pv,42.1379,-72.5509,1.9,2017-07-01,,,,,,,1.7,fixed,10,110.3
+61371_ASH24,61371,ASH24,Centaurus Solar - MA,MA,ISNE,utility_pv,42.253,-71.426,2.4,2016-11-01,,,,,,,2.8,fixed,20,168
+61373_BELL,61373,BELL,Kearsarge Bellingham PV,MA,ISNE,utility_pv,42.0712,-71.4586,2.9,2016-12-01,,,,,,,4.1,fixed,20,180
+61398_S1980,61398,S1980,Canis Major Solar Farm,CT,ISNE,utility_pv,42.009,-72.65,2,2016-12-01,,,,,,,2.9,fixed,25,180
+61399_DU183,61399,DU183,Ashby Duffy CSG Solar Farm,MA,ISNE,utility_pv,42.68,-71.83,1.8,2017-12-01,,,,,,,2.7,fixed,25,180
+61408_B1000,61408,B1000,Canis Minor Solar Farm,CT,ISNE,utility_pv,41.893,-72.986,1,2016-12-01,,,,,,,1.5,fixed,20,180
+61415_CS1,61415,CS1,West Boylston Community Shared Solar,MA,ISNE,utility_pv,42.3314,-71.7711,1.5,2016-12-01,,,,,,,2.1,fixed,28,183
+61429_12344,61429,12344,Big George PV CSG,MA,ISNE,utility_pv,41.9023,-70.7161,1,2018-09-01,,,,,,,1.2,single_axis,0,0
+61460_MEW1,61460,MEW1,IOS - MEW Phase 1,ME,ISNE,utility_pv,44.804,-69.838,4.1,2017-01-01,,,,,,,4.7,fixed,35,180
+61461_NSS01,61461,NSS01,North Smithfield Solar Power 1,RI,ISNE,utility_pv,41.9759,-71.586,2,2018-12-01,,,,,,,2.5,fixed,25,180
+61499_FORI,61499,FORI,CED Foster,RI,ISNE,utility_pv,41.795,-71.787,2,2017-12-01,,,,,,,2.6,fixed,20,180
+61518_3010,61518,3010,301 Chestnut Solar NG,MA,ISNE,utility_pv,42.0552,-72.5218,4.3,2017-04-01,,,,,,,4.3,fixed,25,180
+61526_GEN1,61526,GEN1,Antanavica Solar,MA,ISNE,utility_pv,42.2508,-71.9489,1,2018-08-01,,,,,,,1.4,fixed,20,180
+61537_WESTO,61537,WESTO,Weston Landfill Solar,MA,ISNE,utility_pv,42.3746,-71.2825,1.8,2016-03-01,,,,,,,1.8,fixed,15,180
+61538_BRAIN,61538,BRAIN,Braintree Landfill Solar,MA,ISNE,utility_pv,42.2073,-70.9978,1,2014-12-01,,,,,,,1,fixed,25,180
+61539_GELD,61539,GELD,GELD Solar Farm,MA,ISNE,utility_pv,42.2623,-71.5,2.3,2016-06-01,,,,,,,3,fixed,15,180
+61541_PV1,61541,PV1,Town of Rocky Hill PV CSG,CT,ISNE,utility_pv,41.6432,-72.633,1,2018-03-01,,,,,,,1.3,single_axis,10,180
+61541_PV2,61541,PV2,Town of Rocky Hill PV CSG,CT,ISNE,utility_pv,41.6432,-72.633,1,2018-03-01,,,,,,,1.3,single_axis,10,180
+61541_PV3,61541,PV3,Town of Rocky Hill PV CSG,CT,ISNE,utility_pv,41.6432,-72.633,1,2018-03-01,,,,,,,1.3,single_axis,10,180
+61550_HAVER,61550,HAVER,DG Haverhill CSG,MA,ISNE,utility_pv,42.817,-71.1168,4.2,2017-09-01,,,,,,,4.2,fixed,20,180
+61555_SPRIN,61555,SPRIN,DG Crystal Spring CSG,MA,ISNE,utility_pv,41.6798,-70.4953,4.2,2017-07-01,,,,,,,5.3,fixed,20,180
+61562_FAL1,61562,FAL1,Falmouth Landfill Solar,MA,ISNE,utility_pv,41.6101,-70.5986,3,2017-04-01,,,,,,,4,fixed,25,180
+61590_FOXEL,61590,FOXEL,DG Foxborough Elm CSG,MA,ISNE,utility_pv,42.0561,-71.1413,2,2017-08-01,,,,,,,2.6,fixed,23,180
+61591_FOXLA,61591,FOXLA,Town of Foxborough - Landfill (SREC II) CSG,MA,ISNE,utility_pv,42.0597,-71.1354,1.2,2017-08-01,,,,,,,1.6,fixed,20,180
+61596_PV1,61596,PV1,Citizens Agawam Landfill Solar,MA,ISNE,utility_pv,42.093,-72.5972,1.8,2017-04-01,,,,,,,2.6,fixed,25,180
+61597_PV1,61597,PV1,Norton Landfill Solar,MA,ISNE,utility_pv,41.9596,-71.1505,1.5,2017-01-01,,,,,,,2,fixed,25,180
+61598_PV1,61598,PV1,Tyngsborough Solar,MA,ISNE,utility_pv,42.6697,-71.4465,2.6,2017-01-01,,,,,,,3.5,fixed,25,180
+61602_CSMA,61602,CSMA,CED Chicopee Solar,MA,ISNE,utility_pv,42.2039,-72.551,3,2017-07-01,,,,,,,4.1,fixed,25,180
+61603_UMASS,61603,UMASS,UMASS,MA,ISNE,utility_pv,42.3913,-72.5325,4,2016-10-01,,,,,,,5.3,fixed,25,180
+61612_KTNEA,61612,KTNEA,"WED Kingstown Solar I, LLC - West",RI,ISNE,utility_pv,41.4918,-71.6246,1.5,2017-12-01,,,,,,,1.7,fixed,25,180
+61613_STILS,61613,STILS,WED Stilson Solar,RI,ISNE,utility_pv,41.5188,-71.6865,2,2017-12-01,,,,,,,2.5,fixed,25,180
+61622_KTNWA,61622,KTNWA,WED Kingstown Solar I - East Array,RI,ISNE,utility_pv,41.4923,-71.6191,3,2017-12-01,,,,,,,3.8,fixed,25,180
+61629_WB,61629,WB,West Brookfield Solar - Gilbertsville Rd CSG,MA,ISNE,utility_pv,42.2725,-72.2103,4,2017-06-01,,,,,,,5.9,fixed,20,206
+61633_SCIEN,61633,SCIEN,DG Tufts Science LLC CSG,MA,ISNE,utility_pv,42.2376,-71.6861,1,2017-02-01,,,,,,,1,fixed,20,180
+61634_DIGHT,61634,DIGHT,DG Dighton LLC CSG,MA,ISNE,utility_pv,41.8015,-71.1448,3.1,2017-07-01,,,,,,,3.1,single_axis,20,180
+61635_KNOLL,61635,KNOLL,DG Tufts Knoll LLC CSG,MA,ISNE,utility_pv,42.2433,-71.6723,2,2017-08-01,,,,,,,2,fixed,20,180
+61636_WEBST,61636,WEBST,DG Webster LLC CSG,MA,ISNE,utility_pv,42.4139,-71.5136,1.3,2017-12-01,,,,,,,6.7,fixed,20,180
+61703_PV-1,61703,PV-1,Sikorsky Aircraft CHP,CT,ISNE,utility_pv,41.25,-73.0987,0.1,2010-06-01,,,,,,,0.1,fixed,10,196.9
+61726_10244,61726,10244,Onyx - Pembroke Landfill Solar,MA,ISNE,utility_pv,42.0499,-70.8024,2.4,2017-12-01,,,,,,,3.3,fixed,15,180
+61727_10238,61727,10238,Onyx - Brockton Thatcher Landfill Solar CSG,MA,ISNE,utility_pv,42.0664,-70.9834,3.7,2017-11-01,,,,,,,4.4,fixed,15,180
+61728_10263,61728,10263,Barrett Farm Solar - Phase I,CT,ISNE,utility_pv,41.9463,-71.8838,1.7,2017-10-01,,,,,,,2.4,fixed,20,161
+61730_SCSS1,61730,SCSS1,MA Solar Storage 1 Hybrid,MA,ISNE,utility_pv,42.4507,-71.7426,1.1,2018-03-01,,,,,,,1.4,fixed,2,180
+61731_PLAIN,61731,PLAIN,"Solten Plainville 6000, LLC",MA,ISNE,utility_pv,42.0412,-71.2933,4.9,2017-08-01,,,,,,,5.9,fixed,20,158
+61732_RAND,61732,RAND,Randolph,MA,ISNE,utility_pv,42.1776,-71.0774,3.8,2017-11-01,,,,,,,4.8,fixed,20,167
+61736_PV1,61736,PV1,Woods Hill Solar,CT,ISNE,utility_pv,41.8318,-71.9199,20,2018-12-01,,,,,,,24.2,fixed,25,3
+61755_EA,61755,EA,"East Acres Solar NG, LLC",MA,ISNE,utility_pv,42.4875,-73.2423,5.8,2017-04-01,,,,,,,6.8,fixed,25,180
+61769_SYNH1,61769,SYNH1,Syncarpha Hancock I CSG,MA,ISNE,utility_pv,42.433,-73.3361,2,2017-11-01,,,,,,,2.8,fixed,20,180
+61770_SYNH2,61770,SYNH2,Syncarpha Hancock II CSG,MA,ISNE,utility_pv,42.4269,-73.347,2,2017-11-01,,,,,,,2.8,fixed,25,180
+61771_SYNH3,61771,SYNH3,Syncarpha Hancock III CSG,MA,ISNE,utility_pv,42.4281,-73.3326,1,2017-11-01,,,,,,,1.4,fixed,25,180
+61774_SYNBO,61774,SYNBO,"Syncarpha Still River, LLC CSG",MA,ISNE,utility_pv,42.4207,-71.6415,2,2016-12-01,,,,,,,2.8,fixed,25,180
+61814_CII,61814,CII,Kearsarge Concord II,MA,ISNE,utility_pv,42.4493,-71.4204,4.5,2017-01-01,,,,,,,5.5,fixed,20,180
+61815_KSG1,61815,KSG1,Kearsarge Granby,MA,ISNE,utility_pv,42.223,-72.5083,0.5,2017-03-01,,,,,,,0.6,fixed,20,180
+61815_KSG2,61815,KSG2,Kearsarge Granby,MA,ISNE,utility_pv,42.223,-72.5083,0.5,2017-03-01,,,,,,,0.6,fixed,20,180
+61815_KSG5,61815,KSG5,Kearsarge Granby,MA,ISNE,utility_pv,42.223,-72.5083,0.5,2017-03-01,,,,,,,0.6,fixed,20,180
+61815_KSG6,61815,KSG6,Kearsarge Granby,MA,ISNE,utility_pv,42.223,-72.5083,0.5,2017-03-01,,,,,,,0.6,fixed,20,180
+61815_KSG7,61815,KSG7,Kearsarge Granby,MA,ISNE,utility_pv,42.223,-72.5083,0.5,2017-03-01,,,,,,,0.6,fixed,20,180
+61820_213PV,61820,213PV,IKEA New Haven Rooftop PV &  Fuel Cell,CT,ISNE,utility_pv,41.2957,-72.92,0.8,2012-07-01,,,,,,,0.9,fixed,10,214
+61840_HOPE,61840,HOPE,"Hope Farm Solar, LLC",RI,ISNE,utility_pv,41.7479,-71.5263,10,2019-09-01,,,,,,,12.6,fixed,25,166
+61928_GEN1,61928,GEN1,Saint Albans Solar,VT,ISNE,utility_pv,44.7797,-73.1058,4.9,2018-10-01,,,,,,,6.9,fixed,20,180
+61959_COLS,61959,COLS,"Coolidge Solar 1, LLC",VT,ISNE,utility_pv,43.4248,-72.6653,19.6,2018-12-01,,,,,,,19.6,fixed,16,180
+62021_FRANK,62021,FRANK,Franklin Solar,CT,ISNE,utility_pv,41.656,-72.159,1,2018-03-01,,,,,,,1.2,fixed,30,180
+62023_WILSN,62023,WILSN,Wilson Solar,CT,ISNE,utility_pv,41.656,-72.16,1,2018-03-01,,,,,,,1.2,fixed,30,180
+62024_JEFRS,62024,JEFRS,Jefferson Solar,CT,ISNE,utility_pv,41.656,-72.162,1,2018-01-01,,,,,,,1.2,fixed,30,180
+62025_HAMLT,62025,HAMLT,Hamilton Solar,CT,ISNE,utility_pv,41.657,-72.161,1,2018-03-01,,,,,,,1.2,fixed,30,180
+62026_ADAMS,62026,ADAMS,Adams Solar,CT,ISNE,utility_pv,41.655,-72.161,1,2018-03-01,,,,,,,1.2,fixed,30,180
+62055_LG395,62055,LG395,Wareham Solar PV,MA,ISNE,utility_pv,41.78,-70.75,3.3,2018-12-01,,,,,,,3.3,fixed,10,180
+62059_LG400,62059,LG400,East Longmeadow Solar PV,MA,ISNE,utility_pv,42.0468,-72.4591,5,2019-10-01,,,,,,,7,fixed,20,180
+62063_LG400,62063,LG400,Greenfield Solar PV,MA,ISNE,utility_pv,42.64,-72.58,2,2019-01-01,,,,,,,2.8,fixed,10,180
+62064_LG400,62064,LG400,Hinsdale Solar PV,MA,ISNE,utility_pv,42.44,-73.11,2,2019-01-01,,,,,,,2.7,fixed,10,180
+62065_LG400,62065,LG400,Savoy Solar PV,MA,ISNE,utility_pv,42.56,-73.05,2,2019-02-01,,,,,,,2.8,fixed,10,180
+62066_LG400,62066,LG400,Southampton Solar PV,MA,ISNE,utility_pv,42.2,-72.71,2,2019-02-01,,,,,,,2.8,fixed,10,180
+62072_LG395,62072,LG395,Springfield Solar PV,MA,ISNE,utility_pv,42.1345,-72.5497,4,2019-01-01,,,,,,,5.6,fixed,10,180
+62073_LG390,62073,LG390,Hampden Solar PV,MA,ISNE,utility_pv,42.0457,-72.4593,3.5,2019-11-01,,,,,,,4.8,fixed,20,180
+62076_PV1,62076,PV1,Town of Branford,CT,ISNE,utility_pv,41.2811,-72.8103,1.1,2018-06-01,,,,,,,1.4,single_axis,10,180
+62082_REC34,62082,REC34,Southwick Solar PV,MA,ISNE,utility_pv,42.05,-72.75,5,2019-01-01,,,,,,,6.6,fixed,20,180
+62090_REC34,62090,REC34,Sunderland Solar PV,MA,ISNE,utility_pv,42.4291,-72.5399,1.1,2018-09-01,,,,,,,1.4,fixed,20,180
+62091_LG395,62091,LG395,Hatfield Solar PV,MA,ISNE,utility_pv,42.41,-72.57,3.6,2018-12-01,,,,,,,4.8,fixed,20,180
+62092_REC34,62092,REC34,Montague Site 36-Grosolar,MA,ISNE,utility_pv,42.5,-72.5,4.1,2018-10-01,,,,,,,5,fixed,35,225
+62093_REC34,62093,REC34,East Springfield Solar PV,MA,ISNE,utility_pv,42.14,-72.55,1.4,2018-10-01,,,,,,,1.9,fixed,20,180
+62097_LG390,62097,LG390,Ludlow Site 72 - Conti,MA,ISNE,utility_pv,42.1646,-72.4462,1.9,2018-08-01,,,,,,,2.1,fixed,20,180
+62118_GWSOL,62118,GWSOL,"WED GW Solar, LLC",RI,ISNE,utility_pv,41.937,-71.4876,3,2019-01-01,,,,,,,3.6,fixed,25,180
+62135_PAL01,62135,PAL01,Palmer,MA,ISNE,utility_pv,42.2038,-72.3254,3.5,2019-10-01,,,,,,,4.8,fixed,25,180
+62196_2368,62196,2368,"Hadley 2 Solar, LLC CSG",MA,ISNE,utility_pv,42.3512,-72.5565,1.9,2016-12-01,,,,,,,2.4,fixed,25,1
+62197_EBRID,62197,EBRID,East Bridgewater Solar,MA,ISNE,utility_pv,42.0599,-70.9817,2.3,2017-11-01,,,,,,,2.8,fixed,20,180
+62198_2639,62198,2639,"Griffin Road Solar, LLC CSG",MA,ISNE,utility_pv,42.1466,-72.0044,2,2018-03-01,,,,,,,2.6,fixed,25,173
+62199_4472,62199,4472,"Ashby Solar, LLC CSG",MA,ISNE,utility_pv,42.6302,-71.7987,1.8,2018-07-01,,,,,,,2.3,fixed,25,6
+62201_02419,62201,02419,Dudley Solar CSG,MA,ISNE,utility_pv,42.0539,-71.9229,1.9,2017-08-01,,,,,,,2.4,fixed,20,182
+62202_WIL01,62202,WIL01,Williamsburg,MA,ISNE,utility_pv,42.4259,-72.769,4,2019-07-01,,,,,,,6,fixed,25,180
+62203_2701,62203,2701,"Monson Solar, LLC",MA,ISNE,utility_pv,42.0983,-72.2901,2,2017-08-01,,,,,,,2.6,fixed,30,6
+62226_2479,62226,2479,"Westminster Renewables, LLC CSG",MA,ISNE,utility_pv,42.5837,-71.8962,1.5,2018-10-01,,,,,,,2.1,fixed,25,9
+62264_LG400,62264,LG400,Pittsfield 44 - M&W PV,MA,ISNE,utility_pv,42.4874,-73.2158,1.2,2018-08-01,,,,,,,1.4,fixed,20,180
+62265_LG370,62265,LG370,Lee Site 31 Solar,MA,ISNE,utility_pv,42.2969,-73.2275,1.9,2018-08-01,,,,,,,2.3,fixed,20,180
+62266_LG400,62266,LG400,Plymouth Solar,MA,ISNE,utility_pv,41.9473,-70.6884,1.1,2018-06-01,,,,,,,1.4,fixed,3,51
+62301_RNM02,62301,RNM02,Richmond NMCA,RI,ISNE,utility_pv,41.4402,-71.7154,4,2018-12-01,,,,,,,5.1,fixed,15,180
+62302_RFH01,62302,RFH01,Founders Homestead Farms Solar,RI,ISNE,utility_pv,41.5768,-71.2782,4.5,2019-12-01,,,,,,,5.8,fixed,15,180
+62324_WAL01,62324,WAL01,Dynamic - Walpole,MA,ISNE,utility_pv,42.1332,-71.2719,2,2017-06-01,,,,,,,2.4,fixed,15,180
+62363_BSPV,62363,BSPV,Barre Solar III LLC,MA,ISNE,utility_pv,42.4193,-72.1139,1,2018-03-01,,,,,,,1.3,fixed,25,180
+62368_62591,62368,62591,BWC Origination 18,MA,ISNE,utility_pv,41.6791,-70.8364,4.8,2018-12-01,,,,,,,6,fixed,20,180
+62369_62595,62369,62595,BWC Gibbs Brook,MA,ISNE,utility_pv,41.7749,-70.6959,4,2018-12-01,,,,,,,5.2,fixed,20,180
+62370_62593,62370,62593,BWC Wareham River,MA,ISNE,utility_pv,41.7837,-70.6932,1,2018-12-01,,,,,,,1.4,fixed,20,180
+62371_62592,62371,62592,BWC Harlow Brook,MA,ISNE,utility_pv,41.7829,-70.6907,1.5,2018-12-01,,,,,,,1.8,fixed,20,180
+62372_62594,62372,62594,BWC Pocasset River,MA,ISNE,utility_pv,41.7822,-70.6877,1.5,2018-12-01,,,,,,,1.8,fixed,20,180
+62381_GMPSM,62381,GMPSM,GMP Solar/Storage-Milton Hybrid,VT,ISNE,utility_pv,44.3921,-73.1023,5,2019-09-01,,,,,,,7,fixed,25,180
+62382_GMPSF,62382,GMPSF,GMP Solar/Storage-Ferrisburgh Hybrid,VT,ISNE,utility_pv,44.1334,-73.1441,5,2019-09-01,,,,,,,6.2,single_axis,0,180
+62383_GMPSE,62383,GMPSE,GMP Solar/Storage-Essex Hybrid,VT,ISNE,utility_pv,44.2859,-73.0234,4.5,2019-09-01,,,,,,,6.8,fixed,30,180
+62443_A,62443,A,Westminster,VT,ISNE,utility_pv,43.0864,-72.4554,1.8,2016-12-01,,,,,,,2.6,fixed,30,180
+62503_10237,62503,10237,Winchendon Landfill Solar,MA,ISNE,utility_pv,42.6897,-72.0857,2,2018-10-01,,,,,,,2.7,fixed,25,180
+62550_GB123,62550,GB123,Kearsarge GB,MA,ISNE,utility_pv,42.1925,-73.4079,1.9,2018-08-01,,,,,,,2.7,fixed,25,180
+62551_SKSC1,62551,SKSC1,Kearsarge SKSC1 LLC,RI,ISNE,utility_pv,41.4716,-71.4945,3.8,2018-10-01,,,,,,,4.7,fixed,15,180
+62552_UX680,62552,UX680,Kearsarge Uxbridge,MA,ISNE,utility_pv,42.1035,-71.5976,1.9,2018-09-01,,,,,,,2.7,fixed,22,180
+62557_MONTA,62557,MONTA,Kearsarge Montague,MA,ISNE,utility_pv,42.5864,-72.5635,4,2018-06-01,,,,,,,6,fixed,25,180
+62558_SKSC2,62558,SKSC2,Kearsarge SKSC2 LLC,RI,ISNE,utility_pv,41.4983,-71.5334,3.1,2018-10-01,,,,,,,4.6,fixed,25,180
+62559_WILM1,62559,WILM1,Kearsarge Wilmington,MA,ISNE,utility_pv,42.5613,-71.1369,1.6,2017-12-01,,,,,,,2.2,fixed,10,153
+62567_GDBUT,62567,GDBUT,"GD Richmond Buttonwoods I, LLC",RI,ISNE,utility_pv,41.5229,-71.6841,1.3,2019-12-01,,,,,,,1.6,fixed,25,180
+62568_GDVIC,62568,GDVIC,"GD West Greenwich Victory I, LLC",RI,ISNE,utility_pv,41.6579,-71.6875,1.8,2019-12-01,,,,,,,2.2,fixed,25,180
+62579_2999,62579,2999,Plainfield Community Solar LLC,MA,ISNE,utility_pv,42.5205,-72.9191,2,2019-02-01,,,,,,,2.7,single_axis,,180
+62581_3011,62581,3011,Tolland Solar NG LLC,MA,ISNE,utility_pv,42.0895,-73.0614,3.5,2014-10-01,,,,,,,4,fixed,20,180
+62583_5823,62583,5823,Tanglewood Circle Solar 1 LLC,MA,ISNE,utility_pv,42.252,-73.11,5,2018-11-01,,,,,,,6,fixed,20,177
+62615_ADC2,62615,ADC2,ALDI DC 2,CT,ISNE,utility_pv,41.8658,-72.574,1.2,2018-02-01,,,,,,,1.5,fixed,10,202.6
+62639_10307,62639,10307,Manchester Community College East,CT,ISNE,utility_pv,41.7633,-72.5571,1,2018-10-01,,,,,,,1.4,fixed,25,180
+62640_10308,62640,10308,Manchester Community College North,CT,ISNE,utility_pv,41.7636,-72.5633,1,2018-10-01,,,,,,,1.4,fixed,25,180
+62646_WASHB,62646,WASHB,Washburn Road Solar,MA,ISNE,utility_pv,41.7772,-70.9653,1.9,2019-10-01,,,,,,,2.8,fixed,25,180
+62652_HHPV,62652,HHPV,Happy Hollow CSG Hybrid,MA,ISNE,utility_pv,42.607,-72.0453,5,2019-10-01,,,,,,,7.1,fixed,25,180
+62657_DWWS,62657,DWWS,DWW Solar ll,CT,ISNE,utility_pv,41.5416,-72.475,36.9,2019-12-01,,,,,,,49.5,,,
+62672_GI,62672,GI,Nautilus Goat Island Solar CSG LLC,RI,ISNE,utility_pv,41.9418,-71.662,3.3,2019-08-01,,,,,,,3.3,fixed,20,180
+62695_NSMA,62695,NSMA,CED Northampton Solar LLC Hybrid,MA,ISNE,utility_pv,42.3057,-72.7106,4.3,2019-12-01,,,,,,,5.6,fixed,25,180
+62728_X0041,62728,X0041,MHG Wallingford,VT,ISNE,utility_pv,43.4769,-72.9827,2.2,2019-12-01,,,,,,,2.2,single_axis,0,0
+62760_WT,62760,WT,Hopkinton CSG,MA,ISNE,utility_pv,42.2035,-71.5315,2,2019-04-01,,,,,,,2.8,fixed,30,180
+62763_CR,62763,CR,Carver CSG,MA,ISNE,utility_pv,41.906,-70.8105,2,2019-05-01,,,,,,,2.7,fixed,20,180
+62764_WT,62764,WT,Westtown CSG,NY,ISNE,utility_pv,41.345,-74.561,2,2019-05-01,,,,,,,2.8,fixed,20,180
+62824_DEVEN,62824,DEVEN,"GSPP Devens, LLC",MA,ISNE,utility_pv,42.5442,-71.586,2.2,2019-01-01,,,,,,,2.7,fixed,10,40
+62825_WESTF,62825,WESTF,GSPP Terrawatt Westfield LLC CSG,MA,ISNE,utility_pv,42.1775,-72.727,3.6,2019-02-01,,,,,,,4.8,fixed,30,180
+62826_RAYN,62826,RAYN,"GSPP  Raynham TMLP, LLC CSG",MA,ISNE,utility_pv,41.9304,-71.0604,2.3,2019-02-01,,,,,,,2.9,fixed,30,180
+62827_AJAXS,62827,AJAXS,"Ajax Solar, LLC (MA)",MA,ISNE,utility_pv,42.0189,-71.0586,3.8,2017-12-01,,,,,,,4.1,fixed,10,120
+62842_1-003,62842,1-003,Nextsun Energy Littleton,MA,ISNE,utility_pv,42.5515,-71.5102,5,2013-10-01,,,,,,,5,fixed,25,180
+62870_79711,62870,79711,Gardner - Otter River Road,MA,ISNE,utility_pv,42.603,-72.0392,2.5,2019-10-01,,,,,,,3.3,fixed,20,180
+62890_BOXBR,62890,BOXBR,GSPP Boxborough Littleton (MA),MA,ISNE,utility_pv,42.4856,-71.5409,4,2019-01-01,,,,,,,5,fixed,30,1
+62911_GILL,62911,GILL,Kearsarge Gill,MA,ISNE,utility_pv,42.6711,-72.4775,2,2018-01-01,,,,,,,2.7,fixed,25,180
+62975_SYBLS,62975,SYBLS,Syncarpha Blandford Hybrid CSG,MA,ISNE,utility_pv,42.2131,-72.9389,4.9,2019-12-01,,,,,,,7.1,fixed,20,180
+63131_GRDNR,63131,GRDNR,West Street Solar 1 LLC,MA,ISNE,utility_pv,42.595,-72.0446,5,2019-12-01,,,,,,,7.3,fixed,25,5
+63212_BC1,63212,BC1,Battle Creek Solar,VT,ISNE,utility_pv,42.9133,-73.2142,2.2,2018-10-01,,,,,,,3.4,fixed,25,180
+63214_MDL01,63214,MDL01,Middleton Solar Park,MA,ISNE,utility_pv,42.5817,-70.9987,5,2018-06-01,,,,,,,6,fixed,20,180
+63232_BROOK,63232,BROOK,Brookfield Wire Company,MA,ISNE,utility_pv,42.2169,-72.1221,1.4,2016-06-01,,,,,,,2,fixed,25,180
+63239_SHRM,63239,SHRM,Sherman Solar,CT,ISNE,utility_pv,41.583,-71.902,1,2019-12-01,,,,,,,1.2,fixed,25,180
+63240_JACK,63240,JACK,Jackson Solar (CT),CT,ISNE,utility_pv,41.583,-71.904,1,2019-12-01,,,,,,,1.2,fixed,25,180
+63262_PH1GR,63262,PH1GR,Becton Canaan,CT,ISNE,utility_pv,42.01,-73.335,1.5,2018-03-01,,,,,,,2,fixed,25,180
+63262_PH1RF,63262,PH1RF,Becton Canaan,CT,ISNE,utility_pv,42.01,-73.335,0.5,2018-03-01,,,,,,,0.6,fixed,10,173
+63262_PH2RF,63262,PH2RF,Becton Canaan,CT,ISNE,utility_pv,42.01,-73.335,0.5,2019-12-01,,,,,,,0.7,fixed,10,173
+63288_BMC,63288,BMC,Brass Mill Center,CT,ISNE,utility_pv,41.5489,-73.0245,3.4,2017-12-01,,,,,,,4.2,fixed,5,150
+63290_NM,63290,NM,Natick Mall,MA,ISNE,utility_pv,42.3009,-71.3843,2.2,2018-10-01,,,,,,,2.8,fixed,5,177
+63354_TNSW,63354,TNSW,Ticket Network South Windsor,CT,ISNE,utility_pv,41.8215,-72.5074,1,2018-05-01,,,,,,,1.4,fixed,10,137
+63358_CRP3B,63358,CRP3B,Corbin Russwin Phase 3 Berlin,CT,ISNE,utility_pv,41.6423,-72.7409,1,2018-04-01,,,,,,,1.4,fixed,20,162
+63368_GILMA,63368,GILMA,"GSPP Gilman, LLC",VT,ISNE,utility_pv,44.4148,-71.7145,2.1,2018-09-01,,,,,,,2.8,fixed,30,180
+63374_CPMI1,63374,CPMI1,CP Middletown Solar I LLC,CT,ISNE,utility_pv,41.5488,-72.7069,1,2019-12-01,,,,,,,1.3,fixed,20,0
+63375_CPMI2,63375,CPMI2,CP Middletown Solar II LLC,CT,ISNE,utility_pv,41.5488,-72.7069,1,2019-12-01,,,,,,,1.3,fixed,20,0
+63398_AMES,63398,AMES,Kearsarge Amesbury Hybrid,MA,ISNE,utility_pv,42.8374,-70.9387,3.3,2019-12-01,,,,,,,4.5,fixed,15,180
+63537_BLD3,63537,BLD3,Amazon_BLD3,CT,ISNE,utility_pv,41.45,-72.85,1,2019-10-01,,,,,,,1.5,fixed,10,198
+63555_STJOE,63555,STJOE,"St. Joseph's Solar, LLC CSG",MA,ISNE,utility_pv,42.1436,-71.9721,1,2017-12-01,,,,,,,1.4,,,
+63556_BOUTI,63556,BOUTI,"Boutillier Solar, LLC CSG",MA,ISNE,utility_pv,42.219,-71.891,2.9,2018-04-01,,,,,,,4,,,
+63557_BLAWV,63557,BLAWV,"Blair Wire Village Solar, LLC CSG",MA,ISNE,utility_pv,42.259,-71.975,1,2017-12-01,,,,,,,1.4,,,
+63558_BARAC,63558,BARAC,"Barton Acres Solar, LLC CSG",MA,ISNE,utility_pv,42.572,-72.164,1,2017-10-01,,,,,,,1.4,,,
+63561_CHERV,63561,CHERV,"Cherry Valley Solar, LLC CSG",MA,ISNE,utility_pv,42.23,-71.8915,1,2017-11-01,,,,,,,1.4,,,
+63562_DIGHT,63562,DIGHT,"ISM Solar Dighton 2, LLC CSG",MA,ISNE,utility_pv,41.8169,-71.1689,2,2017-12-01,,,,,,,2.9,,,
+63563_INCOM,63563,INCOM,"Incom Solar, LLC CSG",MA,ISNE,utility_pv,42.1079,-72.0172,2,2017-11-01,,,,,,,3,,,
+63564_JHSOL,63564,JHSOL,"JH Solar, LLC CSG",MA,ISNE,utility_pv,42.243,-72.1,1,2017-11-01,,,,,,,1.3,,,
+63565_WOODC,63565,WOODC,"Woodchuck Solar, LLC CSG",MA,ISNE,utility_pv,42.2582,-71.9752,1,2017-12-01,,,,,,,1.4,,,
+63569_DUD3,63569,DUD3,"Dudley River 3 Solar, LLC CSG",MA,ISNE,utility_pv,42.0713,-71.9982,1,2017-11-01,,,,,,,1.3,,,
+63570_DUD2,63570,DUD2,"Dudley River 2 Solar, LLC CSG",MA,ISNE,utility_pv,42.0724,-71.9971,1,2017-11-01,,,,,,,1.3,,,
+63571_DUD1,63571,DUD1,"Dudley River Solar, LLC CSG",MA,ISNE,utility_pv,42.0709,-71.9997,1,2017-11-01,,,,,,,1.4,,,
+63572_LEDEA,63572,LEDEA,"Ledeaux Solar, LLC CSG",MA,ISNE,utility_pv,42.241,-72.104,1,2017-11-01,,,,,,,1.2,,,
+63573_COHAS,63573,COHAS,"Cohasse Solar, LLC CSG",MA,ISNE,utility_pv,42.056,-72.045,1,2017-10-01,,,,,,,1.2,,,
+63588_PALOA,63588,PALOA,"Palombo Solar, LLC CSG",MA,ISNE,utility_pv,42.025,-71.599,2,2017-12-01,,,,,,,2.7,,,
+63589_PALOB,63589,PALOB,"Palombo B Solar, LLC CSG",MA,ISNE,utility_pv,42.028,-71.596,1,2017-12-01,,,,,,,1.4,,,
+63659_BOWDN,63659,BOWDN,Bowden Solar LLC,MA,ISNE,utility_pv,42.1092,-72.3381,2,2019-03-01,,,,,,,2.8,,,
+63668_URI,63668,URI,"University Solar, LLC",RI,ISNE,utility_pv,41.6133,-71.6593,24,2019-12-01,,,,,,,28.4,fixed,15,180
+63672_LV,63672,LV,Lakeville Solar,MA,ISNE,utility_pv,41.8652,-70.9583,2.7,2018-12-01,,,,,,,3.3,single_axis,25,180
+63690_PV1,63690,PV1,Oak Street Solar,MA,ISNE,utility_pv,42.1486,-72.4969,3.5,2019-12-01,,,,,,,4.7,fixed,20,180
+63697_13440,63697,13440,Cranberry Solar,MA,ISNE,utility_pv,41.872,-70.9078,1,2016-12-01,,,,,,,1.5,fixed,10,200
+57589_9WUBN,57589,9WUBN,Long Island Solar Farm LLC,NY,NYIS,utility_pv,40.8611,-72.8478,31.5,2011-12-01,,,,,,,37.7,fixed,28,180
+58550_PV1,58550,PV1,Owens Corning at Bethlehem,NY,NYIS,utility_pv,42.5869,-73.865,2,2013-10-01,,,,,,,2.3,fixed,25,180
+58647_1,58647,1,Port Richmond WWT Solar,NY,NYIS,utility_pv,40.6381,-74.1261,1,2015-07-01,,,,,,,1.9,fixed,20,180
+58785_BRT1,58785,BRT1,Brentwood Solar,NY,NYIS,utility_pv,40.7814,-73.2439,1,2011-11-01,,,,,,,1,fixed,6,164
+58786_DRP1,58786,DRP1,Deer Park,NY,NYIS,utility_pv,40.7608,-73.1939,2.5,2012-12-01,,,,,,,3,fixed,6,252
+58787_DNN1,58787,DNN1,Dennison,NY,NYIS,utility_pv,40.7631,-73.3236,2,2011-04-01,,,,,,,2,fixed,6,90
+58788_NRT1,58788,NRT1,North County,NY,NYIS,utility_pv,40.7631,-73.3236,1,2011-04-01,,,,,,,1,fixed,10,100
+58789_RVH1,58789,RVH1,Riverhead,NY,NYIS,utility_pv,40.8261,-73.2322,1.5,2011-04-01,,,,,,,1.5,fixed,10,127
+58790_CLN1,58790,CLN1,Cohalan,NY,NYIS,utility_pv,40.7625,-73.1944,2.5,2012-09-01,,,,,,,2.8,fixed,6,164
+58790_CLN2,58790,CLN2,Cohalan,NY,NYIS,utility_pv,40.7625,-73.1944,1.5,2012-12-01,,,,,,,1.6,fixed,6,262
+59274_SUTTG,59274,SUTTG,Sutter Greenworks LLC,NY,NYIS,utility_pv,40.9281,-72.7711,5,2015-10-01,,,,,,,7.2,fixed,25,180
+59275_STERG,59275,STERG,Sterlington Greenworks LLC,NY,NYIS,utility_pv,41.0675,-72.4403,1.3,2015-10-01,,,,,,,1.8,fixed,25,180
+59276_LEAVG,59276,LEAVG,Leavenworth Greenworks LLC,NY,NYIS,utility_pv,40.9253,-72.7633,9.5,2016-06-01,,,,,,,14.3,fixed,25,180
+59470_CSR1,59470,CSR1,Cornell Snyder Road Solar Array,NY,NYIS,utility_pv,42.4975,-76.46,1.8,2014-11-01,,,,,,,1.8,fixed,17,180
+59613_TWLL,59613,TWLL,Town of Williamson Landfill PV,NY,NYIS,utility_pv,43.2444,-77.1747,1.2,2014-12-01,,,,,,,1.5,fixed,20,185
+59623_CSPV,59623,CSPV,Clarkson Solar,NY,NYIS,utility_pv,44.6719,-74.9494,2,2014-11-01,,,,,,,2.3,fixed,25,135
+59705_SSUN2,59705,SSUN2,Steel Sun,NY,NYIS,utility_pv,42.8128,-78.8453,2,2016-12-01,,,,,,,2.8,fixed,25,180
+59789_PV1,59789,PV1,Millbrook School,NY,NYIS,utility_pv,41.8458,-73.6195,1.4,2015-03-01,,,,,,,1.7,single_axis,30,170
+59880_KIPS1,59880,KIPS1,Kings Park Solar I,NY,NYIS,utility_pv,40.8683,-73.2493,2,2019-02-01,,,,,,,3,fixed,20,180
+59881_KIPS2,59881,KIPS2,Kings Park Solar II,NY,NYIS,utility_pv,40.8683,-73.2493,2,2019-02-01,,,,,,,3,fixed,20,180
+60004_INV#1,60004,INV#1,Clarkstown Landfill Solar Facility,NY,NYIS,utility_pv,41.1004,-73.9516,1,2014-12-01,,,,,,,1,fixed,45,109
+60004_INV#2,60004,INV#2,Clarkstown Landfill Solar Facility,NY,NYIS,utility_pv,41.1004,-73.9516,1,2014-12-01,,,,,,,1,fixed,45,109
+60045_GEN1,60045,GEN1,Shoreham Solar Commons,NY,NYIS,utility_pv,40.9344,-72.8885,24.9,2018-07-01,,,,,,,24.9,fixed,25,180
+60097_PV1,60097,PV1,Onondaga County - Metro Water Board,NY,NYIS,utility_pv,43.1838,-76.2241,1,2016-02-01,,,,,,,1.4,fixed,10,180
+60098_PV1,60098,PV1,Onondaga County - Oak Orchard WWTP,NY,NYIS,utility_pv,43.1727,-76.1301,2,2017-11-01,,,,,,,2.5,single_axis,20,180
+60150_ARGOS,60150,ARGOS,Cornell Geneva Solar Farm,NY,NYIS,utility_pv,42.866,-77.031,2,2015-12-01,,,,,,,2.8,fixed,17,180
+60232_PV1,60232,PV1,Onondaga County- Jamesville,NY,NYIS,utility_pv,42.9866,-76.0642,2,2018-03-01,,,,,,,2.5,single_axis,20,180
+60365_VULC,60365,VULC,Vulcraft Solar,NY,NYIS,utility_pv,42.0059,-76.6193,1.6,2013-11-01,,,,,,,2.2,fixed,2,145
+60425_SO049,60425,SO049,Skidmore College,NY,NYIS,utility_pv,43.0937,-73.8113,2,2014-07-01,,,,,,,2,fixed,25,180
+60431_TC3,60431,TC3,Tompkins Cortland Community College,NY,NYIS,utility_pv,42.5025,-76.2865,2,2015-05-01,,,,,,,2.6,fixed,25,180
+60452_CALV,60452,CALV,Calverton,NY,NYIS,utility_pv,40.9211,-72.7437,3.9,2015-10-01,,,,,,,3.9,fixed,20,174
+60453_CUMM,60453,CUMM,"Cummins, Inc",NY,NYIS,utility_pv,42.0812,-79.3612,2,2015-06-01,,,,,,,2,fixed,10,135
+60454_HOUGH,60454,HOUGH,Houghton,NY,NYIS,utility_pv,42.4267,-78.1566,2.6,2015-04-01,,,,,,,2.6,fixed,25,180
+60455_ONS,60455,ONS,Oneida - South,NY,NYIS,utility_pv,43.1664,-75.3869,1.9,2015-12-01,,,,,,,2.6,fixed,25,180
+60456_ONW,60456,ONW,Oneida - West,NY,NYIS,utility_pv,43.1696,-75.4049,1.9,2015-12-01,,,,,,,2.6,fixed,25,180
+60477_BE,60477,BE,Bethlehem - East,NY,NYIS,utility_pv,42.539,-73.8243,1.7,2016-03-01,,,,,,,2.4,fixed,25,180
+60478_BW,60478,BW,Bethlehem - West,NY,NYIS,utility_pv,42.539,-73.8243,1,2016-03-01,,,,,,,1.2,fixed,25,180
+60507_NORTH,60507,NORTH,Broome County,NY,NYIS,utility_pv,42.1047,-75.9307,2,2018-06-01,,,,,,,2.3,single_axis,30,175
+60507_SOUTH,60507,SOUTH,Broome County,NY,NYIS,utility_pv,42.1047,-75.9307,2,2018-06-01,,,,,,,2.3,single_axis,30,175
+60677_TRSP,60677,TRSP,Tannery Road Landfill,NY,NYIS,utility_pv,43.239,-75.5346,2,2016-08-01,,,,,,,2.8,fixed,25,180
+60817_PV1,60817,PV1,Sullivan County - Adult Care Solar,NY,NYIS,utility_pv,41.7966,-74.7081,2,2017-05-01,,,,,,,2.5,fixed,30,180
+60818_PV1,60818,PV1,Oswego County - Fulton Solar,NY,NYIS,utility_pv,43.3424,-76.3432,2,2018-06-01,,,,,,,2.5,fixed,30,180
+60819_PV1,60819,PV1,Jefferson-Lewis BOCES Solar,NY,NYIS,utility_pv,43.971,-75.9698,2,2017-12-01,,,,,,,2.4,fixed,25,180
+60904_PV1,60904,PV1,Time Warner Cable - Knowles,NY,NYIS,utility_pv,42.3374,-77.3753,2,2018-05-01,,,,,,,2.8,single_axis,30,180
+60967_10016,60967,10016,Onyx - Lamphear Road CSG,NY,NYIS,utility_pv,43.1841,-75.4767,2,2016-10-01,,,,,,,2.8,fixed,20,180
+61003_CMUSW,61003,CMUSW,Musgrave East Solar Farm,NY,NYIS,utility_pv,42.7315,-76.6637,2,2016-12-01,,,,,,,2.8,fixed,17,180
+61015_CMUSW,61015,CMUSW,Musgrave West Solar Farm,NY,NYIS,utility_pv,42.7315,-76.6637,2,2016-12-01,,,,,,,2.8,fixed,17,180
+61030_CMUSW,61030,CMUSW,Harford Solar Farm,NY,NYIS,utility_pv,42.448,-76.245,2,2016-12-01,,,,,,,2.8,fixed,20,180
+61042_PV1,61042,PV1,Canandaigua Westbrook Solar Array,NY,NYIS,utility_pv,42.8691,-77.2845,2,2017-03-01,,,,,,,2,fixed,25,180
+61043_PV1,61043,PV1,Canandaigua Solar Array,NY,NYIS,utility_pv,42.8689,-77.2846,2,2016-12-01,,,,,,,2.5,fixed,30,180
+61210_FLS1,61210,FLS1,Finger Lakes Solar I,NY,NYIS,utility_pv,42.814,-77.0456,1.9,2016-11-01,,,,,,,2.9,fixed,25,180
+61376_CEDR1,61376,CEDR1,Cedar Creek PV,NY,NYIS,utility_pv,40.6489,-73.5067,1.8,2017-06-01,,,,,,,2.7,fixed,15,171
+61389_PV1,61389,PV1,Letchworth Solar Project,NY,NYIS,utility_pv,42.619,-78.1795,1.2,2017-06-01,,,,,,,1.2,fixed,28,180
+61469_LIC01,61469,LIC01,Lichtenthal,NY,NYIS,utility_pv,43.0201,-78.1582,2,2018-07-01,,,,,,,2.8,fixed,25,180
+61470_CFM11,61470,CFM11,Call Farms 1,NY,NYIS,utility_pv,43.0378,-78.1873,2,2018-07-01,,,,,,,2.9,fixed,25,180
+61471_CFM31,61471,CFM31,Call Farms 3,NY,NYIS,utility_pv,43.023,-78.1786,2,2018-07-01,,,,,,,2.8,fixed,25,180
+61487_SLBAB,61487,SLBAB,SL Babylon,NY,NYIS,utility_pv,40.7308,-73.3758,9,2017-12-01,,,,,,,10.6,fixed,20,180
+61509_MONA,61509,MONA,Monroe County Sites A & B,NY,NYIS,utility_pv,43.1741,-77.3922,1.7,2017-12-01,,,,,,,2.4,fixed,20,180
+61509_MONB,61509,MONB,Monroe County Sites A & B,NY,NYIS,utility_pv,43.1741,-77.3922,1.7,2017-12-01,,,,,,,2.4,fixed,20,180
+61510_MONC,61510,MONC,"Monroe County Sites C, D, & E",NY,NYIS,utility_pv,43.3188,-77.7402,2,2017-12-01,,,,,,,2.8,fixed,20,180
+61510_MOND,61510,MOND,"Monroe County Sites C, D, & E",NY,NYIS,utility_pv,43.3188,-77.7402,2,2017-12-01,,,,,,,2.8,fixed,20,180
+61510_MONE,61510,MONE,"Monroe County Sites C, D, & E",NY,NYIS,utility_pv,43.3188,-77.7402,2,2017-12-01,,,,,,,2.8,fixed,20,180
+61575_BAL01,61575,BAL01,Anheuser-Busch Baldwinsville,NY,NYIS,utility_pv,43.1515,-76.4148,2,2018-07-01,,,,,,,2.8,fixed,25,180
+61576_JF01,61576,JF01,Columbia University - Johnson Farms,NY,NYIS,utility_pv,41.3791,-74.2638,2,2018-07-01,,,,,,,2.9,fixed,25,180
+61577_MRT01,61577,MRT01,Time Warner Cable Enterprises - Martino,NY,NYIS,utility_pv,43.1837,-75.4305,2,2018-07-01,,,,,,,2.8,fixed,25,180
+61578_MIN01,61578,MIN01,Columbia University - Minisink,NY,NYIS,utility_pv,41.2937,-74.5545,2,2018-07-01,,,,,,,2.9,fixed,25,180
+61579_SUT01,61579,SUT01,St. Lawerence University - Sutton,NY,NYIS,utility_pv,43.9324,-75.8723,2,2018-07-01,,,,,,,2.9,fixed,25,180
+61604_1,61604,1,Camden CSD Solar Array,NY,NYIS,utility_pv,43.3123,-75.6953,1.8,2017-12-01,,,,,,,2.4,single_axis,25,184
+61717_SSIRE,61717,SSIRE,"IRE Solar I, LLC",NY,NYIS,utility_pv,44.3,-75.5,1,2017-12-01,,,,,,,1.4,fixed,30,180
+61719_LWCJ1,61719,LWCJ1,"CJ Solar I, LLC",NY,NYIS,utility_pv,44.7,-75.3,2,2018-08-01,,,,,,,2.8,fixed,25,180
+61720_LECOU,61720,LECOU,"COU Solar I, LLC",NY,NYIS,utility_pv,44.7,-75.3,1.5,2018-08-01,,,,,,,1.9,fixed,25,180
+61724_10254,61724,10254,Onyx - Saratoga Springs Landfill Solar CSG,NY,NYIS,utility_pv,43.0969,-73.7449,2,2017-11-01,,,,,,,2.6,fixed,20,192.8
+61725_PV1,61725,PV1,Madison County,NY,NYIS,utility_pv,43.0283,-75.701,1.8,2017-08-01,,,,,,,2.4,fixed,30,180
+61764_SNWH2,61764,SNWH2,Gore Mountain Solar II,NY,NYIS,utility_pv,43.5434,-73.3231,2,2016-09-01,,,,,,,2.5,fixed,20,180
+61765_SNWH1,61765,SNWH1,HGS Solar I,NY,NYIS,utility_pv,43.5437,-73.3253,2,2016-09-01,,,,,,,2.8,fixed,20,180
+61804_ROC01,61804,ROC01,City of Rochester Solar,NY,NYIS,utility_pv,43.1769,-77.6785,1.8,2017-12-01,,,,,,,2.6,fixed,15,180
+61847_10046,61847,10046,Broadalbin,NY,NYIS,utility_pv,43.0613,-74.1549,2,2018-04-01,,,,,,,3,fixed,22,180
+61863_10048,61863,10048,Duanesburg,NY,NYIS,utility_pv,42.7622,-74.2016,2,2018-04-01,,,,,,,3,fixed,2,180
+61888_10049,61888,10049,Johnstown,NY,NYIS,utility_pv,42.9992,-74.3148,2,2018-04-01,,,,,,,3,fixed,22,180
+61898_SOLEA,61898,SOLEA,Solean Solar Project,NY,NYIS,utility_pv,42.0869,-78.4482,4,2016-04-01,,,,,,,5.7,fixed,25,180
+61899_LINC,61899,LINC,Lincoln Ave Solar Project,NY,NYIS,utility_pv,40.7814,-73.0834,2,2018-12-01,,,,,,,3,fixed,20,144
+61900_BLYD,61900,BLYD,Blydenburgh Solar Project,NY,NYIS,utility_pv,40.8153,-73.1824,1.5,2018-12-01,,,,,,,2.3,fixed,20,180
+61902_HOLTS,61902,HOLTS,Holtsville Solar Project,NY,NYIS,utility_pv,40.7977,-73.034,1.2,2017-12-01,,,,,,,1.7,fixed,20,175
+61903_10116,61903,10116,Sharon Springs,NY,NYIS,utility_pv,42.7751,-74.5671,2,2018-05-01,,,,,,,3,fixed,22,180
+61904_10044,61904,10044,Amsterdam North,NY,NYIS,utility_pv,42.9536,-74.1198,2,2018-04-01,,,,,,,3,fixed,22,180
+61905_10045,61905,10045,Amsterdam South,NY,NYIS,utility_pv,42.949,-74.1262,2,2018-04-01,,,,,,,3,fixed,22,180
+61917_OPPEN,61917,OPPEN,Kearsarge Oppenheim CSG,NY,NYIS,utility_pv,43.0602,-74.7364,1.4,2018-07-01,,,,,,,1.9,fixed,30,180
+61922_BEACO,61922,BEACO,Sunlight Beacon,NY,NYIS,utility_pv,41.4946,-73.9816,2,2018-07-01,,,,,,,2,fixed,15,180
+61958_BAP1,61958,BAP1,Broadalbin-Perth Solar,NY,NYIS,utility_pv,43.018,-74.1918,1.5,2018-09-01,,,,,,,1.9,fixed,30,180
+62017_RIV1,62017,RIV1,Riverhead Solar Farm,NY,NYIS,utility_pv,40.923,-72.7645,20,2019-07-01,,,,,,,22.9,single_axis,52,180
+62029_5515,62029,5515,Enfield Community Solar,NY,NYIS,utility_pv,42.4533,-76.5948,1.8,2017-12-01,,,,,,,2.3,fixed,25,180
+62034_7,62034,7,Baer Road CSG,NY,NYIS,utility_pv,41.797,-75.068,2,2018-01-01,,,,,,,2.7,fixed,20,180
+62145_MINI1,62145,MINI1,Minisink Solar 1 LLC,NY,NYIS,utility_pv,41.3212,-74.5141,1.8,2018-10-01,,,,,,,2.8,fixed,25,180
+62146_MINI2,62146,MINI2,Minisink Community Solar 2 LLC,NY,NYIS,utility_pv,41.3194,-74.5153,2.8,2018-11-01,,,,,,,2.8,fixed,25,180
+62155_9,62155,9,Hospital Rd Community Solar Farm CSG,NY,NYIS,utility_pv,41.7748,-75.0361,1.4,2019-12-01,,,,,,,1.7,fixed,20,189
+62156_15,62156,15,Pool Brook Rd Community Solar Farm,NY,NYIS,utility_pv,42.5422,-75.0834,2,2019-04-01,,,,,,,4,fixed,25,180
+62157_235,62157,235,Breesport Road Community Solar Farm,NY,NYIS,utility_pv,42.088,-76.713,2,2019-10-01,,,,,,,2.8,fixed,25,180
+62159_20,62159,20,Sacket Lake Rd #2 Community Solar Farm,NY,NYIS,utility_pv,41.3825,-74.4353,1.7,2019-03-01,,,,,,,2.4,fixed,25,180
+62160_300,62160,300,Turner Rd Community Solar Project,NY,NYIS,utility_pv,42.093,-76.6785,2,2019-02-01,,,,,,,2.7,fixed,25,180
+62303_MF01,62303,MF01,Mattas Farms,NY,NYIS,utility_pv,42.8937,-74.2163,2,2018-11-01,,,,,,,2.8,fixed,25,180
+62389_PASTO,62389,PASTO,Pasto Solar,NY,NYIS,utility_pv,42.21,-76.5238,16,2019-10-01,,,,,,,24,fixed,20,180
+62413_ELLIS,62413,ELLIS,Ellis Solar,NY,NYIS,utility_pv,42.4446,-76.4332,18,2019-12-01,,,,,,,27,fixed,20,180
+62474_928,62474,928,Gaskill Rd Community Solar Farm CSG,NY,NYIS,utility_pv,42.116,-76.183,5,2019-12-01,,,,,,,6.3,fixed,25,192
+62477_372,62477,372,Dryden Rd #2 Community Solar Farm CSG,NY,NYIS,utility_pv,42.4878,-76.32,2,2019-12-01,,,,,,,1.7,fixed,25,180
+62479_175,62479,175,Woodoak Drive Community Solar Farm CSG,NY,NYIS,utility_pv,41.594,-75.027,2,2019-12-01,,,,,,,2.7,fixed,25,185
+62486_CMRSL,62486,CMRSL,CMR Solar LLC,NY,NYIS,utility_pv,41.5618,-74.3459,2,2019-05-01,,,,,,,2.8,fixed,0,180
+62527_390,62527,390,Villa Roma Rd #3 CSG,NY,NYIS,utility_pv,41.7544,-74.9615,2,2019-12-01,,,,,,,2.3,fixed,20,194
+62528_391,62528,391,Villa Roma Rd #4 CSG,NY,NYIS,utility_pv,41.7544,-74.9586,2,2019-12-01,,,,,,,2.3,fixed,20,194
+62530_496,62530,496,Boas Rd #1 Community Solar Farm,NY,NYIS,utility_pv,44.9343,-73.6724,2,2019-08-01,,,,,,,2.9,fixed,25,180
+62531_1010,62531,1010,Boas Rd #2 Community Solar Farm,NY,NYIS,utility_pv,44.9332,-73.6712,2,2019-08-01,,,,,,,2.8,fixed,25,180
+62532_1011,62532,1011,Boas Rd #3 Community Solar Farm,NY,NYIS,utility_pv,44.9335,-73.6693,2,2019-08-01,,,,,,,2.8,fixed,25,180
+62549_JOHNN,62549,JOHNN,Kearsarge Johnstown 1 CSG,NY,NYIS,utility_pv,43.066,-74.3602,1.5,2018-12-01,,,,,,,2,fixed,25,180
+62556_JOHNS,62556,JOHNS,Kearsarge Johnstown 2 CSG,NY,NYIS,utility_pv,43.0644,-74.3602,2,2018-12-01,,,,,,,2.8,fixed,25,180
+62580_6081,62580,6081,Route 14A CDG Solar North and South LLC,NY,NYIS,utility_pv,42.8151,-77.0461,4,2018-12-01,,,,,,,5.2,fixed,25,180
+62582_5216,62582,5216,Newfield Community Solar LLC,NY,NYIS,utility_pv,42.3913,-76.5642,6,2019-01-01,,,,,,,7.5,single_axis,20,180
+62613_CBPB1,62613,CBPB1,CBP Solar,NY,NYIS,utility_pv,41.2662,-73.9469,1.8,2018-12-01,,,,,,,2.4,fixed,35,141
+62614_KMFO1,62614,KMFO1,Kinder Morgan Fordham,NY,NYIS,utility_pv,40.5426,-74.2366,1.7,2018-06-01,,,,,,,3.1,fixed,30,180
+62721_SS29,62721,SS29,Steel Sun 2: 2303-III-9 Hamburg Tpke,NY,NYIS,utility_pv,42.8185,-78.8554,2,2019-05-01,,,,,,,3,fixed,25,180
+62722_SS24,62722,SS24,Steel Sun 2: 2303-III-4 Hamburg Tpke,NY,NYIS,utility_pv,42.8111,-78.8542,2,2019-05-01,,,,,,,3,fixed,25,180
+62723_SS22,62723,SS22,Steel Sun 2: 2303-III-2 Hamburg Tpke,NY,NYIS,utility_pv,42.809,-78.8534,2,2019-05-01,,,,,,,3,fixed,25,180
+62724_HSW,62724,HSW,Homer Street West,NY,NYIS,utility_pv,42.0981,-78.4423,1.6,2019-05-01,,,,,,,2,fixed,25,180
+62725_HSE,62725,HSE,Homer Street East,NY,NYIS,utility_pv,42.0993,-78.441,1.6,2019-05-01,,,,,,,2,fixed,25,180
+62759_GV,62759,GV,Greenville CSG,NY,NYIS,utility_pv,41.356,-74.622,2,2019-08-01,,,,,,,2.8,fixed,30,180
+62761_CH,62761,CH,Chester CSG,NY,NYIS,utility_pv,41.339,-74.288,2,2019-07-01,,,,,,,2.7,fixed,20,180
+62777_ULSTE,62777,ULSTE,Ulster County Solar,NY,NYIS,utility_pv,41.9619,-73.9812,1.4,2018-05-01,,,,,,,1.9,fixed,25,180
+62784_FRANK,62784,FRANK,Franklin Solar Site,NY,NYIS,utility_pv,44.8683,-74.3065,1.6,2018-12-01,,,,,,,2.1,fixed,20,180
+62785_MALON,62785,MALON,Malone Solar Site,NY,NYIS,utility_pv,44.8709,-74.3072,1.1,2018-12-01,,,,,,,1.4,fixed,20,180
+62788_X0040,62788,X0040,Sugarhill Road - Solitude Solar CSG,NY,NYIS,utility_pv,42.8226,-73.8485,5,2019-09-01,,,,,,,5,single_axis,0,0
+62810_13500,62810,13500,"RIT Henrietta Solar 1, LLC",NY,NYIS,utility_pv,43.0762,-77.6672,1.6,2018-12-01,,,,,,,2.3,fixed,20,180
+62834_871,62834,871,Podunk Road CSG,NY,NYIS,utility_pv,42.4681,-76.6529,2.2,2019-02-01,,,,,,,2.7,fixed,25,180
+62843_PV1,62843,PV1,Garnet Solar (NY),NY,NYIS,utility_pv,43.7239,-74.0624,1.9,2018-06-01,,,,,,,2.6,fixed,25,5
+62998_ASHDO,62998,ASHDO,"25 Ashdown Road Solar, LLC",NY,NYIS,utility_pv,42.8826,-73.879,4,2019-12-01,,,,,,,4,fixed,25,0
+63000_WALDN,63000,WALDN,"RT 52 Walden Solar 1, LLC Hybrid",NY,NYIS,utility_pv,41.5841,-74.2163,5,2019-12-01,,,,,,,5.7,fixed,25,33
+63012_SWANN,63012,SWANN,"Ransomville Solar 1, LLC",NY,NYIS,utility_pv,43.1994,-78.9498,5,2019-12-01,,,,,,,5.2,fixed,25,30
+63013_STATE,63013,STATE,"Johnstown Solar 1, LLC",NY,NYIS,utility_pv,43.0724,-74.3228,4,2019-12-01,,,,,,,4.3,fixed,25,29
+63051_32,63051,32,Hollygrove CSG,NY,NYIS,utility_pv,43.2603,-76.7217,2,2018-12-01,,,,,,,3,single_axis,25,0
+63052_106,63052,106,Guildlerland CSG,NY,NYIS,utility_pv,42.7273,-74.0008,2,2018-12-01,,,,,,,3,single_axis,25,0
+63055_26,63055,26,Howland CSG,NY,NYIS,utility_pv,43.6348,-76.0892,2,2018-12-01,,,,,,,3,single_axis,25,0
+63056_131,63056,131,Gifford CSG,NY,NYIS,utility_pv,42.824,-74.0709,2,2018-12-01,,,,,,,3,single_axis,25,0
+63057_114,63057,114,Czub CSG,NY,NYIS,utility_pv,42.9141,-73.596,2,2018-12-01,,,,,,,3,single_axis,25,0
+63058_199,63058,199,Mereand CSG,NY,NYIS,utility_pv,43.9641,-75.9868,2,2018-12-01,,,,,,,3,single_axis,25,0
+63059_19,63059,19,Aegis CSG,NY,NYIS,utility_pv,42.7647,-77.3439,2,2018-12-01,,,,,,,3,single_axis,25,0
+63060_28,63060,28,Pearl CSG,NY,NYIS,utility_pv,42.9813,-78.2904,2,2018-12-01,,,,,,,3,single_axis,25,0
+63060_29,63060,29,Pearl CSG,NY,NYIS,utility_pv,42.9813,-78.2904,2,2018-12-01,,,,,,,3,single_axis,25,0
+63079_157,63079,157,Bethlehem Solar,NY,NYIS,utility_pv,42.6011,-73.8874,1.7,2019-06-01,,,,,,,2.2,single_axis,25,0
+63086_1731,63086,1731,Frog Hollow CSG,NY,NYIS,utility_pv,41.7393,-74.4967,2,2019-10-01,,,,,,,2,single_axis,7,90
+63106_21,63106,21,Dover CSG,NY,NYIS,utility_pv,41.6809,-73.5766,2,2019-09-01,,,,,,,3.1,single_axis,7,90
+63108_30,63108,30,Strauss CSG,NY,NYIS,utility_pv,42.8915,-76.9939,2,2019-09-01,,,,,,,3.1,single_axis,7,90
+63112_22,63112,22,Ellsworth I CSG,NY,NYIS,utility_pv,42.8993,-73.7098,2,2019-09-01,,,,,,,3.1,single_axis,7,90
+63230_KNAGG,63230,KNAGG,Knaggs Brothers Farm,NY,NYIS,utility_pv,42.7304,-73.9691,3.9,2018-12-01,,,,,,,5.5,fixed,25,180
+63279_PV1,63279,PV1,Barneveld Solar,NY,NYIS,utility_pv,43.2514,-75.1772,1,2019-05-01,,,,,,,1.4,fixed,20,180
+63291_GPS,63291,GPS,Grand Prix Solar,NY,NYIS,utility_pv,41.2112,-73.7225,1.6,2014-03-01,,,,,,,1.9,fixed,5,205
+63292_BHD,63292,BHD,100 Brook Hill Drive Solar,NY,NYIS,utility_pv,41.093,-73.9828,2,2015-12-01,,,,,,,2.5,fixed,5,173
+63297_GATES,63297,GATES,Hobart & William Smith College Gates Rd.,NY,NYIS,utility_pv,42.8623,-77.0506,1.9,2017-12-01,,,,,,,2.6,fixed,25,189
+63369_RILE1,63369,RILE1,Riley Road LLC,NY,NYIS,utility_pv,41.4691,-74.0784,2,2019-08-01,,,,,,,2.8,fixed,20,180
+63369_RILE2,63369,RILE2,Riley Road LLC,NY,NYIS,utility_pv,41.4691,-74.0784,2,2019-08-01,,,,,,,2.8,fixed,20,180
+63371_BRUNS,63371,BRUNS,Hope Solar Farm LLC,NY,NYIS,utility_pv,42.7264,-73.6021,2,2019-12-01,,,,,,,2.9,fixed,25,180
+63372_CATLI,63372,CATLI,Catlin Solar 1 LLC,NY,NYIS,utility_pv,42.2859,-76.954,4,2019-12-01,,,,,,,6.1,fixed,25,180
+63373_SARAT,63373,SARAT,Saratoga Solar LLC,NY,NYIS,utility_pv,43.0738,-73.904,5,2019-12-01,,,,,,,6.3,fixed,30,0
+63405_29,63405,29,Pearl II,NY,NYIS,utility_pv,42.9813,-78.2904,2,2018-12-01,,,,,,,3,single_axis,25,0
+63407_101,63407,101,Macedon,NY,NYIS,utility_pv,43.0586,-77.346,2,2019-02-01,,,,,,,2.9,single_axis,55,0
+63408_300,63408,300,Whittier,NY,NYIS,utility_pv,43.15,-77.8614,2,2019-03-01,,,,,,,2.6,single_axis,55,0
+63409_100,63409,100,Williamson,NY,NYIS,utility_pv,43.2341,-77.1522,2,2019-03-01,,,,,,,2.8,single_axis,55,0
+63410_304,63410,304,Bennett,NY,NYIS,utility_pv,42.936,-77.472,1.4,2019-03-01,,,,,,,2,single_axis,55,0
+63450_PV1,63450,PV1,Chenango Solar,NY,NYIS,utility_pv,42.1982,-75.9273,4.9,2019-12-01,,,,,,,6.1,fixed,20,180
+63497_NORTH,63497,NORTH,Calabro Airport North Solar Project,NY,NYIS,utility_pv,40.8224,-72.875,1.3,2019-12-01,,,,,,,1.8,fixed,25,180
+63498_SOUTH,63498,SOUTH,Calabro Airport South Solar Project,NY,NYIS,utility_pv,40.8115,-72.8571,1.2,2019-12-01,,,,,,,1.7,fixed,20,180
+63511_PV1,63511,PV1,Mohonasen Central School District,NY,NYIS,utility_pv,42.7672,-73.9568,1.1,2019-09-01,,,,,,,1.5,fixed,25,180
+63749_MHE,63749,MHE,Mount Hope East,NY,NYIS,utility_pv,41.4677,-74.5096,1.9,2019-10-01,,,,,,,2.8,fixed,25,180
+63750_BLU,63750,BLU,Bluestone,NY,NYIS,utility_pv,41.9875,-74.0302,2,2019-03-01,,,,,,,3,fixed,25,180
+63751_UND,63751,UND,Underhill,NY,NYIS,utility_pv,41.7163,-73.8843,2,2019-03-01,,,,,,,3,fixed,25,180
+63752_GRA,63752,GRA,Grabinski,NY,NYIS,utility_pv,41.5787,-74.1797,2,2019-07-01,,,,,,,3,fixed,25,180
+63772_1394,63772,1394,Adirondack Solar,NY,NYIS,utility_pv,44.8936,-73.8417,1.1,2018-09-01,,,,,,,1.7,fixed,30,0
+63800_23,63800,23,NY - CSG - Ellsworth II,NY,NYIS,utility_pv,42.8997,-73.7075,2,2019-09-01,,,,,,,3.1,single_axis,25,0
+960_SOL1,960,SOL1,North Ninth Street,IL,PJM,utility_pv,41.9093,-89.0498,0.3,2014-11-01,,,,,,,0.3,fixed,25,180
+2854_YS1,2854,YS1,Yankee Street,OH,PJM,utility_pv,39.603,-84.2047,1.1,2010-03-01,,,,,,,1.1,fixed,25,180
+10224_SOLAR,10224,SOLAR,Merck Rahway Power Plant,NJ,PJM,utility_pv,40.6156,-74.2653,0.5,2005-12-01,,,,,,,0.5,fixed,5,229
+54569_CPV1,54569,CPV1,Bayville Central Facility,NJ,PJM,utility_pv,39.9094,-74.178,0.2,2007-05-01,,,,,,,0.2,fixed,10,90
+56877_TBD,56877,TBD,Hall's Warehouse Solar Project,NJ,PJM,utility_pv,40.5737,-74.3944,1.6,2009-02-01,,,,,,,1.8,fixed,5,192
+56883_GEN 1,56883,GEN 1,Pennsauken Solar,NJ,PJM,utility_pv,39.9894,-75.04,0.2,2006-06-01,,,,,,,0.3,fixed,25,195
+56883_GEN 2,56883,GEN 2,Pennsauken Solar,NJ,PJM,utility_pv,39.9894,-75.04,0.2,2006-06-01,,,,,,,0.3,fixed,25,195
+56883_GEN 3,56883,GEN 3,Pennsauken Solar,NJ,PJM,utility_pv,39.9894,-75.04,0.1,2007-12-01,,,,,,,0.1,fixed,25,195
+56883_GEN 4,56883,GEN 4,Pennsauken Solar,NJ,PJM,utility_pv,39.9894,-75.04,0.2,2007-12-01,,,,,,,0.3,fixed,25,195
+56883_GEN 5,56883,GEN 5,Pennsauken Solar,NJ,PJM,utility_pv,39.9894,-75.04,0.1,2007-12-01,,,,,,,0.1,fixed,25,195
+56883_GEN 6,56883,GEN 6,Pennsauken Solar,NJ,PJM,utility_pv,39.9894,-75.04,0.2,2007-12-01,,,,,,,0.3,fixed,25,195
+56883_GEN 7,56883,GEN 7,Pennsauken Solar,NJ,PJM,utility_pv,39.9894,-75.04,0.2,2007-12-01,,,,,,,0.3,fixed,25,195
+56883_GEN 8,56883,GEN 8,Pennsauken Solar,NJ,PJM,utility_pv,39.9894,-75.04,0.2,2007-12-01,,,,,,,0.3,fixed,25,195
+56883_GEN 9,56883,GEN 9,Pennsauken Solar,NJ,PJM,utility_pv,39.9894,-75.04,0.1,2007-12-01,,,,,,,0.1,fixed,25,195
+56883_GEN10,56883,GEN10,Pennsauken Solar,NJ,PJM,utility_pv,39.9894,-75.04,2.4,2018-02-01,,,,,,,2.4,fixed,25,195
+56888_GEN 1,56888,GEN 1,Warren County Solar,NJ,PJM,utility_pv,40.789,-75.107,0.5,2012-06-01,,,,,,,0.5,single_axis,20,0
+56888_GEN 2,56888,GEN 2,Warren County Solar,NJ,PJM,utility_pv,40.789,-75.107,0.5,2012-06-01,,,,,,,0.5,single_axis,20,0
+56888_GEN 3,56888,GEN 3,Warren County Solar,NJ,PJM,utility_pv,40.789,-75.107,0.5,2012-06-01,,,,,,,0.5,single_axis,20,0
+56888_GEN 4,56888,GEN 4,Warren County Solar,NJ,PJM,utility_pv,40.789,-75.107,0.5,2012-06-01,,,,,,,0.5,single_axis,20,0
+56889_GEN 1,56889,GEN 1,PPL Renewable Energy Merck Solar,NJ,PJM,utility_pv,40.7274,-74.3783,1.7,2009-05-01,,,,,,,1.7,single_axis,20,0
+56900_1,56900,1,Atlantic City Convention Center,NJ,PJM,utility_pv,39.3639,-74.4408,0.5,2008-12-01,,,,,,,0.6,fixed,10,200
+56900_2,56900,2,Atlantic City Convention Center,NJ,PJM,utility_pv,39.3639,-74.4408,0.5,2008-12-01,,,,,,,0.6,fixed,10,200
+56900_3,56900,3,Atlantic City Convention Center,NJ,PJM,utility_pv,39.3639,-74.4408,0.5,2008-12-01,,,,,,,0.6,fixed,10,200
+56900_4,56900,4,Atlantic City Convention Center,NJ,PJM,utility_pv,39.3639,-74.4408,0.5,2008-12-01,,,,,,,0.6,fixed,10,200
+56966_1,56966,1,QVC Inc,NC,PJM,utility_pv,35.9222,-77.6731,1,2008-12-01,,,,,,,1,single_axis,0,0
+56966_2,56966,2,QVC Inc,NC,PJM,utility_pv,35.9222,-77.6731,2.9,2013-11-01,,,,,,,2.9,fixed,30,90
+56993_MESA,56993,MESA,MF Mesa Lane LLC,PA,PJM,utility_pv,40.1483,-74.7772,3,2008-11-01,,,,,,,3,fixed,30,180
+57081_CVS1,57081,CVS1,Calpine Vineland Solar LLC,NJ,PJM,utility_pv,39.4636,-75.0667,2.3,2009-08-01,,,,,,,2.4,fixed,25,181
+57081_CVS2,57081,CVS2,Calpine Vineland Solar LLC,NJ,PJM,utility_pv,39.4636,-75.0667,1.8,2009-12-01,,,,,,,1.9,fixed,25,181
+57191_ECS1,57191,ECS1,Exelon Solar Chicago,IL,PJM,utility_pv,41.6758,-87.6514,9,2009-12-01,,,,,,,10,dual_axis,,
+57203_1,57203,1,Wyandot Solar Farm,OH,PJM,utility_pv,40.8795,-83.3171,10,2010-04-01,,,,,,,12,fixed,25,180
+57204_1,57204,1,PSEG Hackettstown,NJ,PJM,utility_pv,40.8606,-74.8229,2.2,2009-09-01,,,,,,,2.2,fixed,25,180
+57216_1,57216,1,Crayola Solar Project,PA,PJM,utility_pv,40.7605,-75.2385,1,2010-05-01,,,,,,,1.1,fixed,25,165
+57216_2,57216,2,Crayola Solar Project,PA,PJM,utility_pv,40.7605,-75.2385,1,2011-04-01,,,,,,,1.1,fixed,25,165
+57216_3,57216,3,Crayola Solar Project,PA,PJM,utility_pv,40.7605,-75.2385,0.8,2012-01-01,,,,,,,0.9,fixed,25,165
+57256_1,57256,1,PA Solar Park,PA,PJM,utility_pv,40.8601,-75.8522,10.1,2012-10-01,,,,,,,11.5,fixed,25,180
+57280_1,57280,1,Aqua Ingrams Mill,PA,PJM,utility_pv,39.9647,-75.6578,1,2009-12-01,,,,,,,1.2,fixed,20,190
+57330_1,57330,1,Kent County Wastewater Treatment Solar,DE,PJM,utility_pv,38.9931,-75.4375,1.2,2011-03-01,,,,,,,1.2,fixed,35,225
+57337_1,57337,1,Dover Sun Park,DE,PJM,utility_pv,39.1836,-75.5044,10,2011-07-01,,,,,,,11.3,single_axis,45,90
+57341_SILV,57341,SILV,Silver Lake Solar Farm,NJ,PJM,utility_pv,40.4948,-74.3995,1.7,2010-10-01,,,,,,,2,fixed,20,180
+57352_TREN,57352,TREN,Trenton Solar Farm,NJ,PJM,utility_pv,40.2314,-74.7539,1,2010-10-01,,,,,,,1.3,fixed,20,180
+57362_1,57362,1,Morgantown Solar Park,PA,PJM,utility_pv,40.1521,-75.8659,2,2011-11-01,,,,,,,2,fixed,28.4,165
+57363_1,57363,1,510 REPP One,NC,PJM,utility_pv,36.4972,-77.6058,1.3,2014-09-01,,,,,,,1.4,fixed,20,171.2
+57367_POCON,57367,POCON,Pocono Solar Project,PA,PJM,utility_pv,41.061,-75.5149,3,2010-08-01,,,,,,,3,fixed,25,180
+57381_LIND,57381,LIND,Linden Solar Farm,NJ,PJM,utility_pv,40.62,-74.2144,2.7,2010-12-01,,,,,,,3.2,fixed,20,180
+57382_YARD,57382,YARD,Yardville Solar Farm,NJ,PJM,utility_pv,40.1688,-74.6567,3.6,2010-12-01,,,,,,,4.3,fixed,15,195
+57383_BAYO,57383,BAYO,WEA Texas Bayonne,NJ,PJM,utility_pv,40.6772,-74.0919,1.5,2010-12-01,,,,,,,1.7,fixed,13,209
+57384_MATR,57384,MATR,Matrix Buildings A&B (Perth Amboy) Solar,NJ,PJM,utility_pv,40.5344,-74.27,2.5,2011-01-01,,,,,,,2.9,fixed,5,165
+57390_1,57390,1,GSK York RDC Solar Facility,PA,PJM,utility_pv,40.0439,-76.7355,2.6,2010-12-01,,,,,,,3,fixed,5,132
+57397_PV01,57397,PV01,Dow Jones South Brunswick Solar,NJ,PJM,utility_pv,40.3698,-74.5868,2.5,2010-12-01,,,,,,,2.5,fixed,12,133
+57397_PV02,57397,PV02,Dow Jones South Brunswick Solar,NJ,PJM,utility_pv,40.3698,-74.5868,1.6,2011-03-01,,,,,,,1.6,fixed,12,180
+57412_1,57412,1,Knouse Solar Project 1,PA,PJM,utility_pv,40.0264,-77.2344,3,2010-12-01,,,,,,,3.2,fixed,32,180
+57435_1,57435,1,Solar Star North Carolina II LLC,NC,PJM,utility_pv,36.425,-77.064,1.3,2011-12-01,,,,,,,1.5,single_axis,,180
+57435_2,57435,2,Solar Star North Carolina II LLC,NC,PJM,utility_pv,36.425,-77.064,1.3,2011-12-01,,,,,,,1.5,single_axis,,180
+57435_3,57435,3,Solar Star North Carolina II LLC,NC,PJM,utility_pv,36.425,-77.064,1.3,2011-12-01,,,,,,,1.5,single_axis,,180
+57435_4,57435,4,Solar Star North Carolina II LLC,NC,PJM,utility_pv,36.425,-77.064,1.3,2011-12-01,,,,,,,1.5,single_axis,,180
+57435_5,57435,5,Solar Star North Carolina II LLC,NC,PJM,utility_pv,36.425,-77.064,1.3,2011-12-01,,,,,,,1.5,single_axis,,180
+57448_PILE,57448,PILE,Pilesgrove,NJ,PJM,utility_pv,39.613,-75.3095,18,2011-08-01,,,,,,,20,fixed,25,180
+57458_1,57458,1,145 Talmadge Solar,NJ,PJM,utility_pv,40.5358,-74.3913,3.8,2011-04-01,,,,,,,4.3,fixed,10,155
+57462_1,57462,1,Napoleon Solar I,OH,PJM,utility_pv,41.3884,-84.0958,8,2011-12-01,,,,,,,9.8,single_axis,0,180
+57465_1,57465,1,Romark PA Solar,PA,PJM,utility_pv,40.9361,-76.0389,1.8,2011-11-01,,,,,,,2,fixed,10,180
+57471_MHNJ,57471,MHNJ,Murray Hill Solar,NJ,PJM,utility_pv,40.6844,-74.4044,1,2011-05-01,,,,,,,1,single_axis,25,180
+57485_FSNJ,57485,FSNJ,Flemington Solar,NJ,PJM,utility_pv,40.4839,-74.8567,8,2011-12-01,,,,,,,10,fixed,25,180
+57486_F1NJ,57486,F1NJ,Frenchtown I Solar,NJ,PJM,utility_pv,40.5217,-75.0122,3,2012-01-01,,,,,,,3.5,fixed,25,180
+57487_F2NJ,57487,F2NJ,Frenchtown II Solar,NJ,PJM,utility_pv,40.5144,-74.9769,3,2011-12-01,,,,,,,3.5,fixed,25,180
+57488_LSNJ,57488,LSNJ,Lebanon Solar,NJ,PJM,utility_pv,40.6758,-74.9122,2,2011-12-01,,,,,,,2.5,fixed,25,180
+57494_MFRS,57494,MFRS,Masser Farms Realty Solar,PA,PJM,utility_pv,40.6406,-76.6054,1,2011-05-01,,,,,,,1.2,fixed,30,120
+57519_GEN1,57519,GEN1,Trexlertown Solar Array North and South,PA,PJM,utility_pv,40.5562,-75.5939,1.9,2011-06-01,,,,,,,2,fixed,30,150
+57574_ETS1,57574,ETS1,ETS Ewing Solar Facility,NJ,PJM,utility_pv,40.2818,-74.7936,1.3,2010-06-01,,,,,,,1.4,fixed,5,153
+57588_STULT,57588,STULT,Matrix Stults Road Solar Facility,NJ,PJM,utility_pv,40.3622,-74.4797,2.6,2011-06-01,,,,,,,3,fixed,10,194
+57640_1,57640,1,500 Virginia Solar,PA,PJM,utility_pv,40.1392,-75.1917,1,2011-07-01,,,,,,,1,fixed,10,220
+57646_PV1,57646,PV1,McCormick & Co. Inc. at Belcamp,MD,PJM,utility_pv,39.4836,-76.2292,1.4,2010-12-01,,,,,,,1.8,fixed,20,180
+57647_PV1,57647,PV1,"Toys R Us- DE, Inc. at Mt. Olive, NJ",NJ,PJM,utility_pv,40.8189,-74.7186,4.1,2011-12-01,,,,,,,5.4,fixed,0,0
+57660_VNLND,57660,VNLND,Vineland Mays Landing Solar,NJ,PJM,utility_pv,39.4175,-74.9739,4.3,2011-10-01,,,,,,,4.7,single_axis,0,90
+57661_MANVL,57661,MANVL,Manalapan Village Solar,NJ,PJM,utility_pv,40.2567,-74.3497,3.5,2011-12-01,,,,,,,3.6,fixed,20,180
+57662_MCGRH,57662,MCGRH,McGraw Hill Solar,NJ,PJM,utility_pv,40.2797,-74.5564,12,2011-12-01,,,,,,,14.1,fixed,25,180
+57667_P21A,57667,P21A,Seabrook Solar Plant,NJ,PJM,utility_pv,39.485,-75.215,1.5,2011-12-01,,,,,,,1.7,fixed,20,180
+57667_P21B,57667,P21B,Seabrook Solar Plant,NJ,PJM,utility_pv,39.485,-75.215,1.5,2014-04-01,,,,,,,1.9,fixed,20,180
+57667_P2P2,57667,P2P2,Seabrook Solar Plant,NJ,PJM,utility_pv,39.485,-75.215,0.8,2014-04-01,,,,,,,0.8,fixed,20,180
+57667_SBS1,57667,SBS1,Seabrook Solar Plant,NJ,PJM,utility_pv,39.485,-75.215,3,2011-03-01,,,,,,,3.1,fixed,20,180
+57668_CASDE,57668,CASDE,CASD Solar,PA,PJM,utility_pv,40.2142,-77.2061,0.9,2010-10-01,,,,,,,0.9,dual_axis,30,172
+57668_CASDW,57668,CASDW,CASD Solar,PA,PJM,utility_pv,40.2142,-77.2061,0.4,2010-10-01,,,,,,,0.4,dual_axis,30,172
+57723_PV1,57723,PV1,"Johnson Matthey, Inc. Solar",NJ,PJM,utility_pv,39.8253,-75.2197,4,2011-03-01,,,,,,,5.2,single_axis,,180
+57724_NJMC,57724,NJMC,NJMC Landfill,NJ,PJM,utility_pv,40.7508,-74.11,2.5,2011-12-01,,,,,,,3,fixed,20,175
+57726_SUMA,57726,SUMA,Summit Associates,NJ,PJM,utility_pv,40.5003,-74.3536,1.9,2011-12-01,,,,,,,2.2,fixed,12.5,144
+57727_BLAR,57727,BLAR,BlackRock-Matrix,NJ,PJM,utility_pv,40.3622,-74.4797,2.5,2012-03-01,,,,,,,3,fixed,10,202
+57728_MILLC,57728,MILLC,Mill Creek Solar,NJ,PJM,utility_pv,40.0314,-74.8247,3.5,2011-12-01,,,,,,,3.8,fixed,22,191
+57733_PV1,57733,PV1,Benjamin Moore & Co. Solar,NJ,PJM,utility_pv,40.8256,-74.7147,1.4,2010-12-01,,,,,,,1.8,fixed,35,180
+57734_CH,57734,CH,Cherry Hill,NJ,PJM,utility_pv,39.8761,-75.0086,1.1,2010-03-01,,,,,,,1.3,fixed,0,180
+57742_VHQ,57742,VHQ,Vineland Headquarters,NJ,PJM,utility_pv,39.4903,-75.0374,1.1,2011-06-01,,,,,,,1.3,fixed,5,180
+57745_PV1,57745,PV1,The City of Vineland at West Vineland,NJ,PJM,utility_pv,39.4624,-75.07,3.7,2011-10-01,,,,,,,4.8,fixed,25,180
+57746_PV1,57746,PV1,The City of Vineland at North Vineland,NJ,PJM,utility_pv,39.505,-74.9977,2.3,2011-10-01,,,,,,,3,fixed,25,180
+57747_1,57747,1,FedEx Field Solar Facility,MD,PJM,utility_pv,38.9078,-76.8644,2,2011-09-01,,,,,,,2,,,
+57750_P1,57750,P1,Maple Solar,NJ,PJM,utility_pv,39.4875,-74.9808,1.6,2011-05-01,,,,,,,2,fixed,27,180
+57750_P2,57750,P2,Maple Solar,NJ,PJM,utility_pv,39.4875,-74.9808,0.8,2011-09-01,,,,,,,1,fixed,27,180
+57758_PV1,57758,PV1,Mount Saint Mary's,MD,PJM,utility_pv,39.675,-77.345,13.7,2012-07-01,,,,,,,16.1,fixed,25,157
+57768_1,57768,1,Longwood Gardens,PA,PJM,utility_pv,39.8667,-75.6678,1.3,2010-05-01,,,,,,,1.6,fixed,30,180
+57772_BRID,57772,BRID,Perdue Bridgeville Photovoltaic,DE,PJM,utility_pv,38.7577,-75.602,1.3,2011-07-01,,,,,,,1.6,fixed,25,180
+57776_1,57776,1,FedEx Woodbridge,NJ,PJM,utility_pv,40.5064,-74.3235,2.4,2009-12-01,,,,,,,2.4,fixed,2,137
+57799_1,57799,1,"ISH Solar Central, LLC",NJ,PJM,utility_pv,40.2675,-74.2786,1.4,2011-10-01,,,,,,,1.5,fixed,35,180
+57805_WPU1,57805,WPU1,William Paterson University,NJ,PJM,utility_pv,40.9521,-74.1955,1.4,2010-10-01,,,,,,,1.4,fixed,15,180
+57815_PV1,57815,PV1,Titusville Solar,NJ,PJM,utility_pv,40.2928,-74.8472,4.1,2010-09-01,,,,,,,4.1,single_axis,0,90
+57848_SOLAR,57848,SOLAR,WC Landfill Energy LLC,NJ,PJM,utility_pv,40.831,-75.0158,1,2013-09-01,,,,,,,1.2,fixed,25,180
+57863_UNIT1,57863,UNIT1,McKee City Solar Phase 2,NJ,PJM,utility_pv,39.4219,-74.6392,2.4,2011-12-01,,,,,,,2.5,fixed,20,180
+57864_2LOT7,57864,2LOT7,Stockton Athletic Center,NJ,PJM,utility_pv,39.4884,-74.5353,0.5,2009-10-01,,,,,,,0.5,fixed,5,225
+57864_LOT7,57864,LOT7,Stockton Athletic Center,NJ,PJM,utility_pv,39.4884,-74.5353,0.3,2009-04-01,,,,,,,0.3,fixed,5,225
+57864_LOT7B,57864,LOT7B,Stockton Athletic Center,NJ,PJM,utility_pv,39.4884,-74.5353,0.3,2009-04-01,,,,,,,0.3,fixed,5,225
+57864_SAC,57864,SAC,Stockton Athletic Center,NJ,PJM,utility_pv,39.4884,-74.5353,0.3,2009-02-01,,,,,,,0.3,fixed,5,178
+57868_UNIT1,57868,UNIT1,L'Oreal Piscataway,NJ,PJM,utility_pv,40.5543,-74.468,1.3,2011-12-01,,,,,,,1,fixed,10,200
+57868_UNIT2,57868,UNIT2,L'Oreal Piscataway,NJ,PJM,utility_pv,40.5543,-74.468,0.3,2014-12-01,,,,,,,0.3,fixed,5,73
+57868_UNIT3,57868,UNIT3,L'Oreal Piscataway,NJ,PJM,utility_pv,40.5543,-74.468,0.7,2016-08-01,,,,,,,1,fixed,0,0
+57869_HH,57869,HH,Heller Industrial Parks,NJ,PJM,utility_pv,40.3739,-74.4892,0.5,2012-02-01,,,,,,,0.5,fixed,15,190
+57869_HII,57869,HII,Heller Industrial Parks,NJ,PJM,utility_pv,40.3739,-74.4892,0.4,2012-02-01,,,,,,,0.4,fixed,15,190
+57869_HJC,57869,HJC,Heller Industrial Parks,NJ,PJM,utility_pv,40.3739,-74.4892,0.2,2012-02-01,,,,,,,0.2,fixed,15,190
+57869_HM,57869,HM,Heller Industrial Parks,NJ,PJM,utility_pv,40.3739,-74.4892,0.8,2013-05-01,,,,,,,0.9,fixed,15,190
+57869_UNIT1,57869,UNIT1,Heller Industrial Parks,NJ,PJM,utility_pv,40.3739,-74.4892,2.7,2011-12-01,,,,,,,2.7,fixed,15,190
+57879_SALI,57879,SALI,Perdue Salisbury Photovoltaic,MD,PJM,utility_pv,38.3736,-75.5353,1,2011-09-01,,,,,,,1.2,fixed,30,180
+57912_1,57912,1,Grand Ridge Solar Farm,IL,PJM,utility_pv,41.1434,-88.7583,20,2012-07-01,,,,,,,22.8,fixed,25,180
+57948_OAK,57948,OAK,NJ Oak Solar Plant,NJ,PJM,utility_pv,39.3806,-75.1883,10,2011-12-01,,,,,,,12.5,fixed,15,180
+57951_1,57951,1,Shore Point Solar,NJ,PJM,utility_pv,40.245,-74.2433,1,2011-09-01,,,,,,,1.2,fixed,45,180
+58014_PV,58014,PV,IKEA Perryville 460,MD,PJM,utility_pv,39.5608,-76.0553,2.1,2013-02-01,,,,,,,2.6,fixed,12,180
+58015_PV,58015,PV,IKEA College Park 411,MD,PJM,utility_pv,39.021,-76.926,1,2012-02-01,,,,,,,1.2,fixed,12,180
+58016_PV,58016,PV,IKEA Westhampton 061,NJ,PJM,utility_pv,40.0139,-74.8536,1.8,2013-02-01,,,,,,,2.2,fixed,12,180
+58029_PV1,58029,PV1,Constellation New Energy Inc,NJ,PJM,utility_pv,39.9289,-74.8181,3.9,2011-12-01,,,,,,,5,fixed,20,180
+58030_REEVE,58030,REEVE,Reeves Station Rd East,NJ,PJM,utility_pv,39.9283,-74.8144,5.4,2012-10-01,,,,,,,6.7,fixed,25,180
+58036_1,58036,1,Riverside Renewable Energy LLC,NJ,PJM,utility_pv,39.9031,-75.1258,7.5,2011-11-01,,,,,,,9,fixed,5,180
+58040_SEF-A,58040,SEF-A,United Stationers Supply Solar Electric,NJ,PJM,utility_pv,40.3206,-74.5017,2,2011-12-01,,,,,,,2.3,fixed,11.8,188
+58040_SEF-B,58040,SEF-B,United Stationers Supply Solar Electric,NJ,PJM,utility_pv,40.3206,-74.5017,0.8,2011-12-01,,,,,,,1,fixed,11.8,188
+58049_PV,58049,PV,Jordache Enterprises Solar,NJ,PJM,utility_pv,40.5557,-74.4084,1.3,2011-11-01,,,,,,,1.6,fixed,0,0
+58070_1,58070,1,Mercer Mall,NJ,PJM,utility_pv,40.2906,-74.6819,1.1,2012-03-01,,,,,,,1.5,fixed,15,155
+58082_NSF1,58082,NSF1,AMP Napoleon Solar Facility,OH,PJM,utility_pv,41.4067,-84.1108,3.5,2012-09-01,,,,,,,4.2,fixed,30,180
+58090_SEF-1,58090,SEF-1,Middlesex Apple Orchard Solar,NJ,PJM,utility_pv,40.4264,-74.4922,1.3,2013-04-01,,,,,,,1.5,fixed,20,149
+58090_SEF-2,58090,SEF-2,Middlesex Apple Orchard Solar,NJ,PJM,utility_pv,40.4264,-74.4922,3.4,2013-04-01,,,,,,,4.2,fixed,20,149
+58091_KSTN,58091,KSTN,Keystone Solar,PA,PJM,utility_pv,39.8611,-76.2211,5,2012-09-01,,,,,,,6,fixed,25,182
+58093_HQNJ,58093,HQNJ,BBB Corporate Headquarters,NJ,PJM,utility_pv,40.6972,-74.305,1,2010-06-01,,,,,,,1.2,fixed,10,180
+58094_FINJ,58094,FINJ,Christmas Tree Shops DC Burlington NJ,NJ,PJM,utility_pv,40.1042,-74.8128,2.1,2011-01-01,,,,,,,2.5,fixed,10,180
+58095_TONJ,58095,TONJ,Harmon DC Totowa NJ,NJ,PJM,utility_pv,40.9039,-74.2478,1.5,2012-01-01,,,,,,,1.7,fixed,10,180
+58096_PTNJ,58096,PTNJ,Bed Bath & Beyond DC Port Reading NJ,NJ,PJM,utility_pv,40.5683,-74.2425,1.8,2011-12-01,,,,,,,2.1,fixed,5,180
+58123_1,58123,1,Wakefern Food Corp,NJ,PJM,utility_pv,40.51,-74.3283,2,2012-12-01,,,,,,,2.4,fixed,14,187
+58134_OSSO,58134,OSSO,Oberlin Spear Point Solar One,OH,PJM,utility_pv,41.3028,-82.227,2,2012-11-01,,,,,,,2.3,single_axis,0,0
+58187_1,58187,1,180 Raritan Solar,NJ,PJM,utility_pv,40.5161,-74.34,1.9,2012-06-01,,,,,,,2.3,fixed,10,188
+58228_GEN1,58228,GEN1,Milford Solar Farm,DE,PJM,utility_pv,38.9231,-75.4533,11.8,2012-12-01,,,,,,,15,fixed,20,180
+58231_GEN1,58231,GEN1,Lincoln Financial Field,PA,PJM,utility_pv,39.9008,-75.1675,2.9,2013-01-01,,,,,,,3.2,,,
+58239_PVKV,58239,PVKV,Kent County-Kennedyville,MD,PJM,utility_pv,39.2972,-75.9822,1,2012-08-01,,,,,,,1.1,fixed,25,180
+58241_RCKHL,58241,RCKHL,Rock Hall,MD,PJM,utility_pv,39.1444,-76.2316,1,2012-12-01,,,,,,,1.3,fixed,25,180
+58243_WRTN,58243,WRTN,Kent County - Worton Complex,MD,PJM,utility_pv,39.2808,-76.0908,1,2012-07-01,,,,,,,1.3,fixed,25,180
+58329_PV1,58329,PV1,UMMS at Pocomoke,MD,PJM,utility_pv,38.0981,-75.6111,2.8,2013-02-01,,,,,,,3.7,fixed,20,180
+58356_TLS,58356,TLS,The Lawrenceville School Solar Facility,NJ,PJM,utility_pv,40.3014,-74.7221,5.2,2012-05-01,,,,,,,6.1,single_axis,,160
+58357_WR,58357,WR,Amazon,NJ,PJM,utility_pv,40.5664,-74.2214,4.2,2011-12-01,,,,,,,4.9,fixed,16,154
+58358_NJMG,58358,NJMG,North Jersey Media Group Solar Facility,NJ,PJM,utility_pv,40.9242,-74.4947,4.1,2013-03-01,,,,,,,4.9,fixed,20,217
+58359_GG,58359,GG,Corning Pharmaceutical Glass,NJ,PJM,utility_pv,39.4967,-75.0186,2.3,2012-09-01,,,,,,,2.8,fixed,9.7,183
+58360_ACF,58360,ACF,Atlantic Coast Freezers Solar Facility,NJ,PJM,utility_pv,39.5199,-75.029,2.2,2012-04-01,,,,,,,2.2,single_axis,,188
+58361_WS,58361,WS,Williams-Sonoma Solar Facility,NJ,PJM,utility_pv,40.3878,-74.4553,3,2011-12-01,,,,,,,3.6,fixed,15,180
+58364_MC,58364,MC,Tissington Solar,NJ,PJM,utility_pv,41.2003,-74.4919,3,2019-09-01,,,,,,,3.6,fixed,25,180
+58381_1,58381,1,Bryan Solar Field,OH,PJM,utility_pv,41.4764,-84.5861,2.1,2012-02-01,,,,,,,2.1,fixed,25,180
+58386_CU,58386,CU,CU Solar Plant,OH,PJM,utility_pv,39.7419,-83.8169,1.8,2013-04-01,,,,,,,2.2,fixed,25,180
+58402_1,58402,1,Solar Star New Jersey NJ LLC,NJ,PJM,utility_pv,40.4015,-74.6697,1.5,2012-02-01,,,,,,,1.7,single_axis,0,0
+58408_MSH1,58408,MSH1,Maryland Solar,MD,PJM,utility_pv,39.5631,-77.7203,27,2013-09-01,,,,,,,29.1,fixed,20,180
+58443_GEN1,58443,GEN1,Martin Limestone Solar Array,PA,PJM,utility_pv,40.1078,-76.0617,1,2012-12-01,,,,,,,1.1,fixed,31,180
+58463_1,58463,1,Herbert Farm Solar,MD,PJM,utility_pv,38.5456,-76.7994,5.5,2012-11-01,,,,,,,7,fixed,20,90
+58473_BHSF,58473,BHSF,Bruce A Henry Solar Farm,DE,PJM,utility_pv,38.664,-75.4005,4,2013-08-01,,,,,,,5.2,fixed,20,180
+58480_1,58480,1,Plymouth Solar LLC,NC,PJM,utility_pv,35.875,-76.7106,5,2012-09-01,,,,,,,6.5,fixed,25,180
+58483_UNIT1,58483,UNIT1,Tinton Falls Solar Farm,NJ,PJM,utility_pv,40.2639,-74.0842,16,2012-11-01,,,,,,,19,fixed,18,180
+58504_LVSF,58504,LVSF,Livingston Solar Farm,NJ,PJM,utility_pv,40.5236,-74.43,1.2,2009-05-01,,,,,,,1.4,fixed,40,180
+58505_LVSC,58505,LVSC,Livingston Solar Canopies,NJ,PJM,utility_pv,40.5275,-74.4383,6.6,2013-01-01,,,,,,,8,fixed,40,180
+58512_PV1,58512,PV1,Cornerstone Power Vineland I LLC,NJ,PJM,utility_pv,39.4397,-75.0439,3.1,2012-02-01,,,,,,,3.7,single_axis,0,180
+58519_1,58519,1,Alethea I,NJ,PJM,utility_pv,40.0006,-74.735,2.8,2011-11-01,,,,,,,3,fixed,25,180
+58535_1,58535,1,Pickering Solar,PA,PJM,utility_pv,40.1206,-75.4881,1.5,2012-01-01,,,,,,,1.8,fixed,10,185
+58536_1,58536,1,Cornerstone Power Holmdel LLC,NJ,PJM,utility_pv,40.3522,-74.1878,3,2013-05-01,,,,,,,3.7,single_axis,,90
+58564_F3NJ,58564,F3NJ,Frenchtown III Solar,NJ,PJM,utility_pv,40.4825,-75.0181,7.9,2013-12-01,,,,,,,11.5,fixed,25,180
+58569_1,58569,1,Paradise Solar Energy Center,NJ,PJM,utility_pv,39.8358,-75.2225,5,2011-03-01,,,,,,,5.5,fixed,25,180
+58584_PV1,58584,PV1,Princeton University Cogeneration,NJ,PJM,utility_pv,40.3414,-74.6572,4.5,2012-10-01,,,,,,,5.3,single_axis,,90
+58631_1,58631,1,Queen Anne's County,MD,PJM,utility_pv,39.0317,-76.0164,2,2013-12-01,,,,,,,2.4,single_axis,30,180
+58643_1,58643,1,Rockford Solar Farm,IL,PJM,utility_pv,42.1753,-89.0883,2.6,2012-10-01,,,,,,,3.1,fixed,30,180
+58653_1,58653,1,Jersey Gardens Phase 1,NJ,PJM,utility_pv,40.6608,-74.1733,1.7,2011-12-01,,,,,,,2,fixed,5,26.7
+58654_1,58654,1,Jersey Gardens Phase 2,NJ,PJM,utility_pv,40.6608,-74.1733,2.3,2012-02-01,,,,,,,2.8,fixed,5,26.7
+58665_CSP1,58665,CSP1,"Celina Solar Project #1, LLC",OH,PJM,utility_pv,40.5406,-84.5906,4,2012-12-01,,,,,,,5,fixed,25,180
+58673_GATES,58673,GATES,Gates Solar LLC,NC,PJM,utility_pv,36.4508,-76.8036,5,2015-12-01,,,,,,,6.5,single_axis,,270
+58793_UCIV,58793,UCIV,JMB Mcguire-Dix-Lakehurst Solar Project,NJ,PJM,utility_pv,39.9928,-74.6369,11.4,2013-10-01,,,,,,,12.3,fixed,27,200
+58798_ACCCC,58798,ACCCC,"AC Criminal Courts Complex SPE2, LLC",NJ,PJM,utility_pv,39.4375,-74.6906,1.3,2012-12-01,,,,,,,1.5,single_axis,,90
+58822_U1BB,58822,U1BB,Millville City Sewer Auth WTP,NJ,PJM,utility_pv,39.3764,-75.0331,0.8,2013-03-01,,,,,,,1,fixed,20,180
+58822_U2DB,58822,U2DB,Millville City Sewer Auth WTP,NJ,PJM,utility_pv,39.3764,-75.0331,0.5,2013-03-01,,,,,,,0.5,fixed,20,180
+58843_1,58843,1,"Bethel Price Solar, LLC",NC,PJM,utility_pv,35.7947,-77.3811,5,2014-12-01,,,,,,,7,single_axis,,180
+58844_1,58844,1,"Dogwood Solar, LLC",NC,PJM,utility_pv,36.125,-77.4092,20,2014-11-01,,,,,,,27.8,single_axis,,180
+58847_1,58847,1,"Windsor Cooper HIill Solar, LLC",NC,PJM,utility_pv,35.9819,-76.9178,5,2015-08-01,,,,,,,7,single_axis,,180
+58877_KINS,58877,KINS,Kinsley Landfill Solar,NJ,PJM,utility_pv,39.7933,-75.1064,8.6,2015-01-01,,,,,,,11.2,fixed,10,180
+58881_PV01,58881,PV01,County College of Morris,NJ,PJM,utility_pv,40.8567,-74.5814,2.9,2013-11-01,,,,,,,3.4,fixed,10,185
+58882_PV01,58882,PV01,Mercer County Community College,NJ,PJM,utility_pv,40.2558,-74.6453,7.5,2013-09-01,,,,,,,8.3,fixed,30,180
+58896_PV01,58896,PV01,Patriots Stadium,NJ,PJM,utility_pv,40.5606,-74.5514,1,2013-09-01,,,,,,,1,fixed,10,197
+58917_MMIR,58917,MMIR,Tioga Solar Morris County 1 LLC,NJ,PJM,utility_pv,40.8153,-74.4758,1,2011-02-01,,,,,,,1.6,fixed,15,180
+58943_1,58943,1,Halifax,NC,PJM,utility_pv,36.4419,-77.7114,20,2014-12-01,,,,,,,29,fixed,20,180
+58951_DRLS,58951,DRLS,Delilah Road Landfill,NJ,PJM,utility_pv,39.4161,-74.5439,8.5,2016-10-01,,,,,,,10.7,fixed,15,180
+59001_PARK,59001,PARK,Parkland Landfill Solar,NJ,PJM,utility_pv,40.1275,-74.7108,7.8,2015-01-01,,,,,,,10.1,fixed,15,180
+59026_SOLAR,59026,SOLAR,Back River Waste Water Treatment,MD,PJM,utility_pv,39.2997,-76.4942,0.8,2012-03-01,,,,,,,1,single_axis,20,180
+59055_PV1,59055,PV1,Rariton OMP,NJ,PJM,utility_pv,40.5744,-74.6481,2.4,2012-04-01,,,,,,,2.4,fixed,30,90
+59057_GEN 1,59057,GEN 1,Skillman,NJ,PJM,utility_pv,40.5744,-74.6481,2.7,2011-03-01,,,,,,,2.7,fixed,30,90
+59059_GEN 1,59059,GEN 1,Raritan ITS,NJ,PJM,utility_pv,40.5744,-74.6542,2,2010-08-01,,,,,,,2,fixed,30,90
+59097_PV1,59097,PV1,Berry Plastics Solar,NJ,PJM,utility_pv,40.6983,-75.1519,10.1,2013-12-01,,,,,,,13.1,fixed,25,180
+59148_GREEN,59148,GREEN,Green Farm,NC,PJM,utility_pv,35.8317,-77.2697,5,2016-01-01,,,,,,,5,fixed,20,180
+59149_SIMON,59149,SIMON,Simons Farm,NC,PJM,utility_pv,36.3064,-76.9972,5,2016-01-01,,,,,,,5,fixed,20,180
+59153_WAT1,59153,WAT1,Watson Seed Farm PV1,NC,PJM,utility_pv,36.1297,-77.7214,20,2015-12-01,,,,,,,20,fixed,20,190
+59154_BRAD1,59154,BRAD1,Bradley PV1,NC,PJM,utility_pv,36.2606,-77.0764,5,2015-12-01,,,,,,,6.5,fixed,20,190
+59155_SHAW1,59155,SHAW1,Shawboro PV1,NC,PJM,utility_pv,36.4333,-76.0872,20,2015-10-01,,,,,,,29.5,fixed,25,180
+59166_BRIDG,59166,BRIDG,Bridgeport Disposal Solar Farm,NJ,PJM,utility_pv,39.7875,-75.3508,1.2,2011-04-01,,,,,,,1.5,fixed,20,180
+59170_5MWPV,59170,5MWPV,Jakana Solar,NC,PJM,utility_pv,35.8753,-77.0811,5,2014-11-01,,,,,,,6.7,fixed,20,180
+59171_5MWPV,59171,5MWPV,Windsor Solar,NC,PJM,utility_pv,36.0169,-76.8831,5,2014-12-01,,,,,,,6.7,fixed,20,180
+59173_5MWPV,59173,5MWPV,Bethel Solar,NC,PJM,utility_pv,35.75,-77.385,5,2015-12-01,,,,,,,5,fixed,20,180
+59174_5MWPV,59174,5MWPV,Lewiston Solar,NC,PJM,utility_pv,36.1411,-77.2111,5,2014-12-01,,,,,,,6.7,fixed,20,180
+59175_5MWPV,59175,5MWPV,Woodland Solar,NC,PJM,utility_pv,36.3419,-77.2211,5,2016-04-01,,,,,,,7,fixed,25,180
+59176_5MWPV,59176,5MWPV,Williamston Solar,NC,PJM,utility_pv,35.8011,-77.0631,5,2014-12-01,,,,,,,6.7,fixed,20,180
+59177_5MWPV,59177,5MWPV,Winton Solar,NC,PJM,utility_pv,36.375,-76.9389,5,2016-02-01,,,,,,,5,fixed,25,180
+59185_PV1,59185,PV1,Jacobstown,NJ,PJM,utility_pv,40.0637,-74.5824,5,2014-09-01,,,,,,,6.1,fixed,20,180
+59186_PV1,59186,PV1,West Pemberton,NJ,PJM,utility_pv,40.0067,-74.7303,7,2014-07-01,,,,,,,9.2,fixed,20,180
+59248_CCMUA,59248,CCMUA,CCMUA,NJ,PJM,utility_pv,39.9231,-75.1275,1.5,2012-06-01,,,,,,,1.8,fixed,20,180
+59277_MED1,59277,MED1,Medford WWTP,NJ,PJM,utility_pv,39.9222,-74.8067,1.3,2013-08-01,,,,,,,1.5,fixed,25,170
+59278_REEV1,59278,REEV1,Reeves South,NJ,PJM,utility_pv,39.9267,-74.8136,1,2013-12-01,,,,,,,1.4,fixed,25,180
+59297_CARRI,59297,CARRI,Carrier Clinic,NJ,PJM,utility_pv,40.47,-74.685,1.5,2009-10-01,,,,,,,1.8,fixed,25,173
+59318_NRUN1,59318,NRUN1,North Run,NJ,PJM,utility_pv,40.0696,-74.5848,5.2,2015-01-01,,,,,,,6.2,fixed,20,180
+59319_ROCK1,59319,ROCK1,Rock Solid,NJ,PJM,utility_pv,40.2297,-74.2258,8.2,2014-11-01,,,,,,,9.9,fixed,20,180
+59324_MCCO1,59324,MCCO1,MCCo Solar Generating Facility,OH,PJM,utility_pv,41.5164,-81.5972,1,2014-11-01,,,,,,,1,fixed,25,190
+59327_GEN1,59327,GEN1,Marlboro Mushrooms Solar Field,PA,PJM,utility_pv,39.8828,-75.8294,1,2011-11-01,,,,,,,1.7,single_axis,0,0
+59364_PV1,59364,PV1,Plainfield One Solar LLC,NJ,PJM,utility_pv,40.605,-74.4394,1.3,2011-12-01,,,,,,,1.3,fixed,10,180
+59365_PV1,59365,PV1,24 Applegate Solar LLC,NJ,PJM,utility_pv,40.2058,-74.5797,4.9,2014-06-01,,,,,,,4.9,fixed,10,180
+59366_PV1,59366,PV1,G&S Wantage Solar LLC,NJ,PJM,utility_pv,41.1892,-74.5917,8.5,2014-01-01,,,,,,,8.5,fixed,10,180
+59367_PV1,59367,PV1,Engelhard Solar LLC,NJ,PJM,utility_pv,40.33,-74.4625,1.1,2012-12-01,,,,,,,1.1,fixed,10,180
+59369_PV1,59369,PV1,Lakewood Seven Solar LLC,NJ,PJM,utility_pv,40.0575,-74.1856,1,2012-03-01,,,,,,,1,fixed,10,180
+59370_PV1,59370,PV1,4 Applegate Solar LLC,NJ,PJM,utility_pv,40.1964,-74.5836,1.8,2012-04-01,,,,,,,1.8,fixed,10,180
+59371_PV1,59371,PV1,12 Applegate Solar LLC,NJ,PJM,utility_pv,40.2003,-74.5761,1.9,2012-04-01,,,,,,,1.9,fixed,10,180
+59426_GKS1,59426,GKS1,GKS Solar,NC,PJM,utility_pv,36.2483,-76.5019,5,2015-08-01,,,,,,,6.6,fixed,20,180
+59427_TMS1,59427,TMS1,Two Mile Solar,NC,PJM,utility_pv,36.2231,-76.4619,5,2015-06-01,,,,,,,6.5,fixed,20,180
+59429_DOWN1,59429,DOWN1,Downs Farm Solar,NC,PJM,utility_pv,36.3619,-76.9169,5,2015-11-01,,,,,,,6.5,fixed,20,180
+59446_CRANB,59446,CRANB,Cranbury,NJ,PJM,utility_pv,40.3147,-74.4992,5,2011-12-01,,,,,,,5.7,fixed,20,184
+59478_SRICH,59478,SRICH,IMPA Richmond Solar Park,IN,PJM,utility_pv,39.8011,-84.895,1,2014-09-01,,,,,,,1.2,single_axis,,180
+59479_SFRAN,59479,SFRAN,IMPA Frankton Solar Park,IN,PJM,utility_pv,40.2164,-85.7747,1,2014-07-01,,,,,,,1.2,fixed,25,180
+59489_AWS1,59489,AWS1,Anthony Wayne Solar #1,OH,PJM,utility_pv,41.6272,-83.5747,1.7,2014-06-01,,,,,,,2.1,fixed,25,180
+59513_MEAD1,59513,MEAD1,Meadows PV 1,NC,PJM,utility_pv,35.8369,-77.1269,20,2016-06-01,,,,,,,20,fixed,20,180
+59514_FLAT1,59514,FLAT1,Flat Meeks PV 1,NC,PJM,utility_pv,35.8067,-77.2706,5,2017-10-01,,,,,,,6.5,fixed,20,190
+59515_BENT1,59515,BENT1,Benthall Bridge PV 1,NC,PJM,utility_pv,36.42,-77.1003,5,2016-12-01,,,,,,,6.5,single_axis,20,180
+59516_AMLEG,59516,AMLEG,American Legion PV 1,NC,PJM,utility_pv,36.4183,-77.6558,16,2017-12-01,,,,,,,20,fixed,20,190
+59517_BAKE1,59517,BAKE1,Baker PV 1,NC,PJM,utility_pv,36.2703,-77.0603,5,2016-12-01,,,,,,,7,fixed,20,190
+59526_WHIT1,59526,WHIT1,Whitakers,NC,PJM,utility_pv,36.1272,-77.7344,12,2015-12-01,,,,,,,16.8,single_axis,,180
+59527_KELF1,59527,KELF1,Kelford,NC,PJM,utility_pv,36.1481,-77.2119,20,2015-12-01,,,,,,,30,single_axis,,180
+59530_PASQ1,59530,PASQ1,Pasquotank,NC,PJM,utility_pv,36.2647,-76.3061,20,2014-12-01,,,,,,,28,single_axis,0,0
+59544_PV1,59544,PV1,Parlin Solar LLC,NJ,PJM,utility_pv,40.4567,-74.3289,1.3,2012-10-01,,,,,,,1.3,fixed,15,180
+59545_PV1,59545,PV1,Springfield Solar LLC,OH,PJM,utility_pv,39.8939,-83.8056,1.5,2012-11-01,,,,,,,1.8,fixed,10,185
+59546_PV1,59546,PV1,Beaver Solar LLC,PA,PJM,utility_pv,40.6914,-80.3239,1.3,2012-12-01,,,,,,,1.3,fixed,20,180
+59548_CRES1,59548,CRES1,"Creswell Alligood Solar, LLC",NC,PJM,utility_pv,35.8989,-76.3794,14,2015-05-01,,,,,,,20,single_axis,,180
+59549_EVER1,59549,EVER1,"Everetts Wildcat Solar, LLC",NC,PJM,utility_pv,35.8472,-77.1114,5,2015-04-01,,,,,,,7,single_axis,,180
+59591_PV1,59591,PV1,Schell Solar Farm,NC,PJM,utility_pv,36.4356,-77.5664,5,2016-12-01,,,,,,,6.8,fixed,20,180
+59601_L&D,59601,L&D,L&D Landfill Solar,NJ,PJM,utility_pv,39.9803,-74.7703,10,2015-12-01,,,,,,,12.9,fixed,20,180
+59627_HRMNY,59627,HRMNY,Harmony,NJ,PJM,utility_pv,40.7553,-75.171,3.3,2015-06-01,,,,,,,3.9,fixed,20,180
+59628_HNOVR,59628,HNOVR,Hanover,NJ,PJM,utility_pv,40.0653,-74.5906,5,2015-09-01,,,,,,,6,fixed,20,180
+59630_CS,59630,CS,CentraState Medical Center PV Facility,NJ,PJM,utility_pv,40.2361,-74.3214,5.2,2014-10-01,,,,,,,6.3,fixed,15,180
+59631_IM,59631,IM,Imclone Solar Electric Facility,NJ,PJM,utility_pv,40.555,-74.7094,8,2014-05-01,,,,,,,10,fixed,20,180
+59641_5MWPV,59641,5MWPV,Garysburg Solar,NC,PJM,utility_pv,36.468,-77.592,5,2016-03-01,,,,,,,6.2,fixed,25,180
+59642_5MWPV,59642,5MWPV,Gaston Solar,NC,PJM,utility_pv,36.5147,-77.6561,5,2016-04-01,,,,,,,6.2,fixed,25,180
+59643_5MWPV,59643,5MWPV,Seaboard Solar LLC,NC,PJM,utility_pv,36.4769,-77.4678,5,2016-06-01,,,,,,,6.2,fixed,25,180
+59648_5MWPV,59648,5MWPV,Tarboro Solar,NC,PJM,utility_pv,35.8581,-77.4992,5,2016-01-01,,,,,,,6.2,fixed,25,180
+59683_12345,59683,12345,GM Lordstown Assembly Solar Array,OH,PJM,utility_pv,41.148,-80.8838,2.2,2015-01-01,,,,,,,2.2,fixed,25,180
+59685_01,59685,01,Remington Solar Facility,VA,PJM,utility_pv,38.5483,-77.7764,20,2017-10-01,,,,,,,27.7,fixed,20,180
+59715_PV1,59715,PV1,DD Hay Road Solar 23 LLC,DE,PJM,utility_pv,39.7367,-75.5117,1.2,2015-05-01,,,,,,,1.2,fixed,10,185
+59743_1,59743,1,Chimes West Friendship (Nixon Farms),MD,PJM,utility_pv,39.2967,-76.9574,1.5,2014-12-01,,,,,,,1.5,fixed,15,180
+59749_1,59749,1,UMES (MD) - Princess Anne,MD,PJM,utility_pv,38.2026,-75.6764,2.2,2011-02-01,,,,,,,2.2,single_axis,0,180
+59751_WILZG,59751,WILZG,"Wilzig Associates, LLC",NJ,PJM,utility_pv,40.8253,-74.0944,1.2,2013-01-01,,,,,,,1.5,fixed,30,180
+59795_FLS1,59795,FLS1,Ahoskie,NC,PJM,utility_pv,36.3064,-76.9931,5,2018-01-01,,,,,,,5.8,fixed,20,180
+59796_FLS1,59796,FLS1,Kelford,NC,PJM,utility_pv,36.1542,-77.2185,5,2016-05-01,,,,,,,6.4,fixed,20,180
+59811_GEN1,59811,GEN1,Rockfish Solar LLC,MD,PJM,utility_pv,38.5915,-76.8749,10.3,2015-08-01,,,,,,,12.9,single_axis,,90
+59841_PV1,59841,PV1,General Motors Corp at White Marsh MD,MD,PJM,utility_pv,39.3716,-76.4405,1,2011-05-01,,,,,,,1.2,fixed,20,200
+59842_PV1,59842,PV1,CNE at Cambridge MD,MD,PJM,utility_pv,38.5158,-76.0192,3.2,2015-04-01,,,,,,,4.3,fixed,25,180
+59844_PZ1,59844,PZ1,Munich Re Plaza,NJ,PJM,utility_pv,40.3503,-74.5927,1.6,2012-07-01,,,,,,,1.6,fixed,12,2
+59844_PZ2,59844,PZ2,Munich Re Plaza,NJ,PJM,utility_pv,40.3503,-74.5927,0.8,2012-10-01,,,,,,,0.8,fixed,1,2
+59851_GBS01,59851,GBS01,Great Bay Solar 1,MD,PJM,utility_pv,38.1689,-75.6975,75,2018-03-01,,,,,,,99,fixed,25,180
+59853_WVPV1,59853,WVPV1,Watervliet PV,MI,PJM,utility_pv,42.19,-86.23,4.6,2016-11-01,,,,,,,6,fixed,25,180
+59854_OLPV1,59854,OLPV1,OlivePV,IN,PJM,utility_pv,41.7,-86.49,5,2016-08-01,,,,,,,6.4,fixed,25,180
+59855_DCPV1,59855,DCPV1,Deer Creek PV,IN,PJM,utility_pv,40.51,-85.64,2.5,2016-01-01,,,,,,,3.1,fixed,30,180
+59856_SUN1,59856,SUN1,"SoINCPower6, LLC",NC,PJM,utility_pv,36.443,-76.581,5,2015-10-01,,,,,,,7,single_axis,,180
+59857_BAT1,59857,BAT1,"SoINCPower5, LLC",NC,PJM,utility_pv,36.0528,-77.7625,5,2015-05-01,,,,,,,6.9,single_axis,,180
+59861_TBPV1,59861,TBPV1,Twin Branch PV,IN,PJM,utility_pv,41.69,-86.12,2.6,2016-08-01,,,,,,,3.2,fixed,25,180
+59898_SE1SN,59898,SE1SN,"SunEnergy1-Scotland Neck, LLC",NC,PJM,utility_pv,36.125,-77.4091,3,2014-12-01,,,,,,,4.2,single_axis,0,180
+59904_1,59904,1,Western Branch High School,VA,PJM,utility_pv,36.8481,-76.4071,1,2016-04-01,,,,,,,0.8,fixed,12,232
+59905_1,59905,1,Merck,VA,PJM,utility_pv,38.3832,-78.6437,2.1,2017-06-01,,,,,,,2.2,fixed,25,180
+59910_SF,59910,SF,"KDC Solar PR1, LLC",NJ,PJM,utility_pv,40.1367,-74.4397,17,2019-06-01,,,,,,,23.4,fixed,15,180
+59911_1,59911,1,Philip Morris,VA,PJM,utility_pv,37.3418,-77.287,2,2016-03-01,,,,,,,2.4,fixed,25,176
+59922_GA500,59922,GA500,South Campus Solar,DE,PJM,utility_pv,39.7815,-75.5484,0.5,2011-08-01,,,,,,,0.5,fixed,18.5,180
+59922_SG333,59922,SG333,South Campus Solar,DE,PJM,utility_pv,39.7815,-75.5484,0.3,2011-08-01,2018-04-01,,,,,,0.3,fixed,15,160
+59922_SG500,59922,SG500,South Campus Solar,DE,PJM,utility_pv,39.7815,-75.5484,0.5,2011-08-01,2018-04-01,,,,,,0.5,fixed,15,160
+59944_CONE1,59944,CONE1,"Conetoe II Solar, LLC",NC,PJM,utility_pv,35.822,-77.481,80,2015-12-01,,,,,,,112,single_axis,,180
+59951_5FRK,59951,5FRK,Five Forks Solar,NC,PJM,utility_pv,36.5155,-78.0337,20,2019-12-01,,,,,,,26,single_axis,,90
+60029_VMMD,60029,VMMD,CES VMT Solar,MD,PJM,utility_pv,39.6809,-77.7271,1.1,2015-07-01,,,,,,,1.3,fixed,7,200
+60030_PECAN,60030,PECAN,Pecan Solar,NC,PJM,utility_pv,36.481,-77.4812,74.9,2018-12-01,,,,,,,111.3,single_axis,,180
+60036_PV1,60036,PV1,CCBC-Catonsville,MD,PJM,utility_pv,39.2525,-76.735,1.6,2015-09-01,,,,,,,2.3,fixed,10,177
+60038_PV1,60038,PV1,Owens Corning Headquarters,OH,PJM,utility_pv,41.6447,-83.5364,2.1,2015-09-01,,,,,,,2.4,fixed,7,186
+60089_ELKTN,60089,ELKTN,Elkton Solar,MD,PJM,utility_pv,39.6035,-75.8362,1.6,2015-12-01,,,,,,,2.1,fixed,15,180
+60096_PV1,60096,PV1,Town of Chestertown- Chestertown WWTP,MD,PJM,utility_pv,39.1995,-76.0767,1,2015-12-01,,,,,,,1.3,single_axis,30,180
+60113_PV1,60113,PV1,Jackson Board of Education-Liberty HS,NJ,PJM,utility_pv,40.0927,-74.262,1.2,2016-07-01,,,,,,,1.4,fixed,20,180
+60127_PV1,60127,PV1,"Eastern Shore Solar, LLC",VA,PJM,utility_pv,37.9439,-75.5696,80,2016-10-01,,,,,,,105.4,single_axis,60,180
+60188_CON15,60188,CON15,Conetoe Solar,NC,PJM,utility_pv,35.8252,-77.4578,5,2015-12-01,,,,,,,7,single_axis,0,180
+60189_SRS15,60189,SRS15,Sugar Run Solar,NC,PJM,utility_pv,36.4378,-76.5978,5,2015-12-01,,,,,,,7,single_axis,0,180
+60190_MIN01,60190,MIN01,HMW Minster PV I,OH,PJM,utility_pv,40.3904,-84.4016,3,2015-12-01,,,,,,,4.3,fixed,25,180
+60201_CHNJ,60201,CHNJ,CES Cherry Hill Solar,NJ,PJM,utility_pv,39.9419,-75.0262,1.2,2016-02-01,,,,,,,1.6,fixed,5,173
+60207_HEMLK,60207,HEMLK,Hemlock Solar,NC,PJM,utility_pv,36.4691,-77.5975,5,2017-03-01,,,,,,,5,single_axis,0,0
+60208_PV1,60208,PV1,"Long Farm 46 Solar, LLC",NC,PJM,utility_pv,36.467,-77.618,5,2016-02-01,,,,,,,6.9,fixed,25,180
+60209_HXNAI,60209,HXNAI,HXNAir Solar One,NC,PJM,utility_pv,36.3487,-77.6315,5,2017-12-01,,,,,,,7,fixed,20,180
+60227_PV1,60227,PV1,BJ's Wholesale Club Inc Dist Center,NJ,PJM,utility_pv,40.0985,-74.8259,1.4,2016-10-01,,,,,,,2,fixed,1,186
+60253_SANDE,60253,SANDE,IMPA Anderson Solar Park,IN,PJM,utility_pv,40.0516,-85.7371,5,2017-01-01,,,,,,,6.2,fixed,25,180
+60265_JUNCT,60265,JUNCT,Junction Road,NJ,PJM,utility_pv,40.5237,-74.8434,4.4,2016-05-01,,,,,,,5.4,fixed,20,180
+60266_CEDAR,60266,CEDAR,Cedar Branch,NJ,PJM,utility_pv,39.5033,-74.9645,5.9,2016-10-01,,,,,,,7.1,single_axis,20,180
+60267_SHRN1,60267,SHRN1,Sharon Station,NJ,PJM,utility_pv,40.1826,-74.539,2.7,2016-05-01,,,,,,,3.3,fixed,25,180
+60316_1,60316,1,Scott Solar Farm,VA,PJM,utility_pv,37.523,-77.934,17,2016-12-01,,,,,,,22.9,single_axis,,180
+60318_1,60318,1,Woodland Solar Farm,VA,PJM,utility_pv,36.89,-76.611,19,2016-12-01,,,,,,,25.1,single_axis,,180
+60319_1,60319,1,Whitehouse Solar Farm,VA,PJM,utility_pv,38.023,-77.972,20,2016-12-01,,,,,,,26.8,single_axis,,180
+60327_AMWEL,60327,AMWEL,East Amwell,NJ,PJM,utility_pv,40.4433,-74.8764,1.8,2016-05-01,,,,,,,2.2,fixed,25,180
+60353_CCVT,60353,CCVT,Cecil County CCVT HS,MD,PJM,utility_pv,39.651,-75.8083,2,2015-12-01,,,,,,,2.6,fixed,20,180
+60363_WFSPV,60363,WFSPV,"White Farm Solar, LLC",NC,PJM,utility_pv,36.3476,-77.2224,5.2,2016-08-01,,,,,,,5.2,fixed,20,180
+60369_BFPV,60369,BFPV,Battleboro Farm,NC,PJM,utility_pv,36.0586,-77.7608,5.2,2016-05-01,,,,,,,6.8,fixed,20,180
+60375_ILR1,60375,ILR1,ILR Landfill,NJ,PJM,utility_pv,40.4705,-74.3836,7.7,2016-12-01,,,,,,,7.7,fixed,10,180
+60378_PV1,60378,PV1,NHA at Mansfield NJ,NJ,PJM,utility_pv,40.76,-74.935,5,2016-07-01,,,,,,,6,fixed,25,180
+60384_HERT,60384,HERT,Hertford Solar Farm,NC,PJM,utility_pv,36.1303,-76.4909,5,2016-01-01,,,,,,,7,fixed,25,180
+60395_MC1PV,60395,MC1PV,MC1 Solar,NC,PJM,utility_pv,35.8748,-77.1397,5,2016-08-01,,,,,,,5,single_axis,45,90
+60410_SULPV,60410,SULPV,"Sullivan Solar, LLC",IN,PJM,utility_pv,39.132,-87.4138,5.2,2016-09-01,,,,,,,5.2,fixed,20,180
+60415_HFSPV,60415,HFSPV,"Hardison Farm Solar, LLC",NC,PJM,utility_pv,35.8308,-77.0219,5.2,2016-09-01,,,,,,,5.2,single_axis,20,180
+60417_MSFPV,60417,MSFPV,Modlin Solar Farm,NC,PJM,utility_pv,35.8503,-77.1102,4.9,2016-08-01,,,,,,,4.9,fixed,20,180
+60422_1,60422,1,Morgan's Corner,NC,PJM,utility_pv,36.4211,-76.3642,20,2015-12-01,,,,,,,25,fixed,20,180
+60437_BERNS,60437,BERNS,Bernards Solar,NJ,PJM,utility_pv,40.7027,-74.5816,2.6,2016-09-01,,,,,,,3.7,fixed,20,180
+60438_1,60438,1,Whitakers Farm (Fisher Rd),NC,PJM,utility_pv,36.1155,-77.7251,3.4,2016-07-01,,,,,,,4.5,fixed,20,180
+60447_PSLS,60447,PSLS,Presbyterian Senior Living Service,MD,PJM,utility_pv,39.4476,-76.5163,1.2,2013-09-01,,,,,,,1.2,single_axis,20,180
+60461_PV1,60461,PV1,The Clorox Company,MD,PJM,utility_pv,39.4721,-76.2013,1.6,2016-08-01,,,,,,,2.2,fixed,8,180
+60465_PV1,60465,PV1,Chesapeake College,MD,PJM,utility_pv,38.9534,-76.0832,1.5,2016-07-01,,,,,,,2.1,fixed,30,180
+60484_1,60484,1,"Williamston West Farm, LLC",NC,PJM,utility_pv,35.8365,-77.108,4.9,2016-07-01,,,,,,,4.9,fixed,20,178
+60487_PV1,60487,PV1,"River Road Solar, LLC",NC,PJM,utility_pv,36.351,-76.842,5,2016-08-01,,,,,,,7,single_axis,,180
+60489_PV1,60489,PV1,Hamilton Solar-Crosswicks,NJ,PJM,utility_pv,40.169,-74.6301,3.5,2011-12-01,,,,,,,4,fixed,22,180
+60489_PV2,60489,PV2,Hamilton Solar-Crosswicks,NJ,PJM,utility_pv,40.169,-74.6301,4,2011-12-01,,,,,,,4.6,fixed,22,180
+60496_1,60496,1,MEBA,MD,PJM,utility_pv,38.7729,-76.1389,1.5,2014-11-01,,,,,,,2,fixed,20,180
+60499_1,60499,1,Jefferson Avenue,NJ,PJM,utility_pv,40.7722,-74.0687,1.7,2009-12-01,,,,,,,2,fixed,5,202
+60500_1,60500,1,Westside Avenue,NJ,PJM,utility_pv,40.8141,-74.0213,1,2011-03-01,,,,,,,1.1,fixed,10,170
+60501_1,60501,1,Hartz Way,NJ,PJM,utility_pv,40.7828,-74.0728,1,2010-12-01,,,,,,,1.1,fixed,10,202
+60510_PV1,60510,PV1,Two Mile Desert Project,NC,PJM,utility_pv,36.22,-76.46,16.2,2019-06-01,,,,,,,21,fixed,15,180
+60584_01,60584,01,Oceana Solar,VA,PJM,utility_pv,36.7898,-76.0514,17.6,2017-12-01,,,,,,,21.1,single_axis,,-8
+60604_PV1,60604,PV1,Wye Mills VNEM CSG,MD,PJM,utility_pv,38.9404,-76.0457,10,2016-08-01,,,,,,,13.7,fixed,20,180
+60611_PV1,60611,PV1,Summit Farms Solar,NC,PJM,utility_pv,36.4765,-76.136,60,2016-12-01,,,,,,,84.2,single_axis,0,90
+60622_AMPBG,60622,AMPBG,DG AMP Solar Bowling Green,OH,PJM,utility_pv,41.396,-83.582,20,2017-01-01,,,,,,,28.5,single_axis,,180
+60637_NC160,60637,NC160,Cork Oak Solar,NC,PJM,utility_pv,36.371,-77.571,20,2017-12-01,,,,,,,20,single_axis,0,90
+60638_NC160,60638,NC160,Sunflower Solar,NC,PJM,utility_pv,36.395,-77.593,16,2017-12-01,,,,,,,16,single_axis,0,90
+60662_PV1,60662,PV1,Archdiocese of Baltimore J,MD,PJM,utility_pv,39.445,-76.217,2,2015-12-01,,,,,,,2.7,fixed,20,180
+60663_PV1,60663,PV1,Archdiocese of Baltimore L,MD,PJM,utility_pv,39.445,-76.217,2,2015-12-01,,,,,,,2.7,fixed,20,180
+60664_PV1,60664,PV1,Baltimore City B,MD,PJM,utility_pv,39.436,-76.22,2,2015-12-01,,,,,,,2.5,fixed,25,180
+60665_PV1,60665,PV1,Baltimore City D,MD,PJM,utility_pv,39.436,-76.22,2,2015-12-01,,,,,,,2.5,fixed,25,180
+60666_PV1,60666,PV1,Baltimore City F,MD,PJM,utility_pv,39.436,-76.22,2,2015-12-01,,,,,,,2.5,fixed,25,180
+60667_PV1,60667,PV1,Baltimore City G,MD,PJM,utility_pv,39.436,-76.22,2,2015-12-01,,,,,,,2.5,fixed,25,180
+60668_PV1,60668,PV1,City of Havre De Grace C,MD,PJM,utility_pv,39.436,-76.22,2,2015-12-01,,,,,,,2.7,fixed,25,180
+60669_PV1,60669,PV1,Sod Run WTP A,MD,PJM,utility_pv,39.436,-76.22,2,2015-12-01,,,,,,,2.7,fixed,25,180
+60681_ASP12,60681,ASP12,"Annapolis Solar Park, LLC",MD,PJM,utility_pv,38.9921,-76.5738,12,2018-08-01,,,,,,,18,fixed,12,180
+60708_PV1,60708,PV1,Havre de Grace II - E at Perryman,MD,PJM,utility_pv,39.436,-76.22,1.4,2016-05-01,,,,,,,1.5,fixed,25,180
+60709_GRND,60709,GRND,IFF Hazlet,NJ,PJM,utility_pv,40.4382,-74.1601,3,2014-12-01,,,,,,,4,fixed,10,180
+60709_ROOF,60709,ROOF,IFF Hazlet,NJ,PJM,utility_pv,40.4382,-74.1601,0.6,2014-04-01,2015-05-01,,,,,,0.9,fixed,5,176
+60727_PV1,60727,PV1,East Orange Solar,NJ,PJM,utility_pv,40.7476,-74.3358,4.5,2015-03-01,,,,,,,5.5,fixed,20,180
+60728_PV1,60728,PV1,Howell Solar,NJ,PJM,utility_pv,40.147,-74.1675,7,2016-03-01,,,,,,,8.9,fixed,20,180
+60729_PV1,60729,PV1,Raritan Solar,NJ,PJM,utility_pv,40.4642,-74.8579,7.5,2016-04-01,,,,,,,10,fixed,25,180
+60732_PV1,60732,PV1,Frankford Solar,NJ,PJM,utility_pv,41.1666,-74.7016,8.2,2012-04-01,,,,,,,9.8,fixed,25,180
+60733_PV1,60733,PV1,Brickyard Solar,NJ,PJM,utility_pv,40.1894,-74.1545,1.5,2015-06-01,,,,,,,2,fixed,20,180
+60734_PV1,60734,PV1,Bordentown Solar,NJ,PJM,utility_pv,40.0389,-74.7766,6.8,2015-12-01,,,,,,,8.5,fixed,19,148
+60735_PV1,60735,PV1,Longview Solar,MD,PJM,utility_pv,38.3947,-75.6727,13.6,2016-02-01,,,,,,,17.8,single_axis,,90
+60737_PV1,60737,PV1,Church Hill,MD,PJM,utility_pv,39.1009,-75.9597,6,2016-05-01,,,,,,,7.3,fixed,20,180
+60739_PV1,60739,PV1,DSM Solar,NJ,PJM,utility_pv,40.8437,-75.0652,4.5,2014-12-01,,,,,,,6,fixed,10,148
+60740_PV1,60740,PV1,Pittsgrove Solar,NJ,PJM,utility_pv,39.539,-75.1793,2,2014-05-01,,,,,,,2.3,fixed,23,180
+60746_08502,60746,08502,Silvi Gibraltar Rock,NJ,PJM,utility_pv,40.4509,-74.7171,2.5,2016-10-01,,,,,,,3,fixed,15,180
+60747_07724,60747,07724,Seabrook Village,NJ,PJM,utility_pv,40.2342,-74.0872,3.1,2016-09-01,,,,,,,4,fixed,15,180
+60752_PV1,60752,PV1,Gloucester Community College Solar,NJ,PJM,utility_pv,39.7808,-75.1229,2.3,2014-03-01,,,,,,,3,fixed,15,209
+60755_PV1,60755,PV1,Spartan,NJ,PJM,utility_pv,40.0478,-74.6165,8.3,2017-03-01,,,,,,,9.9,fixed,25,180
+60759_PV1,60759,PV1,Freeze Solar,NJ,PJM,utility_pv,40.3763,-74.5278,1.5,2013-12-01,,,,,,,1.8,fixed,10,211
+60762_07934,60762,07934,Pfizer Peapack Solar,NJ,PJM,utility_pv,40.7119,-74.6634,6.2,2016-10-01,,,,,,,8,fixed,15,180
+60763_PV1,60763,PV1,Holland Solar,NJ,PJM,utility_pv,40.5997,-75.1086,3,2015-12-01,,,,,,,3.5,fixed,25,180
+60765_PV1,60765,PV1,L'Oreal Franklin,NJ,PJM,utility_pv,40.4879,-74.5214,1,2012-03-01,,,,,,,1.2,fixed,5,215
+60766_PV1,60766,PV1,L'Oreal Monmouth,NJ,PJM,utility_pv,40.4003,-74.5047,2,2013-02-01,,,,,,,2.4,fixed,10,219
+60769_PV1,60769,PV1,Lower Cape May HS,NJ,PJM,utility_pv,38.9767,-74.9065,1.5,2012-12-01,,,,,,,1.8,fixed,20,180
+60771_PV1,60771,PV1,Timber Creek HS,NJ,PJM,utility_pv,39.7602,-75.0148,1.3,2013-12-01,,,,,,,1.4,fixed,20,208
+60772_PVHS,60772,PVHS,Adams Ave MS and HS,NJ,PJM,utility_pv,39.4114,-74.5309,1.8,2012-03-01,,,,,,,2.4,fixed,30,180
+60772_PVMS,60772,PVMS,Adams Ave MS and HS,NJ,PJM,utility_pv,39.4114,-74.5309,1.3,2011-07-01,,,,,,,1.6,fixed,30,180
+60776_FDBNK,60776,FDBNK,Community Foodbank of NJ,NJ,PJM,utility_pv,40.6973,-74.2122,1.1,2012-08-01,,,,,,,1.1,fixed,5,195
+60781_PV1,60781,PV1,Royal Wine Corp Solar Power Plant,NJ,PJM,utility_pv,40.6636,-74.1002,1,2011-12-01,,,,,,,1,fixed,10,135
+60782_1,60782,1,"Barnhill Road Solar, LLC",NC,PJM,utility_pv,36.2692,-76.2995,3.1,2016-12-01,,,,,,,3.1,fixed,20,180
+60783_1,60783,1,"Leggett Solar, LLC",NC,PJM,utility_pv,36.058,-77.623,5,2016-12-01,,,,,,,5,single_axis,20,180
+60787_SPGHT,60787,SPGHT,"Williamston Speight Solar, LLC",NC,PJM,utility_pv,35.8875,-77.1642,15,2016-11-01,,,,,,,20.9,single_axis,0,180
+60802_PV1,60802,PV1,ACCC Mays Landing,NJ,PJM,utility_pv,39.4606,-74.6809,1.4,2013-11-01,,,,,,,1.6,single_axis,10,180
+60803_DBPIS,60803,DBPIS,Deutsche Bank- Piscataway Solar,NJ,PJM,utility_pv,40.5458,-74.4964,1,2011-03-01,,,,,,,1.3,fixed,10,142
+60804_DBGAT,60804,DBGAT,"Gemini Technologies Services, Inc. Solar",NJ,PJM,utility_pv,40.8484,-74.4676,1.3,2013-07-01,,,,,,,1.5,fixed,10,118
+60805_BRUN1,60805,BRUN1,Beaver Run,NJ,PJM,utility_pv,41.153,-74.6381,7.4,2015-09-01,,,,,,,10,fixed,20,180
+60806_PV1,60806,PV1,North Bergen Solar,NJ,PJM,utility_pv,40.818,-74.017,1.6,2016-10-01,,,,,,,2.1,fixed,10,215
+60808_USFDS,60808,USFDS,US Foods Solar,NJ,PJM,utility_pv,40.5344,-74.2752,6,2012-08-01,,,,,,,8.1,fixed,30,180
+60809_MHWWT,60809,MHWWT,"Summit Water Nexus Mt. Holly, LLC Solar",NJ,PJM,utility_pv,39.9873,-74.8018,1,2013-05-01,,,,,,,1.1,fixed,25,180
+60810_SABER,60810,SABER,Sabert Solar,NJ,PJM,utility_pv,40.4755,-74.3209,1.8,2011-10-01,,,,,,,2.1,fixed,1,80
+60820_PV1,60820,PV1,Montgomery County Correctional Facility,MD,PJM,utility_pv,39.2379,-77.2932,1.4,2017-11-01,,,,,,,2,fixed,25,250
+60839_PV1,60839,PV1,"Goya Foods, Inc- Jersey City Solar",NJ,PJM,utility_pv,40.7601,-74.0654,2.5,2015-07-01,,,,,,,3.5,fixed,10,157
+60840_PV1,60840,PV1,"Goya Foods, Inc- Secaucus Solar",NJ,PJM,utility_pv,40.7731,-74.0774,1.6,2016-03-01,,,,,,,2.1,fixed,5,166
+60841_PV1,60841,PV1,Prudential 55 Livingston Roseland Solar,NJ,PJM,utility_pv,40.8146,-74.2971,1.2,2013-01-01,,,,,,,1.6,fixed,10,205
+60842_PV1,60842,PV1,Prudential 80 Livingston Roseland Solar,NJ,PJM,utility_pv,40.8154,-74.305,1.7,2013-12-01,,,,,,,2.3,fixed,10,202
+60843_RTD1,60843,RTD1,River Terminal Development Solar,NJ,PJM,utility_pv,40.7278,-74.1142,0.5,2006-06-01,,,,,,,0.6,fixed,5,202
+60843_RTD2,60843,RTD2,River Terminal Development Solar,NJ,PJM,utility_pv,40.7278,-74.1142,0.6,2009-12-01,,,,,,,0.7,fixed,5,202
+60843_RTD3,60843,RTD3,River Terminal Development Solar,NJ,PJM,utility_pv,40.7278,-74.1142,0.2,2011-05-01,,,,,,,0.2,fixed,10,202
+60843_RTD4,60843,RTD4,River Terminal Development Solar,NJ,PJM,utility_pv,40.7278,-74.1142,1,2011-09-01,,,,,,,1,fixed,10,202
+60843_RTD5,60843,RTD5,River Terminal Development Solar,NJ,PJM,utility_pv,40.7278,-74.1142,0.4,2016-10-01,,,,,,,0.5,fixed,10,202
+60847_PV1,60847,PV1,Garrett County - DPU Treatment Plant,MD,PJM,utility_pv,39.5052,-79.393,1.2,2017-05-01,,,,,,,1.7,fixed,20,180
+60848_51599,60848,51599,Temple Solar Arrays,PA,PJM,utility_pv,40.4235,-75.9252,2.2,2011-05-01,,,,,,,2.5,single_axis,25,185
+60849_87353,60849,87353,Emmitsburg Solar Arrays,MD,PJM,utility_pv,39.6937,-77.3144,1.7,2014-04-01,,,,,,,2.4,fixed,25,172
+60857_LKWD1,60857,LKWD1,NES Rutgers Solar,NJ,PJM,utility_pv,40.0709,-74.1612,1,2012-10-01,,,,,,,1.4,fixed,10,212
+60863_PV1,60863,PV1,Cooperative Solar One,KY,PJM,utility_pv,38.0272,-84.2547,8.5,2017-11-01,,,,,,,10.7,single_axis,25,180
+60882_GAUSS,60882,GAUSS,Carl Friedrich Gauss Solar,NC,PJM,utility_pv,36.3458,-77.6335,5,2018-10-01,,,,,,,7,fixed,25,180
+60913_PV1,60913,PV1,Ohio Northern University Solar Site,OH,PJM,utility_pv,40.7596,-83.8391,2,2016-12-01,,,,,,,2.1,single_axis,0,0
+60913_PV2,60913,PV2,Ohio Northern University Solar Site,OH,PJM,utility_pv,40.7596,-83.8391,1,2018-05-01,,,,,,,1,single_axis,0,0
+60915_PV1,60915,PV1,Correctional Solar LLC,VA,PJM,utility_pv,37.4715,-76.8569,20,2017-12-01,,,,,,,22.9,single_axis,45,180
+60916_PV1,60916,PV1,Sappony Solar LLC,VA,PJM,utility_pv,36.9405,-77.4178,20,2017-11-01,,,,,,,28.3,single_axis,45,180
+60917_PV1,60917,PV1,Buckingham Solar LLC,VA,PJM,utility_pv,37.5029,-78.3792,19.8,2017-11-01,,,,,,,22.7,single_axis,45,180
+60923_PV1,60923,PV1,Clyde Solar Array,OH,PJM,utility_pv,41.3194,-82.9843,2.8,2016-06-01,,,,,,,3.7,single_axis,0,0
+60968_PV1,60968,PV1,Scott-II Solar LLC,VA,PJM,utility_pv,37.5262,-77.9446,20,2017-12-01,,,,,,,28.3,single_axis,45,180
+60985_ESPV,60985,ESPV,Elizabethtown Solar,PA,PJM,utility_pv,40.1527,-76.5814,2,2016-02-01,,,,,,,2.6,fixed,30,180
+60990_PV1,60990,PV1,"Florence Solar W3-080, LLC",NJ,PJM,utility_pv,40.0956,-74.7876,7.9,2016-12-01,,,,,,,9.9,fixed,15,180
+60992_NCARD,60992,NCARD,Northern Cardinal Solar,NC,PJM,utility_pv,36.4333,-77.7197,2,2018-06-01,,,,,,,3.6,single_axis,,180
+60994_GEN1,60994,GEN1,French's Landfill PV,NJ,PJM,utility_pv,40.1097,-74.1302,6.1,2014-10-01,,,,,,,6.1,fixed,8.7,180
+60997_EVRT1,60997,EVRT1,Everett PV1,NC,PJM,utility_pv,35.8211,-77.3096,10,2019-12-01,,,,,,,13,fixed,20,190
+61023_1,61023,1,Hollyfield,VA,PJM,utility_pv,37.672,-77.1704,17,2018-09-01,,,,,,,22.5,,,
+61031_PV1,61031,PV1,Floyd Road Solar Farm,NC,PJM,utility_pv,36.5059,-77.6775,5,2017-06-01,,,,,,,6.8,single_axis,,0
+61053_SGREE,61053,SGREE,Greenfield Solar Park,IN,PJM,utility_pv,39.7938,-85.8165,2.8,2017-12-01,,,,,,,3.6,single_axis,,180
+61054_SAND2,61054,SAND2,IMPA Anderson Solar Park 2,IN,PJM,utility_pv,40.1383,-85.6909,8.1,2017-12-01,,,,,,,10.2,single_axis,,180
+61055_AMPFR,61055,AMPFR,DG AMP Solar Front Royal,VA,PJM,utility_pv,38.929,-78.18,2.5,2017-05-01,,,,,,,3.5,fixed,25,180
+61073_PEMB1,61073,PEMB1,Pemberton Road I,NJ,PJM,utility_pv,39.9818,-74.6974,8.6,2017-06-01,,,,,,,9.9,fixed,20,180
+61074_PEMB2,61074,PEMB2,Pemberton Road II,NJ,PJM,utility_pv,39.9799,-74.7019,8.6,2017-06-01,,,,,,,9.9,fixed,20,180
+61126_12346,61126,12346,Bedford Solar,VA,PJM,utility_pv,37.335,-79.481,3,2017-12-01,,,,,,,3.4,single_axis,,180
+61131_12345,61131,12345,Tolson Solar,NC,PJM,utility_pv,35.8296,-77.6159,3,2015-12-01,,,,,,,4,single_axis,,180
+61134_15800,61134,15800,Phelps 158 Solar Farm,NC,PJM,utility_pv,36.4426,-77.1615,5,2018-02-01,,,,,,,6.5,single_axis,,180
+61162_RBBM,61162,RBBM,RB Manufacturing LLC Belle Mead NJ,NJ,PJM,utility_pv,40.4836,-74.6501,1.5,2016-06-01,,,,,,,1.9,fixed,5,197.6
+61185_SO147,61185,SO147,Pfeffers,MD,PJM,utility_pv,39.4276,-76.3936,1,2016-05-01,,,,,,,1.5,single_axis,25,180
+61192_PV,61192,PV,IKEA Joliet Rooftop PV System,IL,PJM,utility_pv,41.48,-88.07,2,2017-12-01,,,,,,,2.8,fixed,10,180
+61198_SA-1,61198,SA-1,Merck - Upper Gwynedd Solar Array,PA,PJM,utility_pv,40.2154,-75.2831,1.5,2011-01-01,,,,,,,1.6,fixed,10,225
+61206_10021,61206,10021,Onyx - Allen Harim,DE,PJM,utility_pv,38.7175,-75.2888,1.2,2017-04-01,,,,,,,1.6,fixed,25,180
+61224_5400,61224,5400,"350 Clark Solar, NG, LLC",NJ,PJM,utility_pv,40.8942,-74.7302,1.8,2011-04-01,,,,,,,1.8,fixed,25,180
+61248_INV1R,61248,INV1R,Glopak Solar PV Power Plant,NJ,PJM,utility_pv,40.5754,-74.3928,0.5,2011-08-01,,,,,,,0.5,,,
+61248_INV2G,61248,INV2G,Glopak Solar PV Power Plant,NJ,PJM,utility_pv,40.5754,-74.3928,0.5,2012-06-01,,,,,,,0.5,,,
+61287_SF5PV,61287,SF5PV,"Sun Farm V, LLC",NC,PJM,utility_pv,36.1606,-76.4894,5,2018-11-01,,,,,,,6.9,fixed,20,180
+61310_PV1,61310,PV1,Crittenden Solar Facility,KY,PJM,utility_pv,38.7518,-84.6133,2.7,2017-12-01,,,,,,,3.8,fixed,25,180
+61311_PV1,61311,PV1,Walton 1 Solar Facility,KY,PJM,utility_pv,38.8502,-84.5923,2,2017-12-01,,,,,,,2.9,fixed,25,180
+61312_PV1,61312,PV1,Walton 2 Solar Facility,KY,PJM,utility_pv,38.8502,-84.5923,2,2017-12-01,,,,,,,2.9,fixed,25,180
+61354_STONY,61354,STONY,Princeton Solar Project,NJ,PJM,utility_pv,40.3797,-74.6257,2.5,2017-09-01,,,,,,,2.9,fixed,25,180
+61358_BWI5,61358,BWI5,IGS Solar I - BWI5,MD,PJM,utility_pv,39.27,-76.548,1.1,2016-12-01,,,,,,,1.6,fixed,10,177
+61359_EWR5,61359,EWR5,IGS Solar I - EWR5,NJ,PJM,utility_pv,40.582,-74.255,1.9,2016-11-01,,,,,,,2.9,fixed,10,197
+61360_EWR6,61360,EWR6,IGS Solar I - EWR6,NJ,PJM,utility_pv,40.583,-74.257,1.9,2016-11-01,,,,,,,2.6,fixed,10,196
+61374_PV1,61374,PV1,Clarke Solar Power Facility,VA,PJM,utility_pv,39.0648,-78.1382,10,2017-07-01,,,,,,,12.6,single_axis,60,180
+61375_PV1,61375,PV1,Cherrydale Solar Power Facility,VA,PJM,utility_pv,37.3694,-75.9141,20,2017-11-01,,,,,,,25.1,single_axis,60,180
+61406_ESSEX,61406,ESSEX,Essex Solar Center,VA,PJM,utility_pv,37.8341,-76.8,20,2017-12-01,,,,,,,26.7,single_axis,,90
+61422_PV1,61422,PV1,"Southampton Solar, LLC",VA,PJM,utility_pv,36.614,-77.166,100,2017-11-01,,,,,,,140.8,single_axis,60,180
+61436_AMPO3,61436,AMPO3,DG AMP Solar Orrville 3,OH,PJM,utility_pv,40.8564,-81.7595,2.3,2018-02-01,,,,,,,2.3,fixed,25,180
+61437_AMPVS,61437,AMPVS,DG AMP Solar Versailles,OH,PJM,utility_pv,40.2207,-84.4978,1.8,2018-01-01,,,,,,,1.8,fixed,25,180
+61438_AMPJC,61438,AMPJC,DG AMP Solar Jackson Center,OH,PJM,utility_pv,40.445,-84.0472,1.6,2018-02-01,,,,,,,1.6,fixed,25,180
+61457_PALM,61457,PALM,Palmer Solar Center,VA,PJM,utility_pv,37.9672,-78.231,5,2017-12-01,,,,,,,6.7,single_axis,,90
+61458_MARTN,61458,MARTN,Martin Solar Center,VA,PJM,utility_pv,37.8805,-78.0492,5,2017-12-01,,,,,,,6.8,fixed,25,180
+61465_BWI2,61465,BWI2,IGS Solar I - BWI2,MD,PJM,utility_pv,39.267,-76.548,1.4,2017-02-01,,,,,,,2.1,fixed,10,180
+61466_EWR9,61466,EWR9,IOS - ERW9,NJ,PJM,utility_pv,40.595,-74.225,5.3,2017-08-01,,,,,,,7.5,fixed,10,166
+61473_HWVHS,61473,HWVHS,Hopewell Valley High School Hybrid,NJ,PJM,utility_pv,40.328,-74.8049,0.9,2015-12-01,,,,,,,1,fixed,7.5,180
+61507_RLSNJ,61507,RLSNJ,DG New Jersey Solar RLS Logistics,NJ,PJM,utility_pv,39.5752,-75.0141,4,2018-01-01,,,,,,,4,single_axis,,90
+61515_HOLTC,61515,HOLTC,DG Camden LLC Holtec,NJ,PJM,utility_pv,39.911,-75.1186,2.2,2017-12-01,,,,,,,3.2,fixed,10,180
+61519_GEN1,61519,GEN1,Baker Point,MD,PJM,utility_pv,39.5703,-77.3634,9,2016-10-01,,,,,,,11,fixed,25,180
+61552_FDSPV,61552,FDSPV,Fort Detrick Solar PV,MD,PJM,utility_pv,39.44,-77.45,15.7,2016-02-01,,,,,,,18.6,fixed,15,180
+61581_DAVIS,61581,DAVIS,"Davis Lane Solar, LLC",NC,PJM,utility_pv,36.1073,-76.5292,5,2017-12-01,,,,,,,7,fixed,20,180
+61599_NEWRD,61599,NEWRD,"New Road Solar, LLC",NJ,PJM,utility_pv,40.4032,-74.5678,10,2018-06-01,,,,,,,13,fixed,20,180
+61600_OLDBR,61600,OLDBR,Old Bridge Solar Farm,NJ,PJM,utility_pv,40.4444,-74.2434,8.8,2018-08-01,,,,,,,10.7,fixed,12,186
+61601_RARIT,61601,RARIT,Raritan Solar - 53 Highway,NJ,PJM,utility_pv,40.4539,-74.863,8.4,2018-05-01,,,,,,,10,fixed,25,180
+61608_1,61608,1,Montgomery County Solar,MD,PJM,utility_pv,39.113,-77.236,1.9,2018-06-01,,,,,,,2.5,fixed,7.5,127.6
+61630_MENN,61630,MENN,William G Mennen Sports Solar,NJ,PJM,utility_pv,40.8149,-74.4759,1.3,2011-02-01,,,,,,,1.6,fixed,9,125
+61637_PV1,61637,PV1,Denison Solar Array,OH,PJM,utility_pv,40.0733,-82.518,1.9,2017-12-01,,,,,,,2.3,single_axis,0,180
+61729_SRIC2,61729,SRIC2,Richmond Solar Site 2,IN,PJM,utility_pv,39.8335,-84.8162,7.5,2018-12-01,,,,,,,7.5,single_axis,,180
+61738_SOLAR,61738,SOLAR,GWCC PV Solar Farm,MD,PJM,utility_pv,39.0172,-76.909,1.6,2015-01-01,,,,,,,2.1,fixed,20,180
+61744_1,61744,1,L'Oreal Solar - Florence,KY,PJM,utility_pv,38.9877,-84.6082,1.1,2017-07-01,,,,,,,1.4,fixed,5,183.3
+61751_RCLIP,61751,RCLIP,Rotor Clip,NJ,PJM,utility_pv,40.5391,-74.5324,2.8,2018-12-01,,,,,,,2.7,fixed,25,163
+61778_N301,61778,N301,North 301 Solar,NC,PJM,utility_pv,36.213,-77.624,26.9,2019-12-01,,,,,,,26.9,single_axis,,90
+61781_EDE,61781,EDE,Edenton Solar,NC,PJM,utility_pv,36.054,-76.544,5,2019-12-01,,,,,,,7.5,fixed,20,20
+61794_GTWYN,61794,GTWYN,Gateway Solar,MD,PJM,utility_pv,38.3769,-75.2742,5,2019-03-01,,,,,,,6.5,single_axis,,180
+61794_GTWYS,61794,GTWYS,Gateway Solar,MD,PJM,utility_pv,38.3769,-75.2742,2.6,2019-05-01,,,,,,,3.5,single_axis,,180
+61800_AMPSM,61800,AMPSM,DG AMP Solar Smyrna,DE,PJM,utility_pv,39.2797,-75.6224,1.2,2018-07-01,,,,,,,1.2,fixed,25,146
+61805_AMPPS,61805,AMPPS,DG AMP Solar Piqua Staunton,OH,PJM,utility_pv,40.1409,-84.2315,1.8,2018-09-01,,,,,,,1.8,fixed,15,195
+61813_RCHLD,61813,RCHLD,"Ranchland Solar, LLC",NC,PJM,utility_pv,36.4726,-76.1541,60,2017-12-01,,,,,,,84.5,single_axis,,180
+61818_AMPBR,61818,AMPBR,DG AMP Solar Brewster,OH,PJM,utility_pv,40.7024,-81.5898,1.9,2018-12-01,,,,,,,1.9,fixed,15,180
+61819_211,61819,211,IKEA Conshohocken Rooftop PV System,PA,PJM,utility_pv,40.0952,-75.3064,1,2013-02-01,,,,,,,1.1,fixed,11.6,219
+61822_S1,61822,S1,"Princeton Energy Center, LLC",NJ,PJM,utility_pv,40.3398,-74.6239,0.2,2012-12-01,,,,,,,0.2,fixed,1,283
+61842_PV1,61842,PV1,"Sun Farm VI, LLC",NC,PJM,utility_pv,36.1144,-76.5078,5,2018-11-01,,,,,,,6.9,fixed,20,180
+61849_SO291,61849,SO291,Danville,VA,PJM,utility_pv,36.6606,-79.2991,6,2018-03-01,,,,,,,8,single_axis,,0
+61864_DIXSL,61864,DIXSL,"Dix Solar, L.L.C",NJ,PJM,utility_pv,39.9774,-74.6219,13,2017-06-01,,,,,,,16.5,fixed,25,180
+61893_BNBHQ,61893,BNBHQ,BNB Camden Solar,NJ,PJM,utility_pv,39.939,-75.108,2.2,2017-12-01,,,,,,,2.7,fixed,10,180
+61893_BNBSO,61893,BNBSO,BNB Camden Solar,NJ,PJM,utility_pv,39.939,-75.108,1.5,2017-12-01,,,,,,,1.7,fixed,10,185
+61907_NJLND,61907,NJLND,Springfield Solar Project,NJ,PJM,utility_pv,40.0321,-74.6474,7.5,2018-10-01,,,,,,,9.2,fixed,25,180
+61914_SO829,61914,SO829,Susquehanna University Solar,PA,PJM,utility_pv,40.7952,-76.8825,3,2018-09-01,,,,,,,3.9,single_axis,25,0
+61915_SO285,61915,SO285,Bowie State Solar,MD,PJM,utility_pv,39.0191,-76.7595,1.3,2018-03-01,,,,,,,1.6,fixed,10,218
+61934_2,61934,2,WHA Southbridge Solar Park CSG,DE,PJM,utility_pv,39.7236,-75.546,1.4,2018-06-01,,,,,,,1.7,fixed,20,180
+61965_QKRTN,61965,QKRTN,"Quakertown Solar Farm, LLC",NJ,PJM,utility_pv,40.5228,-74.9442,8.8,2018-10-01,,,,,,,10,fixed,20,180
+61985_CTWS,61985,CTWS,Colonial Trail West,VA,PJM,utility_pv,37.1389,-76.9022,142.4,2019-12-01,,,,,,,210.9,single_axis,,0
+62027_PV1,62027,PV1,Caldwell Wastewater Treatment Plant Hybrid,NJ,PJM,utility_pv,40.8386,-74.3125,0.9,2016-12-01,,,,,,,0.9,fixed,15,220
+62041_CCBO1,62041,CCBO1,Cuyahoga County Landfill,OH,PJM,utility_pv,41.4431,-81.7515,3.7,2018-09-01,,,,,,,4,fixed,25,180
+62043_FBCG1,62043,FBCG1,First Baptist Church of Glenarden,MD,PJM,utility_pv,38.82,-76.87,1.5,2018-04-01,,,,,,,2.1,fixed,25,180
+62054_AVS01,62054,AVS01,Alpha Value Solar,NC,PJM,utility_pv,36.1574,-76.4896,5,2019-12-01,,,,,,,6.9,single_axis,60,180
+62074_PV1,62074,PV1,"Bd of Educ of Queen Anne's Cnty, Cnty HS",MD,PJM,utility_pv,39.036,-76.0543,1.7,2019-07-01,,,,,,,2.2,single_axis,,
+62119_PSUPV,62119,PSUPV,University Park Solar,PA,PJM,utility_pv,40.817,-77.8441,1.5,2018-12-01,,,,,,,2,fixed,30,180
+62140_PULL,62140,PULL,Puller Solar,VA,PJM,utility_pv,37.5725,-76.4673,15,2018-10-01,,,,,,,19.7,single_axis,52,52
+62208_PV1,62208,PV1,NIST Solar,MD,PJM,utility_pv,39.127,-77.216,4,2018-12-01,,,,,,,5,fixed,25,180
+62225_PV1,62225,PV1,Hunterdon Health System Solar Project,NJ,PJM,utility_pv,40.652,-74.908,1.5,2019-02-01,,,,,,,2,fixed,25,180
+62306_IFFUB,62306,IFFUB,IFF Union Beach Project,NJ,PJM,utility_pv,40.4466,-74.1546,5.5,2019-06-01,,,,,,,6.8,fixed,15,180
+62323_MMDJ,62323,MMDJ,Macy's MD Joppa Solar Project,MD,PJM,utility_pv,39.4475,-76.3209,1.8,2016-03-01,,,,,,,2.3,fixed,10,155
+62325_1,62325,1,46 Meadowlands Parkway,NJ,PJM,utility_pv,40.7898,-74.0715,1.5,2018-09-01,,,,,,,2,fixed,10,202
+62326_1,62326,1,77 Metro Way,NJ,PJM,utility_pv,40.7705,-74.0722,1,2018-09-01,,,,,,,1.2,fixed,10,160
+62327_SP,62327,SP,"Synergen Panorama, LLC CSG",MD,PJM,utility_pv,38.7721,-76.9734,5,2019-07-01,,,,,,,6.6,fixed,25,180
+62328_MLLPD,62328,MLLPD,"Mill Pond Solar, LLC",NC,PJM,utility_pv,35.8294,-76.7908,5,2019-08-01,,,,,,,7.4,single_axis,,
+62329_JMVLR,62329,JMVLR,"Jamesville Road Solar, LLC",NC,PJM,utility_pv,35.8454,-76.8015,5,2019-11-01,,,,,,,7.2,single_axis,,
+62330_CMDND,62330,CMDND,"Camden Dam Solar, LLC",NC,PJM,utility_pv,36.3118,-76.1258,5,2019-08-01,,,,,,,7.2,single_axis,,
+62340_HOLLO,62340,HOLLO,"Aulander Holloman Solar, LLC",NC,PJM,utility_pv,36.2912,-77.0666,80,2018-12-01,,,,,,,125,single_axis,,180
+62355_569PV,62355,569PV,IKEA Norfolk Rooftop PV System,VA,PJM,utility_pv,36.8759,-76.2009,1.3,2019-03-01,,,,,,,1.3,fixed,10,130.5
+62374_PV1,62374,PV1,JBAB - Washington DC,DC,PJM,utility_pv,38.8527,-77.0093,5.9,2019-01-01,,,,,,,7,fixed,10,70
+62405_X0009,62405,X0009,UMCES Ground Mount,MD,PJM,utility_pv,38.5831,-76.1347,2,2018-02-01,,,,,,,2.7,fixed,20,180
+62407_X0001,62407,X0001,Anne Arundel County Public Schools,MD,PJM,utility_pv,39.1373,-76.498,1,2017-10-01,,,,,,,1.4,fixed,20,180
+62408_X0028,62408,X0028,Fort Indiantown Gap,PA,PJM,utility_pv,40.4276,-76.5731,3,2019-01-01,,,,,,,3,single_axis,0,0
+62438_A,62438,A,Heller 400M,NJ,PJM,utility_pv,40.4987,-74.3878,0.8,2013-05-01,,,,,,,0.8,fixed,5,220
+62438_B,62438,B,Heller 400M,NJ,PJM,utility_pv,40.4987,-74.3878,0.2,2013-05-01,,,,,,,0.3,fixed,5,220
+62438_C,62438,C,Heller 400M,NJ,PJM,utility_pv,40.4987,-74.3878,0.2,2013-05-01,,,,,,,0.2,fixed,5,220
+62439_A,62439,A,Owens Corning,NJ,PJM,utility_pv,39.8388,-75.053,2.8,2016-12-01,,,,,,,3.4,fixed,30,180
+62454_1,62454,1,Lakewood Cheddar School,NJ,PJM,utility_pv,40.0709,-74.1808,1,2013-01-01,,,,,,,1.1,fixed,15,171
+62544_GEN1,62544,GEN1,Wilkinson Solar LLC,NC,PJM,utility_pv,35.5968,-76.7638,80.6,2019-12-01,,,,,,,95.9,single_axis,,172.7
+62586_BASF,62586,BASF,DG Florham Park Solar LLC,NJ,PJM,utility_pv,40.7778,-74.4272,2,2019-10-01,,,,,,,2.6,fixed,33,158
+62598_LOREA,62598,LOREA,Connell East LLC,NJ,PJM,utility_pv,40.667,-74.4078,1.4,2013-01-01,,,,,,,1.5,fixed,11,39
+62612_USBC1,62612,USBC1,USAA Black Bear Energy,NJ,PJM,utility_pv,40.3136,-74.4847,1.9,2018-11-01,,,,,,,2.5,fixed,10,176
+62616_CCGWC,62616,CCGWC,CCG Marketing,NJ,PJM,utility_pv,40.8593,-74.303,1.5,2018-07-01,,,,,,,2,fixed,5,212
+62628_10115,62628,10115,APG Old Bayside,MD,PJM,utility_pv,39.499,-76.1461,1.7,2018-10-01,,,,,,,2.4,fixed,22,180
+62629_10115,62629,10115,APG New Chesapeake,MD,PJM,utility_pv,39.4937,-76.1467,2.3,2018-10-01,,,,,,,3.3,fixed,22,180
+62637_MILFD,62637,MILFD,Milford Solar Farm (NJ) LLC,NJ,PJM,utility_pv,40.615,-75.1565,7.5,2019-09-01,,,,,,,8.9,fixed,15,180
+62638_WASHG,62638,WASHG,McCullough Road Solar Farm,NJ,PJM,utility_pv,40.7576,-74.9582,7.6,2019-06-01,,,,,,,10,fixed,23,180
+62680_GARFE,62680,GARFE,Garfield Solar,NJ,PJM,utility_pv,40.8886,-74.1222,0.4,2019-09-01,,,,,,,0.5,fixed,5,199
+62680_GARFN,62680,GARFN,Garfield Solar,NJ,PJM,utility_pv,40.8886,-74.1222,0.8,2019-10-01,,,,,,,1.2,fixed,28,199
+62680_GARFS,62680,GARFS,Garfield Solar,NJ,PJM,utility_pv,40.8886,-74.1222,1.4,2019-10-01,,,,,,,1.8,fixed,28,199
+62680_GARMS,62680,GARMS,Garfield Solar,NJ,PJM,utility_pv,40.8886,-74.1222,1.6,2019-09-01,,,,,,,2,fixed,28,199
+62686_PABOE,62686,PABOE,"TPE Pennsylvania Solar 1, LLC",PA,PJM,utility_pv,40.1985,-76.1616,3.6,2019-08-01,,,,,,,4,single_axis,52,180
+62691_PGR05,62691,PGR05,Shiloh Hwy Solar,NC,PJM,utility_pv,36.27,-76.033,5,2017-12-01,,,,,,,7.1,single_axis,45,180
+62692_PGR04,62692,PGR04,Sandy Solar,NC,PJM,utility_pv,36.33,-76.058,5,2018-03-01,,,,,,,6.6,single_axis,45,180
+62693_PGR03,62693,PGR03,Chowan Jehu Solar,NC,PJM,utility_pv,36.2838,-76.6023,5,2018-02-01,,,,,,,6.6,single_axis,45,180
+62710_SO435,62710,SO435,Nationals,DC,PJM,utility_pv,38.8742,-77.0067,1,2019-05-01,,,,,,,1.4,fixed,5,180
+62712_BCF,62712,BCF,Burlington Coat Factory Solar,NJ,PJM,utility_pv,40.0928,-74.8077,2.6,2018-12-01,,,,,,,3.8,fixed,10,180
+62713_DSM,62713,DSM,DSM Nutritional Products Solar,NJ,PJM,utility_pv,40.8368,-75.0655,10,2018-12-01,,,,,,,14,fixed,10,180
+62720_5540,62720,5540,"Chester Woods Point Solar, LLC CSG",MD,PJM,utility_pv,38.9484,-76.3004,2,2019-06-01,,,,,,,2.6,single_axis,20,180
+62739_ARDAH,62739,ARDAH,KDC Solar ASGM,NJ,PJM,utility_pv,39.4097,-75.2185,3.8,2019-07-01,,,,,,,5.5,fixed,20,180
+62746_CSCP,62746,CSCP,KDC Solar CSCP LLC,NJ,PJM,utility_pv,40.2378,-74.3144,3.4,2019-09-01,,,,,,,3.9,fixed,7.4,230
+62770_SRIC3,62770,SRIC3,Richmond Solar Park 3,IN,PJM,utility_pv,39.839,-84.8256,6.7,2019-12-01,,,,,,,8.7,single_axis,,
+62792_AMPPM,62792,AMPPM,DG AMP Solar Piqua Manier,OH,PJM,utility_pv,40.1304,-84.2554,12.6,2019-07-01,,,,,,,13.2,single_axis,,
+62876_DCA1,62876,DCA1,Amazon Maryland DCA1,MD,PJM,utility_pv,39.2226,-76.469,1.3,2019-06-01,,,,,,,1.8,fixed,10,180
+62903_NPSP1,62903,NPSP1,NorthPark Solar,NJ,PJM,utility_pv,40.2577,-74.442,6.1,2016-02-01,,,,,,,6.5,fixed,25,180
+62903_NPSP2,62903,NPSP2,NorthPark Solar,NJ,PJM,utility_pv,40.2577,-74.442,4.5,2016-02-01,,,,,,,5.8,fixed,25,180
+62904_NPSMH,62904,NPSMH,Milhurst Solar,NJ,PJM,utility_pv,40.255,-74.3808,1.3,2015-12-01,,,,,,,1.6,fixed,25,180
+62905_DAY04,62905,DAY04,Day Four Solar LLC,NJ,PJM,utility_pv,40.053,-74.556,4.5,2016-10-01,,,,,,,6,fixed,15,180
+62906_AUGSF,62906,AUGSF,Augusta Solar Farm,NJ,PJM,utility_pv,41.1,-74.731,2.9,2016-05-01,,,,,,,3.7,fixed,25,180
+62910_X0008,62910,X0008,MNCPPC Germantown Solar,MD,PJM,utility_pv,39.149,-77.3179,1,2018-02-01,,,,,,,1.4,fixed,20,180
+62942_A1048,62942,A1048,DG AMP 1048 Wadsworth,OH,PJM,utility_pv,41.0128,-81.7643,6.3,2019-12-01,,,,,,,8.6,single_axis,,
+62946_DICK,62946,DICK,Dickinson Solar,PA,PJM,utility_pv,40.1976,-77.2197,3,2016-12-01,,,,,,,4.1,fixed,20,155
+62989_PAWT1,62989,PAWT1,Whitetail Solar 1,PA,PJM,utility_pv,40.1414,-77.6097,13.5,2019-12-01,,,,,,,18.2,single_axis,52,180
+63031_GLSO,63031,GLSO,Gloucester Solar,VA,PJM,utility_pv,37.45,-76.45,19.9,2019-04-01,,,,,,,27.8,single_axis,,189.4
+63072_18,63072,18,Kingsville CSG,MD,PJM,utility_pv,39.4181,-76.3977,2,2019-07-01,,,,,,,3,single_axis,25,0
+63075_20,63075,20,Upper Marlboro 1 CSG,MD,PJM,utility_pv,38.7892,-76.8009,2,2019-12-01,,,,,,,3,single_axis,25,90
+63076_GUTN,63076,GUTN,Gutenberg Solar,NC,PJM,utility_pv,36.4864,-77.5348,79.9,2019-10-01,,,,,,,119,single_axis,,180
+63089_15122,63089,15122,Gibbons CSG,MD,PJM,utility_pv,38.1154,-75.2149,2,2019-12-01,,,,,,,2.5,single_axis,25,90
+63181_MNVL,63181,MNVL,Monroeville Solar,OH,PJM,utility_pv,41.2301,-82.7118,3.2,2017-12-01,,,,,,,5.1,fixed,20,0
+63185_SAYRE,63185,SAYRE,Sayreville Solar Project,NJ,PJM,utility_pv,40.438,-74.336,3.1,2019-09-01,,,,,,,4.4,fixed,12,180
+63200_SA1,63200,SA1,"Bergenmand Solar Partners, LLC Mahwah",NJ,PJM,utility_pv,41.0791,-74.15,0.5,2012-08-01,,,,,,,0.7,fixed,10,182
+63200_SA2,63200,SA2,"Bergenmand Solar Partners, LLC Mahwah",NJ,PJM,utility_pv,41.0791,-74.15,0.5,2012-08-01,,,,,,,0.7,fixed,10,182
+63229_NJSGR,63229,NJSGR,Manheim New Jersey,NJ,PJM,utility_pv,40.1136,-74.7063,0.8,2013-06-01,,,,,,,1,fixed,20,180
+63229_NJSRO,63229,NJSRO,Manheim New Jersey,NJ,PJM,utility_pv,40.1136,-74.7063,1.4,2009-06-01,,,,,,,1.7,fixed,5,180
+63237_OLDCT,63237,OLDCT,Old Court Rd Solar,MD,PJM,utility_pv,39.3417,-76.8351,2,2019-10-01,,,,,,,2.6,fixed,25,4
+63253_FSK,63253,FSK,Francis Scott Key Mall,MD,PJM,utility_pv,39.3859,-77.4095,1.6,2018-03-01,,,,,,,2.1,fixed,5,219
+63257_SHM,63257,SHM,Short Hills Mall,NJ,PJM,utility_pv,40.7397,-74.3642,2.7,2018-05-01,,,,,,,3.5,fixed,5,200
+63260_ACP,63260,ACP,AC Power,NJ,PJM,utility_pv,40.0498,-74.9352,1.3,2019-07-01,,,,,,,1.6,fixed,25,180
+63266_NCPHL,63266,NCPHL,Penny Hill Solar,NC,PJM,utility_pv,35.759,-77.513,2,2017-09-01,,,,,,,2.7,fixed,20,180
+63267_NCMKS,63267,NCMKS,"Meeks Solar, LLC",NC,PJM,utility_pv,35.8156,-77.2911,2,2017-07-01,,,,,,,2.8,fixed,20,180
+63286_ACY1,63286,ACY1,DG Amaze ACY1,NJ,PJM,utility_pv,39.8229,-75.2163,3.8,2019-06-01,,,,,,,5.2,fixed,5,210
+63289_WMM,63289,WMM,White Marsh Mall,MD,PJM,utility_pv,39.3761,-76.4681,1.1,2015-12-01,,,,,,,1.4,fixed,5,137
+63293_NCCWD,63293,NCCWD,"Cottonwood Solar, LLC",NC,PJM,utility_pv,36.5081,-77.6144,3,2018-01-01,,,,,,,4.2,single_axis,45,180
+63294_LOTPV,63294,LOTPV,Parking Lot Array,OH,PJM,utility_pv,39.1419,-84.5107,1.4,2011-05-01,,,,,,,1.6,fixed,39,160
+63298_BARRE,63298,BARRE,"Barrette Outdoor Living, Inc.",NJ,PJM,utility_pv,39.4877,-74.6004,1.5,2019-04-01,,,,,,,2.1,fixed,10,174
+63323_SIMBA,63323,SIMBA,Bluefin Origination 1,MD,PJM,utility_pv,38.7317,-76.8284,2,2019-11-01,,,,,,,3,single_axis,0,180
+63332_NCAUL,63332,NCAUL,"Aulander Hwy 42 Solar, LLC",NC,PJM,utility_pv,36.2486,-77.0852,5,2016-12-01,,,,,,,7.1,single_axis,45,180
+63353_ABE,63353,ABE,Allied Beverages Elizabeth,NJ,PJM,utility_pv,40.6657,-74.1752,3.2,2018-06-01,,,,,,,4.6,fixed,5,208
+63355_CPR,63355,CPR,Chanel Piscataway Rooftop,NJ,PJM,utility_pv,40.5503,-74.483,1.4,2018-10-01,,,,,,,1.8,fixed,5,142
+63356_CPAC,63356,CPAC,Colonial Pipeline Allentown Chesterfield,NJ,PJM,utility_pv,40.1523,-74.6578,1.9,2018-07-01,,,,,,,2.5,fixed,20,180
+63357_CPWWD,63357,CPWWD,Colonial Pipeline Woodbury West Deptford,NJ,PJM,utility_pv,39.8173,-75.1969,3.7,2018-05-01,,,,,,,4.9,fixed,15,180
+63366_1,63366,1,435A Bergen Avenue,NJ,PJM,utility_pv,40.7519,-74.1313,1.4,2019-07-01,,,,,,,1.9,fixed,10,202
+63390_SHBOH,63390,SHBOH,Shelby Solar Array,OH,PJM,utility_pv,40.896,-82.6724,1.9,2019-12-01,,,,,,,2.5,single_axis,0,0
+63392_DECII,63392,DECII,DEC Phase II at Georgetown,DE,PJM,utility_pv,38.665,-75.3994,3,2019-12-01,,,,,,,4.2,fixed,25,180
+63404_1,63404,1,Thermo Fisher,NJ,PJM,utility_pv,40.5737,-74.6295,1.5,2013-02-01,,,,,,,1.7,fixed,5,176
+63413_1,63413,1,LTMUA,NJ,PJM,utility_pv,39.0078,-74.9356,1,2012-03-01,,,,,,,1.3,fixed,25,180
+63459_9853,63459,9853,Selective Insurance,NJ,PJM,utility_pv,41.1522,-74.7444,2.2,2019-11-01,,,,,,,3,fixed,20,180
+63496_PV1,63496,PV1,Frederick County - Landfill,MD,PJM,utility_pv,39.3733,-77.3499,2,2019-08-01,,,,,,,2.7,fixed,25,180
+63512_PV1,63512,PV1,Wor-Wic Community College - Offsite,MD,PJM,utility_pv,38.4133,-75.6901,2,2019-04-01,,,,,,,2.7,fixed,25,180
+63523_GEN1,63523,GEN1,Spruce - WCMD - Rubble II,MD,PJM,utility_pv,39.6214,-77.8254,2,2015-11-01,,,,,,,2.5,fixed,25,0
+63524_GEN1,63524,GEN1,Spruce - WCMD - Rubble I,MD,PJM,utility_pv,39.6185,-77.8233,2,2015-09-01,,,,,,,2.5,fixed,25,0
+63525_GEN1,63525,GEN1,Spruce - WCMD - Creek,MD,PJM,utility_pv,39.6718,-77.8233,2,2015-05-01,,,,,,,2.5,fixed,25,2
+63526_GEN1,63526,GEN1,Spruce - WCMD - Resh I,MD,PJM,utility_pv,39.6818,-77.8015,2,2016-03-01,,,,,,,2.5,fixed,20,0
+63530_10331,63530,10331,Jersey City DWP,NJ,PJM,utility_pv,40.69,-74.0874,1,2019-12-01,,,,,,,1.2,fixed,0,0
+63825_LLCHI,63825,LLCHI,Lineage Logistics Solar,IL,PJM,utility_pv,41.455,-87.752,1.6,2019-12-01,,,,,,,2.1,fixed,20,180
