@@ -29,9 +29,9 @@ In preparation.
 No release of this repository (https://github.com/vsrikrish/ny-energy-transition) or of the submodules yet. The
 submodules are pinned at these commits:
 
-- `sienna_ny`, https://github.com/vsrikrish/sienna_ny, at f7dc1ed;
+- `sienna_ny`, https://github.com/vsrikrish/sienna_ny, at 0d555a9;
 - `ny-load-model`, https://github.com/vsrikrish/ny-load-model, at ec3f752, as a submodule of `sienna_ny`;
-- `genx-downscale`, https://github.com/vsrikrish/genx-downscale, at 6b4a65f.
+- `genx-downscale`, https://github.com/vsrikrish/genx-downscale, at 587c7cd.
 
 ## Data reference
 
@@ -87,9 +87,9 @@ Gurobi needs a license and HiGHS does not. `runs/genx_lc/simulation.json` select
 
 | Model | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| sienna_ny (ACORN) | commit f7dc1ed, on the fork's `derating-genx-ties` branch | https://github.com/vsrikrish/sienna_ny (fork of https://github.com/britols/sienna_ny) | -- |
+| sienna_ny (ACORN) | commit 0d555a9, on the fork's `derating-genx-ties` branch | https://github.com/vsrikrish/sienna_ny (fork of https://github.com/britols/sienna_ny) | -- |
 | ny-load-model | commit ec3f752, a submodule of `sienna_ny` (not used by these runs yet) | https://github.com/vsrikrish/ny-load-model | -- |
-| genx-downscale | commit 6b4a65f (package version 0.1.0) | https://github.com/vsrikrish/genx-downscale | -- |
+| genx-downscale | commit 587c7cd (package version 0.1.0) | https://github.com/vsrikrish/genx-downscale | -- |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |
 
 The `derating-genx-ties` branch includes the fork's `standalone` branch (the model without GenX material) and adds the
