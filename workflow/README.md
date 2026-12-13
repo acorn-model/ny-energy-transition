@@ -8,3 +8,5 @@ order and arguments are in the top-level `README.md` ("How to reproduce the expe
   experiment's load series, which ny-load-model writes.
 - `run_local.sh` runs one weather year of a run on this machine.
 - `batch/` holds batch specifications for `sienna_ny/batch/manifest.py`.
+- `weather/extract_tgw_sites.py` (with `extract_tgw_sites.sbatch` for Hopper) extracts TGW's hourly weather at the
+  grid cells nearest the wind and solar units of one or more site tables, such as a run's `config/gen/` files.
