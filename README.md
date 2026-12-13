@@ -2,7 +2,8 @@
 
 Experiments that run New York capacity-expansion solutions from GenX through ACORN (A Climate-informed Operational
 Reliability Network), the Anderson Research Group's hourly production-cost model of the New York grid, in its Sienna
-implementation, `sienna_ny`.
+implementation, [ACORN.jl](https://github.com/NY-Energy-Transition/ACORN.jl) (named sienna_ny until 2026-12-13; the
+submodule folder is `sienna_ny/`).
 
 GenX chooses a 2040 portfolio by optimizing over 30 representative days. genx-downscale places that portfolio on
 ACORN's buses; its `docs/design.md` lists what changes on the way, such as the 171 MW of biomass it leaves out. ACORN
@@ -34,9 +35,9 @@ In preparation.
 No release of this repository (https://github.com/vsrikrish/ny-energy-transition) or of the submodules yet. The
 submodules are pinned at these commits:
 
-- `sienna_ny`, https://github.com/vsrikrish/sienna_ny, at f7f6428;
-- `ny-load-model`, https://github.com/vsrikrish/ny-load-model, at cbd71e5, as a submodule of `sienna_ny`;
-- `genx-downscale`, https://github.com/vsrikrish/genx-downscale, at 587c7cd.
+- `sienna_ny` (ACORN.jl), https://github.com/NY-Energy-Transition/ACORN.jl, at f7f6428;
+- `ny-load-model`, https://github.com/NY-Energy-Transition/ny-load-model, at cbd71e5, as a submodule of `sienna_ny`;
+- `genx-downscale`, https://github.com/NY-Energy-Transition/genx-downscale, at 587c7cd.
 
 ## Data reference
 
@@ -82,7 +83,7 @@ Python packages are installed by `uv sync` from `pyproject.toml` (Python 3.12 or
 
 | Package | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| genx-downscale | 0.1.0 | https://github.com/vsrikrish/genx-downscale | -- |
+| genx-downscale | 0.1.0 | https://github.com/NY-Energy-Transition/genx-downscale | -- |
 | pandas | 3.1.2 | https://github.com/pandas-dev/pandas | https://doi.org/10.5281/zenodo.24692789 |
 | numpy | 2.5.5 | https://github.com/numpy/numpy | -- |
 | matplotlib | 3.11.2 | https://github.com/matplotlib/matplotlib | -- |
@@ -105,9 +106,9 @@ Gurobi needs a license and HiGHS does not. `runs/genx_lc/simulation.json` select
 
 | Model | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| sienna_ny (ACORN) | commit f7f6428, on the fork's `bump-load-model` branch (from `derating-genx-ties`) | https://github.com/vsrikrish/sienna_ny (fork of https://github.com/britols/sienna_ny) | -- |
-| ny-load-model | commit cbd71e5, a submodule of `sienna_ny`; writes the runs' load series | https://github.com/vsrikrish/ny-load-model | -- |
-| genx-downscale | commit 587c7cd (package version 0.1.0) | https://github.com/vsrikrish/genx-downscale | -- |
+| ACORN.jl | commit f7f6428, on the fork's `bump-load-model` branch (from `derating-genx-ties`) | https://github.com/NY-Energy-Transition/ACORN.jl (fork of https://github.com/britols/sienna_ny) | -- |
+| ny-load-model | commit cbd71e5, a submodule of `sienna_ny`; writes the runs' load series | https://github.com/NY-Energy-Transition/ny-load-model | -- |
+| genx-downscale | commit 587c7cd (package version 0.1.0) | https://github.com/NY-Energy-Transition/genx-downscale | -- |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |
 
 The `derating-genx-ties` branch includes the fork's `standalone` branch (the model without GenX material) and adds the
