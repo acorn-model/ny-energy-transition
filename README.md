@@ -97,6 +97,24 @@ load model `ny-load-model` as a submodule. These runs need a commit of the fork 
 `standalone`) for the `"tie_limits": "hourly"` setting. They do not use `ny-load-model`'s series yet: their load is
 `test_run`'s 1983 load.
 
+### Model configurations
+
+sienna_ny reads no GenX output. With every option in `simulation.json` at its default, as in its own `runs/test_run`,
+it models each neighboring system as one or more Sources (the model's unit for an interconnection with a neighboring
+system) at fixed prices, with fixed tie limits. The table compares that run with the configuration this repository
+builds from a GenX solution in sienna_ny's input formats:
+
+| Configuration | Built by | Neighboring systems | Tie limits | Wind and solar series |
+| --- | --- | --- | --- | --- |
+| sienna_ny's `runs/test_run` | shipped with sienna_ny | Sources at fixed prices | fixed | shipped with sienna_ny (1983) |
+| this experiment (`runs/genx_lc`) | `workflow/build_run.sh` with genx-downscale | Sources at fixed prices | hourly, from GenX's flows | the nearest `test_run` unit's series (genx-downscale's `series`) |
+
+Two additions are planned. A script in this repository will compute the wind and solar series from TGW's hourly
+weather at each site's grid cell, with a new Julia package for capacity factors (not yet published). The neighboring systems will be represented by their own load and generators (`neighbors: "nodes"`,
+proposed in [sienna_ny PR #21](https://github.com/vsrikrish/sienna_ny/pull/21), `docs/neighbors.md`). This
+repository will write their fleets from GenX's neighbor zones, with a new genx-downscale module. sienna_ny's
+`neighbors` option defaults to `"sources"`, the representation in both rows of the table.
+
 ## Layout
 
 | Path | Contents |
