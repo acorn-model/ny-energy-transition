@@ -1,31 +1,54 @@
 #!/usr/bin/env bash
 # Build an ACORN run from a GenX solution with genx-downscale, starting from sienna_ny's test_run.
 #
-# Usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> [year]
-#   workflow/build_run.sh data/genx/Current_Policy_p3 data/genx/MGA_p3/CPA_downscaled_capacity_p3.csv genx_lc 1983
+# Usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> <load series dir> [year]
+#   workflow/build_run.sh data/genx/Current_Policy_p3 data/genx/MGA_p3/CPA_downscaled_capacity_p3.csv genx_lc \
+#       <ny-load-model>/models/tgw/series/historical_1980_2019 1983
+#
+# <load series dir> is one TGW experiment's folder of load series, as ny-load-model's scripts/hopper/build_tgw.sbatch
+# writes it: load_baseline_<year>.csv, load_resstock_<year>.csv and load_comstock_<year>.csv. The bus participation
+# files are read from the folder's sibling config/.
 #
 # Writes, for weather year <year> (default 1983):
-#   runs/<run>/config/, simulation.json   generators, storage and settings (genx_downscale.build)
-#   runs/<run>/time_series/               test_run's load and hydro series (links), and for each wind and solar
-#                                         unit the series of the nearest test_run unit (genx_downscale.series);
-#                                         tie_limits_<year>.csv, hourly import and export caps per Source from
-#                                         GenX's flows (genx_downscale.ties)
+#   runs/<run>/config/, simulation.json   generators, storage and settings (genx_downscale.build), with config/load/
+#                                         from the load series' config/
+#   runs/<run>/time_series/               the baseline, residential and commercial load series (links into
+#                                         <load series dir>); test_run's EV load and hydro series (links), and for
+#                                         each wind and solar unit the series of the nearest test_run unit
+#                                         (genx_downscale.series); tie_limits_<year>.csv, hourly import and export
+#                                         caps per Source from GenX's flows (genx_downscale.ties)
 #   runs/<run>/time_series/htp975/        the same series with the HTP/VFT ties capped at 975 MW (below)
 # then sets this study's options in simulation.json (below).
 # The model is the sienna_ny submodule, or the checkout in SIENNA_NY.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-GENX="${1:?usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> [year]}"
-CPA="${2:?usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> [year]}"
-RUN="${3:?usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> [year]}"
-YEAR="${4:-1983}"
+GENX="${1:?usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> <load series dir> [year]}"
+CPA="${2:?usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> <load series dir> [year]}"
+RUN="${3:?usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> <load series dir> [year]}"
+LOAD="${4:?usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> <load series dir> [year]}"
+YEAR="${5:-1983}"
 SIENNA="${SIENNA_NY:-$ROOT/sienna_ny}"
 OUT="$ROOT/runs/$RUN"
+LOAD="$(cd "$LOAD" && pwd)"
+LOAD_CONFIG="$(cd "$LOAD/../config" && pwd)"
+for c in baseline resstock comstock; do
+    for f in "$LOAD/load_${c}_$YEAR.csv" "$LOAD_CONFIG/load_${c}_config.csv"; do
+        [[ -f $f ]] || { echo "missing $f" >&2; exit 1; }
+    done
+done
 
 cd "$ROOT"
 uv run python -m genx_downscale.build --genx "$GENX" --cpa "$CPA" --run "$SIENNA/runs/test_run" --out "$OUT" \
     --fuel-prices "$SIENNA/time_series/fuelPriceWeekly_2023.csv"
+# The load: ny-load-model's baseline, residential and commercial series and their bus participation replace
+# test_run's. genx_downscale.series links only the files the run's series folder lacks, so the links made here stay.
+# The EV load stays test_run's, since ny-load-model has no EV model yet.
+mkdir -p "$OUT/time_series"
+for c in baseline resstock comstock; do
+    cp "$LOAD_CONFIG/load_${c}_config.csv" "$OUT/config/load/"
+    ln -sfn "$LOAD/load_${c}_$YEAR.csv" "$OUT/time_series/load_${c}_$YEAR.csv"
+done
 uv run python -m genx_downscale.series --run "$OUT" --reference "$SIENNA/runs/test_run" \
     --timeseries "$SIENNA/time_series/historical" --year "$YEAR" --out-dir "$OUT/time_series"
 uv run python -m genx_downscale.ties --genx "$GENX" --run "$OUT" --timeseries "$OUT/time_series" --year "$YEAR" \
@@ -34,11 +57,11 @@ uv run python -m genx_downscale.ties --genx "$GENX" --run "$OUT" --timeseries "$
 # Sensitivity. GenX has no line for the HTP and Linden VFT ties into New York City, so genx_downscale.ties caps their
 # Source (Source_PJM_HTP_VFT_81) at 0 MW. The tie limits in time_series/htp975/ cap it at 975 MW in every hour instead
 # (HTP 660 MW plus Linden VFT 315 MW). The folder also gets copies of the load, hydro, wind and solar series, so it
-# works on its own as TIMESERIES_DIR.
+# works on its own as TIMESERIES_DIR; the copies replace those of an earlier build.
 uv run python -m genx_downscale.ties --genx "$GENX" --run "$OUT" --timeseries "$OUT/time_series" --year "$YEAR" \
     --norm-peak 31500 --fixed-cap Source_PJM_HTP_VFT_81=975 --out-dir "$OUT/time_series/htp975"
 for f in "$OUT"/time_series/{load_*,hydro,wind,solar}_"$YEAR".csv; do
-    cp -n "$f" "$OUT/time_series/htp975/" || true
+    cp "$f" "$OUT/time_series/htp975/" || true
 done
 
 # This study's options: hourly tie limits from GenX; hard internal interfaces with zonal shedding (the import
