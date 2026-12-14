@@ -412,7 +412,8 @@ function main(args)
         e = fit_wind(sites, weather, o; method=:energy, profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT)
         l = fit_wind(sites, weather, o; method=:least_squares, profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT)
         push!(ls_rows, (region=region, first_hour=minimum(o.time), last_hour=maximum(o.time), hours=nrow(e.series),
-                        epsilon=e.epsilon, eq6_speed_scale=e.speed_scale, eq6_mean_offset=mean(e.speed_offset),
+                        epsilon=e.epsilon, eq6_speed_scale=e.speed_scale,
+                        eq6_mean_offset=mean(filter(!isnan, e.speed_offset)),    # NaN: no capacity online in the hours
                         ls_speed_scale=l.speed_scale, ls_speed_offset=only(unique(l.speed_offset)),
                         rmse_uncalibrated=rmse(e.series.observed, e.series.uncorrected),
                         rmse_eq6=rmse(e.series.observed, e.series.corrected),
