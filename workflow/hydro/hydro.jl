@@ -41,7 +41,7 @@
 # - the GODEEEP units take GODEEEP's projection for the experiment's scenario (rcp45cooler, ...) in year y itself,
 #   so --godeeep-weekly must be that scenario's weekly file.
 # hydro_low/ and hydro_high/ hold hydro_<year>.csv and hydro_periods_<year>.csv as shared/ does, and each of the three
-# folders a hydro_delta.csv with the scenarios used for each experiment.
+# folders holds a hydro_delta.csv that lists the scenarios used for each experiment.
 #
 # Years whose file exists are skipped, unless --force is given.
 

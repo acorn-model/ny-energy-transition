@@ -1,8 +1,8 @@
 # The warming of each TGW experiment over the Great Lakes, for matching it to Liu et al.'s hydropower scenarios
 # (workflow/hydro/hydro.jl): the mean 2-m temperature of ny-load-model's Ontario (ON), ATSI (around Cleveland) and
 # ComEd (around Chicago) zones over the experiment's hours, minus their mean over the historical experiment's hours,
-# averaged over the three zones. The three zones' population centers lie on Lakes Ontario, Erie and Michigan; TGW
-# applies one warming signal to the whole period, so the difference of means is that signal near the lakes.
+# averaged over the three zones. The three zones' population centers lie on Lakes Ontario, Erie and Michigan, so the
+# difference of means is the experiment's mean warming near the lakes.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/hydro/warming.jl <folder of T2_zones_<experiment>.parquet> <out CSV>

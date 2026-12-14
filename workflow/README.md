@@ -30,12 +30,14 @@ folders:
 ```
 <data root>/runs/<run>/                          config/, simulation.json
 <data root>/fuel/, load_config/, load_scaling.json
-<data root>/time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv, hydro_<year>.csv
+<data root>/time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv, hydro_<year>.csv,
+                                                 hydro_periods_<year>.csv and, for a future climate, hydro_delta.csv
 <data root>/time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv
 <data root>/time_series/<climate>/ties/          tie_limits_<year>.csv
 <data root>/time_series/<climate>/ties_htp975/   the same files, for the HTP/VFT sensitivity
 <data root>/time_series/<climate>/neighbors/     neighbor_{load,wind,solar,hydro}_<year>.csv
-<data root>/time_series/<climate>/hydro_low/     hydro_<year>.csv, for a future climate's low-hydro sensitivity
+<data root>/time_series/<climate>/hydro_low/     hydro_<year>.csv, hydro_periods_<year>.csv and hydro_delta.csv, for a
+                                                 future climate's low-hydro sensitivity
 <data root>/time_series/<climate>/hydro_high/    the same, for its high-hydro sensitivity
 ```
 

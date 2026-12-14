@@ -54,9 +54,9 @@ https://doi.org/10.1038/s41597-023-02485-5). Year 2040 of rcp45cooler_2020_2059 
 
   Without git-lfs, the files can be downloaded from
   `https://media.githubusercontent.com/media/AndersonEnergyLab-Cornell/ny-clcpa2050/main/<path>`; their SHA-256
-  checksums are in the repository's LFS pointer files. The scenarios apply monthly change factors from 46 CMIP6
-  models under four emission scenarios to 1952-2019 temperature and precipitation over the Great Lakes basin (Liu et
-  al. 2025, section 2.3), so they differ in precipitation change (-3% to +14%) as well as in temperature change. The
+  checksums are in the repository's LFS pointer files. Liu et al. built the scenarios by applying monthly change
+  factors from 46 CMIP6 models under four SSPs to 1952-2019 temperature and precipitation over the Great Lakes basin
+  (section 2.3), so they differ in precipitation change (-3% to +14%) as well as in temperature change. The
   repository gives only the temperature change, and `hydro.jl` matches TGW's experiments to the scenarios on it.
 
   The ratio for a year and quarter-month is a scenario run's energy divided by the historical run's, for the same
@@ -67,15 +67,16 @@ https://doi.org/10.1038/s41597-023-02485-5). Year 2040 of rcp45cooler_2020_2059 
   above the warmest scenario's 5.64 C), `hydro.jl` takes the scenarios within the window of the warmest (or coolest)
   scenario, warns, and sets `extrapolation` in `hydro_delta.csv`. The series then hold the warming at about the
   warmest scenario's, and probably understate the change in output.
-- The four small plants: GODEEEP's projections for the experiment's scenario (Bracken et al. 2025, above), in year y
+- The four small units: GODEEEP's projections for the experiment's scenario (Bracken et al. 2025, above), in year y
   itself, since GODEEEP runs on TGW's weather. `--godeeep-weekly` is then that scenario's weekly file
   (`rcp45cooler_weekly.parquet`, ...); the plant table is the same.
 
 `tgw_great_lakes_warming.csv` gives each TGW future experiment's warming: the mean 2-m temperature of ny-load-model's
 Ontario (`ON`), ATSI and ComEd (`COMED`) zones over the experiment, less their mean over historical_1980_2019, and
-the mean of the three (`warming_c`, degrees C). The three zones' population centers (Toronto, Cleveland and Chicago)
-lie on Lakes Ontario, Erie and Michigan, so they stand in for the Great Lakes basin, which none of the TGW extractions
-covers. `workflow/hydro/warming.jl` wrote it from ny-load-model's `T2_zones_<experiment>.parquet` files:
+the mean of the three (`warming_c`, degrees C). We assume the warming of these three zones is the warming over the
+Great Lakes basin, which none of the TGW extractions covers; the zones' population centers (Toronto, Cleveland and
+Chicago) lie on Lakes Ontario, Erie and Michigan. `workflow/hydro/warming.jl` wrote it from ny-load-model's
+`T2_zones_<experiment>.parquet` files:
 
 ```
 julia +1.12 --project=workflow workflow/hydro/warming.jl <T2_zones folder> data/hydro/tgw_great_lakes_warming.csv
