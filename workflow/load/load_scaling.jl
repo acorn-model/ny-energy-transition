@@ -11,6 +11,8 @@
 # - the shared load_{baseline,resstock,comstock,ev}_<year>.csv (build_load.jl), at full adoption, since study.toml's
 #   [load] resstock_level and comstock_level are 1;
 # - the GenX case's system/Demand_data.csv (under --genx), the columns of target_columns;
+# - the shared load_{baseline,resstock,comstock}_<year>.csv of [neighbors]'s climate and factor_years, for the
+#   neighbors' monthly load factors;
 # - the least-cost run's config/gen/solar_dpv_config.csv (build_runs.jl) and solar_<year>.csv (cf_runs.jl). Every run
 #   must have the same distributed PV, as in GenX, where it is existing capacity;
 # - EFS's New York profiles for the scenario of [load.levels], <efs-dir>/efs_<electrification>_<technology>_ny.csv,
@@ -20,12 +22,16 @@
 # - load_scaling.json: the levels;
 # - load_scaling.csv: each component's level, energy (TWh) and peak (MW) in the weather year and the EFS increase it
 #   stands for, the total, the target (GenX's demand plus the PV output), and the two parts of the target;
-# - load_scaling in the simulation.json of every run built so far.
-# An existing load_scaling.json is used as it is, and only load_scaling in the runs' simulation.json is set, unless
+# - load_scaling in the simulation.json of every run built so far;
+# - config/neighbors/monthly_factors.csv in every run that has config/neighbors/: New York's monthly load factors
+#   (GenXTools.monthly_factors), which depend on the levels. build_runs.jl writes them first with the reference run's
+#   levels.
+# An existing load_scaling.json is used as it is, and only the runs' load_scaling and monthly factors are set, unless
 # --force is given.
 
 using CSV
 using DataFrames
+using GenXTools
 using JSON
 using NYLoadModel
 
@@ -143,7 +149,14 @@ function main(args)
     for run in runs
         set_scaling!(joinpath(root, "runs", run, "simulation.json"), scaling)
     end
-    println("set load_scaling in $(length(runs)) runs")
+    nb = study["neighbors"]
+    factors = GenXTools.monthly_factors(series_dir(root, nb["climate"], "shared"), scaling,
+                                        parse_years(nb["factor_years"]))
+    with_neighbors = filter(r -> isdir(joinpath(root, "runs", r, "config", "neighbors")), runs)
+    for run in with_neighbors
+        GenXTools.write_table(joinpath(root, "runs", run, "config", "neighbors", "monthly_factors.csv"), factors)
+    end
+    println("set load_scaling in $(length(runs)) runs and monthly_factors.csv in $(length(with_neighbors))")
 end
 
 main(ARGS)

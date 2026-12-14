@@ -20,6 +20,8 @@
 #   reference run's load_scaling is removed, so that ACORN stops on a run whose levels are not yet set;
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and New York's monthly load factors.
+#   The factors depend on the load levels: before load_scaling.jl has set them, the reference run's levels stand in,
+#   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
 # A run whose config/gen/capacity_check.csv exists is not built again, and one whose config/neighbors/loads.csv
 # exists keeps its neighbor tables, unless --force is given, which deletes runs/<run>/ and builds it again; the load
@@ -78,6 +80,7 @@ function main(args)
     scaling = isfile(scaling_path) ? JSON.parsefile(scaling_path) : nothing
     scaling === nothing && println("no $scaling_path yet: the runs get load_scaling from workflow/load/load_scaling.jl")
     reference = joinpath(a["acorn"], study["acorn"]["reference_run"])
+    reference_scaling = JSON.parsefile(joinpath(reference, "simulation.json"))["load_scaling"]
     fuel_src = joinpath(a["acorn"], study["acorn"]["fuel_prices"])
     fuel = basename(fuel_src)
     mkpath(joinpath(root, "fuel"))
@@ -108,9 +111,11 @@ function main(args)
             cp(joinpath(root, "load_config", "load_$(c)_config.csv"),
                joinpath(out, "config", "load", "load_$(c)_config.csv"); force=true)
         end
-        set_options!(joinpath(out, "simulation.json"), study["options"], order, fuel, scaling)
+        sim = joinpath(out, "simulation.json")
         neighbors = isfile(joinpath(out, "config", "neighbors", "loads.csv"))
         if a["force"] || !neighbors
+            # build_neighbors reads the levels for monthly_factors.csv from simulation.json
+            set_options!(sim, study["options"], order, fuel, something(scaling, reference_scaling))
             open(log, "a") do io
                 redirect_stdout(io) do
                     GenXTools.build_neighbors(mga_table, out; mga=sol.mga, iteration=sol.iteration, load_dir,
@@ -118,6 +123,7 @@ function main(args)
                 end
             end
         end
+        set_options!(sim, study["options"], order, fuel, scaling)
         println("$run: $(built && !a["force"] ? "kept" : "built") config/gen; " *
                 "$(neighbors && !a["force"] ? "kept" : "wrote") config/neighbors; set the options (log $log)")
     end
