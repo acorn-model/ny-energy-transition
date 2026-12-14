@@ -10,7 +10,7 @@
 # script on a SLURM cluster.
 #
 # Inputs:
-# - --extraction: extract_tgw_sites.py's out directory, with a folder per TGW experiment (cells.csv, tgw_<year>.arrow);
+# - --extraction: extract_tgw_sites.jl's out directory, with a folder per TGW experiment (cells.csv, tgw_<year>.arrow);
 # - --sites: the site tables given to the extraction (sites.jl writes one), whose source column marks the EIA-860
 #   generators of ISO-NE and PJM (eia860_ISNE, eia860_PJM; name is the generator's Name in --eia860) and the grid
 #   around southern Ontario (ontario_grid);
@@ -51,7 +51,7 @@ function arguments(args)
     @add_arg_table! s begin
         "--extraction"
             required = true
-            help = "extract_tgw_sites.py's out directory (a folder per TGW experiment)"
+            help = "extract_tgw_sites.jl's out directory (a folder per TGW experiment)"
         "--sites"
             action = :append_arg
             required = true

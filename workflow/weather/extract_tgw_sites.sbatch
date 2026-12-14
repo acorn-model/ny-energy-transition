@@ -1,19 +1,28 @@
 #!/bin/bash
 # Hourly TGW weather at the grid cells nearest the wind and solar sites of one or more site tables
-# (extract_tgw_sites.py), one array task per TGW experiment and decade: task i reads experiment EXPERIMENTS[i / 4]
-# and the decade i % 4 of its 40 years. With FIRST_YEAR set, task i reads one year instead, FIRST_YEAR + i, of the
-# experiment EXPERIMENT (default historical_1980_2019); YEARS is then ignored.
-# After `uv sync --extra tgw` in a clone with its submodules, submit from the repository root on Hopper:
+# (extract_tgw_sites.jl), one array task per TGW experiment and decade: task i reads experiment EXPERIMENTS[i / 4]
+# and the decade i % 4 of its 40 years, so tasks 0-3 are historical_1980_2019 and tasks 4-35 the eight future
+# experiments in the order below. With FIRST_YEAR set, task i instead reads the year FIRST_YEAR + i of the experiment
+# EXPERIMENT (default historical_1980_2019); YEARS is then ignored.
+# Submit from the repository root on Hopper, with the workflow's environment instantiated and precompiled once, so
+# that the tasks do not compile it at the same time:
+#   julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 #   mkdir -p logs
+#   export JULIA="julia +1.12"
 #   sbatch workflow/weather/extract_tgw_sites.sbatch <TGW directory> <out directory> <site table> [<site table> ...]
+#   sbatch --array=4-35%4 workflow/weather/extract_tgw_sites.sbatch ...                   the future experiments only
 #   YEARS=1983,2016-2019 sbatch --array=0 workflow/weather/extract_tgw_sites.sbatch ...   historical, those years only
 #   FIRST_YEAR=1982 sbatch --array=0-37%20 workflow/weather/extract_tgw_sites.sbatch ...  1982-2019, a year per task
-# The site table is, for example, the one workflow/weather/sites.jl writes.
-# YEARS replaces the task's decade (sbatch passes the submitting shell's environment to the job; --export would split
-# YEARS at its commas). PYTHON selects another interpreter with numpy, pandas, pyarrow and netCDF4 (default
-# .venv/bin/python), such as that of a ny-load-model clone set up by its prepare.sh.
+# The site table is, for example, the one workflow/weather/sites.jl writes, which holds the sites of New York, of the
+# neighbors and of the calibration, so that each TGW file is read once for all of them.
+# YEARS replaces the decade, and only the first task of each experiment (i % 4 = 0) extracts it; the others exit
+# (sbatch passes the submitting shell's environment to the job; --export would split YEARS at its commas). JULIA is
+# the Julia command (default julia, e.g. "julia +1.12" with juliaup).
 #
-# Writes <out directory>/<experiment>/cells.csv, variables.csv and tgw_<year>.arrow (see extract_tgw_sites.py).
+# Writes <out directory>/<experiment>/cells.csv, variables.csv, attributes.csv and tgw_<year>.arrow (see
+# extract_tgw_sites.jl). A task that stops (a time limit, a failed node) can be submitted again with the same array
+# index: years already written are skipped, and the year it was reading resumes from the first file it had not
+# finished.
 # Each task runs on one core (two SLURM CPUs on Hopper); at most four decade tasks run at once (%4), to limit
 # simultaneous reads of the shared TGW files. The FIRST_YEAR example above runs at most 20 one-year tasks at once.
 #SBATCH --job-name=tgw-sites
@@ -44,12 +53,15 @@ if [[ -n "${FIRST_YEAR:-}" ]]; then
     YEARS=$((FIRST_YEAR + TASK))
 else
     EXPERIMENT="${EXPERIMENTS[TASK / 4]}"
+    if [[ -n "${YEARS:-}" && $((TASK % 4)) -ne 0 ]]; then
+        echo "task $TASK: YEARS=$YEARS is extracted by task $((TASK - TASK % 4)) of $EXPERIMENT"
+        exit 0
+    fi
     FIRST="${EXPERIMENT: -9:4}"                      # e.g. 1980 in historical_1980_2019
     START=$((FIRST + 10 * (TASK % 4)))
     YEARS="${YEARS:-$START-$((START + 9))}"
 fi
 
 echo "task $TASK: $EXPERIMENT, years $YEARS"
-# Unbuffered, as in ACORN's batch/slurm/job.sbatch (extract_tgw_sites.py flushes its progress lines, one per 50 files)
-export PYTHONUNBUFFERED=1
-"${PYTHON:-.venv/bin/python}" workflow/weather/extract_tgw_sites.py "$TGW" "$EXPERIMENT" "$OUT" "$@" --years "$YEARS"
+${JULIA:-julia} --project=workflow workflow/weather/extract_tgw_sites.jl "$TGW" "$EXPERIMENT" "$OUT" "$@" \
+    --years "$YEARS"
