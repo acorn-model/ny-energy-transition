@@ -10,6 +10,9 @@ order and arguments are in the top-level `README.md` ("How to reproduce the expe
 - `batch/` holds batch specifications for `sienna_ny/batch/manifest.py`.
 - `weather/extract_tgw_sites.py` (with `extract_tgw_sites.sbatch` for Hopper) extracts TGW's hourly weather at the
   grid cells nearest the wind and solar units of one or more site tables, such as a run's `config/gen/` files.
-- `calibration/eia860_sites.py` writes the EIA-860 wind and solar generators of NYISO, ISO-NE and PJM as a site table,
-  and `calibration/nyiso_fuel_mix.py` downloads NYISO's real-time fuel mix and writes hourly statewide generation by
-  fuel, for calibrating the wind and solar capacity factors.
+- `calibration/` holds the scripts that write the site table and the observed generation for calibrating the wind and
+  solar capacity factors:
+  - `eia860_sites.py` writes the EIA-860 wind and solar generators of NYISO, ISO-NE and PJM as a site table.
+  - `nyiso_fuel_mix.py` downloads NYISO's real-time fuel mix and writes hourly statewide generation by fuel.
+  - `eia930.py` downloads EIA-930's six-month files and writes hourly wind and solar generation by balancing
+    authority, marking the hours EIA imputed.
