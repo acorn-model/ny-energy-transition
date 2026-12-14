@@ -68,7 +68,7 @@ function arguments(args)
             help = "calibration terms by region and kind (default: none)"
         "--calibration-years"
             default = "2012-2019"
-            help = "historical weather years over which the wind series' offsets are solved, for terms with epsilon"
+            help = "historical weather years over which the wind series' offsets are found, for terms with epsilon"
         "--alpha"
             default = ALPHA
             help = "acorn-julia's wind-shear exponents"

@@ -11,15 +11,15 @@
 #
 # Calibration terms (optional): a CSV table with columns region (NYIS for New York, or ISONE, PJM or IESO), kind
 # (onshore_wind, offshore_wind, utility_pv or distributed_pv) and either or both of:
-# - epsilon, for wind rows: the bias of Staffell and Pfenninger's (2016) correction, the observed over the simulated
+# - epsilon, for wind rows: the bias of Staffell and Pfenninger's (2016) correction, the observed over the uncalibrated
 #   generation. Each wind site of the row's region and kind gets RenewableCF.calibrate_wind's terms: speed_scale
-#   0.6 epsilon + 0.2 and its own speed_offset, solved once over the historical weather of the calibration years (all
+#   0.6 epsilon + 0.2 and its own speed_offset, found once over the historical weather of the calibration years (all
 #   hours, 29 February included) and then held fixed for every weather year and climate (calibrate_sites).
 #   epsilon is not used for PV rows.
 # - any of RenewableCF's site-table columns speed_scale, speed_offset and ghi_scale, which each site of the row's region
 #   and kind takes as they are, except that calibrate_wind's terms replace speed_scale and speed_offset where the row
 #   has epsilon.
-# Other columns are ignored, such as fit_years, plants and source in the table calibrate.jl writes
+# Other columns are ignored, such as eq6_speed_scale, fit_years, plants and source in the table calibrate.jl writes
 # (data/calibration/terms_tgw.csv). Sites without a row keep RenewableCF's defaults, which leave the capacity factors
 # uncalibrated.
 
@@ -119,7 +119,7 @@ calendar_hours(year::Integer) = collect(DateTime(year, 1, 1):Hour(1):DateTime(ye
 The weather tables of `cells` over every hour of `years` (calendar_hours, so 29 February is kept), from
 <dir_of(year)>/tgw_<year>.arrow, with hours the extraction lacks filled as fill_hours fills them, and with only time
 and `columns` if given. Calibration uses these: the fits need whole calendar years, and calibrate_wind's offsets are
-solved once over the whole record. Returns the tables by cell and the most hours filled in one cell and year.
+found once over the whole record. Returns the tables by cell and the most hours filled in one cell and year.
 """
 function record_weather(dir_of, years, cells; columns=nothing)
     parts = Dict(String(c) => DataFrame[] for c in cells)
@@ -192,14 +192,14 @@ end
 
 A copy of RenewableCF's site table `sites` in which each wind site whose region (`regions`, one per site) and kind have
 an epsilon in `terms` gets RenewableCF.calibrate_wind's speed_scale and speed_offset for that bias. Each site's offset
-is solved over every hour of `years` of the weather at its cell (`cell_of[name]`), from
+is found over every hour of `years` of the weather at its cell (`cell_of[name]`), from
 <dir_of(year)>/tgw_<year>.arrow (the historical climate's extraction), with the 100 m wind of acorn-julia's profile in
 its zone (`zone_of[name]`), as tgw_capacity_factors computes it. Other sites are copied unchanged.
 """
 function calibrate_sites(sites, regions, terms, cell_of, zone_of, alpha, dir_of, years)
     bias = site_bias(regions, sites.kind, terms)
     wind = findall(!ismissing, bias)
-    isempty(wind) && return sites
+    isempty(wind) && return copy(sites)
     cells = unique(cell_of[n] for n in sites.name[wind])
     record, _ = record_weather(dir_of, years, cells; columns=WIND_COLUMNS)
     out = copy(sites)

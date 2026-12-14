@@ -14,7 +14,7 @@
 #   profile);
 # - --terms: calibration terms by region and kind (tgw.jl describes the table; default none, uncalibrated), such as
 #   data/calibration/terms_tgw.csv. The runs' units are in region NYIS. Where the terms give a wind bias (epsilon),
-#   each wind series' offset is solved once over --calibration-years (default 2012-2019) of the weather in the
+#   each wind series' offset is found once over --calibration-years (default 2012-2019) of the weather in the
 #   extraction's historical experiment, whatever the climate, so that every climate and weather year has the same
 #   calibration.
 # Each unit takes the extracted cell nearest its coordinates; a name starting with "offshore" marks offshore wind.
@@ -46,7 +46,7 @@ function arguments(args)
             help = "calibration terms by region and kind (default: none)"
         "--calibration-years"
             default = "2012-2019"
-            help = "historical weather years over which the wind series' offsets are solved, for terms with epsilon"
+            help = "historical weather years over which the wind series' offsets are found, for terms with epsilon"
         "--alpha"
             default = ALPHA
             help = "acorn-julia's wind-shear exponents"
