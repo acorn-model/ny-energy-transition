@@ -78,18 +78,18 @@ From the repository root, these commands run steps 1 to 8, with `<...>` standing
 (`build_load.jl`'s header describes the load model's files; the extraction needs the workflow's environment
 precompiled and `mkdir -p logs` first, as its header says):
 ```
-J="julia +1.12 --project=workflow"
-$J workflow/load/build_load.jl --data-root <root> --temperature-dir <dir> --baseline-model <file> \
-    --resstock-model <file> --comstock-model <file> \
+julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root> --temperature-dir <dir> \
+    --baseline-model <file> --resstock-model <file> --comstock-model <file> \
     --region-model-dir <dir> --region-temperature-dir <dir>
-$J workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN>
-$J workflow/weather/sites.jl --data-root <root> --acorn <ACORN> --out <sites.csv>
+julia +1.12 --project=workflow workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN>
+julia +1.12 --project=workflow workflow/weather/sites.jl --data-root <root> --acorn <ACORN> --out <sites.csv>
 JULIA="julia +1.12" sbatch workflow/weather/extract_tgw_sites.sbatch <TGW> <extraction> <sites.csv>
-$J workflow/hydro/hydro.jl --data-root <root> --liu-dir <dir> --godeeep-weekly <hist weekly file> \
+julia +1.12 --project=workflow workflow/hydro/hydro.jl --data-root <root> --liu-dir <dir> \
+    --godeeep-weekly <hist weekly file> --godeeep-plants <file>
+julia +1.12 --project=workflow workflow/hydro/hydro.jl --data-root <root> --climate rcp45cooler_2020_2059 \
+    --liu-dir <dir> --godeeep-weekly <rcp45cooler weekly file> --godeeep-hist <hist weekly file> \
     --godeeep-plants <file>
-$J workflow/hydro/hydro.jl --data-root <root> --climate rcp45cooler_2020_2059 --liu-dir <dir> \
-    --godeeep-weekly <rcp45cooler weekly file> --godeeep-hist <hist weekly file> --godeeep-plants <file>
 JULIA="julia +1.12" sbatch workflow/weather/cf.sbatch <root> <extraction> <sites.csv>
-$J workflow/load/load_scaling.jl --data-root <root> --efs-dir <dir>
-$J workflow/ties/build_ties.jl --data-root <root>
+julia +1.12 --project=workflow workflow/load/load_scaling.jl --data-root <root> --efs-dir <dir>
+julia +1.12 --project=workflow workflow/ties/build_ties.jl --data-root <root>
 ```
