@@ -5,15 +5,17 @@
 #   julia +1.12 --project=figures/calibration figures/calibration/plot_checks.jl data/calibration/checks \
 #       data/calibration/terms_tgw.csv figures/calibration
 #
-# Reads annual.csv, hourly.csv, diurnal.csv, seasonal.csv, quantiles.csv and lag.csv from the checks folder, and the
-# terms table. Writes PNG files to the output folder:
+# Reads annual.csv, hourly.csv, diurnal.csv, seasonal.csv, quantiles.csv, lag.csv and solar_lag.csv from the checks
+# folder, and the terms table. Writes PNG files to the output folder:
 # - epsilon_by_year.png: each year's bias (observed over uncalibrated generation) by region, for wind and utility PV,
-#   from EIA-923's plant-years and, for wind, from the hourly series; the fitted bias as a dashed line;
+#   from EIA-923's plant-years and, for wind, from the hourly series in years with at least three quarters of their
+#   hours; the fitted bias as a dashed line;
 # - holdout.png: the held-out years' simulated over observed generation, uncalibrated and calibrated;
-# - wind_shape.png: mean wind capacity factor by hour of the day (Eastern Standard Time) and by month;
+# - wind_shape.png: mean wind capacity factor by hour of the day (Eastern Standard Time, hour ending) and by month;
 # - wind_quantiles.png: quantiles of the hourly wind capacity factor, simulated against observed;
-# - wind_lag.png: correlation of the observed hourly wind with the uncalibrated simulated wind shifted by -6 to 6
-#   hours.
+# - lag.png: correlation of the observed hourly wind and solar with the uncalibrated simulated series shifted by -6 to
+#   6 hours, with the shift at which a correctly timed simulation peaks (-0.5 h: observed hour-ending means against
+#   TGW's instantaneous values).
 
 using CSV
 using DataFrames
@@ -23,6 +25,7 @@ const REGIONS = ["NYIS", "ISONE", "PJM"]
 const REGION_COLOR = Dict("NYIS" => "#0072B2", "ISONE" => "#D55E00", "PJM" => "#009E73")    # Okabe and Ito
 const OBSERVED, UNCALIBRATED, CALIBRATED = "#000000", "#E69F00", "#0072B2"
 const HOURLY_SOURCE = Dict("NYIS" => "NYISO", "ISONE" => "EIA-930", "PJM" => "EIA-930")
+const MIN_HOURS = 0.75 * 8760
 
 default(; fontfamily="Helvetica", titlefontsize=10, guidefontsize=9, tickfontsize=8, legendfontsize=8,
         framestyle=:box, grid=false, dpi=200)
@@ -44,7 +47,8 @@ function epsilon_by_year(checks, terms)
             fitted = terms.epsilon[(terms.region .== region) .& (terms.kind .== kind)]
             hline!(p, fitted; color=c, linestyle=:dash, label="")
             if kind == "onshore_wind"
-                h = hourly[(hourly.region .== region) .& (hourly.year .> 0), :]
+                # the hourly series' years with at least three quarters of their hours (EIA-930 starts in July 2018)
+                h = hourly[(hourly.region .== region) .& (hourly.year .> 0) .& (hourly.hours .>= MIN_HOURS), :]
                 scatter!(p, h.year, h.epsilon; color=:white, markerstrokecolor=c, marker=:diamond, markersize=4,
                          label="$region, $(HOURLY_SOURCE[region])")
             end
@@ -75,7 +79,7 @@ end
 
 function shape(checks)
     panels = Any[]
-    for (file, x, xlabel, ticks) in (("diurnal.csv", :hour_est, "Hour (EST)", 0:6:24),
+    for (file, x, xlabel, ticks) in (("diurnal.csv", :hour_est, "Hour ending (EST)", 0:6:24),
                                      ("seasonal.csv", :month, "Month", 1:2:12))
         d = CSV.read(joinpath(checks, file), DataFrame)
         for (i, region) in enumerate(REGIONS)
@@ -109,14 +113,22 @@ function quantiles(checks)
 end
 
 function lag(checks)
-    d = CSV.read(joinpath(checks, "lag.csv"), DataFrame)
+    wind = CSV.read(joinpath(checks, "lag.csv"), DataFrame)
+    solar = CSV.read(joinpath(checks, "solar_lag.csv"), DataFrame)
     p = plot(; xlabel="Shift k (hours): observed hour ending at t against TGW at t + k",
-             ylabel="Hourly correlation", xticks=-6:6, legend=:bottom, size=(700, 380), left_margin=5Plots.mm,
-             bottom_margin=5Plots.mm)
+             ylabel="Hourly correlation", xticks=-6:6, legend=:outertopright, size=(800, 380),
+             left_margin=5Plots.mm, bottom_margin=5Plots.mm)
+    vline!(p, [-0.5]; color=:gray50, linestyle=:dot, label="peak for correct timing")
     for region in REGIONS
-        r = sort(d[d.region .== region, :], :shift_hours)
+        r = sort(wind[wind.region .== region, :], :shift_hours)
         plot!(p, r.shift_hours, r.cor_uncalibrated; color=REGION_COLOR[region], marker=:circle, markersize=3,
-              label="$region ($(HOURLY_SOURCE[region]))")
+              label="$region wind ($(HOURLY_SOURCE[region]))")
+    end
+    for region in REGIONS
+        r = sort(solar[solar.region .== region, :], :shift_hours)
+        nrow(r) == 0 && continue
+        plot!(p, r.shift_hours, r.cor_uncalibrated; color=REGION_COLOR[region], linestyle=:dash, marker=:diamond,
+              markersize=3, label="$region solar (EIA-930)")
     end
     return p
 end
@@ -130,7 +142,7 @@ function main(args)
     savefig(holdout(checks), joinpath(out, "holdout.png"))
     savefig(shape(checks), joinpath(out, "wind_shape.png"))
     savefig(quantiles(checks), joinpath(out, "wind_quantiles.png"))
-    savefig(lag(checks), joinpath(out, "wind_lag.png"))
+    savefig(lag(checks), joinpath(out, "lag.png"))
     println("wrote the figures to $out")
 end
 
