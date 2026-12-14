@@ -63,7 +63,7 @@ speed from U10 and V10), temperature (T2), pressure (PSFC), specific_humidity (f
 """
 function weather_tables(path::AbstractString; cells=nothing)
     a = Arrow.Table(path)
-    rows = cells === nothing ? eachindex(a.cell) : findall(in(Set(String.(cells))), a.cell)
+    rows = cells === nothing ? (1:length(a.cell)) : findall(in(Set(String.(cells))), a.cell)
     t = DataFrame([c => getproperty(a, c)[rows] for c in (:time, :cell, :U10, :V10, :T2, :PSFC, :Q2, :SWDOWN)])
     t.cell = String.(t.cell)
     out = Dict{String, DataFrame}()
