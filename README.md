@@ -74,16 +74,16 @@ submodules are pinned at these commits:
     `data/calibration/eia860_sites_2019.csv` (tracked) from it: the 1,460 generators of NYISO, ISO-NE and PJM that
     were operable in 2019 or retired from 2015 on.
   - EIA-923 for 2012-2019 (https://www.eia.gov/electricity/data/eia923/), each plant's monthly net generation.
-    `workflow/calibration/eia923.jl` downloads the annual archives and writes the months of the wind and PV plants in
-    the site table.
+    `workflow/calibration/eia923.jl` downloads the annual archives and writes the monthly generation of the wind and PV
+    plants in the site table.
   - EIA-930 (https://www.eia.gov/electricity/gridmonitor/), hourly generation by fuel and balancing authority from
-    July 2018. `workflow/calibration/eia930.jl` downloads the six-month files and writes the wind and solar hours of
-    NYISO, ISO-NE and PJM, marking the hours EIA imputed.
+    July 2018. `workflow/calibration/eia930.jl` downloads the six-month files and writes the hourly wind and solar
+    generation of NYISO, ISO-NE and PJM, marking the hours EIA imputed.
   - NYISO's real-time fuel mix (http://mis.nyiso.com/public/P-63list.htm), statewide generation by fuel about every
     five minutes. `workflow/calibration/nyiso_fuel_mix.jl` downloads the monthly archives and writes hourly means.
 
-  None of the downloads are archived. The calibration terms (`data/calibration/terms_tgw.csv`) and the tables of its
-  checks are tracked.
+  None of the downloads are archived. The calibration terms (`data/calibration/terms_tgw.csv`) and the tables of the
+  calibration's checks are tracked.
 
 ### Output data
 
@@ -157,7 +157,7 @@ repository will write their fleets from GenX's neighbor zones, with a new genx-d
 | `runs/genx_lc/` | the least-cost Current Policy portfolio: `config/` and `simulation.json` (tracked); `time_series/` and `output/` (not tracked) |
 | `workflow/` | scripts that fetch the GenX files, build a run and run it; `workflow/batch/` holds batch specifications, `workflow/weather/` and `workflow/calibration/` the scripts for the wind and solar series |
 | `analysis/` | comparisons of a run's load with GenX's demand |
-| `figures/` | scripts for figures; `figures/calibration/` draws the calibration checks |
+| `figures/` | scripts for figures; `figures/calibration/` holds the calibration checks' figures and `plot_checks.jl`, which draws them |
 
 ## How to reproduce the experiment
 

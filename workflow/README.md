@@ -10,8 +10,8 @@ order and arguments are in the top-level `README.md` ("How to reproduce the expe
 - `batch/` holds batch specifications for `sienna_ny/batch/manifest.py`.
 - `weather/extract_tgw_sites.py` (with `extract_tgw_sites.sbatch` for Hopper) extracts TGW's hourly weather at the
   grid cells nearest the wind and solar units of one or more site tables, such as a run's `config/gen/` files.
-- `calibration/` holds the Julia scripts that write the site table and the observed generation for calibrating the
-  wind and solar capacity factors, and the calibration (each header gives its arguments; `common.jl` holds the
+- `calibration/` holds the Julia scripts that write the EIA-860 site table, download the observed generation and fit
+  the calibration of the wind and solar capacity factors (each header gives its arguments; `common.jl` holds the
   downloaders' shared helpers):
   - `eia860_sites.jl` writes the EIA-860 wind and solar generators of NYISO, ISO-NE and PJM as a site table.
   - `nyiso_fuel_mix.jl` downloads NYISO's real-time fuel mix and writes hourly statewide generation by fuel.
@@ -78,9 +78,9 @@ The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs
 weather tables, hub-height wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md`
 gives their source) and calibration terms. Without calibration terms (`--terms`), the wind speeds and irradiance go
 into RenewableCF's models unadjusted. With `data/calibration/terms_tgw.csv` (`TERMS` in `cf.sbatch`), each wind series
-takes the bias of its region and its own offset, solved once over the 2012-2019 historical weather at its cell and held
-fixed for every climate and year, and the PV series take their region's irradiance scale; `cf.sbatch` then needs the
-extraction's historical experiment for 2012-2019 whatever the climate.
+takes its region's speed scale (0.6 epsilon + 0.2) and its own offset, found once over the 2012-2019 historical weather
+at its cell and held fixed for every climate and weather year; each PV series takes its region's irradiance scale. The
+extraction must then hold the historical experiment's 2012-2019 weather, whatever the climate.
 
 From the repository root, these commands run steps 1 to 8, with `<...>` standing for paths on the machine
 (`build_load.jl`'s header describes the load model's files; the extraction needs `uv sync --extra tgw` and
@@ -107,8 +107,9 @@ $J workflow/ties/build_ties.jl --data-root <root>
 
 `data/calibration/terms_tgw.csv` holds calibration terms that `calibration/calibrate.jl` fitted; refitting them is
 needed only if the method or the data change. The calibration needs TGW's 2012-2019 historical weather at the EIA-860
-sites, which an extraction of `sites.jl`'s table includes, and the runs of step 2 (for the NYISO zones). From the
-repository root, with `<...>` standing for paths on the machine and each download in a folder of its own:
+sites, which an extraction of `sites.jl`'s table includes, and the least-cost run's `config/gen/` from step 2 (for the
+NYISO zones of the wind-shear exponents). From the repository root, with `<...>` standing for paths on the machine and
+each download in a folder of its own:
 ```
 julia +1.12 --project=workflow workflow/calibration/eia860_sites.jl <EIA-860 2019 release, unzipped> \
     data/calibration/eia860_sites_2019.csv
