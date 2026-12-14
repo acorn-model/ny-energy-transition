@@ -37,7 +37,13 @@ series are hour-ending means in UTC; TGW's values are instantaneous at its UTC t
 
 `cf_runs.jl` and `cf_neighbors.jl` apply the terms with `--terms data/calibration/terms_tgw.csv`: each wind series gets
 its region's speed scale and its own offset, solved once over the 2012-2019 historical weather at its cell and held
-fixed for every climate and weather year, and each PV series its region's irradiance scale.
+fixed for every climate and weather year, and each PV series its region's irradiance scale. In 2019, with the
+least-cost run, the calibrated wind series were 0.63-0.65 times the uncalibrated ones in New York and the regional
+means 0.64 (IESO), 0.71 (ISONE) and 0.76 (PJM), close to each region's epsilon. The PV series fell by more than the
+fitted plants' epsilon: utility PV to 0.71-0.75 times the uncalibrated series and distributed PV to 0.75-0.78. The
+production series use RenewableCF's default PV systems (single-axis trackers for utility PV, fixed arrays at 20
+degrees for distributed PV, a DC-to-AC ratio of 1.1), whose generation responds differently to the irradiance scale
+than the fitted plants' mix of systems.
 
 ## Terms
 
