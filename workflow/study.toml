@@ -47,13 +47,18 @@ years = "2022-2059"
 experiments = ["rcp85hotter_2020_2059"]
 years = "2022-2059"
 
-# New York's load, from ny-load-model's networks (workflow/load/build_load.jl). The ResStock and ComStock series are
-# written at full adoption (level 1), and ACORN's load_scaling sets their levels. The EV series is ACORN's, relative to
-# its checkout, used for every weather year.
+# New York's load, from ny-load-model (workflow/load/build_load.jl). The ResStock and ComStock series are written at
+# full adoption (level 1), and ACORN's load_scaling sets their levels. The EV series comes from ny-load-model's EV
+# model: EVI-Pro Lite's charging curves at each weather year's zonal temperature, for ev_vehicles vehicles split over
+# zones as in acorn-julia's EV model (3,000,000 in all there), and load_scaling sets its level. load_scaling.jl's ev
+# level is at most 1, so the series must have at least the EV energy that [load.levels] gives the ev component. At
+# 3,000,000 vehicles the 2012 series has 10.9 TWh, against 26.2 TWh for EFS's light-duty vehicles in [load.levels]:
+# the ev level is then 1, and the other 15.3 TWh go to the baseline, with its hourly shape. A series for about 7.2
+# million vehicles would have 26.2 TWh in 2012 weather. Which number of vehicles stands for full adoption is open.
 [load]
 resstock_level = 1.0
 comstock_level = 1.0
-ev = "time_series/historical/load_ev_1983.csv"
+ev_vehicles = 3_000_000
 neighbor_regions = ["ISONE", "PJM", "IESO"]               # columns of neighbor_load_<year>.csv, in this order
 
 # load_scaling (workflow/load/load_scaling.jl): levels that make New York's annual load in weather year weather_year,

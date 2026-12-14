@@ -10,12 +10,13 @@ ACORN's buses; its `docs/design.md` lists what changes on the way, such as the 1
 then dispatches the portfolio hour by hour over a full weather year, with the transmission network inside New York,
 and reports unserved energy, curtailment, imports and emissions. The load comes from ny-load-model's networks,
 driven by the 2 m temperature of the Thermodynamic Global Warming (TGW) simulations: the load without new
-electrification, at its 2019 level, plus residential and commercial heat pumps, whose level `load_scaling` sets. Two
-inputs are stand-ins for now: the EV load is `test_run`'s, and each new wind and solar unit takes the 1983 series of
-the nearest `test_run` unit. The wind and solar series will come from TGW's hourly weather at each unit's site,
-which `workflow/weather/extract_tgw_sites.sbatch` extracts on Hopper (after `uv sync --extra tgw`; the script's
-header gives the commands); the step that turns it into capacity factors is not written yet. Only the 1983 weather
-year has been built.
+electrification, at its 2019 level, plus residential and commercial heat pumps, whose level `load_scaling` sets. The
+study's Julia workflow (`workflow/README.md`) adds EV charging for each weather year, from ny-load-model's EV model.
+Two inputs of `runs/genx_lc` are stand-ins for now: its EV load is `test_run`'s, and each new wind and solar unit
+takes the 1983 series of the nearest `test_run` unit. The wind and solar series will come from TGW's hourly weather
+at each unit's site, which `workflow/weather/extract_tgw_sites.sbatch` extracts on Hopper (after `uv sync --extra
+tgw`; the script's header gives the commands); the step that turns it into capacity factors is not written yet. Only
+the 1983 weather year has been built.
 
 This repository holds the experiments: the runs built from GenX solutions, the batch specifications and the analysis.
 The model and the downscaling code are separate repositories, included as submodules at fixed commits.
@@ -52,13 +53,15 @@ submodules are pinned at these commits:
   Both are in shared Google Drive folders and are not yet archived. `workflow/get_genx.sh` copies them into
   `data/genx/` (not tracked); it needs read access to both folders.
 - ACORN's own inputs (the `test_run` grid and fleet, the 1983 historical-weather series and weekly 2023 fuel prices)
-  are in the `sienna_ny` submodule. The runs take the EV load and the hydro series from them.
+  are in the `sienna_ny` submodule. `runs/genx_lc` takes the EV load and the hydro series from them.
 - The load series come from ny-load-model's networks, trained on NYISO's hourly zonal load for 2002-2019 and on
   NREL's ResStock and ComStock load profiles for New York (ny-load-model's README lists the sources), with zonal
   temperatures that acorn-julia averages from TGW's 2 m temperature (`zonal_T2C_<experiment>.csv`, one file per TGW
   experiment, in the lab's copy of acorn-julia on Hopper). The TGW simulations are Jones et al. (2022),
-  https://doi.org/10.57931/1885756. The networks and the series are not archived; ny-load-model's
-  `scripts/hopper/train_tgw.sbatch` and `build_tgw.sbatch` make them.
+  https://doi.org/10.57931/1885756. None of the networks or series are archived: ny-load-model's
+  `scripts/hopper/train_tgw.sbatch` and `build_tgw.sbatch` make the networks and the baseline and building series,
+  and `workflow/load/build_load.jl` makes the Julia workflow's EV series with ny-load-model's EV model, which
+  evaluates NREL's EVI-Pro Lite charging profiles at the zones' temperatures.
 - `analysis/heating_compare.py` also reads NOAA ISD-Lite hourly observations for one airport per NYISO zone (the
   stations are listed in the script), for 2012 (the weather year of GenX's demand) and for the run's weather year.
   NOAA serves one file per station and year, at
