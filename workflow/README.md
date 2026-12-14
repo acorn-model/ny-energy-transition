@@ -58,7 +58,7 @@ skipped. Run them in this order:
 | Step | Script | Writes |
 | --- | --- | --- |
 | 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and, with `--region-model-dir` and `--region-temperature-dir`, the neighbors' load |
-| 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the neighbors' monthly load factors use the reference run's levels until then) |
+| 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then) |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites (Python, on Hopper; `FIRST_YEAR` runs a year per task) |
 | 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method) |
