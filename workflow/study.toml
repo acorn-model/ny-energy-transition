@@ -77,7 +77,8 @@ Source_PJM_HTP_VFT_81 = 975.0
 _comment = """\
     GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from ny-load-model \
     with TGW temperatures (ComStock 1+8); wind and solar from RenewableCF with TGW weather (uncalibrated); hydro from \
-    Liu et al. (Niagara, St. Lawrence) and GODEEEP (small plants); EV load held at test_run's 1983 series"""
+    Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods) and GODEEEP (small plants); EV load held at \
+    test_run's 1983 series"""
 transmission_ratings = "static"
 tie_limits = "hourly"
 internal_interface_slack = false
@@ -86,3 +87,5 @@ zonal_shedding = true
 thermal_formulation = "dispatch_no_min"
 source_reservation = false
 mip_gap = 1e-4
+storage_discharge_cost = 1.0
+hydro_energy_periods = true
