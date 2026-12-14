@@ -35,6 +35,9 @@
 #SBATCH --time=08:00:00
 #SBATCH --output=logs/%x_%A_%a.out
 set -euo pipefail
+# Hopper's gcc 9.3 module puts an old libgfortran on LD_LIBRARY_PATH, which Julia's HDF5 library (under NCDatasets)
+# cannot use ("GFORTRAN_10 not found"). Julia brings its own compiler libraries and needs nothing from it.
+unset LD_LIBRARY_PATH
 
 USAGE="usage: sbatch workflow/weather/extract_tgw_sites.sbatch <TGW directory> <out directory> <site table>..."
 TGW="${1:?$USAGE}"
