@@ -14,7 +14,7 @@
 # - --sites: the site tables given to the extraction (sites.jl writes one), whose source column marks the EIA-860
 #   generators of ISO-NE and PJM (eia860_ISNE, eia860_PJM; name is the generator's Name in --eia860) and the grid
 #   around southern Ontario (ontario_grid);
-# - --eia860: each generator's kind and capacity (eia860_sites.py);
+# - --eia860: each generator's kind and capacity (eia860_sites.jl);
 # - the least-cost run's config/gen/ (each neighbor site takes the exponents of the NYISO zone of the nearest New
 #   York wind or utility PV unit) and its wind_<year>.csv; the shared hydro_<year>.csv (hydro.jl);
 # - every run's config/neighbors/renewable_config.csv and hydro_config.csv (build_runs.jl);
