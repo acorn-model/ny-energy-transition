@@ -24,12 +24,28 @@ mga_case_id = "MGA_0.1_{i}"
 # Climates: the folder name under time_series/ in the data root, the TGW experiments it is built from (the
 # extraction's and the zonal temperatures' names) and its weather years. TGW's historical experiment starts in 1980;
 # the study starts in 1982, the first year of GODEEEP's weekly hydropower output.
-# The future climates are TGW's four 2020-2059 experiments (rcp45cooler_2020_2059, rcp45hotter_2020_2059,
-# rcp85cooler_2020_2059 and rcp85hotter_2020_2059); the study does not use the 2060-2099 experiments (decided
-# 2026-12-13). Their entries are added with their extraction and a hydro source for future climates.
+# The future climates are TGW's four 2020-2059 experiments, which repeat the weather of 1980-2019 with a warming
+# signal; their years 2022-2059 are the study's historical years 1982-2019 forty years on. The study does not use the
+# 2060-2099 experiments (decided 2026-12-13).
 [climates.historical]
 experiments = ["historical_1980_2019"]
 years = "1982-2019"
+
+[climates.rcp45cooler_2020_2059]
+experiments = ["rcp45cooler_2020_2059"]
+years = "2022-2059"
+
+[climates.rcp45hotter_2020_2059]
+experiments = ["rcp45hotter_2020_2059"]
+years = "2022-2059"
+
+[climates.rcp85cooler_2020_2059]
+experiments = ["rcp85cooler_2020_2059"]
+years = "2022-2059"
+
+[climates.rcp85hotter_2020_2059]
+experiments = ["rcp85hotter_2020_2059"]
+years = "2022-2059"
 
 # New York's load, from ny-load-model's networks (workflow/load/build_load.jl). The ResStock and ComStock series are
 # written at full adoption (level 1), and ACORN's load_scaling sets their levels. The EV series is ACORN's, relative to
