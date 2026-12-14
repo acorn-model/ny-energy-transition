@@ -110,13 +110,14 @@ needed only if the method or the data change. The calibration needs TGW's 2012-2
 sites, which an extraction of `sites.jl`'s table includes, and the runs of step 2 (for the NYISO zones). From the
 repository root, with `<...>` standing for paths on the machine and each download in a folder of its own:
 ```
-J="julia +1.12 --project=workflow"
-$J workflow/calibration/eia860_sites.jl <EIA-860 2019 release, unzipped> data/calibration/eia860_sites_2019.csv
-$J workflow/calibration/eia923.jl <EIA-923 folder> data/calibration/eia860_sites_2019.csv <eia923.csv>
-$J workflow/calibration/eia930.jl <EIA-930 folder> <eia930.csv>
-$J workflow/calibration/nyiso_fuel_mix.jl <NYISO folder> <fuel_mix.csv>
-$J workflow/calibration/calibrate.jl --data-root <root> --extraction <extraction> --eia923 <eia923.csv> \
-    --nyiso <fuel_mix.csv> --eia930 <eia930.csv>
+julia +1.12 --project=workflow workflow/calibration/eia860_sites.jl <EIA-860 2019 release, unzipped> \
+    data/calibration/eia860_sites_2019.csv
+julia +1.12 --project=workflow workflow/calibration/eia923.jl <EIA-923 folder> \
+    data/calibration/eia860_sites_2019.csv <eia923.csv>
+julia +1.12 --project=workflow workflow/calibration/eia930.jl <EIA-930 folder> <eia930.csv>
+julia +1.12 --project=workflow workflow/calibration/nyiso_fuel_mix.jl <NYISO folder> <fuel_mix.csv>
+julia +1.12 --project=workflow workflow/calibration/calibrate.jl --data-root <root> --extraction <extraction> \
+    --eia923 <eia923.csv> --nyiso <fuel_mix.csv> --eia930 <eia930.csv>
 julia +1.12 --project=figures/calibration -e 'using Pkg; Pkg.instantiate()'
 julia +1.12 --project=figures/calibration figures/calibration/plot_checks.jl data/calibration/checks \
     data/calibration/terms_tgw.csv figures/calibration
