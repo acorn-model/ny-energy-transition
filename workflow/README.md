@@ -11,13 +11,18 @@ order and arguments are in the top-level `README.md` ("How to reproduce the expe
 - `weather/extract_tgw_sites.py` (with `extract_tgw_sites.sbatch` for Hopper) extracts TGW's hourly weather at the
   grid cells nearest the wind and solar units of one or more site tables, such as a run's `config/gen/` files.
 - `calibration/` holds the Julia scripts that write the site table and the observed generation for calibrating the
-  wind and solar capacity factors (each header gives its arguments; `common.jl` holds their shared helpers):
+  wind and solar capacity factors, and the calibration (each header gives its arguments; `common.jl` holds the
+  downloaders' shared helpers):
   - `eia860_sites.jl` writes the EIA-860 wind and solar generators of NYISO, ISO-NE and PJM as a site table.
   - `nyiso_fuel_mix.jl` downloads NYISO's real-time fuel mix and writes hourly statewide generation by fuel.
   - `eia930.jl` downloads EIA-930's six-month files and writes hourly wind and solar generation by balancing
     authority, marking the hours EIA imputed.
   - `eia923.jl` downloads EIA-923's annual archives and writes the monthly generation of the wind and PV plants in a
     site table, and whether each plant reports to EIA monthly or annually.
+  - `calibrate.jl` fits the calibration terms of TGW's wind and solar capacity factors to the EIA-860 plants'
+    EIA-923 generation, writes them to `data/calibration/terms_tgw.csv`, and writes the tables of its checks;
+    `data/calibration/README.md` describes the method and the results, and `figures/calibration/plot_checks.jl` draws
+    the checks.
 
 ## Building the study's runs and series in Julia
 
@@ -69,10 +74,13 @@ skipped. Run them in this order:
 The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
 `batch/manifest.py`; each file's header gives the commands.
 
-`weather/tgw.jl` holds the helpers that `cf_runs.jl` and `cf_neighbors.jl` share: TGW's weather tables, hub-height
-wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md` gives their source) and
-calibration terms. Without calibration terms (`--terms`), the wind speeds and irradiance go into RenewableCF's models
-unadjusted.
+`weather/tgw.jl` holds the helpers that `cf_runs.jl`, `cf_neighbors.jl` and `calibration/calibrate.jl` share: TGW's
+weather tables, hub-height wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md`
+gives their source) and calibration terms. Without calibration terms (`--terms`), the wind speeds and irradiance go
+into RenewableCF's models unadjusted. With `data/calibration/terms_tgw.csv` (`TERMS` in `cf.sbatch`), each wind series
+takes the bias of its region and its own offset, solved once over the 2012-2019 historical weather at its cell and held
+fixed for every climate and year, and the PV series take their region's irradiance scale; `cf.sbatch` then needs the
+extraction's historical experiment for 2012-2019 whatever the climate.
 
 From the repository root, these commands run steps 1 to 8, with `<...>` standing for paths on the machine
 (`build_load.jl`'s header describes the load model's files; the extraction needs `uv sync --extra tgw` and
@@ -89,7 +97,27 @@ $J workflow/hydro/hydro.jl --data-root <root> --liu-dir <dir> --godeeep-weekly <
     --godeeep-plants <file>
 $J workflow/hydro/hydro.jl --data-root <root> --climate rcp45cooler_2020_2059 --liu-dir <dir> \
     --godeeep-weekly <rcp45cooler weekly file> --godeeep-hist <hist weekly file> --godeeep-plants <file>
-JULIA="julia +1.12" sbatch workflow/weather/cf.sbatch <root> <extraction> <sites.csv>
+JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv sbatch workflow/weather/cf.sbatch <root> <extraction> \
+    <sites.csv>
 $J workflow/load/load_scaling.jl --data-root <root> --efs-dir <dir>
 $J workflow/ties/build_ties.jl --data-root <root>
+```
+
+## Calibrating the wind and solar capacity factors
+
+`data/calibration/terms_tgw.csv` holds calibration terms that `calibration/calibrate.jl` fitted; refitting them is
+needed only if the method or the data change. The calibration needs TGW's 2012-2019 historical weather at the EIA-860
+sites, which an extraction of `sites.jl`'s table includes, and the runs of step 2 (for the NYISO zones). From the
+repository root, with `<...>` standing for paths on the machine and each download in a folder of its own:
+```
+J="julia +1.12 --project=workflow"
+$J workflow/calibration/eia860_sites.jl <EIA-860 2019 release, unzipped> data/calibration/eia860_sites_2019.csv
+$J workflow/calibration/eia923.jl <EIA-923 folder> data/calibration/eia860_sites_2019.csv <eia923.csv>
+$J workflow/calibration/eia930.jl <EIA-930 folder> <eia930.csv>
+$J workflow/calibration/nyiso_fuel_mix.jl <NYISO folder> <fuel_mix.csv>
+$J workflow/calibration/calibrate.jl --data-root <root> --extraction <extraction> --eia923 <eia923.csv> \
+    --nyiso <fuel_mix.csv> --eia930 <eia930.csv>
+julia +1.12 --project=figures/calibration -e 'using Pkg; Pkg.instantiate()'
+julia +1.12 --project=figures/calibration figures/calibration/plot_checks.jl data/calibration/checks \
+    data/calibration/terms_tgw.csv figures/calibration
 ```

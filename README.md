@@ -68,13 +68,22 @@ submodules are pinned at these commits:
   `https://noaa-isd-pds.s3.amazonaws.com/isd-lite/data/<year>/<station>-<year>.gz`; the script reads the files, under
   those names, from one local folder (its last argument). Massena, in zone D, has no 1983 file, so the script uses
   Watertown's.
-- For calibrating the wind and solar capacity factors (not yet done), two public sources:
+- The calibration of the wind and solar capacity factors (`data/calibration/README.md`) uses four public sources:
   - EIA-860 for 2019 (https://www.eia.gov/electricity/data/eia860/), the location, capacity, operating dates, hub
     height and tracking of each wind and solar generator. `workflow/calibration/eia860_sites.jl` writes
     `data/calibration/eia860_sites_2019.csv` (tracked) from it: the 1,460 generators of NYISO, ISO-NE and PJM that
     were operable in 2019 or retired from 2015 on.
+  - EIA-923 for 2012-2019 (https://www.eia.gov/electricity/data/eia923/), each plant's monthly net generation.
+    `workflow/calibration/eia923.jl` downloads the annual archives and writes the months of the wind and PV plants in
+    the site table.
+  - EIA-930 (https://www.eia.gov/electricity/gridmonitor/), hourly generation by fuel and balancing authority from
+    July 2018. `workflow/calibration/eia930.jl` downloads the six-month files and writes the wind and solar hours of
+    NYISO, ISO-NE and PJM, marking the hours EIA imputed.
   - NYISO's real-time fuel mix (http://mis.nyiso.com/public/P-63list.htm), statewide generation by fuel about every
     five minutes. `workflow/calibration/nyiso_fuel_mix.jl` downloads the monthly archives and writes hourly means.
+
+  None of the downloads are archived. The calibration terms (`data/calibration/terms_tgw.csv`) and the tables of its
+  checks are tracked.
 
 ### Output data
 
@@ -144,11 +153,11 @@ repository will write their fleets from GenX's neighbor zones, with a new genx-d
 | `sienna_ny/` | submodule: the ACORN model |
 | `genx-downscale/` | submodule: turns a GenX solution into ACORN's generator, storage and tie-limit inputs |
 | `data/genx/` | the GenX case and MGA tables, copied from shared Google Drive folders by `workflow/get_genx.sh` (not tracked) |
-| `data/calibration/` | the EIA-860 wind and solar generators, for calibrating capacity factors |
+| `data/calibration/` | the EIA-860 wind and solar generators, the calibration terms of the wind and solar capacity factors and the tables of their checks |
 | `runs/genx_lc/` | the least-cost Current Policy portfolio: `config/` and `simulation.json` (tracked); `time_series/` and `output/` (not tracked) |
 | `workflow/` | scripts that fetch the GenX files, build a run and run it; `workflow/batch/` holds batch specifications, `workflow/weather/` and `workflow/calibration/` the scripts for the wind and solar series |
 | `analysis/` | comparisons of a run's load with GenX's demand |
-| `figures/` | scripts for paper figures (none yet) |
+| `figures/` | scripts for figures; `figures/calibration/` draws the calibration checks |
 
 ## How to reproduce the experiment
 
