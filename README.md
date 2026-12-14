@@ -70,11 +70,11 @@ submodules are pinned at these commits:
   Watertown's.
 - For calibrating the wind and solar capacity factors (not yet done), two public sources:
   - EIA-860 for 2019 (https://www.eia.gov/electricity/data/eia860/), the location, capacity, operating dates, hub
-    height and tracking of each wind and solar generator. `workflow/calibration/eia860_sites.py` writes
+    height and tracking of each wind and solar generator. `workflow/calibration/eia860_sites.jl` writes
     `data/calibration/eia860_sites_2019.csv` (tracked) from it: the 1,460 generators of NYISO, ISO-NE and PJM that
     were operable in 2019 or retired from 2015 on.
   - NYISO's real-time fuel mix (http://mis.nyiso.com/public/P-63list.htm), statewide generation by fuel about every
-    five minutes. `workflow/calibration/nyiso_fuel_mix.py` downloads the monthly archives and writes hourly means.
+    five minutes. `workflow/calibration/nyiso_fuel_mix.jl` downloads the monthly archives and writes hourly means.
 
 ### Output data
 
