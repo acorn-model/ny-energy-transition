@@ -18,45 +18,56 @@
 #
 # Each generator takes the weather of the extracted cell nearest it, and its region from its balancing authority (NYIS,
 # ISONE for ISNE, PJM). Wind speed at 100 m comes from tgw.jl's acorn-julia profile, with the exponents of the NYISO
-# zone of the nearest New York wind or utility PV unit of the least-cost run, as in cf_neighbors.jl, then RenewableCF's
-# power law (exponent 1/7) to each farm's hub height. Each wind generator gets the IEC class composite power curve of
-# its design wind speed (EIA-860's average annual wind speed at the site): class III up to 7.5 m/s, class II up to
-# 8.5 m/s and class I above, the classes' reference speeds in EIA-860's instructions, compared at the 0.1 m/s to which
-# the reported miles per hour convert. A PV generator keeps its tracking, tilt, azimuth and DC-to-AC ratio, with
-# these replacements: dual-axis trackers are modeled as single-axis trackers and east-west fixed arrays as horizontal
-# fixed arrays (RenewableCF models neither); a single-axis tracker's tilt above 30 degrees, probably a rotation limit
-# rather than an axis tilt, becomes 0; an azimuth facing north of east or west becomes 180; a missing tracking takes
-# RenewableCF's utility PV defaults; a DC-to-AC ratio outside 1-2 takes RenewableCF's 1.1. PV generators of the same
-# region in the same cell with the same tracking are one site, with their capacity-weighted mean tilt, azimuth and
-# ratio.
+# zone of the least-cost run's nearest New York wind or utility PV unit (as in cf_neighbors.jl); RenewableCF's power law
+# (exponent 1/7) then gives the wind at each farm's hub height. Each wind generator gets the IEC class composite power
+# curve of its design wind speed (EIA-860's average annual wind speed at the site): class III up to 7.5 m/s, class II up
+# to 8.5 m/s and class I above, the classes' annual average wind speeds in Table 5 of EIA-860's instructions; the design
+# wind speed, converted from miles per hour, is rounded to 0.1 m/s before the comparison. A PV generator keeps its
+# tracking, tilt, azimuth and DC-to-AC ratio, with these replacements:
+# - dual-axis trackers are modeled as single-axis trackers, and east-west fixed arrays as horizontal fixed arrays
+#   (RenewableCF models neither);
+# - every single-axis tracker gets a north-south axis (azimuth 180), because RenewableCF reads a tracker's azimuth as
+#   its axis's, while EIA-860 asks for the unit's; a tracker's tilt above 30 degrees, probably a rotation limit rather
+#   than an axis tilt, becomes 0;
+# - a fixed array's azimuth facing north of east or west becomes 180, and a missing tilt 20 degrees (RenewableCF's
+#   distributed PV default);
+# - a missing tracking takes RenewableCF's utility PV defaults, and a DC-to-AC ratio missing or outside 1-2 takes
+#   RenewableCF's 1.1.
+# PV generators of the same region in the same cell with the same tracking are one site, with their capacity-weighted
+# mean tilt, azimuth and ratio.
 #
 # The fit uses each plant's annual EIA-923 generation (the sum of its twelve months, prime mover WT for wind and PV for
 # PV) in the years in which every one of its generators of that kind was online for the whole year by EIA-860's
 # operating and retirement months. Block Island, the only offshore plant (prime mover WS), is left out of the wind
 # fits. For each region, RenewableCF's fit_wind (method = :energy) fits the bias epsilon of onshore wind, and fit_pv
 # fits the irradiance scale of utility PV, over --fit-years. The checks then apply the terms as cf_runs.jl does:
-# calibrate_wind solves each wind generator's offset once over the weather of --calibration-years, and PV takes the
-# fitted scale. The years of --test-years are held out of the fit and compared with EIA-923.
+# calibrate_wind finds each wind generator's offset once over the weather of --calibration-years, and PV takes the
+# fitted scale. The years of --test-years are held out of the fit and compared with EIA-923; their weather is part of
+# the record over which the offsets are found, but not their generation.
 #
-# Hourly checks of wind: each region's fleet (every EIA-860 wind generator online, Block Island included) against
-# NYISO's statewide wind (hours with all twelve five-minute values) for NYIS, and against EIA-930's wind for ISNE and
-# PJM (hours EIA imputed left out), over the hours both have in --calibration-years. Both observed series are
-# hour-ending means in UTC, and TGW's values are instantaneous at its UTC time stamps. RenewableCF's fit_wind with
-# method = :least_squares and with method = :energy, each fitted to the same hours, compares a least-squares speed scale
-# with Staffell and Pfenninger's eq. 6 (a = 0.6 epsilon + 0.2).
+# Hourly checks of wind: each region's fleet (every modeled wind generator online, Block Island included) against
+# NYISO's statewide wind for NYIS (hours with at least twelve values; fewer means missing intervals), and against
+# EIA-930's wind for ISONE and PJM (hours EIA imputed left out), over the hours both have in --calibration-years. Both
+# observed series are hour-ending means in UTC, and TGW's values are instantaneous at its UTC time stamps, so each
+# observed hour is compared with the simulated value at its end, half an hour after its middle: for a simulation with
+# the right timing, the lagged correlation should peak at about -0.5 h, between shifts -1 and 0. The same lag check for
+# solar compares EIA-930's solar of ISONE and PJM with the uncalibrated utility PV fleet. Fitting RenewableCF's fit_wind
+# to the same hours with method = :least_squares and with method = :energy compares a least-squares speed scale with
+# Staffell and Pfenninger's eq. 6 (a = 0.6 epsilon + 0.2).
 #
 # Writes:
 # - --terms: calibration terms (tgw.jl's header describes the format) for each region (NYIS, ISONE, PJM, IESO) and kind
 #   (onshore_wind, offshore_wind, utility_pv, distributed_pv): epsilon (observed over uncalibrated generation in the
-#   fitted plant-years), speed_scale (0.6 epsilon + 0.2, wind), ghi_scale (PV), fit_years, plants (plants fitted) and
-#   source ("fit", or the row whose terms a row copies: offshore wind takes its region's onshore wind terms,
-#   distributed PV its region's utility PV terms, and IESO, which EIA-860 doesn't cover, NYIS's);
+#   fitted plant-years), eq6_speed_scale (0.6 epsilon + 0.2, wind; for information only, since it holds only with each
+#   site's own offset, which cf_runs.jl finds), ghi_scale (PV), fit_years, plants (plants fitted) and source ("fit", or
+#   the row whose terms a row copies: offshore wind takes its region's onshore wind terms, distributed PV its region's
+#   utility PV terms, and IESO, which EIA-860 and EIA-923 don't cover, NYIS's);
 # - in --checks: plant_years.csv (each fitted or held-out plant-year's observed, uncalibrated and calibrated MWh),
 #   annual.csv (the same by region, kind and year, with each year's epsilon), hourly.csv (hourly correlation, means,
 #   root-mean-square error and epsilon by region and year, all years as year 0), diurnal.csv (mean capacity factor by
-#   hour of the day in Eastern Standard Time), seasonal.csv (by month), quantiles.csv, lag.csv (correlation with the
-#   simulated series shifted by -6 to 6 hours) and least_squares.csv. Capacity factors here are generation over the
-#   EIA-860 capacity online.
+#   hour of the day in Eastern Standard Time, hour ending), seasonal.csv (by month), quantiles.csv, lag.csv
+#   (correlation with the simulated series shifted by -6 to 6 hours), solar_lag.csv (the same for solar) and
+#   least_squares.csv. Capacity factors here are generation over the EIA-860 capacity online.
 
 include(joinpath(@__DIR__, "..", "study.jl"))
 include(joinpath(@__DIR__, "..", "weather", "tgw.jl"))
@@ -100,7 +111,7 @@ function arguments(args)
             default = "2019"
         "--calibration-years"
             default = "2012-2019"
-            help = "weather years over which calibrate_wind solves the offsets, as cf_runs.jl does"
+            help = "weather years over which calibrate_wind finds the offsets, as cf_runs.jl does"
         "--alpha"
             default = ALPHA
             help = "acorn-julia's wind-shear exponents"
@@ -166,7 +177,7 @@ function pv_config(tracking, tilt, azimuth, dc, ac)
     facing(a) = ismissing(a) || !(90 <= a <= 270) ? 180.0 : Float64(a)
     if tracking in ("single_axis", "dual_axis")
         t = tracking == "dual_axis" || ismissing(tilt) || tilt > MAX_TRACKER_TILT ? 0.0 : Float64(tilt)
-        return ("single_axis", t, tracking == "dual_axis" ? 180.0 : facing(azimuth), ratio)
+        return ("single_axis", t, 180.0, ratio)     # RenewableCF's tracker azimuth is the axis's: north-south
     end
     tracking == "east_west_fixed" && return ("fixed", 0.0, 180.0, ratio)
     return ("fixed", ismissing(tilt) ? RenewableCF.PV_DEFAULTS.distributed_pv.tilt : Float64(tilt), facing(azimuth),
@@ -195,9 +206,8 @@ function pv_sites(g)
     report("reported tracking, tilt or azimuth replaced",
            [differs(r.tracking, r.model_tracking) || differs(r.tilt, r.model_tilt) ||
             differs(r.azimuth, r.model_azimuth) for r in eachrow(p)])
-    report("DC-to-AC ratio outside $(DC_AC_RANGE[1])-$(DC_AC_RANGE[2]) replaced",
-           [!(DC_AC_RANGE[1] <= coalesce(r.dc_capacity_mw / r.capacity_mw, NaN) <= DC_AC_RANGE[2])
-            for r in eachrow(p)])
+    report("DC-to-AC ratio missing or outside $(DC_AC_RANGE[1])-$(DC_AC_RANGE[2]) replaced",
+           [!isequal(r.dc_ac_ratio, r.dc_capacity_mw / r.capacity_mw) for r in eachrow(p)])
     wmean(x, w) = sum(x .* w) / sum(w)
     s = combine(groupby(p, :site; sort=true), :region => first => :region, :cell => first => :cell,
                 :cell_latitude => first => :latitude, :cell_longitude => first => :longitude,
@@ -215,7 +225,7 @@ end
 The plant-years used in the fit and the hold-out: plant_code, year and mwh (EIA-923's twelve months summed) for each
 plant and year in which EIA-923 has all twelve months of `prime_mover`, and every generator of the plant in `gens` (all
 of one kind) was online for the whole year. `gens` has a column `used` that is false for a generator the model leaves
-out; such a plant is left out.
+out; a plant with such a generator is left out.
 """
 function plant_years(gens, e923, prime_mover, years)
     e = e923[(e923.prime_mover .== prime_mover) .& in.(e923.year, Ref(years)), :]
@@ -230,7 +240,10 @@ function plant_years(gens, e923, prime_mover, years)
     return select(a[keep, :], :plant_code, :year, :mwh)
 end
 
-"""Annual generation (MWh) of each plant-year in `py` from hourly capacity factors `cf` of `sites` (by name)."""
+"""
+Annual generation (MWh) of each plant-year in `py` from the hourly capacity factors `cf` (a column per site): each
+generator of the plant (`plant_gens`) contributes its capacity (`gen_capacity`) times its site's (`gen_site`) sum.
+"""
 function simulated_years(py, cf, gen_site, gen_capacity, plant_gens)
     yr = year.(cf.time)
     hours = Dict(y => findall(==(y), yr) for y in unique(py.year))
@@ -253,15 +266,44 @@ say(x) = (println(x); flush(stdout))
 
 rmse(a, b) = sqrt(mean(abs2, a .- b))
 r4(x) = round(x; digits=4)
-shifted_cor(x, y, k) = k >= 0 ? cor(x[1:end-k], y[1+k:end]) : cor(x[1-k:end], y[1:end+k])
 
 """
-    hourly_checks(region, t, obs, unc, cal, cap)
+    lag_cor(obs, sim, rows, k)
 
-The hourly check tables of one region: obs, unc and cal are the observed, uncalibrated and calibrated generation (MW)
-at times `t` (hour-ending, UTC), and cap the capacity online (MW).
+Correlation of the observed series with the simulated one `k` hours later: `sim` holds the simulated series at
+`times`, the hours of the weather record, and `rows` the observed hours' positions in it. Observed hours whose shifted
+hour is not in the record are left out.
 """
-function hourly_checks(region, t, obs, unc, cal, cap)
+function lag_cor(obs, sim, rows, times, k)
+    ok = findall(r -> 1 <= r + k <= length(times) && times[r + k] - times[r] == Hour(k), rows)
+    return cor(obs[ok], sim[rows[ok] .+ k])
+end
+
+"""
+Hourly generation (MW) of the PV generators `gens` (with site, capacity_mw, online and retired) from their sites'
+capacity factors `cf`, each generator counted from the first hour of its first month to its retirement month.
+"""
+function pv_fleet_mw(gens, cf)
+    out = zeros(nrow(cf))
+    for r in eachrow(gens)
+        ismissing(r.online) && continue
+        on = cf.time .>= DateTime(r.online)
+        ismissing(r.retired) || (on .&= cf.time .< DateTime(r.retired))
+        out .+= r.capacity_mw .* cf[!, r.site] .* on
+    end
+    return out
+end
+
+"""
+    hourly_checks(region, t, obs, unc_all, cal_all, rows, times, cap)
+
+The hourly check tables of one region, as a named tuple (hourly, diurnal, seasonal, quantiles, lag): obs is the
+observed generation (MW) at times `t` (hour-ending, UTC), unc_all and cal_all the uncalibrated and calibrated
+generation at `times`, the hours of the weather record, rows the observed hours' positions in the record, and cap the
+capacity online (MW) in the observed hours.
+"""
+function hourly_checks(region, t, obs, unc_all, cal_all, rows, times, cap)
+    unc, cal = unc_all[rows], cal_all[rows]
     years = year.(t)
     summary = DataFrame()
     for y in [0; sort(unique(years))]
@@ -281,35 +323,33 @@ function hourly_checks(region, t, obs, unc, cal, cap)
     insertcols!(seasonal, 1, :region => region)
     q = DataFrame(region=region, p=PROBABILITIES, observed=quantile(cf(obs), PROBABILITIES),
                   uncalibrated=quantile(cf(unc), PROBABILITIES), calibrated=quantile(cf(cal), PROBABILITIES))
-    # shift k: the observed series at t against the simulated one at t + k hours, over consecutive hours only
-    consecutive = all(diff(t) .== Hour(1))
     lag = DataFrame(region=region, shift_hours=collect(LAGS),
-                    cor_uncalibrated=[consecutive ? shifted_cor(obs, unc, k) : lag_cor(t, obs, unc, k) for k in LAGS],
-                    cor_calibrated=[consecutive ? shifted_cor(obs, cal, k) : lag_cor(t, obs, cal, k) for k in LAGS])
-    return summary, diurnal, seasonal, q, lag
+                    cor_uncalibrated=[lag_cor(obs, unc_all, rows, times, k) for k in LAGS],
+                    cor_calibrated=[lag_cor(obs, cal_all, rows, times, k) for k in LAGS])
+    return (hourly=summary, diurnal=diurnal, seasonal=seasonal, quantiles=q, lag=lag)
 end
 
-"""Correlation of x at t with y at t + k hours, over the times at which both exist."""
-function lag_cor(t, x, y, k)
-    at = Dict(ti => i for (i, ti) in enumerate(t))
-    pairs_ = [(i, at[t[i] + Hour(k)]) for i in eachindex(t) if haskey(at, t[i] + Hour(k))]
-    return cor(x[first.(pairs_)], y[last.(pairs_)])
-end
-
-"""Observed hourly wind (MW) by region: NYISO's (complete hours) for NYIS and EIA-930's (not imputed) for the others."""
+"""
+Observed hourly generation (MW) by region: wind, NYISO's (hours with at least twelve values) for NYIS and EIA-930's
+(not imputed) for the others; and solar, EIA-930's (not imputed) for ISONE and PJM. Returns (wind, solar), each a Dict
+of tables (time, generation).
+"""
 function observed_hourly(nyiso_path, eia930_path)
     stamp = dateformat"yyyy-mm-dd HH:MM:SS"
     n = CSV.read(nyiso_path, DataFrame; types=Dict(:time => DateTime, :fuel => String), dateformat=stamp)
-    n = n[(n.fuel .== "Wind") .& (n.samples .== NYISO_SAMPLES) .& .!ismissing.(n.mw), :]
+    n = n[(n.fuel .== "Wind") .& (n.samples .>= NYISO_SAMPLES) .& .!ismissing.(n.mw), :]
     e = CSV.read(eia930_path, DataFrame; types=Dict(:time => DateTime, :ba => String, :fuel => String),
                  dateformat=stamp)
-    e = e[(e.fuel .== "wind") .& .!e.imputed, :]
-    out = Dict("NYIS" => DataFrame(time=n.time, generation=Float64.(n.mw)))
+    e = e[.!e.imputed .& .!ismissing.(e.mw), :]
+    wind = Dict("NYIS" => DataFrame(time=n.time, generation=Float64.(n.mw)))
+    solar = Dict{String, DataFrame}()
     for (ba, region) in (("ISNE", "ISONE"), ("PJM", "PJM"))
-        d = e[e.ba .== ba, :]
-        out[region] = DataFrame(time=d.time, generation=Float64.(d.mw))
+        for (fuel, out) in (("wind", wind), ("solar", solar))
+            d = e[(e.ba .== ba) .& (e.fuel .== fuel), :]
+            out[region] = DataFrame(time=d.time, generation=Float64.(d.mw))
+        end
     end
-    return out
+    return wind, solar
 end
 
 """Write a table with floats to six significant digits."""
@@ -323,7 +363,8 @@ function write_table(path, t)
     CSV.write(path, out)
 end
 
-year_range(ys) = length(ys) == 1 ? string(only(ys)) : "$(first(ys))-$(last(ys))"
+year_range(ys) = length(ys) == 1 ? string(only(ys)) :
+                 ys == first(ys):last(ys) ? "$(first(ys))-$(last(ys))" : join(ys, ",")
 
 function main(args)
     a = arguments(args)
@@ -332,6 +373,7 @@ function main(args)
     record_years = parse_years(a["calibration-years"])
     issubset(fit_years, record_years) && issubset(test_years, record_years) ||
         error("--calibration-years must include the fit and test years")
+    isdisjoint(fit_years, test_years) || error("--fit-years and --test-years overlap")
     years = sort(union(fit_years, test_years))
     alpha = read_alpha(a["alpha"])
     dir_of(y) = joinpath(a["extraction"], experiment(study, "historical", y))
@@ -343,7 +385,7 @@ function main(args)
     e923 = CSV.read(a["eia923"], DataFrame; types=Dict(:prime_mover => String))
     offshore = Set(e923.plant_code[e923.prime_mover .== "WS"])
     plant_rows, annual_rows = DataFrame[], DataFrame[]
-    terms = DataFrame(region=String[], kind=String[], epsilon=Float64[], speed_scale=Union{Missing, Float64}[],
+    terms = DataFrame(region=String[], kind=String[], epsilon=Float64[], eq6_speed_scale=Union{Missing, Float64}[],
                       ghi_scale=Union{Missing, Float64}[], fit_years=String[], plants=Int[], source=String[])
 
     # wind: the fit by region, then the terms applied as cf_runs.jl applies them
@@ -369,6 +411,8 @@ function main(args)
         sites = ws[in.(ws.name, Ref(Set(names_))), :]
         obs = DataFrame(year=py.year, site=[plant_gens[p] for p in py.plant_code], generation=py.mwh)
         fit = fit_wind(sites, weather, obs; method=:energy, profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT)
+        # RenewableCF leaves out, without a warning, rows with missing weather at a site online
+        nrow(fit.series) == nrow(obs) || error("$region wind: fitted $(nrow(fit.series)) of $(nrow(obs)) plant-years")
         epsilon[region] = fit.epsilon
         n = length(unique(py.plant_code))
         say("$region onshore wind: epsilon $(r4(fit.epsilon)), speed_scale $(r4(fit.speed_scale)), offsets " *
@@ -392,20 +436,21 @@ function main(args)
     push!(plant_rows, py_all)
 
     # wind, hourly: each region's whole fleet, Block Island included
-    observed = observed_hourly(a["nyiso"], a["eia930"])
+    observed, observed_solar = observed_hourly(a["nyiso"], a["eia930"])
     cap = online_capacity(ws, cf_unc.time)
-    hourly_tables = [DataFrame[] for _ in 1:5]
+    idx = Dict(t => i for (i, t) in enumerate(cf_unc.time))
+    hourly_tables = Dict(k => DataFrame[] for k in (:hourly, :diurnal, :seasonal, :quantiles, :lag))
     ls_rows = DataFrame()
     for region in REGIONS
         names_ = ws.name[ws.region .== region]
         o = observed[region]
-        o = o[in.(o.time, Ref(Set(cf_unc.time))), :]
-        idx = Dict(t => i for (i, t) in enumerate(cf_unc.time))
+        o = o[haskey.(Ref(idx), o.time), :]
         rows = [idx[t] for t in o.time]
-        unc = fleet_mw(names_, cf_unc, cap, gen_site)[rows]
-        cal = fleet_mw(names_, cf_cal, cap, gen_site)[rows]
+        unc_all = fleet_mw(names_, cf_unc, cap, gen_site)
+        cal_all = fleet_mw(names_, cf_cal, cap, gen_site)
         capacity = vec(sum(Matrix(cap[rows, names_]); dims=2))
-        for (k, t) in enumerate(hourly_checks(region, o.time, o.generation, unc, cal, capacity))
+        tables = hourly_checks(region, o.time, o.generation, unc_all, cal_all, rows, cf_unc.time, capacity)
+        for (k, t) in pairs(tables)
             push!(hourly_tables[k], t)
         end
         sites = ws[ws.region .== region, :]
@@ -421,9 +466,9 @@ function main(args)
                         cor_eq6=cor(e.series.observed, e.series.corrected),
                         cor_ls=cor(l.series.observed, l.series.corrected),
                         mean_ratio_ls=sum(l.series.corrected) / sum(l.series.observed)))
-        say("$region hourly: $(length(rows)) hours; correlation $(r4(cor(o.generation, unc))) uncalibrated, " *
-                "$(r4(cor(o.generation, cal))) calibrated; least squares a $(r4(l.speed_scale)), " *
-                "b $(r4(ls_rows.ls_speed_offset[end])); eq. 6 a $(r4(e.speed_scale))")
+        say("$region hourly: $(length(rows)) hours; correlation $(r4(cor(o.generation, unc_all[rows]))) " *
+                "uncalibrated, $(r4(cor(o.generation, cal_all[rows]))) calibrated; least squares a " *
+                "$(r4(l.speed_scale)), b $(r4(ls_rows.ls_speed_offset[end])); eq. 6 a $(r4(e.speed_scale))")
     end
     weather = acorn = cf_unc = cf_cal = cap = nothing
     GC.gc()
@@ -436,12 +481,11 @@ function main(args)
     pv_site = Dict(r.Name => r.site for r in eachrow(pg))
     pv_capacity = Dict(r.Name => Float64(r.capacity_mw) for r in eachrow(pg))
     pv_region = Dict(r.plant_code => r.region for r in eachrow(pg))
+    solar_lag = DataFrame[]
     for region in REGIONS
         t0 = time()
         sites = psites[psites.region .== region, :]
-        record, _ = record_weather(dir_of, years, unique(sites.cell))
-        by_cell = Dict(c => select(w, :time, :ghi, :temperature, :wind_speed) for (c, w) in record)
-        record = nothing
+        by_cell, _ = record_weather(dir_of, years, unique(sites.cell); columns=[:ghi, :temperature, :wind_speed])
         weather = Dict(s.name => by_cell[s.cell] for s in eachrow(sites))
         py = py_pv[[pv_region[p] == region for p in py_pv.plant_code], :]
         times = weather[first(sites.name)].time
@@ -458,6 +502,7 @@ function main(args)
         end
         obs = combine(groupby(fit_py, :year; sort=true), :mwh => sum => :generation)
         fit = fit_pv(sites, weather, obs; capacity=cap)
+        nrow(fit.series) == nrow(obs) || error("$region PV: fitted $(nrow(fit.series)) of $(nrow(obs)) years")
         n = length(unique(fit_py.plant_code))
         say("$region utility PV: epsilon $(r4(fit.epsilon)), ghi_scale $(r4(fit.ghi_scale)); $n plants, " *
                 "$(nrow(fit_py)) plant-years; $(round(Int, time() - t0)) s")
@@ -465,6 +510,8 @@ function main(args)
         scaled = copy(sites)
         scaled.ghi_scale .= fit.ghi_scale
         unc, cal = zeros(nrow(py)), zeros(nrow(py))
+        fleet = zeros(length(times))           # the region's uncalibrated PV generation (MW), for the solar lag check
+        gens = pg[pg.region .== region, :]
         for y in years
             h = findall(==(y), year.(times))
             cell_year = Dict(c => w[h, :] for (c, w) in by_cell)
@@ -473,7 +520,16 @@ function main(args)
                 cf = capacity_factors(s, wy; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT)
                 rows = findall(==(y), py.year)
                 out[rows] = simulated_years(py[rows, :], cf, pv_site, pv_capacity, pv_plant_gens)
+                s === sites && (fleet[h] = pv_fleet_mw(gens, cf))
             end
+        end
+        if haskey(observed_solar, region)
+            idx = Dict(t => i for (i, t) in enumerate(times))
+            o = observed_solar[region]
+            o = o[haskey.(Ref(idx), o.time), :]
+            rows = [idx[t] for t in o.time]
+            push!(solar_lag, DataFrame(region=region, shift_hours=collect(LAGS), hours=length(rows),
+                                       cor_uncalibrated=[lag_cor(o.generation, fleet, rows, times, k) for k in LAGS]))
         end
         py.region .= region
         py.uncalibrated, py.calibrated = unc, cal
@@ -487,11 +543,11 @@ function main(args)
     fitted = copy(terms)
     for r in eachrow(fitted)
         other = r.kind == "onshore_wind" ? "offshore_wind" : "distributed_pv"
-        push!(terms, (r.region, other, r.epsilon, r.speed_scale, r.ghi_scale, r.fit_years, r.plants,
+        push!(terms, (r.region, other, r.epsilon, r.eq6_speed_scale, r.ghi_scale, r.fit_years, r.plants,
                       "$(r.region) $(r.kind)"))
     end
     for r in eachrow(terms[terms.region .== "NYIS", :])
-        push!(terms, ("IESO", r.kind, r.epsilon, r.speed_scale, r.ghi_scale, r.fit_years, r.plants,
+        push!(terms, ("IESO", r.kind, r.epsilon, r.eq6_speed_scale, r.ghi_scale, r.fit_years, r.plants,
                       r.source == "fit" ? "NYIS $(r.kind)" : r.source))
     end
     kinds = ["onshore_wind", "offshore_wind", "utility_pv", "distributed_pv"]
@@ -511,9 +567,10 @@ function main(args)
     d = a["checks"]
     write_table(joinpath(d, "plant_years.csv"), plants)
     write_table(joinpath(d, "annual.csv"), annual)
-    for (k, f) in enumerate(("hourly", "diurnal", "seasonal", "quantiles", "lag"))
-        write_table(joinpath(d, "$f.csv"), vcat(hourly_tables[k]...))
+    for (k, tables) in hourly_tables
+        write_table(joinpath(d, "$k.csv"), vcat(tables...))
     end
+    write_table(joinpath(d, "solar_lag.csv"), vcat(solar_lag...))
     write_table(joinpath(d, "least_squares.csv"), ls_rows)
 
     say("\nheld out ($(year_range(test_years))): calibrated over EIA-923")
