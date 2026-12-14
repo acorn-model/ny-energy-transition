@@ -12,7 +12,7 @@
 #   [load] resstock_level and comstock_level are 1;
 # - the GenX case's system/Demand_data.csv (under --genx), the columns of target_columns;
 # - the shared load_{baseline,resstock,comstock}_<year>.csv of [neighbors]'s climate and factor_years, for the
-#   neighbors' monthly load factors;
+#   monthly load factors;
 # - the least-cost run's config/gen/solar_dpv_config.csv (build_runs.jl) and solar_<year>.csv (cf_runs.jl). Every run
 #   must have the same distributed PV, as in GenX, where it is existing capacity;
 # - EFS's New York profiles for the scenario of [load.levels], <efs-dir>/efs_<electrification>_<technology>_ny.csv,
@@ -23,11 +23,11 @@
 # - load_scaling.csv: each component's level, energy (TWh) and peak (MW) in the weather year and the EFS increase it
 #   stands for, the total, the target (GenX's demand plus the PV output), and the two parts of the target;
 # - load_scaling in the simulation.json of every run built so far;
-# - config/neighbors/monthly_factors.csv in every run that has config/neighbors/: New York's monthly load factors
-#   (GenXTools.monthly_factors), which depend on the levels. build_runs.jl writes them first with the reference run's
-#   levels.
-# An existing load_scaling.json is used as it is, and only the runs' load_scaling and monthly factors are set, unless
-# --force is given.
+# - config/neighbors/monthly_factors.csv in every run that has config/neighbors/: the monthly load factors
+#   (GenXTools.monthly_factors), which depend on the levels. build_runs.jl writes them first, with the reference run's
+#   levels when load_scaling.json doesn't exist yet.
+# An existing load_scaling.json is used as it is, and only the runs' load_scaling and monthly load factors are set,
+# unless --force is given.
 
 using CSV
 using DataFrames

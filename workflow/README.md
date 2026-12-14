@@ -60,7 +60,7 @@ skipped. Run them in this order:
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites (Python, on Hopper; `FIRST_YEAR` runs a year per task) |
 | 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method) |
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
-| 7 | `load/load_scaling.jl` | `load_scaling.json`, `load_scaling` in every run's `simulation.json` and the neighbors' monthly load factors (`config/neighbors/monthly_factors.csv`): levels at which New York's annual load in 2012 weather, less the distributed PV output, equals the GenX case's New York demand, which is net of distributed PV |
+| 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather, less the distributed PV output, equals the GenX case's New York demand, which is net of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`), which depend on the levels |
 | 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity |
 
 The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
