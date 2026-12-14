@@ -54,13 +54,14 @@ skipped. Run them in this order:
 
 | Step | Script | Writes |
 | --- | --- | --- |
-| 1 | `load/build_load.jl` | New York's load series (ny-load-model), the bus participation factors, `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand) and, with `--region-model-dir` and `--region-temperature-dir`, the neighbors' load |
-| 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options |
+| 1 | `load/build_load.jl` | New York's load series (ny-load-model), the bus participation factors and, with `--region-model-dir` and `--region-temperature-dir`, the neighbors' load |
+| 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites (Python, on Hopper; `FIRST_YEAR` runs a year per task) |
 | 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method) |
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
-| 7 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity |
+| 7 | `load/load_scaling.jl` | `load_scaling.json`, and `load_scaling` in every run's `simulation.json`: levels at which New York's annual load in 2012 weather, less the distributed PV output, equals the GenX case's New York demand, which is net of distributed PV |
+| 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity |
 
 The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
 `batch/manifest.py`; each file's header gives the commands.
@@ -70,13 +71,13 @@ wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/REA
 calibration terms. Without calibration terms (`--terms`), the wind speeds and irradiance go into RenewableCF's models
 unadjusted.
 
-From the repository root, these commands run steps 1 to 7, with `<...>` standing for paths on the machine
+From the repository root, these commands run steps 1 to 8, with `<...>` standing for paths on the machine
 (`build_load.jl`'s header describes the load model's files; the extraction needs `uv sync --extra tgw` and
 `mkdir -p logs` first, as its header says):
 ```
 J="julia +1.12 --project=workflow"
 $J workflow/load/build_load.jl --data-root <root> --temperature-dir <dir> --baseline-model <file> \
-    --resstock-model <file> --comstock-model <file> --acorn <ACORN> --efs-dir <dir> \
+    --resstock-model <file> --comstock-model <file> --acorn <ACORN> \
     --region-model-dir <dir> --region-temperature-dir <dir>
 $J workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN>
 $J workflow/weather/sites.jl --data-root <root> --acorn <ACORN> --out <sites.csv>
@@ -86,5 +87,6 @@ $J workflow/hydro/hydro.jl --data-root <root> --liu-dir <dir> --godeeep-weekly <
 $J workflow/hydro/hydro.jl --data-root <root> --climate rcp45cooler_2020_2059 --liu-dir <dir> \
     --godeeep-weekly <rcp45cooler weekly file> --godeeep-hist <hist weekly file> --godeeep-plants <file>
 JULIA="julia +1.12" sbatch workflow/weather/cf.sbatch <root> <extraction> <sites.csv>
+$J workflow/load/load_scaling.jl --data-root <root> --efs-dir <dir>
 $J workflow/ties/build_ties.jl --data-root <root>
 ```

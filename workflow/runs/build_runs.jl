@@ -6,8 +6,8 @@
 #       [--genx data/genx] [--runs lc,min29,max24] [--force]
 #
 # Inputs: the GenX case and MGA tables of study.toml's [genx], under --genx; ACORN's reference run and fuel prices
-# ([acorn], relative to --acorn); and, from build_load.jl, the data root's load_config/, load_scaling.json and the load
-# series of the years in [neighbors].
+# ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and the load series of the years in
+# [neighbors]; and, when load_scaling.jl has written it, load_scaling.json.
 #
 # Writes, for each run, <data root>/runs/<run>/:
 # - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses (the least-cost
@@ -16,7 +16,8 @@
 # - config/load/load_{baseline,resstock,comstock}_config.csv: ny-load-model's bus participation factors, from
 #   load_config/;
 # - simulation.json with study.toml's [options], fuel_price_file (fuel/<file>) and load_scaling from
-#   load_scaling.json;
+#   load_scaling.json. Before load_scaling.jl has written that file (it needs the runs' distributed PV series), the
+#   reference run's load_scaling is removed, so that ACORN stops on a run whose levels are not yet set;
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and New York's monthly load factors.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
@@ -47,7 +48,8 @@ function arguments(args)
     return parse_args(args, s)
 end
 
-"""Set this study's options and load_scaling in a run's simulation.json, keeping the order of its keys."""
+"""Set this study's options and load_scaling (removed when `scaling` is `nothing`) in a run's simulation.json, keeping
+the order of its keys."""
 function set_options!(path, options, order, fuel, scaling)
     config = JSON.parsefile(path)
     config["_comment"] = options["_comment"]
@@ -55,9 +57,13 @@ function set_options!(path, options, order, fuel, scaling)
     for k in order
         k == "_comment" || (config[k] = options[k])
     end
-    haskey(config, "load_scaling") || (config["load_scaling"] = JSON.Object{String, Any}())
-    for k in ("base", "res", "com", "ev")
-        config["load_scaling"][k] = Float64(scaling[k])
+    if scaling === nothing
+        delete!(config, "load_scaling")
+    else
+        haskey(config, "load_scaling") || (config["load_scaling"] = JSON.Object{String, Any}())
+        for k in ("base", "res", "com", "ev")
+            config["load_scaling"][k] = Float64(scaling[k])
+        end
     end
     write_pyjson(path, config)
 end
@@ -69,8 +75,8 @@ function main(args)
     isdefined(GenXTools, :build_neighbors) ||
         error("GenXTools $(pkgversion(GenXTools)) has no build_neighbors: update the workflow environment")
     scaling_path = joinpath(root, "load_scaling.json")
-    isfile(scaling_path) || error("no $scaling_path: run workflow/load/build_load.jl first")
-    scaling = JSON.parsefile(scaling_path)
+    scaling = isfile(scaling_path) ? JSON.parsefile(scaling_path) : nothing
+    scaling === nothing && println("no $scaling_path yet: the runs get load_scaling from workflow/load/load_scaling.jl")
     reference = joinpath(a["acorn"], study["acorn"]["reference_run"])
     fuel_src = joinpath(a["acorn"], study["acorn"]["fuel_prices"])
     fuel = basename(fuel_src)
