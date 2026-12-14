@@ -19,19 +19,16 @@
 #
 # The respondent frequency of each plant comes from the sheet Page 6 Plant Frame (Reporting Frequency in 2012-2017,
 # Respondent Frequency from 2018): M for a plant that reports monthly and A for one that reports annually, as the
-# workbooks' Page 7 File Layout defines them. Form EIA-923's instructions
-# (https://www.eia.gov/survey/form/eia_923/instructions.pdf) did not ask annual respondents for monthly wind or solar
-# generation in the three versions whose approval expired in December 2015, May 2017 and March 2020, read from the
-# Internet Archive. The first asked for monthly data only on Schedules 3A, 5A and 8D, for steam-electric plants, and the
-# other two did not require monthly data on Schedule 3D, which collects wind and solar generation. The version at that
-# address in December 2026, whose approval expires in July 2029, does ask for it. In the files of 2012-2019, EIA filled
-# in the monthly values of annual respondents: within a state, year and prime mover, nearly every annual respondent's
-# monthly values are the same fractions of its annual total (to within 0.0001 for 552 of 553 wind and 3,598 of 3,618 PV
-# plant-years, among the plants of NYIS, ISNE and PJM in states with three or more annual respondents of one prime
-# mover), while those of monthly respondents differ from plant to plant. A fit to monthly generation should drop the
-# plants with frequency A. In 2019 they were most of the plants of the 2019 site table: 147 of 190 wind plants and 1,107
-# of 1,138 PV plants. In NYIS, 21 of 24 wind plants reported annually in 2017, against 4 of 23 in 2016, so a monthly fit
-# of NYIS wind has few plants after 2016.
+# workbooks' Page 7 File Layout defines them. The versions of Form EIA-923's instructions in use until March 2020 did
+# not ask annual respondents for monthly wind or solar generation (the archived copies of
+# https://www.eia.gov/survey/form/eia_923/instructions.pdf), and in the files of 2012-2019 EIA filled in the monthly
+# values of annual respondents: within a state, year and prime mover, nearly every annual respondent's monthly values
+# are the same fractions of its annual total (to within 0.0001 for 552 of 553 wind and 3,598 of 3,618 PV plant-years,
+# among the plants of NYIS, ISNE and PJM in states with three or more annual respondents of one prime mover), while
+# those of monthly respondents differ from plant to plant. A fit to monthly generation should drop the plants with
+# frequency A. In 2019 they were most of the plants of the 2019 site table: 147 of 190 wind plants and 1,107 of 1,138 PV
+# plants. In NYIS, 21 of 24 wind plants reported annually in 2017, against 4 of 23 in 2016, so a monthly fit of NYIS
+# wind has few plants after 2016.
 #
 # Writes one row per plant, prime mover, year and month: plant_code, prime_mover, year, month, mwh (to six significant
 # digits) and respondent_frequency.
@@ -85,7 +82,7 @@ function download(year, folder)
     error("no f923_$year.zip at $(join(replace.(URLS, "{year}" => string(year)), " or "))")
 end
 
-"""A header cell as the Python script compared it: words joined by single spaces, lowercased."""
+"""A header cell as it is compared: its words joined by single spaces, lowercased."""
 header_name(x) = lowercase(join(split(ismissing(x) ? "missing" : string(x)), " "))
 
 """The rows of a sheet below its header, the first of its first ten rows with a cell in `names`, as a table."""

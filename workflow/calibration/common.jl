@@ -1,6 +1,6 @@
 # Helpers shared by the scripts in workflow/calibration that download and tabulate the observed generation and the
-# EIA-860 site table: downloading a file once, the month ranges of the command line, and numbers written as Python's
-# "%.6g" writes them, so that the tables keep the format of the Python scripts these replaced.
+# EIA-860 site table: downloading a file once, the month ranges of the command line, and numbers written to six
+# significant digits or to one decimal.
 
 using CSV
 using DataFrames
@@ -37,10 +37,10 @@ function parse_months(text::AbstractString)
     return collect(first_:Month(1):last_)
 end
 
-"""A number as Python's "%.6g" formats it (six significant digits, trailing zeros dropped), or `missing`."""
+"""A number to six significant digits, trailing zeros dropped (printf's "%.6g"), or `missing`."""
 g6(x) = ismissing(x) || (x isa AbstractFloat && isnan(x)) ? missing : @sprintf("%.6g", x)
 
-"""A number to one decimal, as Python's "%.1f" formats it, or `missing`."""
+"""A number to one decimal (printf's "%.1f"), or `missing`."""
 f1(x) = ismissing(x) || (x isa AbstractFloat && isnan(x)) ? missing : @sprintf("%.1f", x)
 
 """Write a table as CSV, creating the folder; `missing` becomes an empty field."""

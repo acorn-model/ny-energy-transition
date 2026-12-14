@@ -7,10 +7,10 @@
 # Downloads the six-month BALANCE files of EIA's Hourly Electric Grid Monitor,
 # https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_<year>_<Jan_Jun or Jul_Dec>.csv, into <CSV
 # folder>, skipping files already there. EIA lists the files and their update dates in EIA930_File_List_Meta.csv in the
-# same folder; on 13 December 2026 it gave every file that date, so a file downloaded on another day can differ. Each
-# file holds one half-year, by the balancing authority's (BA's) local date (Data Date), with one row per BA and hour;
-# --months selects by that date too. Generation by energy source starts in July 2018, and earlier files have no wind or
-# solar columns. EIA-930 counts only the generators that a BA manages or can see: in 2019 its solar was 14% of the PV
+# same folder; on 13 December 2026 it listed that date as every file's update date, so a file downloaded on another day
+# can differ. Each file holds one half-year, by the balancing authority's (BA's) local date (Data Date), with one row
+# per BA and hour; --months selects by that date too. Generation by energy source starts in July 2018, and earlier files
+# have no wind or solar columns. EIA-930's solar falls well short of EIA-923's: in 2019 it was 14% of the PV
 # generation that EIA-923 gives for ISNE's plants in the 2019 site table of eia860_sites.jl, 51% for PJM's and none for
 # NYIS's, while its wind was 97-99% of EIA-923's in all three.
 #
@@ -82,7 +82,7 @@ end
 megawatts(x::AbstractString) = (s = replace(strip(x), "," => ""); isempty(s) ? missing : parse(Float64, s))
 megawatts(::Missing) = missing
 
-"""The sum of the values that are not missing, or `missing` if all are (pandas' sum with min_count=1)."""
+"""The sum of the values that are not missing, or `missing` if all are."""
 sum1(xs) = all(ismissing, xs) ? missing : sum(skipmissing(xs))
 
 """Wind and solar of the BAs in one six-month file, by hour: mw, imputed and the (Adjusted) value."""

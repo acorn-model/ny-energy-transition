@@ -73,7 +73,7 @@ function read_sheet(path, sheet)
     return DataFrame([clean.(body[keep, j]) for j in eachindex(header)], header)
 end
 
-"""A number from a cell (Python's pd.to_numeric with errors="coerce"): numbers as they are, numeric text parsed."""
+"""A number from a cell: numbers as they are, numeric text parsed, other text `missing`."""
 number(x::Number) = Float64(x)
 number(x::AbstractString) = something(tryparse(Float64, strip(x)), missing)
 number(::Missing) = missing
@@ -82,7 +82,7 @@ number(::Missing) = missing
 month_start(y, m) = ismissing(number(y)) || ismissing(number(m)) ? missing :
                     Date(Int(number(y)), Int(number(m)), 1)
 
-"""Text of a cell as pandas' astype(str) writes it, stripped."""
+"""Text of a cell, stripped; a number as Julia writes it."""
 text(x::Integer) = string(x)
 text(x::AbstractFloat) = string(x)
 text(x::AbstractString) = String(strip(x))
