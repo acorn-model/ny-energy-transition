@@ -52,8 +52,8 @@ years = "2022-2059"
 # model: EVI-Pro Lite's charging curves at each weather year's zonal temperature, for ev_vehicles vehicles split over
 # zones as in acorn-julia's EV model (3,000,000 in all there), and load_scaling sets its level. The ev level is a
 # multiple of this fleet and can exceed 1, which stands for a larger electric fleet. At 3,000,000 vehicles the 2012
-# series has 10.9 TWh, against 26.2 TWh for EFS's light-duty vehicles in [load.levels], so the ev level is about 2.4,
-# the equivalent of 7.2 million vehicles.
+# series has 10.9 TWh, against 24.3 TWh for EFS's light-duty vehicles rescaled to the GenX case's demand in
+# [load.levels], so the ev level is about 2.2, the equivalent of 6.7 million vehicles.
 [load]
 resstock_level = 1.0
 comstock_level = 1.0
