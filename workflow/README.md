@@ -16,3 +16,5 @@ order and arguments are in the top-level `README.md` ("How to reproduce the expe
   - `nyiso_fuel_mix.py` downloads NYISO's real-time fuel mix and writes hourly statewide generation by fuel.
   - `eia930.py` downloads EIA-930's six-month files and writes hourly wind and solar generation by balancing
     authority, marking the hours EIA imputed.
+  - `eia923.py` downloads EIA-923's annual archives and writes the monthly generation of the wind and PV plants in a
+    site table, and whether each plant reports to EIA monthly or annually.
