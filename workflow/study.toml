@@ -56,11 +56,10 @@ comstock_level = 1.0
 ev = "time_series/historical/load_ev_1983.csv"
 neighbor_regions = ["ISONE", "PJM", "IESO"]               # columns of neighbor_load_<year>.csv, in this order
 
-# load_scaling (workflow/load/load_scaling.jl): levels that make New York's annual load in weather year weather_year,
-# less the least-cost run's distributed PV output, equal the GenX case's annual New York demand, with the
-# electrification split by end use as in an EFS scenario (NYLoadModel.target_levels). GenX's demand is net of
-# distributed PV (the GenX team, 14 December 2026), and ACORN subtracts the PV output from its load, so the levels are
-# fitted to the demand plus the PV output. GenX's demand is in 2012 weather, as EFS's is.
+# load_scaling (workflow/load/load_scaling.jl): levels that make New York's annual load in weather year weather_year
+# equal the GenX case's annual New York demand, with the electrification split by end use as in an EFS scenario
+# (NYLoadModel.target_levels). Both are gross of distributed PV, which is a resource in GenX and which ACORN subtracts
+# from its load in each run. GenX's demand is EFS's 2040 profile in 2012 weather, scaled by 0.974.
 [load.levels]
 climate = "historical"
 weather_year = 2012
