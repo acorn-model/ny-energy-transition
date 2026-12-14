@@ -7,8 +7,9 @@
 case = "Current_Policy_p3"                                # the least-cost solution: results/, settings/, system/
 mga_table = "MGA_p3/combined_capacity_multIter_p3.csv"    # every solution's capacity, MGA iterations included
 cpa_table = "MGA_p3/CPA_downscaled_capacity_p3.csv"       # new wind and solar capacity by candidate project area
-# The fuel price of the hydrogen units, $/MMBtu: the case's flat hydrogen price in GenX's Fuels_data.csv. Current
-# Policy uses 29.26; the HighHydrogen cases use 80.00 (each plant's fuel cost over its fuel use in their results).
+# The hydrogen units' fuel price, $/MMBtu, flat over the year: 29.26 for Current Policy, from GenX's Fuels_data.csv;
+# 80.00 for the HighHydrogen cases, whose folders have no Fuels_data.csv (each plant's fuel cost over its fuel use in
+# their results).
 hydrogen_fuel_price = 29.26
 
 # Files from an ACORN checkout, relative to it.
