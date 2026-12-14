@@ -1,0 +1,51 @@
+# The battery of runs with the neighboring regions as load and generators (ACORN's neighbors = "nodes"), for
+# eleven runs (the least-cost run and five each of the MGA Min and Max iterations) in weather years 2012-2019.
+# From the repository root, expand with
+#   python <ACORN checkout>/batch/manifest.py workflow/batch/battery_nodes.toml
+# and submit with DATA_ROOT set to the data root that workflow/ builds and, on a site that runs jobs without the
+# container, CODE_ROOT to an ACORN checkout (ACORN's batch/README.md). Each job copies the year's series from the shared
+# folder (load and hydro), the run's folder (wind and solar) and the tie limits.
+# The nodes variant adds the neighbors' series (cf_neighbors.jl and build_load.jl).
+name = "battery"
+years = [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019]
+climates = ["historical"]
+solver = "site"
+series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties"]
+
+[[runs]]
+name = "lc"
+
+[[runs]]
+name = "min29"
+
+[[runs]]
+name = "min13"
+
+[[runs]]
+name = "min22"
+
+[[runs]]
+name = "min20"
+
+[[runs]]
+name = "min7"
+
+[[runs]]
+name = "max24"
+
+[[runs]]
+name = "max5"
+
+[[runs]]
+name = "max17"
+
+[[runs]]
+name = "max3"
+
+[[runs]]
+name = "max12"
+
+[[variants]]
+name = "nodes"
+series_add = ["time_series/{climate}/neighbors"]
+options = { neighbors = "nodes" }
