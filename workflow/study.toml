@@ -60,7 +60,7 @@ neighbor_regions = ["ISONE", "PJM", "IESO"]               # columns of neighbor_
 # less the least-cost run's distributed PV output, equal the GenX case's annual New York demand, with the
 # electrification split by end use as in an EFS scenario (NYLoadModel.target_levels). GenX's demand is net of
 # distributed PV (the GenX team, 14 December 2026), and ACORN subtracts the PV output from its load, so the levels are
-# set against the demand plus the PV output. GenX's demand is in 2012 weather, as EFS's is.
+# fitted to the demand plus the PV output. GenX's demand is in 2012 weather, as EFS's is.
 [load.levels]
 climate = "historical"
 weather_year = 2012

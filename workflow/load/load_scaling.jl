@@ -1,6 +1,6 @@
 # ACORN's load_scaling: the levels of New York's load components (NYLoadModel.target_levels) that make New York's load,
 # less the distributed PV output that ACORN subtracts from it, add up in one weather year to the GenX case's New York
-# demand. GenX's demand is net of distributed PV (the GenX team, 14 December 2026), so the levels are set against the
+# demand. GenX's demand is net of distributed PV (the GenX team, 14 December 2026), so the levels are fitted to the
 # demand plus the PV output of the same weather year.
 #
 # Usage, from the repository root, after cf_runs.jl:
@@ -21,7 +21,8 @@
 # - load_scaling.csv: each component's level, energy (TWh) and peak (MW) in the weather year and the EFS increase it
 #   stands for, the total, the target (GenX's demand plus the PV output), and the two parts of the target;
 # - load_scaling in the simulation.json of every run built so far.
-# An existing load_scaling.json is used as it is, and only the runs' simulation.json are set, unless --force is given.
+# An existing load_scaling.json is used as it is, and only load_scaling in the runs' simulation.json is set, unless
+# --force is given.
 
 using CSV
 using DataFrames
@@ -31,7 +32,7 @@ using NYLoadModel
 include(joinpath(@__DIR__, "..", "study.jl"))
 
 const COMPONENTS = ("baseline" => "base", "resstock" => "res", "comstock" => "com", "ev" => "ev")
-const GENX_UTC_OFFSET = -5     # GenX's hours are Eastern Standard Time (the GenX team); ACORN's series are in UTC
+const GENX_UTC_OFFSET = -5     # GenX's hours are EST (the GenX team, 14 December 2026); ACORN's are UTC
 
 function arguments(args)
     s = add_common_args!(ArgParseSettings(; description="ACORN's load_scaling from the GenX case's New York demand"))
