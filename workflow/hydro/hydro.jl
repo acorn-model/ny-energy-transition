@@ -5,13 +5,17 @@
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/hydro/hydro.jl --data-root <data root> --liu-dir <folder> \
 #       --godeeep-weekly <weekly Parquet or CSV file> --godeeep-plants <plant CSV> [--climate historical] \
-#       [--liu-scenarios <folder>] [--warming <CSV>] [--window 0.25] [--years 1982-2019] [--force]
+#       [--godeeep-hist <file>] [--liu-scenarios <folder>] [--warming <CSV>] [--years 1982-2019] [--force]
 #
 # Inputs: the units in the least-cost run's config/gen/hydro_config.csv (every built run must have the same hydro
 # units); Liu et al. (2025)'s hourly output of Niagara and St. Lawrence, RMN_<year>.csv and STL_<year>.csv in
-# --liu-dir; GODEEEP's weekly output by plant and its plant table. For a future climate, also Liu et al.'s scenario
-# runs (--liu-scenarios) and the warming of each TGW experiment (--warming, by default
-# data/hydro/tgw_great_lakes_warming.csv, which workflow/hydro/warming.jl writes).
+# --liu-dir; GODEEEP-hydro v1.2.0's plant table and its weekly output by plant for the climate (hist_weekly.parquet for
+# the historical climate, <scenario>_weekly.parquet for a future one). hydro.jl checks that the historical file's
+# scenario is named "hist", as in version 1.2.0 only. For a future climate, study.toml's [hydro] future_large chooses
+# how Niagara and St. Lawrence change, and with it the further inputs:
+# - "godeeep": GODEEEP's historical weekly output as well (--godeeep-hist);
+# - "liu": Liu et al.'s scenario runs (--liu-scenarios) and the warming of each TGW experiment (--warming, by default
+#   data/hydro/tgw_great_lakes_warming.csv, which workflow/hydro/warming.jl writes).
 #
 # Writes to <data root>/time_series/<climate>/shared/:
 # - hydro_<year>.csv: a datetime column (ACORN's 8,760 hours of a 2019 calendar, UTC; in a leap year the GODEEEP units
@@ -28,22 +32,28 @@
 # - the other units: GODEEEP's weekly mean output of the New York plant named in hydro_config.csv divided by its
 #   nameplate capacity, at most 1, constant within each GODEEEP week.
 #
-# A future climate's year y is TGW's historical weather of year 1980 + (y - <first year of its experiment>), with the
-# experiment's warming (TGW's 2020-2059 experiments repeat 1980-2019). For it:
-# - the two Liu units take that historical year's hourly output, with each quarter-month's output multiplied by the
-#   ratio of Liu et al.'s scenario runs to their historical run for the same year and quarter-month (a delta method).
-#   The scenarios are those whose temperature change is within --window of the experiment's warming; if none is, as
-#   for a warming above Liu et al.'s warmest scenario, those within --window of the nearest scenario's, and the
-#   series is marked as an extrapolation. shared/ takes the median ratio over the scenarios, in each year and
-#   quarter-month; hydro_low/ and hydro_high/ take the ratios of the single scenario whose energy over 1980-2019 (both
-#   plants together) is the lowest and the highest of them. Liu et al.'s scenarios change precipitation as well as
-#   temperature, but their files give only the temperature change, so the match is on temperature alone;
-# - the GODEEEP units take GODEEEP's projection for the experiment's scenario (rcp45cooler, ...) in year y itself,
-#   so --godeeep-weekly must be that scenario's weekly file.
-# hydro_low/ and hydro_high/ hold hydro_<year>.csv and hydro_periods_<year>.csv as shared/ does, and each of the three
-# folders holds a hydro_delta.csv that lists the scenarios used for each experiment.
+# A future climate's year y is TGW's historical weather of year h = 1980 + (y - <first year of its experiment>), with
+# the experiment's warming (each TGW future experiment repeats 1980-2019). For it:
+# - the GODEEEP units take GODEEEP's projection for the experiment's scenario (rcp45cooler, ...) in year y itself;
+# - the two Liu units take year h's hourly output, with each quarter-month's output multiplied by a ratio (a delta
+#   method), so that the output stays constant within each quarter-month:
+#   - "godeeep": GODEEEP's energy at the plant in the quarter-month's calendar month of year y (the scenario's file),
+#     divided by its energy in the same month of year h (the historical file), with each week's mean output spread
+#     over the week's days. The ratio is monthly because GODEEEP's weekly output at Niagara is 0 MW in some weeks,
+#     which makes weekly and quarter-month ratios zero or infinite;
+#   - "liu": the ratio of Liu et al.'s scenario runs to their historical run for year h and the quarter-month. The
+#     scenarios are those whose temperature change is within [hydro] liu_window of the experiment's warming; if none
+#     is, as for a warming above Liu et al.'s warmest scenario, those within liu_window of the nearest scenario's,
+#     and the series is marked as an extrapolation. shared/ takes the median ratio over the scenarios; hydro_low/ and
+#     hydro_high/ take the ratios of the single scenario whose energy over 1980-2019 (both plants together) is the
+#     lowest and the highest of them, and hold hydro_<year>.csv and hydro_periods_<year>.csv as shared/ does. Liu et
+#     al.'s scenarios change precipitation as well as temperature, but their files give only the temperature change,
+#     so the match is on temperature alone.
+# Each folder's hydro_delta.csv gives, for each experiment, the method, its source (GODEEEP's scenario or Liu et al.'s
+# scenario numbers) and the two plants' energy ratio over the years named in its ratio_years column.
 #
-# Years whose file exists are skipped, unless --force is given.
+# Years whose file exists are skipped, unless --force is given. hydro.jl stops if shared/ holds series written by the
+# other method, unless --force is given.
 
 using CSV
 using DataFrames
@@ -60,10 +70,12 @@ const LIU = Dict("Robert Moses Niagara" => "RMN", "Robert Moses - St. Lawrence" 
 const LIU_SCENARIO_COLUMN = Dict("Robert Moses Niagara" => "nypaNiagaraEnergy",
                                  "Robert Moses - St. Lawrence" => "nypaMosesSaundersEnergy")
 const HISTORICAL = "historical"
+const GODEEEP_HIST = "hist"                             # version 1.2.0's name of its historical scenario
+const METHODS = ("godeeep", "liu")                      # study.toml's [hydro] future_large
 const TGW_FIRST_YEAR = 1980                             # the first year of TGW's historical experiment
 const RANK_YEARS = 1980:2019                            # the years over which hydro_low and hydro_high are chosen
 const UTC_SHIFT = 5                                     # local hour ending 01:00 is 05:00-06:00 UTC
-const VARIANTS = ("median" => "shared", "low" => "hydro_low", "high" => "hydro_high")
+const LIU_VARIANTS = ("median" => "shared", "low" => "hydro_low", "high" => "hydro_high")
 
 function arguments(args)
     s = add_common_args!(ArgParseSettings(; description="Hydro capacity factors for ACORN's New York hydro units"))
@@ -80,14 +92,11 @@ function arguments(args)
         "--warming"
             default = joinpath(REPO, "data", "hydro", "tgw_great_lakes_warming.csv")
             help = "for a future climate: each TGW experiment's warming (columns experiment, warming_c)"
-        "--window"
-            arg_type = Float64
-            default = 0.25
-            help = "for a future climate: the largest difference (degrees C) between a scenario's temperature " *
-                   "change and the experiment's warming"
         "--godeeep-weekly"
             required = true
             help = "GODEEEP's weekly output by plant (for a future climate, its scenario's file)"
+        "--godeeep-hist"
+            help = "for a future climate with future_large = \"godeeep\": GODEEEP's historical weekly output"
         "--godeeep-plants"
             required = true
             help = "GODEEEP's plant table"
@@ -148,7 +157,10 @@ function read_godeeep_weekly(path)
     return w
 end
 
-"""GODEEEP's weekly capacity factor (week start, cf) of each New York plant, by plant name, and the file's scenarios."""
+"""
+GODEEEP's weekly output of each New York plant, by plant name (columns start, the week's first day; mw, its mean output;
+and cf, mw over the nameplate capacity, from 0 to 1), and the file's scenarios.
+"""
 function godeeep_weeks(weekly_path, plants_path)
     plants = CSV.read(plants_path, DataFrame; types=Dict(:plant => String, :state => String))
     plants = plants[coalesce.(plants.state .== "NY", false), :]
@@ -157,9 +169,55 @@ function godeeep_weeks(weekly_path, plants_path)
     scenarios = sort(unique(String.(w.scenario)))
     w = w[haskey.(Ref(cap), w.eia_id), :]
     w.start = w.datetime
-    w.cf = clamp.(w.p_avg ./ [cap[i] for i in w.eia_id], 0, 1)
-    weeks = Dict(String(g.plant[1]) => sort(g[:, [:start, :cf]], :start) for g in groupby(w, :plant))
+    w.mw = Float64.(w.p_avg)
+    w.cf = clamp.(w.mw ./ [cap[i] for i in w.eia_id], 0, 1)
+    weeks = Dict(String(g.plant[1]) => sort(g[:, [:start, :mw, :cf]], :start) for g in groupby(w, :plant))
     return weeks, scenarios
+end
+
+"""The index of each day's GODEEEP week in `x`, after checking that the weeks cover the days."""
+function week_index(x, plant, days)
+    k = searchsortedlast.(Ref(x.start), days)
+    any(==(0), k) && error("$plant: GODEEEP starts after $(first(days))")
+    last(x.start) < last(days) - Day(7) && error("$plant: GODEEEP ends before $(last(days) - Day(7))")
+    return k
+end
+
+"""GODEEEP's energy (MWh) at one plant in month m of year y, each week's mean output spread over the week's days."""
+function godeeep_month_energy(x, plant, y, m)
+    days = Date(y, m, 1):Day(1):lastdayofmonth(Date(y, m, 1))
+    return 24 * sum(x.mw[week_index(x, plant, days)])
+end
+
+"""
+GODEEEP's monthly energy at one plant in a future scenario (`fut`) and in its historical run (`hist`): a Dict from
+(historical year h, month) to (energy in year h + offset of `fut`, energy in year h of `hist`).
+"""
+function godeeep_months(fut, hist, plant, hs, offset)
+    e = Dict{Tuple{Int, Int}, Tuple{Float64, Float64}}()
+    for h in hs, m in 1:12
+        e0 = godeeep_month_energy(hist, plant, h, m)
+        e0 > 0 || error("$plant: GODEEEP's historical energy in $h-$m is 0, so its change is undefined")
+        e[(h, m)] = (godeeep_month_energy(fut, plant, h + offset, m), e0)
+    end
+    return e
+end
+
+"""Stop if shared/ holds series of `climate` written by another method, unless `force`."""
+function check_method(root, climate, method, force)
+    path = joinpath(series_dir(root, climate, "shared"), "hydro_delta.csv")
+    isfile(path) || return
+    old = CSV.read(path, DataFrame)
+    previous = "method" in names(old) ? unique(String.(old.method)) : ["liu"]
+    previous == [method] && return
+    force || error("$(dirname(path)) holds series written with future_large = $(join(previous, ", ")); rerun with " *
+                   "--force to rewrite them with $method")
+    if method != "liu"
+        for folder in ("hydro_low", "hydro_high")
+            isdir(series_dir(root, climate, folder)) &&
+                @warn "$(series_dir(root, climate, folder)) holds Liu et al. series, which $method does not rewrite"
+        end
+    end
 end
 
 """
@@ -254,52 +312,94 @@ function main(args)
     calendar = DateTime(2019, 1, 1):Hour(1):DateTime(2019, 12, 31, 23)
     stamps = Dates.format.(calendar, dateformat"yyyy-mm-dd HH:MM:SS")
 
-    # For a future climate: Liu et al.'s scenario runs, each experiment's scenarios and the three variants' deltas.
-    variants = future ? VARIANTS : ("historical" => "shared",)
-    deltas = Dict{Tuple{String, String, String}, Function}()       # (experiment, plant, variant) => delta
+    method = future ? get(get(study, "hydro", Dict()), "future_large", "") : HISTORICAL
+    future && !(method in METHODS) &&
+        error("study.toml: [hydro] future_large must be one of $(join(METHODS, ", ")), not \"$method\"")
+    hist_check(path, f) = f == [GODEEEP_HIST] ||
+        error("$path: its scenario is $(join(f, ", ")), not \"$GODEEEP_HIST\"; the historical series need GODEEEP " *
+              "v1.2.0's hist_weekly.parquet, the version of the future scenarios")
+    future || hist_check(a["godeeep-weekly"], found)
+
+    # For a future climate: each experiment's delta for Niagara and St. Lawrence, by output folder.
+    folders = method == "liu" ? last.(LIU_VARIANTS) : ("shared",)
+    deltas = Dict{Tuple{String, String, String}, Function}()       # (experiment, plant, folder) => delta
+    applied = Dict(p => [0.0, 0.0] for p in keys(LIU))              # shared/'s scaled and historical energy
     if future
-        a["liu-scenarios"] === nothing && error("a future climate needs --liu-scenarios")
-        dT = liu_warming(a["liu-scenarios"])
-        warming = CSV.read(a["warming"], DataFrame; types=Dict(:experiment => String))
-        wdict = Dict(zip(warming.experiment, Float64.(warming.warming_c)))
-        runs = Dict(p => liu_scenario_runs(a["liu-scenarios"], LIU_SCENARIO_COLUMN[p]) for p in keys(LIU))
         experiments = climate_table(study, climate)["experiments"]
         for e in experiments
             scenario_name(e) in found ||
                 error("$(a["godeeep-weekly"]) has no rows of GODEEEP scenario $(scenario_name(e)) (it has " *
                       "$(join(found, ", ")))")
         end
-        provenance = DataFrame(experiment=String[], warming_c=Float64[], variant=String[], extrapolation=Bool[],
-                               scenarios=String[], niagara_ratio=Float64[], st_lawrence_ratio=Float64[])
-        for e in experiments
-            haskey(wdict, e) || error("$(a["warming"]) gives no warming for $e")
-            ks, extrap = matched_scenarios(dT, wdict[e], a["window"])
-            ratio = scenario_energy_ratio(runs, ks, RANK_YEARS)
-            low, high = ks[argmin(ratio)], ks[argmax(ratio)]
-            extrap && @warn "$e: warming $(wdict[e]) C is outside Liu et al.'s scenarios " *
-                            "($(join(round.(extrema(values(dT)); digits=2), " to ")) C); using the scenarios " *
-                            "within $(a["window"]) C of the nearest, an extrapolation"
-            for (variant, how) in ("median" => :median, "low" => low, "high" => high)
+        check_method(root, climate, method, a["force"])
+        wdict = Dict{String, Float64}()
+        if isfile(a["warming"])
+            warming = CSV.read(a["warming"], DataFrame; types=Dict(:experiment => String))
+            wdict = Dict(zip(warming.experiment, Float64.(warming.warming_c)))
+        end
+        provenance = DataFrame(experiment=String[], method=String[], folder=String[], source=String[],
+                               warming_c=Union{Missing, Float64}[], extrapolation=Bool[], ratio_years=String[],
+                               niagara_ratio=Float64[], st_lawrence_ratio=Float64[])
+        ratio_of(rs) = (round(rs["Robert Moses Niagara"]; digits=4), round(rs["Robert Moses - St. Lawrence"]; digits=4))
+        if method == "godeeep"
+            a["godeeep-hist"] === nothing && error("future_large = \"godeeep\" needs --godeeep-hist")
+            hist, hfound = godeeep_weeks(a["godeeep-hist"], a["godeeep-plants"])
+            hist_check(a["godeeep-hist"], hfound)
+            climate_all = climate_years(study, climate, nothing)
+            for e in experiments
+                offset = first_year(e) - TGW_FIRST_YEAR
+                ys = filter(y -> experiment(study, climate, y) == e, climate_all)
+                hs = sort(union(ys, filter(y -> experiment(study, climate, y) == e, years)) .- offset)
                 rs = Dict{String, Float64}()
                 for p in keys(LIU)
-                    d = delta(runs[p], ks, how)
-                    deltas[(e, p, variant)] = d
-                    rs[p] = sum(runs[p][(y, q)][1] * d(y, q) for y in RANK_YEARS, q in 1:48) /
-                            sum(runs[p][(y, q)][1] for y in RANK_YEARS, q in 1:48)
+                    haskey(weeks, p) && haskey(hist, p) || error("GODEEEP has no New York plant named $p")
+                    en = godeeep_months(weeks[p], hist[p], p, hs, offset)
+                    deltas[(e, p, "shared")] = (h, q) -> (v = en[(h, (q - 1) ÷ 4 + 1)]; v[1] / v[2])
+                    rs[p] = sum(en[(y - offset, m)][1] for y in ys, m in 1:12) /
+                            sum(en[(y - offset, m)][2] for y in ys, m in 1:12)
                 end
-                push!(provenance, (e, wdict[e], variant, extrap, join(how isa Integer ? [how] : ks, " "),
-                                   round(rs["Robert Moses Niagara"]; digits=4),
-                                   round(rs["Robert Moses - St. Lawrence"]; digits=4)))
+                span = "$(first(ys) - offset)-$(last(ys) - offset)"
+                push!(provenance, (e, method, "shared", scenario_name(e), get(wdict, e, missing), false, span,
+                                   ratio_of(rs)...))
+                println("hydro: $e, GODEEEP $(scenario_name(e)); energy ratio of years $(first(ys))-$(last(ys)) to " *
+                        "$span: Niagara $(provenance.niagara_ratio[end]), St. Lawrence " *
+                        "$(provenance.st_lawrence_ratio[end])")
             end
-            println("hydro: $e, warming $(wdict[e]) C, $(length(ks)) scenarios$(extrap ? " (extrapolation)" : ""); " *
-                    "energy ratio over $(first(RANK_YEARS))-$(last(RANK_YEARS)): " *
-                    join(["$(v) Niagara $(provenance.niagara_ratio[i]), St. Lawrence $(provenance.st_lawrence_ratio[i])"
-                          for (i, v) in zip(nrow(provenance)-2:nrow(provenance), ("median", "low", "high"))], "; "))
+        else
+            a["liu-scenarios"] === nothing && error("future_large = \"liu\" needs --liu-scenarios")
+            window = Float64(study["hydro"]["liu_window"])
+            dT = liu_warming(a["liu-scenarios"])
+            runs = Dict(p => liu_scenario_runs(a["liu-scenarios"], LIU_SCENARIO_COLUMN[p]) for p in keys(LIU))
+            for e in experiments
+                haskey(wdict, e) || error("$(a["warming"]) gives no warming for $e")
+                ks, extrap = matched_scenarios(dT, wdict[e], window)
+                ratio = scenario_energy_ratio(runs, ks, RANK_YEARS)
+                low, high = ks[argmin(ratio)], ks[argmax(ratio)]
+                extrap && @warn "$e: warming $(wdict[e]) C is outside Liu et al.'s scenarios " *
+                                "($(join(round.(extrema(values(dT)); digits=2), " to ")) C); using the scenarios " *
+                                "within $window C of the nearest, an extrapolation"
+                for ((variant, folder), how) in zip(LIU_VARIANTS, (:median, low, high))
+                    rs = Dict{String, Float64}()
+                    for p in keys(LIU)
+                        d = delta(runs[p], ks, how)
+                        deltas[(e, p, folder)] = d
+                        rs[p] = sum(runs[p][(y, q)][1] * d(y, q) for y in RANK_YEARS, q in 1:48) /
+                                sum(runs[p][(y, q)][1] for y in RANK_YEARS, q in 1:48)
+                    end
+                    push!(provenance, (e, method, folder, join(how isa Integer ? [how] : ks, " "), wdict[e], extrap,
+                                       "$(first(RANK_YEARS))-$(last(RANK_YEARS))", ratio_of(rs)...))
+                end
+                n, pv = nrow(provenance), provenance
+                println("hydro: $e, warming $(wdict[e]) C, $(length(ks)) scenarios" *
+                        "$(extrap ? " (extrapolation)" : ""); energy ratio over $(pv.ratio_years[n]): " *
+                        join(["$v Niagara $(pv.niagara_ratio[i]), St. Lawrence " *
+                              "$(pv.st_lawrence_ratio[i])" for (i, v) in zip(n-2:n, first.(LIU_VARIANTS))], "; "))
+            end
         end
-        for (variant, folder) in VARIANTS
+        for folder in folders
             out = series_dir(root, climate, folder)
             mkpath(out)
-            CSV.write(joinpath(out, "hydro_delta.csv"), provenance[provenance.variant .== variant, :])
+            CSV.write(joinpath(out, "hydro_delta.csv"), provenance[provenance.folder .== folder, :])
         end
     end
 
@@ -324,22 +424,21 @@ function main(args)
             else
                 haskey(weeks, u.plant) || error("GODEEEP has no New York plant named $(u.plant)")
                 x = weeks[u.plant]
-                k = searchsortedlast.(Ref(x.start), days)
-                any(==(0), k) && error("$(u.plant): GODEEEP starts after $y-01-01")
-                last(x.start) < last(days) - Day(7) && error("$(u.plant): GODEEEP ends before $y-12-24")
-                small[u.plant] = x.cf[k]
+                small[u.plant] = x.cf[week_index(x, u.plant, days)]
             end
         end
-        for (variant, folder) in variants
+        for folder in folders
             cols = Vector{Vector{Float64}}()
             periods = Pair{String, Vector{Int}}[]
             for u in eachrow(units)
                 if haskey(LIU, u.plant)
                     mw, q = large[u.plant]
                     if future
-                        d = deltas[(e, u.plant, variant)]
+                        d = deltas[(e, u.plant, folder)]
                         # the last row (1 January of the next year) is in the year's quarter-month 48
-                        mw = mw .* [d(h, qi) for qi in q]
+                        scaled = mw .* [d(h, qi) for qi in q]
+                        folder == "shared" && (applied[u.plant] .+= (sum(scaled), sum(mw)))
+                        mw = scaled
                     end
                     push!(cols, circshift(mw, UTC_SHIFT) ./ u.Pmax)
                     push!(periods, u.Name => circshift(q, UTC_SHIFT))
@@ -354,9 +453,11 @@ function main(args)
     if nrow(means) == 0
         println("hydro: every year's file exists")
     else
-        println("hydro: wrote $(nrow(means)) years of $climate to $(series_dir(root, climate))" *
-                "$(future ? " (shared/, hydro_low/, hydro_high/)" : ""); mean capacity factor by unit over them " *
-                "(shared/): " * join(["$n $(round(mean(means[!, n]); digits=3))" for n in units.Name], ", "))
+        println("hydro: wrote $(nrow(means)) years of $climate to $(series_dir(root, climate)) " *
+                "($(join(string.(folders, "/"), ", "))); mean capacity factor by unit over them (shared/): " *
+                join(["$n $(round(mean(means[!, n]); digits=3))" for n in units.Name], ", "))
+        future && println("hydro: energy of shared/'s series over these years relative to the historical years': " *
+                          join(["$p $(round(v[1] / v[2]; digits=4))" for (p, v) in sort(collect(applied))], ", "))
     end
 end
 

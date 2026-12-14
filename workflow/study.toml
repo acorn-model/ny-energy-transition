@@ -68,6 +68,16 @@ efs_electrification = "High"
 efs_technology = "Moderate"
 efs_year = 2040
 
+# Hydro (workflow/hydro/hydro.jl; data/hydro/README.md gives the sources). future_large chooses how Niagara's and St.
+# Lawrence's output changes in a future climate: "godeeep", by GODEEEP-hydro v1.2.0's monthly change at each plant,
+# or "liu", by Liu et al. (2025)'s climate-scenario runs whose temperature change is within liu_window (degrees C) of
+# the experiment's warming. GODEEEP is the default while the pipeline and the runs' timing are tested. Liu et al.'s
+# scenarios change precipitation as well as temperature, and their files give only the temperature change; with each
+# scenario's precipitation change (asked of Steinschneider, December 2026), the match could use both.
+[hydro]
+future_large = "godeeep"
+liu_window = 0.25
+
 # The neighbors = "nodes" option's tables (GenXTools.build_neighbors): New York's monthly load factors are averaged
 # over these years of the climate's load series.
 [neighbors]
@@ -93,8 +103,8 @@ Source_PJM_HTP_VFT_81 = 975.0
 _comment = """\
     GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from ny-load-model \
     with TGW temperatures (ComStock 1+8); wind and solar from RenewableCF with TGW weather (uncalibrated); hydro from \
-    Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods) and GODEEEP (small plants); EV load held at \
-    test_run's 1983 series"""
+    Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; in future climates scaled by [hydro] \
+    future_large) and GODEEEP v1.2.0 (small plants); EV load held at test_run's 1983 series"""
 transmission_ratings = "static"
 tie_limits = "hourly"
 internal_interface_slack = false

@@ -16,7 +16,7 @@
 #   time_series/<climate>/neighbors/     neighbor_load_<year>.csv (build_load.jl) and
 #                                        neighbor_{wind,solar,hydro}_<year>.csv (cf_neighbors.jl)
 #   time_series/<climate>/hydro_low/     a future climate's hydro_<year>.csv for its low and high hydro sensitivities
-#   time_series/<climate>/hydro_high/    (hydro.jl)
+#   time_series/<climate>/hydro_high/    (hydro.jl, with [hydro] future_large = "liu")
 # <climate> is a key of study.toml's [climates], such as historical.
 
 using ArgParse

@@ -37,7 +37,7 @@ folders:
 <data root>/time_series/<climate>/ties_htp975/   the same files, for the HTP/VFT sensitivity
 <data root>/time_series/<climate>/neighbors/     neighbor_{load,wind,solar,hydro}_<year>.csv
 <data root>/time_series/<climate>/hydro_low/     hydro_<year>.csv, hydro_periods_<year>.csv and hydro_delta.csv, for a
-                                                 future climate's low-hydro sensitivity
+                                                 future climate's low-hydro sensitivity (future_large = "liu" only)
 <data root>/time_series/<climate>/hydro_high/    the same, for its high-hydro sensitivity
 ```
 
@@ -81,9 +81,10 @@ $J workflow/load/build_load.jl --data-root <root> --temperature-dir <dir> --base
 $J workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN>
 $J workflow/weather/sites.jl --data-root <root> --acorn <ACORN> --out <sites.csv>
 FIRST_YEAR=1982 sbatch --array=0-37%20 workflow/weather/extract_tgw_sites.sbatch <TGW> <extraction> <sites.csv>
-$J workflow/hydro/hydro.jl --data-root <root> --liu-dir <dir> --godeeep-weekly <file> --godeeep-plants <file>
+$J workflow/hydro/hydro.jl --data-root <root> --liu-dir <dir> --godeeep-weekly <hist weekly file> \
+    --godeeep-plants <file>
 $J workflow/hydro/hydro.jl --data-root <root> --climate rcp45cooler_2020_2059 --liu-dir <dir> \
-    --liu-scenarios <dir> --godeeep-weekly <rcp45cooler weekly file> --godeeep-plants <file>
+    --godeeep-weekly <rcp45cooler weekly file> --godeeep-hist <hist weekly file> --godeeep-plants <file>
 JULIA="julia +1.12" sbatch workflow/weather/cf.sbatch <root> <extraction> <sites.csv>
 $J workflow/ties/build_ties.jl --data-root <root>
 ```
