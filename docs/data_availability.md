@@ -58,7 +58,7 @@ britols/sienna_ny's author, Luan Brito, needs to agree to license their code and
 | ISO-NE and IESO hourly load; FERC Form 714 (PJM) | training the neighbors' load networks | ISO-NE, IESO, FERC | to check | cited; download commands in ny-load-model |
 | Hourly Niagara and St. Lawrence output, Liu et al. (2025), [doi:10.1016/j.energy.2025.137937](https://doi.org/10.1016/j.energy.2025.137937) | hydro | the authors | to check | cited |
 | GODEEEP-hydro weekly plant output, Bracken et al. (2025), [doi:10.1038/s41597-025-05097-3](https://doi.org/10.1038/s41597-025-05097-3) | hydro | Zenodo, [doi:10.5281/zenodo.13776944](https://doi.org/10.5281/zenodo.13776944) (all versions) | CC0 1.0 | cited, with the version used |
-| Shear exponents by month, hour and zone (`data/weather/alpha_2007_2013.csv`) | hub-height wind | [srikrishnan-lab/acorn-julia](https://github.com/srikrishnan-lab/acorn-julia) | GPL-3.0 | this repository |
+| Shear exponents by month, hour and zone (`data/weather/alpha_2007_2013.csv`) | hub-height wind | [srikrishnan-lab/acorn-julia](https://github.com/srikrishnan-lab/acorn-julia) (GPL-3.0) | MIT, as released here (`data/weather/README.md`) | this repository |
 | EIA-860, EIA-923, EIA-930 | calibrating the capacity factors | EIA | public domain (U.S. government) | the processed tables the fit used, in the study's deposit |
 | NYISO real-time fuel mix | calibration checks | NYISO | to check | the processed table, in the study's deposit |
 | `test_run`'s network configuration (`config/grid/`) and nuclear units | the network | nygrid2sienna, from NYgrid, modified in britols/sienna_ny | BSD-3-Clause; NYgrid MIT, by its README | ACORN.jl |
@@ -101,11 +101,10 @@ step from GenX solutions to ACORN runs.
 3. Check the terms of TGW (for redistributing a subset), Liu et al.'s data, NYISO's load and fuel mix, ISO-NE's and
    IESO's load, FERC Form 714, and NREL's ResStock, ComStock and EFS data.
 4. Find the sources of ACORN.jl's EV load and of the natural gas and coal prices in its fuel price file.
-5. Ask acorn-julia's authors whether the shear-exponent table may be released under MIT.
-6. Turn on Zenodo's GitHub integration for the five repositories, then make a new release of each.
-7. Build the batch image from the released ACORN.jl commit, and record its digest with each batch.
-8. Decide the analysis dataset's contents, including the totals a rerun is compared on (generation by type, imports
+5. Turn on Zenodo's GitHub integration for the five repositories, then make a new release of each.
+6. Build the batch image from the released ACORN.jl commit, and record its digest with each batch.
+7. Decide the analysis dataset's contents, including the totals a rerun is compared on (generation by type, imports
    and exports), and write the workflow step that produces it.
-9. Record the GODEEEP-hydro version used.
-10. Choose a license for ny-load-model's trained networks.
-11. Choose where raw results are kept, and for how long, from the project's data management plan.
+8. Record the GODEEEP-hydro version used.
+9. Choose a license for ny-load-model's trained networks.
+10. Choose where raw results are kept, and for how long, from the project's data management plan.
