@@ -23,6 +23,11 @@ order and arguments are in the top-level `README.md` ("How to reproduce the expe
     EIA-923 generation, writes them to `data/calibration/terms_tgw.csv`, and writes the tables of its checks;
     `data/calibration/README.md` describes the method and the results, and `figures/calibration/plot_checks.jl` draws
     the checks.
+    - `checks/` holds the checks of the section "Epsilon against an irradiance scale for PV" in
+    `data/calibration/README.md`; the workflow does not run them. `eia930_demand.jl` writes EIA-930's hourly demand,
+    `pv_methods.jl` compares the hourly shape of the two PV calibrations with EIA-930's solar, and `ground_ghi.jl`
+    compares TGW's GHI with USCRN and SURFRAD ground stations; `figures/calibration/plot_pv_methods.jl` draws the
+    section's figure.
 
 ## Building the study's runs and series in Julia
 
