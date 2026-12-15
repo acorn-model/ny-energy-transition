@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# Copy the least-cost GenX Current Policy case (results, settings and system files) and the study's MGA tables from
-# two shared Google Drive folders into data/genx/. genx-downscale reads capacity.csv, flow.csv, power_balance.csv,
-# Network.csv, Demand_data.csv and the CPA table; the other files are kept for analysis.
+# Copy the least-cost GenX Current Policy case (its results, settings and inputs) and the study's MGA tables from two
+# shared Google Drive folders into data/genx/. genx-tools reads capacity.csv, flow.csv, power_balance.csv, Network.csv,
+# Demand_data.csv and the CPA table. Three more inputs are copied for the neighbor units and for checks against the
+# policies: resources/ (heat rates, costs and fuels of every zone's units, the neighbors' included),
+# system/Fuels_data.csv (hourly fuel prices by region) and policies/ (the CO2 cap, the capacity reserve margin, the
+# energy share requirement, and the minimum and maximum capacity requirements). The other files are kept for analysis.
 #
 # Usage: workflow/get_genx.sh
 #
 # Needs rclone with a Google Drive remote that can read both folders (RCLONE_REMOTE, default gdrive-paperpile).
 # Writes:
-#   data/genx/Current_Policy_p3/{results,settings,system}/   the least-cost Current Policy case (GenX 2040, Inputs_p3)
+#   data/genx/Current_Policy_p3/{results,settings,system,resources,policies}/
+#                                                             the least-cost Current Policy case (GenX 2040, Inputs_p3)
 #   data/genx/MGA_p3/                                         the inputs_p3 MGA tables, including the CPA siting table
 set -euo pipefail
 
@@ -21,11 +25,15 @@ case_files=(
     results/capacity.csv results/charge.csv results/flow.csv results/network_expansion.csv results/nse.csv
     results/power.csv results/power_balance.csv results/storage.csv results/time_weights.csv
     settings/genx_settings.yml settings/multi_stage_settings.yml settings/time_domain_reduction_settings.yml
-    system/Demand_data.csv system/Network.csv
+    system/Demand_data.csv system/Fuels_data.csv system/Network.csv
 )
 for f in "${case_files[@]}"; do
     rclone copyto --drive-root-folder-id "$CASE_FOLDER" "$REMOTE:Current_Policy/Inputs/Inputs_p3/$f" \
         "$OUT/Current_Policy_p3/$f"
+done
+for d in resources policies; do   # whole folders, resources/policy_assignments/ included
+    rclone copy --drive-root-folder-id "$CASE_FOLDER" "$REMOTE:Current_Policy/Inputs/Inputs_p3/$d" \
+        "$OUT/Current_Policy_p3/$d"
 done
 
 for f in CPA_downscaled_capacity_p3.csv combined_capacity_multIter_p3.csv combined_network_expansion_multIter_p3.csv \
