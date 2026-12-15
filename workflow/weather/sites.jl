@@ -7,9 +7,9 @@
 #   julia +1.12 --project=workflow workflow/weather/sites.jl --data-root <data root> --acorn <ACORN checkout> \
 #       --out <sites.csv> [--genx data/genx] [--eia860 data/calibration/eia860_sites_2019.csv]
 #
-# Inputs: the CPA table of study.toml's [genx] (under --genx); config/gen/wind_config.csv, solar_upv_config.csv and
-# solar_dpv_config.csv of every run in <data root>/runs (build_runs.jl) and of the reference run ([acorn]); the
-# EIA-860 site table (eia860_sites.jl).
+# Inputs: the CPA table of study.toml's [genx] (under --genx; the script stops first if it is missing);
+# config/gen/wind_config.csv, solar_upv_config.csv and solar_dpv_config.csv of every run in <data root>/runs
+# (build_runs.jl) and of the reference run ([acorn]); the EIA-860 site table (eia860_sites.jl).
 #
 # Writes --out with columns Name (s00000, s00001, ...: the name the extraction's cells.csv gives each site), latitude,
 # longitude, name (cpa_<i>, numbering the CPA table's distinct coordinates from 0; the unit's Name; the generator's
@@ -51,6 +51,7 @@ part(lat, lon, name, source) = DataFrame(latitude=Float64.(lat), longitude=Float
 function main(args)
     a = arguments(args)
     study = read_study(a["study"])
+    check_genx(study, a["genx"], ("cpa_table",))
     parts = DataFrame[]
 
     cpa = unique(CSV.read(joinpath(a["genx"], study["genx"]["cpa_table"]), DataFrame; select=[:latitude, :longitude]))

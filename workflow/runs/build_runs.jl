@@ -6,9 +6,11 @@
 #       [--genx data/genx] [--runs lc,min29,max24] [--force]
 #
 # Inputs: the GenX case and MGA tables of study.toml's [genx], under --genx; ACORN's reference run and fuel prices
-# ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and the load series of the years in
-# [neighbors]; [neighbors]' bus_shares (data/neighbors/pjm_bus_shares.csv, from pjm_bus_shares.jl); and, when
-# load_scaling.jl has written it, load_scaling.json.
+# ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and New York's load series of every
+# year of [neighbors]' factor_years (1982-2019), for the monthly load factors; [neighbors]' bus_shares
+# (data/neighbors/pjm_bus_shares.csv, from pjm_bus_shares.jl); and, when load_scaling.jl has written it,
+# load_scaling.json. The script stops before building any run if the GenX files, load_config/ or the load series of a
+# factor year are missing.
 #
 # Writes, for each run, <data root>/runs/<run>/:
 # - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses (the least-cost
@@ -99,6 +101,14 @@ function main(args)
     all(f -> isdefined(GenXTools, f), (:with_bus_shares, :hydrogen_costs)) ||
         error("GenXTools $(pkgversion(GenXTools)) lacks the bus shares and hydrogen costs of " *
               "NY-Energy-Transition/genx-tools#22: update the workflow environment")
+    check_genx(study, a["genx"])
+    nb = study["neighbors"]
+    factor_years = parse_years(nb["factor_years"])
+    check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] factor_years)")
+    for c in ("baseline", "resstock", "comstock")
+        path = joinpath(root, "load_config", "load_$(c)_config.csv")
+        isfile(path) || error("no $path: run workflow/load/build_load.jl first")
+    end
     scaling_path = joinpath(root, "load_scaling.json")
     scaling = isfile(scaling_path) ? JSON.parsefile(scaling_path) : nothing
     scaling === nothing && println("no $scaling_path yet: the runs get load_scaling from workflow/load/load_scaling.jl")
@@ -109,10 +119,8 @@ function main(args)
     mkpath(joinpath(root, "fuel"))
     isfile(joinpath(root, "fuel", fuel)) || cp(fuel_src, joinpath(root, "fuel", fuel))
     order = table_keys(a["study"], "options")
-    nb = study["neighbors"]
     load_dir = series_dir(root, nb["climate"], "shared")
     bus_shares = joinpath(REPO, nb["bus_shares"])
-    factor_years = parse_years(nb["factor_years"])
     mga_table = joinpath(a["genx"], study["genx"]["mga_table"])
     genx_case = joinpath(a["genx"], study["genx"]["case"])
     cpa = joinpath(a["genx"], study["genx"]["cpa_table"])

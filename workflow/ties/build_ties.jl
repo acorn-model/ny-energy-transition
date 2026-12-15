@@ -8,7 +8,8 @@
 # Inputs: the GenX case of study.toml's [genx] (results/flow.csv and power_balance.csv, system/Network.csv and
 # Demand_data.csv); the least-cost run's simulation.json and config/ (build_runs.jl); for each year, the shared
 # load_{baseline,resstock,comstock,ev}_<year>.csv and hydro_<year>.csv and the least-cost run's solar_<year>.csv; and
-# the shared load series of [ties] peak_years in peak_climate.
+# the shared load series of [ties] peak_years in peak_climate. The script stops first if the GenX case or the load
+# series of a peak year are missing.
 #
 # GenXTools.build_ties matches each day of the weather year to the GenX representative day, within 45 calendar days,
 # whose normalized New York net-load profile is nearest, and caps each Source's imports and exports in each hour by
@@ -80,11 +81,14 @@ function main(args)
     done(y) = all(isfile(joinpath(series_dir(root, climate, o), "tie_limits_$y.csv")) for (o, _) in outs)
     todo = a["force"] ? years : filter(!done, years)
     isempty(todo) && return println("$climate: every tie limit file exists for $(join(years, ", "))")
+    check_genx(study, a["genx"], ("case",))
 
     peak = a["norm-peak"]
     if peak === nothing
         scaling = JSON.parsefile(joinpath(run_dir, "simulation.json"))["load_scaling"]
         peak_years = parse_years(ties["peak_years"])
+        check_ny_load(root, ties["peak_climate"], peak_years, "the normalizing peak (study.toml's [ties] peak_years)";
+                      components=first.(LOAD_KEYS))
         m, peaks = median_peak(series_dir(root, ties["peak_climate"], "shared"), peak_years, scaling)
         peak = round(m)
         println("normalizing peak $(Int(peak)) MW: the median annual peak of $(ties["peak_climate"]) " *
