@@ -8,7 +8,7 @@
 #       [--godeeep-hist <file>] [--liu-scenarios <folder>] [--warming <CSV>] [--years 1982-2019] [--force]
 #
 # Inputs: the units in the least-cost run's config/gen/hydro_config.csv (every built run must have the same hydro
-# units); Liu et al. (2025)'s hourly output of Niagara and St. Lawrence, RMN_<year>.csv and STL_<year>.csv in
+# units); Liu et al.'s (2025) hourly output of Niagara and St. Lawrence, RMN_<year>.csv and STL_<year>.csv in
 # --liu-dir; GODEEEP-hydro v1.2.0's plant table and its weekly output by plant for the climate (hist_weekly.parquet for
 # the historical climate, <scenario>_weekly.parquet for a future one). hydro.jl checks that the historical file's
 # scenario is named "hist", as in version 1.2.0 only. For a future climate, study.toml's [hydro] future_large chooses
@@ -35,8 +35,8 @@
 # A future climate's year y is TGW's historical weather of year h = 1980 + (y - <first year of its experiment>), with
 # the experiment's warming (each TGW future experiment repeats 1980-2019). For it:
 # - the GODEEEP units take GODEEEP's projection for the experiment's scenario (rcp45cooler, ...) in year y itself;
-# - the two Liu units take year h's hourly output, with each quarter-month's output multiplied by a ratio (a delta
-#   method), so that the output stays constant within each quarter-month:
+# - the two Liu units take year h's hourly output, with each quarter-month's output multiplied by a ratio that is
+#   constant within the quarter-month (a delta method), so the output stays constant within each quarter-month:
 #   - "godeeep": GODEEEP's energy at the plant in the quarter-month's calendar month of year y (the scenario's file),
 #     divided by its energy in the same month of year h (the historical file), with each week's mean output spread
 #     over the week's days. The ratio is monthly because GODEEEP's weekly output at Niagara is 0 MW in some weeks,
