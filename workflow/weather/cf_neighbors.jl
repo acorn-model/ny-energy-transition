@@ -5,8 +5,8 @@
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/weather/cf_neighbors.jl --data-root <data root> --extraction <folder> \
 #       --sites <site table> [--sites <site table> ...] [--eia860 data/calibration/eia860_sites_2019.csv] \
-#       [--climate historical] [--years 2012-2013] [--terms <CSV>] [--calibration-years 2012-2019] [--alpha <CSV>] \
-#       [--region-cf-dir <folder>] [--force]
+#       [--climate historical] [--years 2012-2013] [--terms <CSV> --kc-mapping <CSV>] [--calibration-years 2012-2019] \
+#       [--alpha <CSV>] [--region-cf-dir <folder>] [--force]
 # Run it after cf_runs.jl (for the least-cost run's wind) and hydro.jl; cf.sbatch runs cf_runs.jl and then this
 # script on a SLURM cluster.
 #
@@ -19,9 +19,9 @@
 # - the least-cost run's config/gen/ (each neighbor site takes the exponents of the NYISO zone of the nearest New
 #   York wind or utility PV unit) and its wind_<year>.csv; the shared hydro_<year>.csv (hydro.jl);
 # - every run's config/neighbors/renewable_config.csv and hydro_config.csv (build_runs.jl);
-# - --alpha, --terms and --calibration-years, as in cf_runs.jl. The regions are ISONE, PJM_East, PJM_Rest and IESO,
-#   as in ACORN and GenXTools; the calibration terms are by balancing authority, so PJM_East's and PJM_Rest's sites
-#   take PJM's rows (TERMS_REGION).
+# - --alpha, --terms, --kc-mapping and --calibration-years, as in cf_runs.jl. The regions are ISONE, PJM_East,
+#   PJM_Rest and IESO, as in ACORN and GenXTools; the calibration terms are by balancing authority, so PJM_East's and
+#   PJM_Rest's sites take PJM's rows (TERMS_REGION).
 #
 # Each region's capacity factor of a technology: ISO-NE's, PJM_East's and PJM_Rest's onshore wind is the weighted mean
 # over the sites of their EIA-860 onshore wind generators, and their utility and distributed PV the weighted mean over
@@ -40,7 +40,7 @@
 # config/neighbors, sorted by name, rounded to 4 decimals. With --region-cf-dir, also each year's regional capacity
 # factors, region_cf_<year>.csv (time, then <region>_<technology>). A year whose three files exist with a column for
 # each unit is skipped, unless --force is given; as in cf_runs.jl, series written with other terms, such as the
-# earlier PV irradiance scale, need --force to be written again. Units of the region PJM, from runs built before PJM
+# earlier PV terms, need --force to be written again. Units of the region PJM, from runs built before PJM
 # was split, are an error: build_runs.jl --force rebuilds those runs.
 
 include(joinpath(@__DIR__, "..", "study.jl"))
@@ -79,6 +79,8 @@ function arguments(args)
             help = "weather years (default: the climate's)"
         "--terms"
             help = "calibration terms by region and kind (default: none)"
+        "--kc-mapping"
+            help = "clear-sky index mapping of TGW's GHI (needed with --terms)"
         "--calibration-years"
             default = "2012-2019"
             help = "historical weather years over which the wind series' offsets are found, for terms with epsilon"
@@ -187,6 +189,7 @@ function main(args)
     mkpath(out)
     alpha = read_alpha(a["alpha"])
     terms = read_terms(a["terms"])
+    mapping = read_kc_mapping(a["kc-mapping"], terms)
     calibration_years = parse_years(a["calibration-years"])
     history(y) = joinpath(a["extraction"], experiment(study, "historical", y))
     nb = vcat([CSV.read(p, DataFrame; types=Dict(:Name => String, :name => String, :source => String))
@@ -229,7 +232,7 @@ function main(args)
         end
         s = setup[exp]
         weather, _ = year_weather(dir, y)
-        cf = tgw_capacity_factors(s.sites, weather, s.cell_of, s.zone_of, alpha)
+        cf = tgw_capacity_factors(s.sites, weather, s.cell_of, s.zone_of, alpha, mapping)
         region_cf = DataFrame(time=cf.time)
         for (g, d) in s.groups
             w = combine(groupby(DataFrame(col=group_keys(g, d), weight=d.weight), :col), :weight => sum => :weight)
