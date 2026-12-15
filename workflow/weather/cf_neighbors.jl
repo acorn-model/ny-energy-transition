@@ -93,7 +93,7 @@ function arguments(args)
     return parse_args(args, s)
 end
 
-"""The region of an EIA-860 generator of balancing authority `ba` (a row of the site table)."""
+"""The region of an EIA-860 generator `g` (a row of the --eia860 table) of balancing authority `ba`."""
 region_of(g, ba) =
     ba == "PJM" ? pjm_region(g.state, g.latitude, g.longitude) : only(r for (r, b) in REGIONS_860 if b == ba)
 

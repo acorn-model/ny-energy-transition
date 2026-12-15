@@ -63,7 +63,8 @@ end
 """A header cell as it is compared: its words joined by single spaces, lowercased."""
 header_name(x) = lowercase(join(split(ismissing(x) ? "missing" : string(x)), " "))
 
-"""The rows of a sheet below its header, the first of its first ten rows with a cell in `names`, as a table."""
+"""The rows of a sheet below its header row, as a table. The header row is the first of the sheet's first ten rows
+that has a cell in `names`."""
 function with_header(m::AbstractMatrix, names)
     for i in 1:min(10, size(m, 1))
         columns = header_name.(m[i, :])

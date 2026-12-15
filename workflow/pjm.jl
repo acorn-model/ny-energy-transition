@@ -5,11 +5,11 @@
     pjm_region(state, latitude, longitude)
 
 "PJM_East" or "PJM_Rest", the GenX case's zone of a plant in PJM, from its state (a two-letter code) and coordinates
-(degrees; Vivek Srikrishnan's rule of 2026-12-14). PJM_East is the transmission zones of AECO, BGE, DPL, JCPL, PECO,
-PEPCO, PSEG and RECO. The rule uses only a plant's state and coordinates, so its lines approximate the utilities'
-service areas: New Jersey, Delaware and Washington, DC; Maryland east of 77.5 W (Potomac Edison's western Maryland is
-in PJM_Rest); Pennsylvania east of 75.9 W and south of 40.6 N (PECO's area); and Virginia east of 76.1 W and north of
-37.05 N (the Eastern Shore; Virginia Beach, at 36.85 N, is in PJM_Rest). Every other PJM plant is in PJM_Rest.
+(degrees), by the rule Vivek Srikrishnan approved on 2026-12-14. PJM_East covers the transmission zones of AECO, BGE,
+DPL, JCPL, PECO, PEPCO, PSEG and RECO. The rule uses only a plant's state and coordinates, so its lines approximate
+those zones' boundaries: New Jersey, Delaware and Washington, DC; Maryland east of 77.5 W (Potomac Edison's western
+Maryland is in PJM_Rest); Pennsylvania east of 75.9 W and south of 40.6 N (PECO's area); and Virginia east of 76.1 W and
+north of 37.05 N (the Eastern Shore; Virginia Beach, at 36.85 N, is in PJM_Rest). Every other PJM plant is in PJM_Rest.
 """
 function pjm_region(state, latitude, longitude)
     east = state in ("NJ", "DE", "DC") ||

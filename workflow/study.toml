@@ -89,7 +89,7 @@ liu_window = 0.25
 # The neighbors = "nodes" option's tables (GenXTools.build_neighbors): New York's monthly load factors are averaged
 # over these years of the climate's load series. bus_shares (relative to the repository) gives PJM_East's and
 # PJM_Rest's buses their shares of the regions' load and capacity, in proportion to their plants' net generation in
-# 2019 (workflow/runs/pjm_bus_shares.jl); ISO-NE's and IESO's buses keep their shares by tie rating.
+# 2019 (workflow/runs/pjm_bus_shares.jl); ISONE's and IESO's buses keep their shares by tie rating.
 [neighbors]
 climate = "historical"
 factor_years = "1982-2019"

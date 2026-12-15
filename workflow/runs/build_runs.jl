@@ -21,16 +21,16 @@
 #   reference run's load_scaling is removed, so that ACORN stops on a run whose levels are not yet set;
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and New York's monthly load factors.
-#   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISO-NE's and IESO's their tie-rating shares.
+#   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISONE's and IESO's their tie-rating shares.
 #   Hydrogen units take their heat rates and costs from the GenX case ([genx]'s case), as New York's do.
 #   The factors depend on the load levels: before load_scaling.jl has set them, the reference run's levels stand in,
 #   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
-# A run whose config/gen/capacity_check.csv exists is not built again, and one whose config/neighbors/loads.csv holds
-# the bus shares build_neighbors would write keeps its neighbor tables, unless --force is given, which deletes
-# runs/<run>/ and builds it again; the load buses and the options are set every time. A run built before PJM was split
-# into PJM_East and PJM_Rest, whose config/grid/bus_config.csv has the zone PJM, is an error: rebuild it with --force,
-# from an ACORN checkout whose reference run has the two regions.
+# A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if its
+# config/neighbors/loads.csv holds the bus shares that build_neighbors would write. --force deletes runs/<run>/ and
+# builds it again. The load buses and the options are set every time. A run built before PJM was split into PJM_East
+# and PJM_Rest, whose config/grid/bus_config.csv has the zone PJM, is an error: rebuild it with --force, from an ACORN
+# checkout whose reference run has the two regions.
 
 using CSV
 using DataFrames

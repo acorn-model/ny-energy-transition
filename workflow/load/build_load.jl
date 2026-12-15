@@ -17,10 +17,10 @@
 # - for the neighbors' load (optional): <region>.network.json in --region-model-dir for each of [load]
 #   neighbor_regions; T2_zones_<experiment>.parquet in --region-temperature-dir (ny-load-model's neighbor-temperature
 #   command writes it, with every zone of ny-load-model's neighbor_weights.csv, PJM_East's and PJM_Rest's among them);
-#   and --pjm-share, PJM_East's share of PJM's load (pjm_share.json: ny-load-model's pjm-share command writes it, and
-#   its release data-2026-12-14 has it with the networks, in neighbor_networks). The share splits the PJM network's
-#   load into PJM_East and PJM_Rest, the regions of ACORN and GenXTools; its cooling term reads both regions'
-#   temperatures from T2_zones_<experiment>.parquet.
+#   and --pjm-share: pjm_share.json, PJM_East's share of PJM's load. ny-load-model's pjm-share command writes it, and
+#   its release data-2026-12-14 holds it in neighbor_networks. The share splits the PJM network's load into PJM_East
+#   and PJM_Rest, the regions of ACORN and GenXTools. It depends on temperature through a cooling term, which reads
+#   both regions' temperatures from T2_zones_<experiment>.parquet.
 #
 # Writes, in the data root:
 # - time_series/<climate>/shared/load_{baseline,resstock,comstock,ev}_<year>.csv (NYLoadModel.build; the ResStock and
@@ -32,8 +32,8 @@
 #   keeps the reference run's bus participation factors (config/load/load_ev_config.csv);
 # - time_series/<climate>/neighbors/neighbor_load_<year>.csv (a datetime column, then ISONE, PJM_East, PJM_Rest and
 #   IESO, in MW) and neighbor_load_summary.csv, with --region-model-dir, --region-temperature-dir and --pjm-share.
-# A year is skipped if its New York files exist, and its neighbors' if neighbor_load_<year>.csv exists with these
-# columns, unless --force is given.
+# A year's New York files are skipped if they exist, and its neighbors' load if neighbor_load_<year>.csv exists with
+# these columns; --force writes both again.
 
 using NYLoadModel
 
@@ -114,7 +114,7 @@ function main(args)
         a["region-temperature-dir"] === nothing && error("--region-model-dir needs --region-temperature-dir")
         regions = load["neighbor_regions"]
         "PJM" in regions && a["pjm-share"] === nothing &&
-            error("ACORN's neighbors are PJM_East and PJM_Rest: --pjm-share must give PJM_East's share of PJM's load")
+            error("ACORN splits PJM into PJM_East and PJM_Rest: --pjm-share must give PJM_East's share of PJM's load")
         share = nothing
         if a["pjm-share"] !== nothing
             "PJM" in regions ||

@@ -51,9 +51,10 @@ of genx-downscale), RenewableCF (wind and solar capacity factors from gridded we
 Julia package) added from their GitHub repositories at tagged versions. `load/build_load.jl` needs NYLoadModel's EV
 model (`NYLoadModel.EVModel`), which version 0.1.0, the one in `Project.toml`, does not have: the environment has to
 move to the first tag of ny-load-model that has it, and until then `load/build_load.jl` stops with an error. The
-split of PJM into PJM_East and PJM_Rest likewise needs tags of NYLoadModel (`load/build_load.jl --pjm-share`) and
-GenXTools (`runs/build_runs.jl`) that are not yet released; without them those scripts stop with an error, and
-`weather/cf_neighbors.jl` stops on runs whose neighbors include PJM. Install the environment with Julia 1.12:
+split of PJM into PJM_East and PJM_Rest likewise needs a NYLoadModel with `load_share` (`load/build_load.jl
+--pjm-share`) and a GenXTools with `with_bus_shares` and `hydrogen_costs` (`runs/build_runs.jl`); with older versions
+those scripts stop with an error, and `weather/cf_neighbors.jl` stops on runs whose `config/neighbors/` has units of
+the region PJM (runs built with an older GenXTools). Install the environment with Julia 1.12:
 ```
 julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
 ```
@@ -65,7 +66,7 @@ skipped. Run them in this order:
 | Step | Script | Writes |
 | --- | --- | --- |
 | 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and, with `--region-model-dir`, `--region-temperature-dir` and `--pjm-share`, the neighbors' load (ISONE, PJM_East, PJM_Rest and IESO) |
-| 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then), with PJM_East's and PJM_Rest's buses given the shares of `data/neighbors/pjm_bus_shares.csv` (written by `runs/pjm_bus_shares.jl`); runs built before PJM was split need `--force` |
+| 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then), with PJM_East's and PJM_Rest's buses given the shares of `data/neighbors/pjm_bus_shares.csv` (written by `runs/pjm_bus_shares.jl`); runs whose `config/grid/bus_config.csv` has the zone PJM need `--force` |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites (Python, on Hopper; `FIRST_YEAR` runs a year per task) |
 | 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method) |

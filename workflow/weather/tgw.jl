@@ -9,9 +9,8 @@
 # take G's exponents. RenewableCF's power law with exponent 1/7 then estimates each turbine's hub-height wind from the
 # 100 m wind.
 #
-# Calibration terms (optional): a CSV table with columns region (a balancing authority: NYIS for New York, or ISONE,
-# PJM or IESO; cf_neighbors.jl gives PJM_East's and PJM_Rest's sites PJM's rows), kind (onshore_wind, offshore_wind,
-# utility_pv or distributed_pv) and either or both of:
+# Calibration terms (optional): a CSV table with columns region (NYIS for New York, or ISONE, PJM or IESO), kind
+# (onshore_wind, offshore_wind, utility_pv or distributed_pv) and either or both of:
 # - epsilon, for wind rows: the bias of Staffell and Pfenninger's (2016) correction, the observed over the uncalibrated
 #   generation. Each wind site of the row's region and kind gets RenewableCF.calibrate_wind's terms: speed_scale
 #   0.6 epsilon + 0.2 and its own speed_offset, found once over the historical weather of the calibration years (all
@@ -22,7 +21,7 @@
 #   has epsilon.
 # Other columns are ignored, such as eq6_speed_scale, fit_years, plants and source in the table calibrate.jl writes
 # (data/calibration/terms_tgw.csv). Sites without a row keep RenewableCF's defaults, which leave the capacity factors
-# uncalibrated.
+# uncalibrated. The regions are balancing authorities: cf_neighbors.jl gives PJM_East's and PJM_Rest's sites PJM's rows.
 
 using Arrow
 using CSV
