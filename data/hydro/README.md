@@ -7,6 +7,10 @@ hydropower data sets. Their files are not in this repository; the script takes t
   and Robert Moses - St. Lawrence plants. `hydro.jl` reads one file per plant and year from one folder (`--liu-dir`):
   `RMN_<year>.csv` for Niagara and `STL_<year>.csv` for St. Lawrence, each with 8,760 rows and the output in MW in a
   column named HydroPower. It takes the rows as hours ending in local standard time and shifts them 5 hours to UTC.
+  The output is constant within each quarter-month (days 1-8, 9-15, 16-23 and 24 to the month's end; in February 1-7,
+  8-14, 15-21 and 22-28), and `hydro.jl` also writes the quarter-month of each hour, so that ACORN can hold the plants
+  to each quarter-month's energy rather than to its hourly mean (ACORN's `hydro_energy_periods` option). The files
+  stamp the hour ending at midnight with the next day's date, and that hour belongs to the next day's quarter-month.
 - Bracken et al. (2025), Scientific Data, https://doi.org/10.1038/s41597-025-05097-3 (GODEEEP-hydro): weekly output of
   US hydropower plants, 1982-2019. `hydro.jl` reads two of its tables, which acorn-julia's `src/python/hydro_utils.py`
   reads as `godeeep-hydro-plants.csv` and `godeeep-hydro-historical-weekly.csv`:
