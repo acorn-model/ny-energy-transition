@@ -4,10 +4,10 @@ Usage: uv run python analysis/load_vs_genx.py <run dir> <time-series dir> <year>
   e.g. uv run python analysis/load_vs_genx.py runs/genx_lc runs/genx_lc/time_series 1983 data/genx/Current_Policy_p3
 
 The sienna_ny load is built as FULL_SIMULATION.jl builds it: for each component (baseline, ResStock, ComStock, EV),
-load_scaling x participation factor x zone series. Gross is that sum; net is gross minus distributed solar and small
-hydro (Pmax x capacity factor), which FULL_SIMULATION.jl subtracts from the bus loads. GenX's Demand_data.csv is compared with gross: in a
-PowerGenome case with dg_as_resource true (as in NY_EnergyMasterPlan_v15), distributed generation is a resource and
-the demand is gross.
+load_scaling x participation factor x zone series. Gross is that sum; net is gross minus distributed PV and small
+hydro (Pmax x capacity factor), which FULL_SIMULATION.jl subtracts from the bus loads. GenX's Demand_data.csv is
+compared with gross: the PowerGenome case sets dg_as_resource true, so distributed PV is a resource and the demand is
+gross of it, and its New York demand has no midday dip from the PV.
 
 Prints each component's unscaled and scaled energy and peak, annual energy and peak per GenX zone, and NY's monthly
 peaks and each component's monthly energy.

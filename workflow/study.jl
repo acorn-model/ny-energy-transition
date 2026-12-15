@@ -6,7 +6,7 @@
 #   runs/<run>/                          config/ and simulation.json (build_runs.jl)
 #   fuel/                                the fuel price file (build_runs.jl)
 #   load_config/                         ny-load-model's bus participation factors (build_load.jl)
-#   load_scaling.json, load_scaling.csv  ACORN's load_scaling and how it was set (build_load.jl)
+#   load_scaling.json, load_scaling.csv  ACORN's load_scaling and how it was set (load_scaling.jl)
 #   logs/                                each run's build log (build_runs.jl)
 #   time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv (build_load.jl),
 #                                        hydro_<year>.csv (hydro.jl)
