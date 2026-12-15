@@ -99,7 +99,7 @@ function file_start(path)
     return Date(parse(Int, m[1]), parse(Int, m[2]), parse(Int, m[3]))
 end
 
-"""Every year the weekly files can hold hours of, from their names: the year each starts in and the year a week later."""
+"""The years the weekly files can hold hours of, from their names: the year each starts in and the year a week later."""
 file_years(files) = sort(unique(vcat(year.(file_start.(files)), year.(file_start.(files) .+ Day(7)))))
 
 """Files that can hold hours of the years: those starting in a year, or in the last week of the year before."""
@@ -141,24 +141,45 @@ function read_grid(first_file, grid_table=nothing)
 end
 
 """1-based (x, y) of the cell nearest each site, and the distance to its center (km). Ties go to the first cell in
-column-major order (x varying fastest)."""
+column-major order (x varying fastest), as in a search of every cell."""
 function nearest_cells(sites, lat, lon)
-    glat, glon = vec(deg2rad.(lat)), vec(deg2rad.(lon))
+    # Plain vectors, so that the search (a function barrier) is compiled for Float64 rather than for a data frame's
+    # columns, whose type Julia cannot infer
+    k, h = nearest_indices(vec(deg2rad.(Float64.(lat))), vec(deg2rad.(Float64.(lon))),
+                           deg2rad.(Vector{Float64}(sites.latitude)), deg2rad.(Vector{Float64}(sites.longitude)))
     cart = CartesianIndices(lat)
-    xs, ys, km = Int[], Int[], Float64[]
-    for (la, lo) in zip(deg2rad.(sites.latitude), deg2rad.(sites.longitude))
+    return [cart[i][1] for i in k], [cart[i][2] for i in k], 2 .* EARTH_KM .* asin.(sqrt.(h))
+end
+
+"""For each site, the index of the nearest cell and its haversine (the squared sine of half the angle between them)."""
+function nearest_indices(glat::Vector{Float64}, glon::Vector{Float64}, slat::Vector{Float64}, slon::Vector{Float64})
+    cos_glat = cos.(glat)
+    ks, hs = Int[], Float64[]
+    for (la, lo) in zip(slat, slon)
+        # A first guess by a flat-earth distance, which needs no trigonometry
+        guess, g, c = Inf, 0, cos(la)
+        for i in eachindex(glat)
+            d = (glat[i] - la)^2 + (c * (glon[i] - lo))^2
+            if !isnan(d) && d < guess
+                guess, g = d, i
+            end
+        end
+        g == 0 && error("no grid cell with coordinates")
+        # A cell's haversine is at least sin(Δlatitude / 2)^2, so a cell farther in latitude alone than the guess is
+        # from the site cannot be nearer: only the cells within that band of latitude are measured exactly
+        hg = sin((glat[g] - la) / 2)^2 + c * cos_glat[g] * sin((glon[g] - lo) / 2)^2
+        band = 2 * asin(sqrt(min(hg, 1.0))) * (1 + 1e-9) + 1e-12
         best, k = Inf, 0
         for i in eachindex(glat)
-            h = sin((glat[i] - la) / 2)^2 + cos(la) * cos(glat[i]) * sin((glon[i] - lo) / 2)^2
+            abs(glat[i] - la) <= band || continue
+            h = sin((glat[i] - la) / 2)^2 + c * cos_glat[i] * sin((glon[i] - lo) / 2)^2
             if !isnan(h) && h < best
                 best, k = h, i
             end
         end
-        k == 0 && error("no grid cell with coordinates")
-        push!(xs, cart[k][1]); push!(ys, cart[k][2])
-        push!(km, 2 * EARTH_KM * asin(sqrt(best)))
+        push!(ks, k); push!(hs, best)
     end
-    return xs, ys, km
+    return ks, hs
 end
 
 function site_cells(sites, first_file, grid_table=nothing)
@@ -206,10 +227,15 @@ function cell_matrix(box, xi, yi, x0, y0, fill)
     return m
 end
 
-"""Times (UTC) and each variable at the cells (x, y) as an (hours, cells) Float32 matrix, NaN where missing."""
-function read_file(path, xi, yi)
+"""Times (UTC) and each variable at the cells (x, y) as an (hours, cells) Float32 matrix, NaN where missing. The file is
+read whole into `bytes` (reused from file to file) and opened from memory: on Hopper's shared file system, one
+sequential read of a weekly file takes about 1.5 s, where reading the variables' chunks (an hour of 150 x 212 cells
+each) one by one took about 26 s."""
+function read_file(path, xi, yi; bytes=UInt8[])
     x0, x1, y0, y1 = extrema(xi)..., extrema(yi)...
-    NCDataset(path) do ds
+    resize!(bytes, filesize(path))
+    open(io -> read!(io, bytes), path)
+    NCDataset(path, "r"; memory=bytes) do ds
         raw = ds["Times"].var[:, :]
         times = [DateTime(String(raw[:, t]), WRF_TIME) for t in axes(raw, 2)]
         out = Dict{String, Matrix{Float32}}()
@@ -264,9 +290,9 @@ function write_year(year, chunks, cells, folder, log)
     write_arrow_atomic(path, chunk_columns(times, values, cells))
     gaps = count(!=(Hour(1)), diff(times))
     missing_ = filter(p -> p.second > 0, [v => count(isnan, values[v]) for v in VARIABLES])
-    log("$year: $(length(times)) of $(24 * daysinyear(year)) hours, $(first(times)) to $(last(times)) UTC, $gaps gaps; " *
-        "missing values " * (isempty(missing_) ? "none" : join(["$(p.first) $(p.second)" for p in missing_], ", ")) *
-        "; wrote $path")
+    log("$year: $(length(times)) of $(24 * daysinyear(year)) hours, $(first(times)) to $(last(times)) UTC, " *
+        "$gaps gaps; missing values " *
+        (isempty(missing_) ? "none" : join(["$(p.first) $(p.second)" for p in missing_], ", ")) * "; wrote $path")
 end
 
 """
@@ -283,6 +309,7 @@ function extract(files, cells, folder, partial; years, read_to_end=true, log=pri
     firsts = cells[indexin(names_, cells.cell), :]
     xi, yi = firsts.x, firsts.y
     buffer = Dict{Int, Vector{Tuple{Vector{DateTime}, Dict{String, Matrix{Float32}}}}}()
+    bytes = UInt8[]
     saved = joinpath(partial, "cells.txt")
     if isfile(saved) && readlines(saved) != names_
         log("  the saved hours in $partial are for other cells; reading every file again")
@@ -303,7 +330,7 @@ function extract(files, cells, folder, partial; years, read_to_end=true, log=pri
             last_year = maximum(marked)
             resumed += 1
         else
-            t, d = read_file(f, xi, yi)
+            t, d = read_file(f, xi, yi; bytes)
             for y in filter(in(years), sort(unique(year.(t))))
                 sel = year.(t) .== y
                 chunk = (t[sel], Dict(v => a[sel, :] for (v, a) in d))
@@ -358,7 +385,10 @@ function main(args)
     selected = select_files(files, years)
     selected = a["max-files"] === nothing ? selected : first(selected, a["max-files"])
     isempty(selected) && error("no file in $hourly holds the years $years")
-    cells = site_cells(read_sites(a["site_tables"]), files[1], a["grid"])
+    sites = read_sites(a["site_tables"])
+    println("$(a["experiment"]): placing $(nrow(sites)) sites on TGW's grid")
+    flush(stdout)
+    cells = site_cells(sites, files[1], a["grid"])
     write_csv_atomic(joinpath(folder, "cells.csv"), cells)
     write_csv_atomic(joinpath(folder, "variables.csv"), variable_table(files[1]))
     write_csv_atomic(joinpath(folder, "attributes.csv"), attribute_table(files[1]))
