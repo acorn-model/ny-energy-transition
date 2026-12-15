@@ -192,9 +192,9 @@ and `lag.png`.
   whole year by EIA-860's operating and retirement months. EIA-923's months are local; the simulated years are UTC
   years.
 - A plant-year whose twelve months are all zero is taken as a missing report and left out of the fit and the hold-out.
-  This leaves out 17 fitted PV plant-years (10 in ISONE, 7 in PJM) and 3 held-out ones (PJM), and 3 fitted wind
-  plant-years (PJM) and 3 held-out ones (2 in PJM, 1 in ISONE). Without the rule, ISONE's PV epsilon was 0.745 and PJM's
-  0.774. No plant-year is screened by its ratio of observed to simulated generation.
+  In PV it leaves out 17 fitted plant-years (10 in ISONE, 7 in PJM) and 3 held-out ones (PJM); in wind, 3 fitted (PJM)
+  and 3 held-out (2 in PJM, 1 in ISONE). Without the rule, ISONE's PV epsilon would be 0.745 and PJM's 0.774; the other
+  terms are the same to three figures. No plant-year is screened by its ratio of observed to simulated generation.
 - The terms are those fitted on 2012-2018. They were not refitted on 2012-2019 after the hold-out check.
 
 ## Reproducing
