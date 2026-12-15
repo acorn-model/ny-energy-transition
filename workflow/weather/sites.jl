@@ -1,6 +1,6 @@
 # One site table for TGW's extraction (extract_tgw_sites.py): every candidate project area, the wind and solar units of
 # the built runs and of ACORN's reference run, the EIA-860 wind and solar generators of NYISO, ISO-NE and PJM, and a
-# 0.5-degree grid around southern Ontario (42.0-45.5 N, 83.0-74.5 W, which also covers New York's zones A-C). One
+# 0.5-degree grid around southern Ontario (42.0-45.5 N, 83.0-74.5 W, which also takes in New York west of 74.5 W). One
 # extraction at these sites serves cf_runs.jl, cf_neighbors.jl and the calibration.
 #
 # Usage, from the repository root:

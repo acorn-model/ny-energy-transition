@@ -18,3 +18,66 @@ order and arguments are in the top-level `README.md` ("How to reproduce the expe
     authority, marking the hours EIA imputed.
   - `eia923.py` downloads EIA-923's annual archives and writes the monthly generation of the wind and PV plants in a
     site table, and whether each plant reports to EIA monthly or annually.
+
+## Building the study's runs and series in Julia
+
+The Julia scripts build every run of the study and its series in a data root, a folder outside the repository.
+`study.toml` describes the study: the GenX solutions that become runs (the least-cost solution, `lc`, and MGA
+iterations 1-30 of the Min and Max searches, `min<i>` and `max<i>`), the climates and their weather years, how the
+load is built and scaled, and the options of every run. `study.jl`, which every script includes, gives the data root's
+folders:
+
+```
+<data root>/runs/<run>/                          config/, simulation.json
+<data root>/fuel/, load_config/, load_scaling.json
+<data root>/time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv, hydro_<year>.csv
+<data root>/time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv
+<data root>/time_series/<climate>/ties/          tie_limits_<year>.csv
+<data root>/time_series/<climate>/ties_htp975/   the same files, for the HTP/VFT sensitivity
+<data root>/time_series/<climate>/neighbors/     neighbor_{load,wind,solar,hydro}_<year>.csv
+```
+
+The scripts share one Julia environment, `Project.toml` in this folder, with GenXTools (genx-tools, the Julia version
+of genx-downscale), RenewableCF (wind and solar capacity factors from gridded weather) and NYLoadModel (ny-load-model's
+Julia package) added from their GitHub repositories at tagged versions. Install it with Julia 1.12:
+```
+julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
+```
+
+Each script's header gives its inputs, outputs and options. Paths that depend on the machine are arguments. The Julia
+scripts other than `sites.jl` skip outputs that exist, and `--force` writes them again; each header says what is
+skipped. Run them in this order:
+
+| Step | Script | Writes |
+| --- | --- | --- |
+| 1 | `load/build_load.jl` | New York's load series (ny-load-model), the bus participation factors, `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand) and, with `--region-model-dir` and `--region-temperature-dir`, the neighbors' load |
+| 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options |
+| 3 | `weather/sites.jl` | one site table for TGW's extraction |
+| 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites (Python, on Hopper; `FIRST_YEAR` runs a year per task) |
+| 5 | `hydro/hydro.jl` | the hydro series (historical climate only; `data/hydro/README.md` gives the sources) |
+| 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
+| 7 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity |
+
+The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
+`batch/manifest.py`; each file's header gives the commands.
+
+`weather/tgw.jl` holds the helpers that `cf_runs.jl` and `cf_neighbors.jl` share: TGW's weather tables, hub-height
+wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md` gives their source) and
+calibration terms. Without calibration terms (`--terms`), the wind speeds and irradiance go into RenewableCF's models
+unadjusted.
+
+From the repository root, these commands run steps 1 to 7, with `<...>` standing for paths on the machine
+(`build_load.jl`'s header describes the load model's files; the extraction needs `uv sync --extra tgw` and
+`mkdir -p logs` first, as its header says):
+```
+J="julia +1.12 --project=workflow"
+$J workflow/load/build_load.jl --data-root <root> --temperature-dir <dir> --baseline-model <file> \
+    --resstock-model <file> --comstock-model <file> --acorn <ACORN> --efs-dir <dir> \
+    --region-model-dir <dir> --region-temperature-dir <dir>
+$J workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN>
+$J workflow/weather/sites.jl --data-root <root> --acorn <ACORN> --out <sites.csv>
+FIRST_YEAR=1982 sbatch --array=0-37%20 workflow/weather/extract_tgw_sites.sbatch <TGW> <extraction> <sites.csv>
+$J workflow/hydro/hydro.jl --data-root <root> --liu-dir <dir> --godeeep-weekly <file> --godeeep-plants <file>
+JULIA="julia +1.12" sbatch workflow/weather/cf.sbatch <root> <extraction> <sites.csv>
+$J workflow/ties/build_ties.jl --data-root <root>
+```
