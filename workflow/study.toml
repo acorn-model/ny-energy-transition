@@ -65,6 +65,10 @@ ev_vehicles = 3_000_000
 # The neighbors' networks (<region>.network.json), in the order of neighbor_load_<year>.csv's columns. build_load.jl
 # splits PJM's load into PJM_East and PJM_Rest (--pjm-share), so the columns are ISONE, PJM_East, PJM_Rest and IESO.
 neighbor_regions = ["ISONE", "PJM", "IESO"]
+# The release of ny-load-model that holds build_load.jl's inputs: the networks, PJM_East's share and the zone
+# temperatures. workflow/load/get_load_inputs.sh downloads them into data/load/, where build_load.jl reads them by
+# default, and checks them against workflow/load/<release>.sha256.
+inputs_release = "inputs-2026-12-15"
 
 # load_scaling (workflow/load/load_scaling.jl): levels that make New York's annual load in weather year weather_year
 # equal the GenX case's annual New York demand, with the electrification split by end use as in an EFS scenario
