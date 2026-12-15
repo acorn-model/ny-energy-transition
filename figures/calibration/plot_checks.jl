@@ -117,7 +117,8 @@ function lag(checks)
     solar = CSV.read(joinpath(checks, "solar_lag.csv"), DataFrame)
     p = plot(; xlabel="Shift k (hours): observed hour ending at t against TGW at t + k",
              ylabel="Hourly correlation", xticks=-6:6, legend=:outertopright, size=(800, 380),
-             left_margin=5Plots.mm, bottom_margin=5Plots.mm)
+             ylims=(min(0, minimum(solar.cor_uncalibrated)) - 0.05, 1), left_margin=5Plots.mm,
+             bottom_margin=5Plots.mm)
     vline!(p, [-0.5]; color=:gray50, linestyle=:dot, label="peak for correct timing")
     for region in REGIONS
         r = sort(wind[wind.region .== region, :], :shift_hours)
