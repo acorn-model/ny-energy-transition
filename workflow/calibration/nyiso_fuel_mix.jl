@@ -14,8 +14,8 @@
 # Writes one row per hour and fuel category: time (UTC, the end of the hour, without a time zone, as in EIA-930), fuel,
 # mw (the mean of the values whose time stamps fall in the hour: after its start, up to and including its end; to one
 # decimal) and samples (how many values were averaged; 12 for a complete hour of five-minute values, and more where
-# NYISO gives values between the five-minute marks, as in 2,069 of the wind hours of 2016-2019). A time stamp given
-# twice in a fuel keeps its first value.
+# NYISO gives values between the five-minute marks, as in 2,069 of the wind hours of 2016-2019). Where a fuel has two
+# values at one time stamp, the first is kept.
 
 include(joinpath(@__DIR__, "common.jl"))
 

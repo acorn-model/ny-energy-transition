@@ -77,11 +77,11 @@ The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs
 `weather/tgw.jl` holds the helpers that `cf_runs.jl`, `cf_neighbors.jl` and `calibration/calibrate.jl` share: TGW's
 weather tables, hub-height wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md`
 gives their source) and calibration terms. Without calibration terms (`--terms`), the wind and PV series are
-RenewableCF's, uncalibrated. With `data/calibration/terms_tgw.csv` (`TERMS` in `cf.sbatch`), each wind series
+RenewableCF's uncalibrated series. With `data/calibration/terms_tgw.csv` (`TERMS` in `cf.sbatch`), each wind series
 takes its region's speed scale (0.6 epsilon + 0.2) and its own offset, found once over the 2012-2019 historical weather
 at its cell and held fixed for every climate and weather year; each PV series is its region's epsilon times the
-uncalibrated series. The extraction must then hold the historical experiment's 2012-2019 weather, whatever the
-climate.
+uncalibrated series. For the wind offsets, the extraction must hold the historical experiment's 2012-2019 weather,
+whatever the climate.
 
 From the repository root, these commands run steps 1 to 8, with `<...>` standing for paths on the machine
 (`build_load.jl`'s header describes the load model's files; the extraction needs `uv sync --extra tgw` and

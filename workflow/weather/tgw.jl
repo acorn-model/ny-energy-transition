@@ -15,9 +15,10 @@
 #   RenewableCF.calibrate_wind's terms (Staffell and Pfenninger, 2016): speed_scale 0.6 epsilon + 0.2 and its own
 #   speed_offset, found once over the historical weather of the calibration years (all hours, 29 February included)
 #   and then held fixed for every weather year and climate (calibrate_sites). Each PV site's capacity factors are
-#   multiplied by epsilon (Pfenninger and Staffell, 2016, section 3.4; tgw_capacity_factors).
-# - either of RenewableCF's site-table columns speed_scale and speed_offset, which each wind site of the row's region
-#   and kind takes as they are, except that calibrate_wind's terms replace them where the row has epsilon.
+#   multiplied by epsilon (Pfenninger and Staffell, 2016, section 3.4; tgw_capacity_factors). data/calibration/README.md
+#   gives both references.
+# - one or both of RenewableCF's site-table columns speed_scale and speed_offset, which each wind site of the row's
+#   region and kind takes as they are, except that calibrate_wind's terms replace them where the row has epsilon.
 # Other columns are ignored, such as eq6_speed_scale, fit_years, plants and source in the table calibrate.jl writes
 # (data/calibration/terms_tgw.csv). Sites without a row keep RenewableCF's defaults, which leave the capacity factors
 # uncalibrated.
@@ -215,9 +216,9 @@ end
     site_table_for(site_names, kinds, latitudes, longitudes, regions, terms)
 
 RenewableCF's site table for the given sites, with each site's calibration columns (speed_scale, speed_offset) from
-`terms` (by region and kind), or RenewableCF's defaults where `terms` is `nothing` or has no row for the site, and each
-PV site's epsilon in column pv_epsilon (`missing` without one), which tgw_capacity_factors applies. A wind row's
-epsilon is not applied here: calibrate_sites applies it.
+`terms` (by region and kind), or RenewableCF's defaults where `terms` is `nothing` or has no row for the site. Each PV
+site's epsilon goes in column pv_epsilon (`missing` without one), which tgw_capacity_factors applies; calibrate_sites
+applies a wind row's epsilon.
 """
 function site_table_for(site_names, kinds, latitudes, longitudes, regions, terms)
     sites = DataFrame(name=site_names, kind=kinds, latitude=latitudes, longitude=longitudes)

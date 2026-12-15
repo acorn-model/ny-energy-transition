@@ -40,8 +40,8 @@
 # PV) in the years in which every one of its generators of that kind was online for the whole year by EIA-860's
 # operating and retirement months. Block Island, the only offshore plant (prime mover WS), is left out of the wind
 # fits. For each region, RenewableCF's fit_wind (method = :energy) fits the bias epsilon of onshore wind over
-# --fit-years, and the bias epsilon of utility PV is the observed over the uncalibrated generation of the same
-# plant-years. The checks then apply the terms as cf_runs.jl does: calibrate_wind finds each wind generator's offset
+# --fit-years, and the bias epsilon of utility PV is the observed over the uncalibrated generation of its plant-years
+# in --fit-years. The checks then apply the terms as cf_runs.jl does: calibrate_wind finds each wind generator's offset
 # once over the weather of --calibration-years, and PV generation is epsilon times the uncalibrated generation. The
 # years of --test-years are held out of the fit and compared with EIA-923; their weather is part of the record over
 # which the offsets are found, but not their generation.
@@ -60,9 +60,9 @@
 # - --terms: calibration terms (tgw.jl's header describes the format) for each region (NYIS, ISONE, PJM, IESO) and kind
 #   (onshore_wind, offshore_wind, utility_pv, distributed_pv): epsilon (observed over uncalibrated generation in the
 #   fitted plant-years), eq6_speed_scale (0.6 epsilon + 0.2, wind; for information only, since it holds only with each
-#   site's own offset, which cf_runs.jl finds), fit_years, plants (plants fitted) and source ("fit", or
-#   the row whose terms a row copies: offshore wind takes its region's onshore wind terms, distributed PV its region's
-#   utility PV terms, and IESO, which EIA-860 and EIA-923 don't cover, NYIS's);
+#   site's own offset, which cf_runs.jl finds), fit_years, plants (plants fitted) and source ("fit", or the row whose
+#   terms a row copies: offshore wind takes its region's onshore wind terms, distributed PV its region's utility PV
+#   terms, and IESO, which EIA-860 and EIA-923 don't cover, NYIS's);
 # - in --checks: plant_years.csv (each fitted or held-out plant-year's observed, uncalibrated and calibrated MWh),
 #   annual.csv (the same by region, kind and year, with each year's epsilon), hourly.csv (hourly correlation, means,
 #   root-mean-square error and epsilon by region and year, all years as year 0), diurnal.csv (mean capacity factor by
