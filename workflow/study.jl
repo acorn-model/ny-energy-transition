@@ -25,6 +25,7 @@ using TOML
 const WORKFLOW = @__DIR__
 const REPO = dirname(WORKFLOW)
 const STUDY = joinpath(WORKFLOW, "study.toml")
+const LOAD_INPUTS = joinpath(REPO, "data", "load")      # build_load.jl's inputs, from load/get_load_inputs.sh
 
 read_study(path::AbstractString=STUDY) = TOML.parsefile(path)
 
@@ -38,6 +39,22 @@ function parse_years(x)
         append!(years, parse(Int, strip(a)):parse(Int, strip(b)))
     end
     return sort!(unique!(years))
+end
+
+"""Years written as parse_years reads them, with runs of consecutive years as ranges: "1982-1990,1995"."""
+function years_string(years)
+    ys = sort!(unique(Int.(collect(years))))
+    parts = String[]
+    i = 1
+    while i <= length(ys)
+        j = i
+        while j < length(ys) && ys[j + 1] == ys[j] + 1
+            j += 1
+        end
+        push!(parts, i == j ? string(ys[i]) : "$(ys[i])-$(ys[j])")
+        i = j + 1
+    end
+    return join(parts, ",")
 end
 
 """The study's runs: the least-cost run, then min<i> and max<i> for each MGA iteration."""
@@ -96,6 +113,36 @@ end
 """A folder of the data root's series for a climate, such as series_dir(root, "historical", "shared")."""
 series_dir(root::AbstractString, climate::AbstractString, parts::AbstractString...) =
     joinpath(root, "time_series", climate, parts...)
+
+"""
+    check_genx(study, genx_dir, parts=("case", "mga_table", "cpa_table"))
+
+Stop with a message unless the GenX folder holds the entries of study.toml's [genx] named in `parts`: the case
+folder, the MGA table and the CPA table.
+"""
+function check_genx(study, genx_dir::AbstractString, parts=("case", "mga_table", "cpa_table"))
+    paths = [joinpath(genx_dir, study["genx"][p]) for p in parts]
+    absent = [p for p in paths if !ispath(p)]
+    isempty(absent) && return nothing
+    error("no $(join(absent, ", ")). The GenX case and MGA tables come from the GenX team's shared Google Drive " *
+          "folders: run workflow/get_genx.sh on a machine with rclone and read access to them, or copy data/genx/ " *
+          "from a machine that has run it (rsync -a data/genx/ <cluster>:<repository>/data/genx/), or give --genx")
+end
+
+"""
+    check_ny_load(root, climate, years, what; components=("baseline", "resstock", "comstock"))
+
+Stop with a message unless the data root holds New York's load_<component>_<year>.csv of `climate` for every year of
+`years`; `what` names what they are needed for.
+"""
+function check_ny_load(root, climate, years, what; components=("baseline", "resstock", "comstock"))
+    shared = series_dir(root, climate, "shared")
+    absent = [y for y in years if !all(isfile(joinpath(shared, "load_$(c)_$y.csv")) for c in components)]
+    isempty(absent) && return nothing
+    error("New York's load series of $climate for $(years_string(years)) are needed for $what, and $shared lacks " *
+          "those of $(years_string(absent)): run workflow/load/build_load.jl --data-root $root --climate $climate " *
+          "--years $(years_string(absent)) first")
+end
 
 """The arguments every script takes: --data-root and --study."""
 function add_common_args!(s::ArgParseSettings)
