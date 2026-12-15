@@ -1,28 +1,32 @@
-# A check of the hourly shape of PV output under two calibrations, for the report's section "Epsilon against an
-# irradiance scale for PV" (data/calibration/README.md). It compares two simulated fleets with EIA-930's hourly solar
-# for ISONE and PJM: the uncalibrated fleet (divided by its mean, the same series as the epsilon correction) and the
-# fleet with an irradiance scale fitted to the same plant-years (RenewableCF's fit_pv, the calibration used until 14
-# December 2026). The workflow does not run this script.
+# A check of the hourly shape of PV output under three calibrations, for the report's sections "Epsilon against an
+# irradiance scale for PV" and "Clear-sky index mapping for PV" (data/calibration/README.md). It compares three
+# simulated fleets with EIA-930's hourly solar for ISONE and PJM: the uncalibrated fleet from TGW's instantaneous
+# weather (divided by its mean, the same series as the epsilon correction used until 15 December 2026), the same with
+# an irradiance scale fitted to the same plant-years (RenewableCF's fit_pv, used until 14 December 2026), and the fleet
+# that cf_runs.jl computes with the terms: hour means, GHI corrected by the clear-sky index mapping, and the region's
+# fitted losses. The workflow does not run this script.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/calibration/checks/pv_methods.jl --data-root <data root> \
-#       --extraction <folder> --eia923 <CSV> --nyiso <CSV> --eia930 <CSV> --demand <CSV> --out <folder>
+#       --extraction <folder> --eia923 <CSV> --nyiso <CSV> --eia930 <CSV> --uscrn <folder> --demand <CSV> \
+#       --out <folder>
 #
-# Inputs: calibrate.jl's arguments and defaults (--fit-years 2012-2018 and so on; --alpha, --terms and --checks are
-# accepted and ignored), and --demand, eia930_demand.jl's hourly demand by BA. It reads calibrate.jl without its final
-# main(ARGS) to share its functions.
+# Inputs: calibrate.jl's arguments and defaults (--fit-years 2012-2018 and so on; --terms and --kc-mapping are read,
+# and --alpha, --stations and --checks are ignored), and --demand, eia930_demand.jl's hourly demand by BA. It reads
+# calibrate.jl without its final main(ARGS) to share its functions.
 #
 # For each of ISONE and PJM, the fleet is every modeled utility PV generator online, as in calibrate.jl's solar lag
-# check, and each simulated hour is the mean of TGW's instantaneous values at the observed hour's two ends. ISONE's
+# check. For the first two series, each simulated hour is the mean of the fleet's output at the observed hour's two
+# ends; the mapped series is computed from hour means, and its value at the hour's end is the hour's. ISONE's
 # EIA-930 values are hour-ending means; PJM's are taken as hour-beginning, since the lag check (solar_lag.csv) peaks an
 # hour later for PJM than for ISONE. Each series is divided by its own mean over the hours EIA-930 reports (July 2018
 # to December 2019, imputed hours left out), because EIA-930's solar covers only part of EIA-923's (14% in ISONE and
 # 51% in PJM in 2019). Demand is paired with solar by the same EIA-930 time stamp, in PJM as well.
 #
 # Writes, in --out:
-# - pv_methods.csv: by region and series (observed, uncalibrated_epsilon, irradiance_scale), the hours, the fitted
-#   epsilon and irradiance scale, quantiles of the normalized hourly series (q50 to q999), the correlation and
-#   root-mean-square error against the observed, and, for the simulated series, the 99% and 99.9% quantiles and the
+# - pv_methods.csv: by region and series (observed, uncalibrated_epsilon, irradiance_scale, kc_mapping), the hours,
+#   the fitted epsilon and irradiance scale, quantiles of the normalized hourly series (q50 to q999), the correlation
+#   and root-mean-square error against the observed, and, for the simulated series, the 99% and 99.9% quantiles and the
 #   maximum of the fleet's hourly capacity factor (generation over the capacity online; for the epsilon correction,
 #   epsilon times the uncalibrated capacity factor);
 # - pv_methods_diurnal.csv: the mean normalized series by season (summer, June-August; winter, December-February) and
@@ -87,9 +91,22 @@ function hourly_means(sim, times, obs_times, hour_beginning)
     return vals, ending_est
 end
 
+"""
+The simulated value for each observed hour from a series of hour means `sim` stamped at the end of their hour
+(`times`): the value at the end of the hour the observation covers, as in hourly_means, or `missing`.
+"""
+function hour_values(sim, times, obs_times, hour_beginning)
+    idx = Dict(t => i for (i, t) in enumerate(times))
+    shift = hour_beginning ? Hour(1) : Hour(0)
+    return [haskey(idx, t + shift) ? sim[idx[t + shift]] : missing for t in obs_times]
+end
+
 function main_methods(args)
     a, demand_path, out = methods_arguments(args)
     study = read_study(a["study"])
+    terms = read_terms(a["terms"])
+    mapping = read_kc_mapping(a["kc-mapping"], terms)
+    losses = Dict(r.region => r.losses for r in eachrow(terms) if r.kind == "utility_pv")
     fit_years, test_years = parse_years(a["fit-years"]), parse_years(a["test-years"])
     years = sort(union(fit_years, test_years))
     dir_of(y) = joinpath(a["extraction"], experiment(study, "historical", y))
@@ -136,31 +153,41 @@ function main_methods(args)
         sim_years = sort(unique(year.(o.time)))
         h = findall(in(Set(sim_years)), year.(times))
         gens = pg[pg.region .== region, :]
-        unc, scl = zeros(length(h)), zeros(length(h))
+        unc, scl, kcm = zeros(length(h)), zeros(length(h)), zeros(length(h))
         scaled = copy(sites)
         scaled.ghi_scale .= fit.ghi_scale
+        calibrated = copy(sites)
+        calibrated.losses .= losses[region]
+        pos = Dict(r.cell => (r.latitude, r.longitude) for r in eachrow(sites))
         for y in sim_years
             hy = findall(==(y), year.(times[h]))
             wy = Dict(s.name => by_cell[s.cell][h[hy], :] for s in eachrow(sites))
             unc[hy] = pv_fleet_mw(gens, capacity_factors(sites, wy; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT))
             scl[hy] = pv_fleet_mw(gens, capacity_factors(scaled, wy; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT))
+            pw = Dict(c => pv_weather(by_cell[c][h[hy], :], pos[c]..., mapping) for c in unique(sites.cell))
+            cf_k = capacity_factors(calibrated, Dict(s.name => pw[s.cell] for s in eachrow(sites));
+                                    profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT, sun_offset=PV_SUN_OFFSET)
+            kcm[hy] = pv_fleet_mw(gens, cf_k)
         end
         online = capacity_online(gens, times[h])
         hb = region in HOUR_BEGINNING
         u, ending = hourly_means(unc, times[h], o.time, hb)
         s, _ = hourly_means(scl, times[h], o.time, hb)
         c, _ = hourly_means(online, times[h], o.time, hb)
-        ok = .!ismissing.(u)
-        obs, u, s, c, ending, t = o.generation[ok], Float64.(u[ok]), Float64.(s[ok]), Float64.(c[ok]), ending[ok],
-                                  o.time[ok]
-        series = (observed=obs ./ mean(obs), uncalibrated_epsilon=u ./ mean(u), irradiance_scale=s ./ mean(s))
+        k = hour_values(kcm, times[h], o.time, hb)
+        ok = .!ismissing.(u) .& .!ismissing.(k)
+        obs, u, s, c, k, ending, t = o.generation[ok], Float64.(u[ok]), Float64.(s[ok]), Float64.(c[ok]),
+                                     Float64.(k[ok]), ending[ok], o.time[ok]
+        series = (observed=obs ./ mean(obs), uncalibrated_epsilon=u ./ mean(u), irradiance_scale=s ./ mean(s),
+                  kc_mapping=k ./ mean(k))
         d = demand[demand.ba .== ba, :]
         dem = Dict(zip(d.time, d.demand_mw))
         load = [get(dem, x, missing) for x in t]
         push!(hourly, DataFrame(region=region, time=t, hour_ending_est=ending, demand=load, observed=series.observed,
                                 uncalibrated_epsilon=series.uncalibrated_epsilon,
-                                irradiance_scale=series.irradiance_scale))
-        cf = (observed=missing, uncalibrated_epsilon=fit.epsilon .* u ./ c, irradiance_scale=s ./ c)
+                                irradiance_scale=series.irradiance_scale, kc_mapping=series.kc_mapping))
+        cf = (observed=missing, uncalibrated_epsilon=fit.epsilon .* u ./ c, irradiance_scale=s ./ c,
+              kc_mapping=k ./ c)
         for (name, x) in pairs(series)
             q = quantile(x, PROBS)
             row = DataFrame(region=region, series=String(name), hours=length(x), epsilon=fit.epsilon,
