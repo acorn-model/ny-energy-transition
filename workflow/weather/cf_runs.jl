@@ -26,7 +26,9 @@
 #   PV columns);
 # - <data root>/time_series/<climate>/runs/summary_<first year>_<last year>.csv: the mean capacity factor by run, year
 #   and kind, over the distinct series of each kind.
-# A year whose files exist for every run is skipped, unless --force is given.
+# A year whose files exist for every run is skipped, unless --force is given. The check looks only at the files, so
+# series written with other terms, such as the earlier terms with an irradiance scale (ghi_scale) for PV, need --force
+# to be written again.
 
 include(joinpath(@__DIR__, "..", "study.jl"))
 include(joinpath(@__DIR__, "tgw.jl"))

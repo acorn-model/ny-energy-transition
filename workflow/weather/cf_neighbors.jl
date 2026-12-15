@@ -35,7 +35,8 @@
 # neighbor_hydro_<year>.csv: a datetime column (ACORN's 2019 calendar, UTC), then one column per unit of any run's
 # config/neighbors, sorted by name, rounded to 4 decimals. With --region-cf-dir, also each year's regional capacity
 # factors, region_cf_<year>.csv (time, then <region>_<technology>). A year whose three files exist is skipped, unless
-# --force is given.
+# --force is given; as in cf_runs.jl, series written with other terms, such as the earlier PV irradiance scale, need
+# --force to be written again.
 
 include(joinpath(@__DIR__, "..", "study.jl"))
 include(joinpath(@__DIR__, "tgw.jl"))
