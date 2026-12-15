@@ -21,7 +21,7 @@
 #   load_scaling.json. Before load_scaling.jl has written that file (it needs the runs' distributed PV series), the
 #   reference run's load_scaling is removed, so that ACORN stops on a run whose levels are not yet set;
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
-#   fleets from GenX's neighbor zones of the same solution, their load buses, and New York's monthly load factors.
+#   fleets from GenX's neighbor zones of the same solution, their load buses, and the monthly load factors.
 #   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISONE's and IESO's their tie-rating shares.
 #   Their hydrogen units take their heat rates and hydrogen price from the GenX case ([genx]'s case), priced as New
 #   York's are (heat rate times price); New York's hydrogen units all take 6.08 MMBtu/MWh.
