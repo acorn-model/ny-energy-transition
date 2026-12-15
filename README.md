@@ -41,6 +41,9 @@ submodules are pinned at these commits:
 
 ## Data reference
 
+`docs/data_availability.md` lists what is needed to reproduce the results, where each part is or will be
+available, its license or terms of use, and the actions left.
+
 ### Input data
 
 - The GenX New York study `NY_EnergyMasterPlan_v15`, period 3 (`p3`, model year 2040):
