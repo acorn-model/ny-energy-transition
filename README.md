@@ -67,6 +67,10 @@ submodules are pinned at these commits:
   PJM_East's share, which ny-load-model fits on EIA-930's hourly load by PJM transmission zone
   (https://www.eia.gov/electricity/gridmonitor/). ny-load-model's release `data-2026-12-14` publishes the networks,
   the share and the series; `workflow/load/build_load.jl` writes the series with `--pjm-share`.
+- `data/neighbors/pjm_bus_shares.csv` places PJM_East's and PJM_Rest's load and generators on ACORN's PJM buses in
+  proportion to the net generation of PJM's plants in 2019, from EIA-923 (https://www.eia.gov/electricity/data/eia923/)
+  and EIA-860's plant locations (https://www.eia.gov/electricity/data/eia860/); `data/neighbors/README.md` gives the
+  method.
 - `analysis/heating_compare.py` also reads NOAA ISD-Lite hourly observations for one airport per NYISO zone (the
   stations are listed in the script), for 2012 (the weather year of GenX's demand) and for the run's weather year.
   NOAA serves one file per station and year, at

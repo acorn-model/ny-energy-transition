@@ -7,7 +7,8 @@
 #
 # Inputs: the GenX case and MGA tables of study.toml's [genx], under --genx; ACORN's reference run and fuel prices
 # ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and the load series of the years in
-# [neighbors]; and, when load_scaling.jl has written it, load_scaling.json.
+# [neighbors]; [neighbors]' bus_shares (data/neighbors/pjm_bus_shares.csv, from pjm_bus_shares.jl); and, when
+# load_scaling.jl has written it, load_scaling.json.
 #
 # Writes, for each run, <data root>/runs/<run>/:
 # - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses (the least-cost
@@ -20,14 +21,15 @@
 #   reference run's load_scaling is removed, so that ACORN stops on a run whose levels are not yet set;
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and New York's monthly load factors.
+#   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISO-NE's and IESO's their tie-rating shares.
 #   The factors depend on the load levels: before load_scaling.jl has set them, the reference run's levels stand in,
 #   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
-# A run whose config/gen/capacity_check.csv exists is not built again, and one whose config/neighbors/loads.csv exists
-# keeps its neighbor tables, unless --force is given, which deletes runs/<run>/ and builds it again; the load buses and
-# the options are set every time. A run built before PJM was split into PJM_East and PJM_Rest, whose
-# config/grid/bus_config.csv has the zone PJM, is an error: rebuild it with --force, from an ACORN checkout whose
-# reference run has the two regions.
+# A run whose config/gen/capacity_check.csv exists is not built again, and one whose config/neighbors/loads.csv holds
+# the bus shares build_neighbors would write keeps its neighbor tables, unless --force is given, which deletes
+# runs/<run>/ and builds it again; the load buses and the options are set every time. A run built before PJM was split
+# into PJM_East and PJM_Rest, whose config/grid/bus_config.csv has the zone PJM, is an error: rebuild it with --force,
+# from an ACORN checkout whose reference run has the two regions.
 
 using CSV
 using DataFrames
@@ -52,6 +54,15 @@ function arguments(args)
             help = "build every run again"
     end
     return parse_args(args, s)
+end
+
+"""Whether a run's config/neighbors/loads.csv holds the bus shares that build_neighbors would write now."""
+function current_shares(out, bus_shares)
+    path = joinpath(out, "config", "neighbors", "loads.csv")
+    isfile(path) || return false
+    have = CSV.read(path, DataFrame; types=Dict(:region => String))
+    want = GenXTools.with_bus_shares(GenXTools.neighbor_shares(joinpath(out, "config", "grid")), bus_shares)
+    return have.region == want.region && have.bus_id == want.bus_id && isapprox(have.share, want.share)
 end
 
 """Set this study's options and load_scaling (removed when `scaling` is `nothing`) in a run's simulation.json, keeping
@@ -82,6 +93,8 @@ function main(args)
         error("GenXTools $(pkgversion(GenXTools)) has no build_neighbors: update the workflow environment")
     "PJM_East" in values(GenXTools.NEIGHBOR_ZONES) ||
         error("GenXTools $(pkgversion(GenXTools)) sums PJM_East and PJM_Rest as PJM: update the workflow environment")
+    isdefined(GenXTools, :with_bus_shares) ||
+        error("GenXTools $(pkgversion(GenXTools)) takes no bus shares: update the workflow environment")
     scaling_path = joinpath(root, "load_scaling.json")
     scaling = isfile(scaling_path) ? JSON.parsefile(scaling_path) : nothing
     scaling === nothing && println("no $scaling_path yet: the runs get load_scaling from workflow/load/load_scaling.jl")
@@ -94,6 +107,7 @@ function main(args)
     order = table_keys(a["study"], "options")
     nb = study["neighbors"]
     load_dir = series_dir(root, nb["climate"], "shared")
+    bus_shares = joinpath(REPO, nb["bus_shares"])
     factor_years = parse_years(nb["factor_years"])
     mga_table = joinpath(a["genx"], study["genx"]["mga_table"])
     cpa = joinpath(a["genx"], study["genx"]["cpa_table"])
@@ -123,14 +137,14 @@ function main(args)
                joinpath(out, "config", "load", "load_$(c)_config.csv"); force=true)
         end
         sim = joinpath(out, "simulation.json")
-        neighbors = isfile(joinpath(out, "config", "neighbors", "loads.csv"))
+        neighbors = current_shares(out, bus_shares)
         if a["force"] || !neighbors
             # build_neighbors reads the levels for monthly_factors.csv from simulation.json
             set_options!(sim, study["options"], order, fuel, something(scaling, reference_scaling))
             open(log, "a") do io
                 redirect_stdout(io) do
                     GenXTools.build_neighbors(mga_table, out; mga=sol.mga, iteration=sol.iteration, load_dir,
-                                              years=factor_years)
+                                              years=factor_years, bus_shares)
                 end
             end
         end
