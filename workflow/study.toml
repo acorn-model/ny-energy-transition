@@ -56,11 +56,10 @@ comstock_level = 1.0
 ev = "time_series/historical/load_ev_1983.csv"
 neighbor_regions = ["ISONE", "PJM", "IESO"]               # columns of neighbor_load_<year>.csv, in this order
 
-# load_scaling (workflow/load/load_scaling.jl): levels that make New York's annual load in weather year weather_year,
-# less the least-cost run's distributed PV output, equal the GenX case's annual New York demand, with the
-# electrification split by end use as in an EFS scenario (NYLoadModel.target_levels). GenX's demand is net of
-# distributed PV (the GenX team, 14 December 2026), and ACORN subtracts the PV output from its load, so the levels are
-# fitted to the demand plus the PV output. GenX's demand is in 2012 weather, as EFS's is.
+# load_scaling (workflow/load/load_scaling.jl): levels that make New York's annual load in weather year weather_year
+# equal the GenX case's annual New York demand, with the electrification split by end use as in an EFS scenario
+# (NYLoadModel.target_levels). Both are gross of distributed PV, which is a resource in GenX and which ACORN subtracts
+# from its load in each run. GenX's demand is EFS's 2040 profile in 2012 weather, scaled by 0.974.
 [load.levels]
 climate = "historical"
 weather_year = 2012
@@ -72,10 +71,11 @@ efs_year = 2040
 
 # Hydro (workflow/hydro/hydro.jl; data/hydro/README.md gives the sources). future_large chooses how Niagara's and St.
 # Lawrence's output changes in a future climate: "godeeep", by GODEEEP-hydro v1.2.0's monthly change at each plant,
-# or "liu", by Liu et al. (2025)'s climate-scenario runs whose temperature change is within liu_window (degrees C) of
-# the experiment's warming. GODEEEP is the default while the pipeline and the runs' timing are tested. Liu et al.'s
-# scenarios change precipitation as well as temperature, and their files give only the temperature change; with each
-# scenario's precipitation change (asked of Steinschneider, December 2026), the match could use both.
+# or "liu", by Liu et al.'s (2025) climate-scenario runs whose temperature change is within liu_window (degrees C) of
+# the experiment's warming. GODEEEP is the default while the pipeline and the runs' run times are tested (December
+# 2026). Liu et al.'s scenarios change precipitation as well as temperature, and their files give only the temperature
+# change; with each scenario's precipitation change (requested from Scott Steinschneider, December 2026), the match
+# could use both.
 [hydro]
 future_large = "godeeep"
 liu_window = 0.25
@@ -105,8 +105,8 @@ Source_PJM_HTP_VFT_81 = 975.0
 _comment = """\
     GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from ny-load-model \
     with TGW temperatures (ComStock 1+8); wind and solar from RenewableCF with TGW weather (uncalibrated); hydro from \
-    Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; in future climates scaled by [hydro] \
-    future_large) and GODEEEP v1.2.0 (small plants); EV load held at test_run's 1983 series"""
+    Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; in future climates scaled by the ratio that \
+    [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants); EV load held at test_run's 1983 series"""
 transmission_ratings = "static"
 tie_limits = "hourly"
 internal_interface_slack = false
