@@ -75,7 +75,8 @@ skipped. Run them in this order:
 | 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity |
 
 The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
-`batch/manifest.py`; each file's header gives the commands.
+`batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
+production batch; each file's header gives the commands.
 
 `weather/tgw.jl` holds the helpers that `cf_runs.jl`, `cf_neighbors.jl` and `calibration/calibrate.jl` share: TGW's
 weather tables, hub-height wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md`
