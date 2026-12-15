@@ -1,0 +1,13 @@
+station,site,region
+NY_Ithaca_13_E,NY_Ithaca_13_E,NYIS
+NY_Millbrook_3_W,NY_Millbrook_3_W,NYIS
+NH_Durham_2_N,NH_Durham_2_N,ISONE
+RI_Kingston_1_W,RI_Kingston_1_W,ISONE
+ME_Old_Town_2_W,ME_Old_Town_2_W,ISONE
+PA_Avondale_2_N,PA_Avondale_2_N,PJM
+VA_Charlottesville_2_SSE,VA_Charlottesville_2_SSE,PJM
+VA_Cape_Charles_5_ENE,VA_Cape_Charles_5_ENE,PJM
+OH_Coshocton_8_NNE,OH_Coshocton_8_NNE+OH_Wooster_3_SSE,PJM
+OH_Wooster_3_SSE,OH_Coshocton_8_NNE+OH_Wooster_3_SSE,PJM
+WV_Elkins_21_ENE,WV_Elkins_21_ENE,PJM
+IL_Shabbona_5_NNE,IL_Shabbona_5_NNE,PJM

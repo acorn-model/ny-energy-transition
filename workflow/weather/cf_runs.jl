@@ -2,7 +2,7 @@
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/weather/cf_runs.jl --data-root <data root> --extraction <folder> \
-#       [--climate historical] [--years 2012-2013] [--runs lc,min29,max24] [--terms <CSV>] \
+#       [--climate historical] [--years 2012-2013] [--runs lc,min29,max24] [--terms <CSV> --kc-mapping <CSV>] \
 #       [--calibration-years 2012-2019] [--alpha <CSV>] [--force]
 # cf.sbatch runs it on a SLURM cluster, one array task per group of years.
 #
@@ -16,8 +16,9 @@
 #   data/calibration/terms_tgw.csv. The runs' units are in region NYIS. Where the terms give a wind bias (epsilon),
 #   each wind series' offset is found once over --calibration-years (default 2012-2019) of the weather in the
 #   extraction's historical experiment, whatever the climate, so that every climate and weather year has the same
-#   calibration. Where the terms give a PV epsilon, each PV series is NYIS's epsilon for its kind times the
-#   uncalibrated series.
+#   calibration. Each PV series takes NYIS's losses for its kind;
+# - --kc-mapping: the clear-sky index mapping of TGW's GHI (data/calibration/kc_mapping_tgw.csv), which --terms needs;
+#   without --terms it is optional. tgw.jl's header describes how the PV series use it.
 # Each unit takes the extracted cell nearest its coordinates; a name starting with "offshore" marks offshore wind.
 # RenewableCF computes one series per cell, kind and (for wind) NYISO zone, with its default turbines and PV systems.
 #
@@ -27,8 +28,8 @@
 # - <data root>/time_series/<climate>/runs/summary_<first year>_<last year>.csv: the mean capacity factor by run, year
 #   and kind, over the distinct series of each kind.
 # A year whose files exist for every run is skipped, unless --force is given. The check looks only at the files, so
-# series written with other terms, such as the earlier terms with an irradiance scale (ghi_scale) for PV, need --force
-# to be written again.
+# series written with other terms, such as the earlier PV terms (an irradiance scale, then epsilon, both on
+# instantaneous weather), need --force to be written again.
 
 include(joinpath(@__DIR__, "..", "study.jl"))
 include(joinpath(@__DIR__, "tgw.jl"))
@@ -47,6 +48,8 @@ function arguments(args)
             help = "runs, e.g. lc,min29,max24 (default: every run of the study)"
         "--terms"
             help = "calibration terms by region and kind (default: none)"
+        "--kc-mapping"
+            help = "clear-sky index mapping of TGW's GHI (needed with --terms)"
         "--calibration-years"
             default = "2012-2019"
             help = "historical weather years over which the wind series' offsets are found, for terms with epsilon"
@@ -95,6 +98,7 @@ function main(args)
     runs = select_runs(study, a["runs"])
     alpha = read_alpha(a["alpha"])
     terms = read_terms(a["terms"])
+    mapping = read_kc_mapping(a["kc-mapping"], terms)
     calibration_years = parse_years(a["calibration-years"])
     history(y) = joinpath(a["extraction"], experiment(study, "historical", y))
     out_root = series_dir(root, climate, "runs")
@@ -125,7 +129,7 @@ function main(args)
         end
         s = setup[exp]
         weather, filled = year_weather(dir, y)
-        cf = tgw_capacity_factors(s.sites, weather, s.cell_of, s.zone_of, alpha)
+        cf = tgw_capacity_factors(s.sites, weather, s.cell_of, s.zone_of, alpha, mapping)
         for r in runs
             u = s.units[r]
             d = joinpath(out_root, r)

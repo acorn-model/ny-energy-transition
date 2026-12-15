@@ -1,0 +1,13 @@
+station,site,region,latitude,longitude,cell,cell_km,kc_hours
+NY_Ithaca_13_E,NY_Ithaca_13_E,NYIS,42.44,-76.25,x353_y188,5.79136,26410
+NY_Millbrook_3_W,NY_Millbrook_3_W,NYIS,41.79,-73.74,x371_y187,11.2141,26616
+NH_Durham_2_N,NH_Durham_2_N,ISONE,43.17,-70.93,x387_y201,32.7715,26262
+RI_Kingston_1_W,RI_Kingston_1_W,ISONE,41.48,-71.54,x386_y187,3.53034,26371
+ME_Old_Town_2_W,ME_Old_Town_2_W,ISONE,44.93,-68.7,x397_y222,25.2963,26167
+PA_Avondale_2_N,PA_Avondale_2_N,PJM,39.86,-75.79,x361_y166,5.55675,26479
+VA_Charlottesville_2_SSE,VA_Charlottesville_2_SSE,PJM,38,-78.47,x348_y145,27.2342,26788
+VA_Cape_Charles_5_ENE,VA_Cape_Charles_5_ENE,PJM,37.29,-75.93,x365_y143,8.61205,26679
+OH_Coshocton_8_NNE,OH_Coshocton_8_NNE+OH_Wooster_3_SSE,PJM,40.37,-81.78,x319_y165,36.1288,18059
+OH_Wooster_3_SSE,OH_Coshocton_8_NNE+OH_Wooster_3_SSE,PJM,40.76,-81.91,x318_y166,11.9529,7928
+WV_Elkins_21_ENE,WV_Elkins_21_ENE,PJM,39.01,-79.47,x336_y154,20.7756,26644
+IL_Shabbona_5_NNE,IL_Shabbona_5_NNE,PJM,41.84,-88.85,x268_y169,6.09074,26624

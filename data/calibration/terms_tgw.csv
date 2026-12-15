@@ -1,17 +1,17 @@
-region,kind,epsilon,eq6_speed_scale,fit_years,plants,source
-NYIS,onshore_wind,0.62852,0.577112,2012-2018,24,fit
-NYIS,offshore_wind,0.62852,0.577112,2012-2018,24,NYIS onshore_wind
-NYIS,utility_pv,0.768573,,2012-2018,56,fit
-NYIS,distributed_pv,0.768573,,2012-2018,56,NYIS utility_pv
-ISONE,onshore_wind,0.703579,0.622148,2012-2018,54,fit
-ISONE,offshore_wind,0.703579,0.622148,2012-2018,54,ISONE onshore_wind
-ISONE,utility_pv,0.752001,,2012-2018,313,fit
-ISONE,distributed_pv,0.752001,,2012-2018,313,ISONE utility_pv
-PJM,onshore_wind,0.753792,0.652275,2012-2018,88,fit
-PJM,offshore_wind,0.753792,0.652275,2012-2018,88,PJM onshore_wind
-PJM,utility_pv,0.77525,,2012-2018,398,fit
-PJM,distributed_pv,0.77525,,2012-2018,398,PJM utility_pv
-IESO,onshore_wind,0.62852,0.577112,2012-2018,24,NYIS onshore_wind
-IESO,offshore_wind,0.62852,0.577112,2012-2018,24,NYIS onshore_wind
-IESO,utility_pv,0.768573,,2012-2018,56,NYIS utility_pv
-IESO,distributed_pv,0.768573,,2012-2018,56,NYIS utility_pv
+region,kind,epsilon,eq6_speed_scale,losses,fit_years,plants,source
+NYIS,onshore_wind,0.62852,0.577112,,2012-2018,24,fit
+NYIS,offshore_wind,0.62852,0.577112,,2012-2018,24,NYIS onshore_wind
+NYIS,utility_pv,,,0.184565,2012-2018,56,fit
+NYIS,distributed_pv,,,0.184565,2012-2018,56,NYIS utility_pv
+ISONE,onshore_wind,0.703579,0.622148,,2012-2018,54,fit
+ISONE,offshore_wind,0.703579,0.622148,,2012-2018,54,ISONE onshore_wind
+ISONE,utility_pv,,,0.198932,2012-2018,313,fit
+ISONE,distributed_pv,,,0.198932,2012-2018,313,ISONE utility_pv
+PJM,onshore_wind,0.753792,0.652275,,2012-2018,88,fit
+PJM,offshore_wind,0.753792,0.652275,,2012-2018,88,PJM onshore_wind
+PJM,utility_pv,,,0.166472,2012-2018,398,fit
+PJM,distributed_pv,,,0.166472,2012-2018,398,PJM utility_pv
+IESO,onshore_wind,0.62852,0.577112,,2012-2018,24,NYIS onshore_wind
+IESO,offshore_wind,0.62852,0.577112,,2012-2018,24,NYIS onshore_wind
+IESO,utility_pv,,,0.184565,2012-2018,56,NYIS utility_pv
+IESO,distributed_pv,,,0.184565,2012-2018,56,NYIS utility_pv

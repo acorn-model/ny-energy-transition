@@ -5,17 +5,21 @@
 #   julia +1.12 --project=figures/calibration figures/calibration/plot_checks.jl data/calibration/checks \
 #       data/calibration/terms_tgw.csv figures/calibration
 #
-# Reads annual.csv, hourly.csv, diurnal.csv, seasonal.csv, quantiles.csv, lag.csv and solar_lag.csv from the checks
-# folder, and the terms table. Writes PNG files to the output folder:
+# Reads annual.csv, monthly.csv, kc.csv, hourly.csv, diurnal.csv, seasonal.csv, quantiles.csv, lag.csv and
+# solar_lag.csv from the checks folder, and the terms table. Writes PNG files to the output folder:
 # - epsilon_by_year.png: each year's bias (observed over uncalibrated generation) by region, for wind and utility PV,
 #   from EIA-923's plant-years and, for wind, from the hourly series in years with at least three quarters of their
-#   hours; the fitted bias as a dashed line;
+#   hours; the fitted wind bias as a dashed line (PV has none: its terms are the clear-sky index mapping and losses);
 # - holdout.png: the held-out years' simulated over observed generation, uncalibrated and calibrated;
+# - monthly.png: calibrated over observed generation by calendar month, summed over the fit years, with the held-out
+#   years' months as points, by region, for utility PV and wind;
+# - kc_quantiles.png: quantiles of the clear-sky index by season at the USCRN stations, in TGW at the PV cells, and in
+#   TGW corrected by the mapping;
 # - wind_shape.png: mean wind capacity factor by hour of the day (Eastern Standard Time, hour ending) and by month;
 # - wind_quantiles.png: quantiles of the hourly wind capacity factor, simulated against observed;
 # - lag.png: correlation of the observed hourly wind and solar with the uncalibrated simulated series shifted by -6 to
-#   6 hours, with the shift at which a correctly timed simulation peaks (-0.5 h: observed hour-ending means against
-#   TGW's instantaneous values).
+#   6 hours, with the shifts at which a correctly timed simulation peaks: -0.5 h for wind (observed hour-ending means
+#   against TGW's instantaneous values) and 0 for solar (against hour means).
 
 using CSV
 using DataFrames
@@ -39,13 +43,13 @@ function epsilon_by_year(checks, terms)
         p = plot(; title=title, xlabel="Year", ylabel="Observed / uncalibrated generation", legend=:outertopright,
                  xticks=years)
         vspan!(p, [minimum(test) - 0.5, maximum(test) + 0.5]; color=:gray90, linewidth=0, label="held out")
-        hline!(p, [NaN]; color=:gray40, linestyle=:dash, label="fitted epsilon")
+        kind == "onshore_wind" && hline!(p, [NaN]; color=:gray40, linestyle=:dash, label="fitted epsilon")
         for region in REGIONS
             a = sort(annual[(annual.region .== region) .& (annual.kind .== kind), :], :year)
             c = REGION_COLOR[region]
             plot!(p, a.year, a.epsilon; color=c, marker=:circle, markersize=3, label="$region, EIA-923")
-            fitted = terms.epsilon[(terms.region .== region) .& (terms.kind .== kind)]
-            hline!(p, fitted; color=c, linestyle=:dash, label="")
+            fitted = collect(skipmissing(terms.epsilon[(terms.region .== region) .& (terms.kind .== kind)]))
+            isempty(fitted) || hline!(p, fitted; color=c, linestyle=:dash, label="")
             if kind == "onshore_wind"
                 # the hourly series' years with at least three quarters of their hours (EIA-930 starts in July 2018)
                 h = hourly[(hourly.region .== region) .& (hourly.year .> 0) .& (hourly.hours .>= MIN_HOURS), :]
@@ -119,7 +123,8 @@ function lag(checks)
              ylabel="Hourly correlation", xticks=-6:6, legend=:outertopright, size=(800, 380),
              ylims=(min(0, minimum(solar.cor_uncalibrated)) - 0.05, 1), left_margin=5Plots.mm,
              bottom_margin=5Plots.mm)
-    vline!(p, [-0.5]; color=:gray50, linestyle=:dot, label="peak for correct timing")
+    vline!(p, [-0.5]; color=:gray50, linestyle=:dot, label="wind: peak for correct timing")
+    vline!(p, [0]; color=:gray50, linestyle=:dashdot, label="solar: peak for correct timing")
     for region in REGIONS
         r = sort(wind[wind.region .== region, :], :shift_hours)
         plot!(p, r.shift_hours, r.cor_uncalibrated; color=REGION_COLOR[region], marker=:circle, markersize=3,
@@ -134,6 +139,48 @@ function lag(checks)
     return p
 end
 
+function monthly(checks)
+    d = CSV.read(joinpath(checks, "monthly.csv"), DataFrame)
+    panels = map((("utility_pv", "Utility PV"), ("onshore_wind", "Onshore wind"))) do (kind, title)
+        p = plot(; title=title, xlabel="Month", ylabel="Calibrated / observed generation (EIA-923)", xticks=1:12,
+                 legend=kind == "utility_pv" ? :outertopright : false)
+        hline!(p, [1.0]; color=:gray50, label="")
+        for region in REGIONS
+            r = d[(d.region .== region) .& (d.kind .== kind), :]
+            c = REGION_COLOR[region]
+            fit = combine(groupby(r[r.set .== "fit", :], :month; sort=true), :calibrated => sum => :cal,
+                          :observed => sum => :obs)
+            plot!(p, fit.month, fit.cal ./ fit.obs; color=c, marker=:circle, markersize=3,
+                  label="$region, $(minimum(r.year[r.set .== "fit"]))-$(maximum(r.year[r.set .== "fit"]))")
+            t = r[r.set .== "test", :]
+            scatter!(p, t.month, t.calibrated ./ t.observed; color=:white, markerstrokecolor=c, marker=:diamond,
+                     markersize=4, label="$region, $(join(unique(t.year), ", ")) (held out)")
+        end
+        p
+    end
+    return plot(panels...; layout=(1, 2), size=(1100, 380), left_margin=5Plots.mm, bottom_margin=5Plots.mm)
+end
+
+function kc_quantiles(checks)
+    d = CSV.read(joinpath(checks, "kc.csv"), DataFrame)
+    qcols = filter(c -> occursin(r"^q\d+$", c), names(d))
+    probs = [parse(Int, c[2:end]) / 100 for c in qcols]
+    samples = (("stations", "USCRN stations", OBSERVED, :solid), ("tgw", "TGW", UNCALIBRATED, :dash),
+               ("tgw_mapped", "TGW, mapped", CALIBRATED, :solid))
+    titles = (DJF="December-February", MAM="March-May", JJA="June-August", SON="September-November")
+    panels = map(enumerate(pairs(titles))) do (i, (season, title))
+        p = plot(; title=title, xlabel="Quantile level", ylabel=isodd(i) ? "Clear-sky index kc" : "",
+                 xlims=(0, 1), ylims=(0, 1.3), legend=i == 1 ? :bottomright : false)
+        for (sample, label, color, style) in samples
+            r = d[(d.season .== String(season)) .& (d.sample .== sample), :]
+            plot!(p, probs, collect(r[1, qcols]); color=color, linestyle=style, linewidth=2, marker=:circle,
+                  markersize=3, markerstrokewidth=0, label=label)
+        end
+        p
+    end
+    return plot(panels...; layout=(2, 2), size=(900, 640), left_margin=5Plots.mm, bottom_margin=3Plots.mm)
+end
+
 function main(args)
     length(args) == 3 || error("usage: plot_checks.jl <checks folder> <terms CSV> <output folder>")
     checks, terms_path, out = args
@@ -141,6 +188,8 @@ function main(args)
     mkpath(out)
     savefig(epsilon_by_year(checks, terms), joinpath(out, "epsilon_by_year.png"))
     savefig(holdout(checks), joinpath(out, "holdout.png"))
+    savefig(monthly(checks), joinpath(out, "monthly.png"))
+    savefig(kc_quantiles(checks), joinpath(out, "kc_quantiles.png"))
     savefig(shape(checks), joinpath(out, "wind_shape.png"))
     savefig(quantiles(checks), joinpath(out, "wind_quantiles.png"))
     savefig(lag(checks), joinpath(out, "lag.png"))

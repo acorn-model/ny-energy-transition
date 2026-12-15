@@ -87,7 +87,7 @@ available, its license or terms of use, and the actions left.
   `https://noaa-isd-pds.s3.amazonaws.com/isd-lite/data/<year>/<station>-<year>.gz`; the script reads the files, under
   those names, from one local folder (its last argument). Massena, in zone D, has no 1983 file, so the script uses
   Watertown's.
-- The calibration of the wind and solar capacity factors (`data/calibration/README.md`) uses four public sources:
+- The calibration of the wind and solar capacity factors (`data/calibration/README.md`) uses five public sources:
   - EIA-860 for 2019 (https://www.eia.gov/electricity/data/eia860/), the location, capacity, operating dates, hub
     height and tracking of each wind and solar generator. `workflow/calibration/eia860_sites.jl` writes
     `data/calibration/eia860_sites_2019.csv` (tracked) from it: the 1,460 generators of NYISO, ISO-NE and PJM that
@@ -100,9 +100,13 @@ available, its license or terms of use, and the actions left.
     generation of NYISO, ISO-NE and PJM, marking the hours EIA imputed.
   - NYISO's real-time fuel mix (http://mis.nyiso.com/public/P-63list.htm), statewide generation by fuel about every
     five minutes. `workflow/calibration/nyiso_fuel_mix.jl` downloads the monthly archives and writes hourly means.
+  - NOAA's U.S. Climate Reference Network (USCRN; https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/), hourly
+    mean GHI at ground stations. `workflow/calibration/uscrn.jl` downloads the yearly files of the stations in
+    `data/calibration/uscrn_stations.csv`.
 
-  None of the downloads are archived. The calibration terms (`data/calibration/terms_tgw.csv`) and the tables of the
-  calibration's checks are tracked.
+  None of the downloads are archived. The calibration terms (`data/calibration/terms_tgw.csv`), the clear-sky index
+  mapping of TGW's GHI (`data/calibration/kc_mapping_tgw.csv`) and the tables of the calibration's checks are
+  tracked.
 
 ### Output data
 
