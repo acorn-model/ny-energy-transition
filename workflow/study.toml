@@ -62,7 +62,9 @@ years = "2022-2059"
 resstock_level = 1.0
 comstock_level = 1.0
 ev_vehicles = 3_000_000
-neighbor_regions = ["ISONE", "PJM", "IESO"]               # columns of neighbor_load_<year>.csv, in this order
+# The neighbors' networks (<region>.network.json), in the order of neighbor_load_<year>.csv's columns. build_load.jl
+# splits PJM's load into PJM_East and PJM_Rest (--pjm-share), so the columns are ISONE, PJM_East, PJM_Rest and IESO.
+neighbor_regions = ["ISONE", "PJM", "IESO"]
 
 # load_scaling (workflow/load/load_scaling.jl): levels that make New York's annual load in weather year weather_year
 # equal the GenX case's annual New York demand, with the electrification split by end use as in an EFS scenario
@@ -89,10 +91,13 @@ future_large = "godeeep"
 liu_window = 0.25
 
 # The neighbors = "nodes" option's tables (GenXTools.build_neighbors): New York's monthly load factors are averaged
-# over these years of the climate's load series.
+# over these years of the climate's load series. bus_shares (relative to the repository) gives PJM_East's and
+# PJM_Rest's buses their shares of the regions' load and capacity, in proportion to their plants' net generation in
+# 2019 (workflow/runs/pjm_bus_shares.jl); ISONE's and IESO's buses keep their shares by tie rating.
 [neighbors]
 climate = "historical"
 factor_years = "1982-2019"
+bus_shares = "data/neighbors/pjm_bus_shares.csv"
 
 # Tie limits (workflow/ties/build_ties.jl), from the least-cost solution's flows, with the least-cost run's load,
 # hydro and distributed PV. Load is normalized by the median annual peak of New York's scaled load over peak_years

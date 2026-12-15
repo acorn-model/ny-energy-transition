@@ -22,7 +22,8 @@
 # Other columns are ignored, such as eq6_speed_scale, fit_years, plants and source in the table calibrate.jl writes
 # (data/calibration/terms_tgw.csv). Wind sites without a row keep RenewableCF's defaults, which leave the capacity
 # factors uncalibrated. Every PV site needs an epsilon: with terms, a PV site whose region and kind have no row, or a
-# blank epsilon, is an error (site_table_for), since its series would be about 30% high.
+# blank epsilon, is an error (site_table_for), since its series would be about 30% high. The regions are balancing
+# authorities: cf_neighbors.jl gives PJM_East's and PJM_Rest's sites PJM's rows.
 
 using Arrow
 using CSV
@@ -35,6 +36,7 @@ const ALPHA = joinpath(REPO, "data", "weather", "alpha_2007_2013.csv")
 const CALIBRATION_COLUMNS = ("speed_scale", "speed_offset")
 const PV_BIAS_COLUMN = "pv_epsilon"         # a PV site's epsilon in the site table, applied by tgw_capacity_factors
 const BIAS_COLUMN = "epsilon"
+const TERMS_REGIONS = ("NYIS", "ISONE", "PJM", "IESO")    # the terms' regions, balancing authorities
 const WIND_PROFILE = PowerLaw()             # RenewableCF's 1/7 power law from the 100 m wind to hub height
 const PROFILE_HEIGHT = 100
 const WIND_COLUMNS = [:wind_speed, :temperature, :pressure, :specific_humidity]
@@ -166,6 +168,9 @@ function read_terms(path)
     used = (CALIBRATION_COLUMNS..., BIAS_COLUMN)
     isempty(intersect(names(t), used)) && error("$path has none of the columns $(join(used, ", "))")
     nrow(unique(t, [:region, :kind])) == nrow(t) || error("$path repeats a region and kind")
+    unknown = setdiff(unique(t.region), TERMS_REGIONS)
+    isempty(unknown) || error("$path has rows for $(join(unknown, ", ")): the terms' regions are the balancing " *
+                              "authorities $(join(TERMS_REGIONS, ", "))")
     if BIAS_COLUMN in names(t)
         bad = [!ismissing(r.epsilon) && !(r.epsilon > 0) for r in eachrow(t)]
         any(bad) && error("$path: epsilon must be positive")
