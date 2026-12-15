@@ -51,10 +51,11 @@ if [[ ! -f "$sums" ]]; then
 fi
 
 if [[ ${#experiments[@]} -eq 0 ]]; then
-    experiments=($(awk '/^\[/ { inside = ($0 ~ /^\[climates\./) } inside && /^experiments *=/' "$STUDY" |
-        grep -o '"[^"]*"' | tr -d '"' | sort -u))
+    read -r -a experiments <<< "$(awk '/^\[/ { inside = ($0 ~ /^\[climates\./) } inside && /^experiments *=/' \
+        "$STUDY" | grep -o '"[^"]*"' | tr -d '"' | sort -u | tr '\n' ' ')"
 elif [[ "${experiments[*]}" == "all" ]]; then
-    experiments=($(grep -o 'ny_temperature_.*\.tar\.gz' "$sums" | sed 's/^ny_temperature_//; s/\.tar\.gz$//'))
+    read -r -a experiments <<< "$(grep -o 'ny_temperature_.*\.tar\.gz' "$sums" |
+        sed 's/^ny_temperature_//; s/\.tar\.gz$//' | tr '\n' ' ')"
 fi
 if [[ ${#experiments[@]} -eq 0 ]]; then
     echo "no experiments: $STUDY's [climates] name none" >&2
