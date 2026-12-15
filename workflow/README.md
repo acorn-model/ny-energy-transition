@@ -84,7 +84,8 @@ RenewableCF's uncalibrated series. With `data/calibration/terms_tgw.csv` (`TERMS
 takes its region's speed scale (0.6 epsilon + 0.2) and its own offset, found once over the 2012-2019 historical weather
 at its cell and held fixed for every climate and weather year; each PV series is its region's epsilon times the
 uncalibrated series. For the wind offsets, the extraction must hold the historical experiment's 2012-2019 weather,
-whatever the climate.
+whatever the climate. Series written with other terms, such as the earlier ones with a PV irradiance scale, need
+`--force`: both scripts skip a year whose files exist.
 
 From the repository root, these commands run steps 1 to 8, with `<...>` standing for paths on the machine
 (`build_load.jl`'s header describes the load model's files; the extraction needs the workflow's environment
