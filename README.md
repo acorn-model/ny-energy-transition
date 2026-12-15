@@ -46,12 +46,13 @@ submodules are pinned at these commits:
 
 - The GenX New York study `NY_EnergyMasterPlan_v15`, period 3 (`p3`, model year 2040):
   - the least-cost solution of its Current Policy case (`Current_Policy/Inputs/Inputs_p3`: `results/`, `settings/`,
-    `resources/`, `policies/`, and `system/Demand_data.csv`, `system/Fuels_data.csv` and `system/Network.csv`). The
-    resource tables give every zone's units, the neighbors' included, with their heat rates, costs and fuels;
-    `Fuels_data.csv` gives hourly fuel prices by region; `policies/` holds the CO2 cap, the capacity reserve
-    margin, the energy share requirement and the minimum and maximum capacity requirements;
+    `resources/`, `policies/` and `system/`'s `Demand_data.csv`, `Fuels_data.csv` and `Network.csv`);
   - the study's MGA (modeling to generate alternatives) tables, which combine its solutions, including
     `CPA_downscaled_capacity_p3.csv`, the capacity of new wind and solar in each candidate project area (CPA).
+
+  The resource tables give every zone's units, the neighbors' included, with their heat rates, costs and fuels.
+  `Fuels_data.csv` gives hourly fuel prices by region, and `policies/` holds the CO2 cap, the capacity reserve margin,
+  the energy share requirement and the minimum and maximum capacity requirements.
 
   Both are in shared Google Drive folders and are not yet archived. `workflow/get_genx.sh` copies them into
   `data/genx/` (not tracked); it needs read access to both folders.
