@@ -1426,11 +1426,11 @@ version = "1.2.2"
 
 [[deps.RenewableCF]]
 deps = ["CSV", "DataFrames", "Dates", "SolarPosition", "Statistics"]
-git-tree-sha1 = "e00a87962a26609a83f653ef690b84d3aebf99fb"
-repo-rev = "v0.1.1"
+git-tree-sha1 = "f83eb9ed2c76a0f08f31731235228d33738b1a06"
+repo-rev = "kc-mapping"
 repo-url = "https://github.com/NY-Energy-Transition/RenewableCF.jl"
 uuid = "835a4650-c2b3-47d5-82c3-4bccdd276ff2"
-version = "0.1.1"
+version = "0.2.0"
 
 [[deps.SHA]]
 uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"
