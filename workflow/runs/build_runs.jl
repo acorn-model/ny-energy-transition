@@ -1,0 +1,120 @@
+# ACORN run folders for the study's GenX solutions (study.toml's [runs]): the least-cost solution and each MGA
+# iteration.
+#
+# Usage, from the repository root:
+#   julia +1.12 --project=workflow workflow/runs/build_runs.jl --data-root <data root> --acorn <ACORN checkout> \
+#       [--genx data/genx] [--runs lc,min29,max24] [--force]
+#
+# Inputs: the GenX case and MGA tables of study.toml's [genx], under --genx; ACORN's reference run and fuel prices
+# ([acorn], relative to --acorn); and, from build_load.jl, the data root's load_config/, load_scaling.json and the load
+# series of the years in [neighbors].
+#
+# Writes, for each run, <data root>/runs/<run>/:
+# - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses (the least-cost
+#   run from the GenX case's results/, the others from their rows of the MGA table), with new wind and solar placed
+#   at their candidate project areas; config/grid/, config/load/ and simulation.json start as the reference run's;
+# - config/load/load_{baseline,resstock,comstock}_config.csv: ny-load-model's bus participation factors, from
+#   load_config/;
+# - simulation.json with study.toml's [options], fuel_price_file (fuel/<file>) and load_scaling from
+#   load_scaling.json;
+# - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
+#   fleets from GenX's neighbor zones of the same solution, their load buses, and New York's monthly load factors.
+# It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
+# A run whose config/gen/capacity_check.csv exists is not built again, and one whose config/neighbors/loads.csv
+# exists keeps its neighbor tables, unless --force is given, which deletes runs/<run>/ and builds it again; the load
+# buses and the options are set every time.
+
+using GenXTools
+using JSON
+
+include(joinpath(@__DIR__, "..", "study.jl"))
+
+function arguments(args)
+    s = add_common_args!(ArgParseSettings(; description="ACORN run folders for the study's GenX solutions"))
+    @add_arg_table! s begin
+        "--acorn"
+            required = true
+            help = "ACORN checkout, for the reference run and the fuel prices"
+        "--genx"
+            default = joinpath(REPO, "data", "genx")
+            help = "GenX folder (study.toml's [genx] paths are relative to it)"
+        "--runs"
+            help = "runs to build, e.g. lc,min29,max24 (default: every run of the study)"
+        "--force"
+            action = :store_true
+            help = "build every run again"
+    end
+    return parse_args(args, s)
+end
+
+"""Set this study's options and load_scaling in a run's simulation.json, keeping the order of its keys."""
+function set_options!(path, options, order, fuel, scaling)
+    config = JSON.parsefile(path)
+    config["_comment"] = options["_comment"]
+    config["fuel_price_file"] = "fuel/$fuel"
+    for k in order
+        k == "_comment" || (config[k] = options[k])
+    end
+    haskey(config, "load_scaling") || (config["load_scaling"] = JSON.Object{String, Any}())
+    for k in ("base", "res", "com", "ev")
+        config["load_scaling"][k] = Float64(scaling[k])
+    end
+    write_pyjson(path, config)
+end
+
+function main(args)
+    a = arguments(args)
+    study = read_study(a["study"])
+    root = a["data-root"]
+    isdefined(GenXTools, :build_neighbors) ||
+        error("GenXTools $(pkgversion(GenXTools)) has no build_neighbors: update the workflow environment")
+    scaling_path = joinpath(root, "load_scaling.json")
+    isfile(scaling_path) || error("no $scaling_path: run workflow/load/build_load.jl first")
+    scaling = JSON.parsefile(scaling_path)
+    reference = joinpath(a["acorn"], study["acorn"]["reference_run"])
+    fuel_src = joinpath(a["acorn"], study["acorn"]["fuel_prices"])
+    fuel = basename(fuel_src)
+    mkpath(joinpath(root, "fuel"))
+    isfile(joinpath(root, "fuel", fuel)) || cp(fuel_src, joinpath(root, "fuel", fuel))
+    order = table_keys(a["study"], "options")
+    nb = study["neighbors"]
+    load_dir = series_dir(root, nb["climate"], "shared")
+    factor_years = parse_years(nb["factor_years"])
+    mga_table = joinpath(a["genx"], study["genx"]["mga_table"])
+    cpa = joinpath(a["genx"], study["genx"]["cpa_table"])
+    mkpath(joinpath(root, "logs"))
+
+    for run in select_runs(study, a["runs"])
+        sol = solution(study, run, a["genx"])
+        out = joinpath(root, "runs", run)
+        log = joinpath(root, "logs", "build_$run.log")
+        built = isfile(joinpath(out, "config", "gen", "capacity_check.csv"))
+        if a["force"] || !built
+            a["force"] && rm(out; recursive=true, force=true)
+            open(log, "w") do io
+                redirect_stdout(io) do
+                    GenXTools.build_run(sol.path, reference, out; cpa_path=cpa, case_id=sol.case_id,
+                                        iteration=sol.iteration, mga=sol.mga, fuel_prices=fuel_src)
+                end
+            end
+        end
+        for c in ("baseline", "resstock", "comstock")
+            cp(joinpath(root, "load_config", "load_$(c)_config.csv"),
+               joinpath(out, "config", "load", "load_$(c)_config.csv"); force=true)
+        end
+        set_options!(joinpath(out, "simulation.json"), study["options"], order, fuel, scaling)
+        neighbors = isfile(joinpath(out, "config", "neighbors", "loads.csv"))
+        if a["force"] || !neighbors
+            open(log, "a") do io
+                redirect_stdout(io) do
+                    GenXTools.build_neighbors(mga_table, out; mga=sol.mga, iteration=sol.iteration, load_dir,
+                                              years=factor_years)
+                end
+            end
+        end
+        println("$run: $(built && !a["force"] ? "kept" : "built") config/gen; " *
+                "$(neighbors && !a["force"] ? "kept" : "wrote") config/neighbors; set the options (log $log)")
+    end
+end
+
+main(ARGS)

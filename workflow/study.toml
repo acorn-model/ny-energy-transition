@@ -1,0 +1,88 @@
+# The study: which GenX solutions become ACORN runs, the weather years and climate experiments, how the load is
+# built and scaled, and the options every run gets. The workflow's Julia scripts read this file; paths that depend on
+# the machine (the data root, the TGW extraction, the load model's files) are their command-line arguments.
+
+# The GenX inputs, relative to the GenX folder (data/genx/ by default, which workflow/get_genx.sh fills).
+[genx]
+case = "Current_Policy_p3"                                # the least-cost solution: results/, settings/, system/
+mga_table = "MGA_p3/combined_capacity_multIter_p3.csv"    # every solution's capacity, MGA iterations included
+cpa_table = "MGA_p3/CPA_downscaled_capacity_p3.csv"       # new wind and solar capacity by candidate project area
+
+# Files from an ACORN checkout, relative to it.
+[acorn]
+reference_run = "runs/test_run"                           # every run's starting grid, load buses and simulation.json
+fuel_prices = "time_series/fuelPriceWeekly_2023.csv"      # weekly 2023 fuel prices, copied to <data root>/fuel/
+
+# The runs: the least-cost solution, and each iteration of the MGA table's Min and Max searches, named min<i> and
+# max<i>. mga_case_id gives the MGA table's case id of iteration {i}.
+[runs]
+least_cost = "lc"
+mga = ["Min", "Max"]
+iterations = "1-30"
+mga_case_id = "MGA_0.1_{i}"
+
+# Climates: the folder name under time_series/ in the data root, the TGW experiments it is built from (the
+# extraction's and the zonal temperatures' names) and its weather years. TGW's historical experiment starts in 1980;
+# the study starts in 1982, the first year of GODEEEP's weekly hydropower output.
+# The future climates are TGW's four 2020-2059 experiments (rcp45cooler_2020_2059, rcp45hotter_2020_2059,
+# rcp85cooler_2020_2059 and rcp85hotter_2020_2059); the study does not use the 2060-2099 experiments (decided
+# 2026-12-13). Their entries are added with their extraction and a hydro source for future climates.
+[climates.historical]
+experiments = ["historical_1980_2019"]
+years = "1982-2019"
+
+# New York's load, from ny-load-model's networks (workflow/load/build_load.jl). The ResStock and ComStock series are
+# written at full adoption (level 1), and ACORN's load_scaling sets their levels. The EV series is ACORN's, relative to
+# its checkout, used for every weather year.
+[load]
+resstock_level = 1.0
+comstock_level = 1.0
+ev = "time_series/historical/load_ev_1983.csv"
+neighbor_regions = ["ISONE", "PJM", "IESO"]               # columns of neighbor_load_<year>.csv, in this order
+
+# load_scaling: levels that make New York's annual load in weather year weather_year equal the GenX case's annual New
+# York demand, with the electrification split by end use as in an EFS scenario (NYLoadModel.target_levels). GenX's
+# demand is in 2012 weather, as EFS's is.
+[load.levels]
+climate = "historical"
+weather_year = 2012
+target_columns = ["Demand_MW_z2", "Demand_MW_z3", "Demand_MW_z4", "Demand_MW_z5", "Demand_MW_z6", "Demand_MW_z7",
+                  "Demand_MW_z8", "Demand_MW_z9"]          # GenX's New York zones in system/Demand_data.csv
+efs_electrification = "High"
+efs_technology = "Moderate"
+efs_year = 2040
+
+# The neighbors = "nodes" option's tables (GenXTools.build_neighbors): New York's monthly load factors are averaged
+# over these years of the climate's load series.
+[neighbors]
+climate = "historical"
+factor_years = "1982-2019"
+
+# Tie limits (workflow/ties/build_ties.jl), from the least-cost solution's flows, with the least-cost run's load,
+# hydro and distributed PV. Load is normalized by the median annual peak of New York's scaled load over peak_years
+# of peak_climate, rounded to the MW, the same for every climate. sensitivity gives the folder and the fixed caps of
+# a sensitivity: GenX has no line for the HTP and Linden VFT ties into New York City (660 and 315 MW), so the base
+# tie limits cap their Source at 0 MW.
+[ties]
+peak_climate = "historical"
+peak_years = "1982-2019"
+
+[ties.sensitivity.htp975]
+Source_PJM_HTP_VFT_81 = 975.0
+
+# Options set in every run's simulation.json, besides fuel_price_file (fuel/<the fuel price file>) and load_scaling,
+# in this order after the reference run's own keys. ACORN's README describes each. The solver is left to the batch
+# specification.
+[options]
+_comment = """\
+    GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from ny-load-model \
+    with TGW temperatures (ComStock 1+8); wind and solar from RenewableCF with TGW weather (uncalibrated); hydro from \
+    Liu et al. (Niagara, St. Lawrence) and GODEEEP (small plants); EV load held at test_run's 1983 series"""
+transmission_ratings = "static"
+tie_limits = "hourly"
+internal_interface_slack = false
+interface_penalty = 5000
+zonal_shedding = true
+thermal_formulation = "dispatch_no_min"
+source_reservation = false
+mip_gap = 1e-4

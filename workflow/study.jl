@@ -1,0 +1,183 @@
+# Helpers shared by the workflow's Julia scripts, each of which includes this file: the study file (study.toml), weather
+# years, the runs and their GenX solutions, the data root's folders, and simulation.json written as Python's
+# json.dumps(x, indent=2) writes it.
+#
+# The data root holds:
+#   runs/<run>/                          config/ and simulation.json (build_runs.jl)
+#   fuel/                                the fuel price file (build_runs.jl)
+#   load_config/                         ny-load-model's bus participation factors (build_load.jl)
+#   load_scaling.json, load_scaling.csv  ACORN's load_scaling and how it was set (build_load.jl)
+#   logs/                                each run's build log (build_runs.jl)
+#   time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv (build_load.jl),
+#                                        hydro_<year>.csv (hydro.jl)
+#   time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv (cf_runs.jl)
+#   time_series/<climate>/ties/          tie_limits_<year>.csv (build_ties.jl)
+#   time_series/<climate>/ties_<name>/   the same, for each sensitivity of study.toml's [ties] (build_ties.jl)
+#   time_series/<climate>/neighbors/     neighbor_load_<year>.csv (build_load.jl) and
+#                                        neighbor_{wind,solar,hydro}_<year>.csv (cf_neighbors.jl)
+# <climate> is a key of study.toml's [climates], such as historical.
+
+using ArgParse
+using TOML
+
+const WORKFLOW = @__DIR__
+const REPO = dirname(WORKFLOW)
+const STUDY = joinpath(WORKFLOW, "study.toml")
+
+read_study(path::AbstractString=STUDY) = TOML.parsefile(path)
+
+"""Years from "1982-2019", "2012,2013" or "1983,2015-2019", or from a list of years or one year, sorted."""
+function parse_years(x)
+    x isa Integer && return [Int(x)]
+    x isa AbstractVector && return sort!(unique!(reduce(vcat, parse_years.(x); init=Int[])))
+    years = Int[]
+    for part in split(String(x), ",")
+        a, b = occursin("-", part) ? split(part, "-"; limit=2) : (part, part)
+        append!(years, parse(Int, strip(a)):parse(Int, strip(b)))
+    end
+    return sort!(unique!(years))
+end
+
+"""The study's runs: the least-cost run, then min<i> and max<i> for each MGA iteration."""
+function study_runs(study)
+    r = study["runs"]
+    return [r["least_cost"]; ["$(lowercase(m))$i" for m in r["mga"] for i in parse_years(r["iterations"])]]
+end
+
+"""The runs named in `arg` (comma-separated), or every run of the study when `arg` is `nothing`."""
+function select_runs(study, arg)
+    arg === nothing && return study_runs(study)
+    runs = String.(strip.(split(arg, ",")))
+    unknown = setdiff(runs, study_runs(study))
+    isempty(unknown) || error("runs not in the study: $(join(unknown, ", "))")
+    return runs
+end
+
+"""
+    solution(study, run, genx_dir)
+
+A run's GenX solution: `path` (the case folder for the least-cost run, the MGA table for the others) and the keywords
+`case_id`, `iteration` and `mga` that pick its rows of the MGA table (`nothing` for the least-cost run).
+"""
+function solution(study, run::AbstractString, genx_dir::AbstractString)
+    g, r = study["genx"], study["runs"]
+    run == r["least_cost"] &&
+        return (path=joinpath(genx_dir, g["case"]), case_id=nothing, iteration=nothing, mga=nothing)
+    m = match(r"^(min|max)(\d+)$", run)
+    m === nothing && error("run $run is neither $(r["least_cost"]) nor min<i> or max<i>")
+    mga, i = uppercasefirst(m[1]), parse(Int, m[2])
+    (mga in r["mga"] && i in parse_years(r["iterations"])) || error("run $run is not in the study")
+    return (path=joinpath(genx_dir, g["mga_table"]), case_id=replace(r["mga_case_id"], "{i}" => string(i)),
+            iteration=i, mga=mga)
+end
+
+"""A climate's table in study.toml."""
+function climate_table(study, climate::AbstractString)
+    haskey(study["climates"], climate) ||
+        error("no climate $climate in study.toml; it has $(join(sort(collect(keys(study["climates"]))), ", "))")
+    return study["climates"][climate]
+end
+
+"""The years given on the command line (`arg`), or else the climate's years."""
+climate_years(study, climate, arg=nothing) =
+    parse_years(arg === nothing ? climate_table(study, climate)["years"] : arg)
+
+"""The TGW experiment of a climate whose years (the _<first>_<last> ending of its name) include `year`."""
+function experiment(study, climate::AbstractString, year::Integer)
+    for e in climate_table(study, climate)["experiments"]
+        m = match(r"_(\d{4})_(\d{4})$", e)
+        m !== nothing && parse(Int, m[1]) <= year <= parse(Int, m[2]) && return e
+    end
+    error("no TGW experiment of climate $climate covers $year")
+end
+
+"""A folder of the data root's series for a climate, such as series_dir(root, "historical", "shared")."""
+series_dir(root::AbstractString, climate::AbstractString, parts::AbstractString...) =
+    joinpath(root, "time_series", climate, parts...)
+
+"""The arguments every script takes: --data-root and --study."""
+function add_common_args!(s::ArgParseSettings)
+    @add_arg_table! s begin
+        "--data-root"
+            required = true
+            help = "the data root (folders as in workflow/study.jl)"
+        "--study"
+            default = STUDY
+            help = "study file"
+    end
+    return s
+end
+
+"""The keys of a flat table of a TOML file in the order the file gives them (TOML.parsefile's Dict has none)."""
+function table_keys(path::AbstractString, table::AbstractString)
+    keys_, inside = String[], false
+    for line in eachline(path)
+        if startswith(line, "[")
+            inside = strip(line) == "[$table]"
+        elseif inside
+            m = match(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=", line)
+            m === nothing || push!(keys_, m[1])
+        end
+    end
+    return keys_
+end
+
+# simulation.json in the format of Python's json.dumps(x, indent=2), so that a run's simulation.json has the same text
+# whether a Python script or these scripts write it.
+function pyjson(io::IO, x::AbstractDict, level::Integer=0)
+    isempty(x) && return print(io, "{}")
+    println(io, "{")
+    for (i, (k, v)) in enumerate(x)
+        print(io, " "^(2 * (level + 1)))
+        pyjson(io, string(k), level + 1)
+        print(io, ": ")
+        pyjson(io, v, level + 1)
+        println(io, i < length(x) ? "," : "")
+    end
+    print(io, " "^(2 * level), "}")
+end
+function pyjson(io::IO, x::AbstractVector, level::Integer=0)
+    isempty(x) && return print(io, "[]")
+    println(io, "[")
+    for (i, v) in enumerate(x)
+        print(io, " "^(2 * (level + 1)))
+        pyjson(io, v, level + 1)
+        println(io, i < length(x) ? "," : "")
+    end
+    print(io, " "^(2 * level), "]")
+end
+pyjson(io::IO, x::Bool, level::Integer=0) = print(io, x ? "true" : "false")
+pyjson(io::IO, x::Integer, level::Integer=0) = print(io, x)
+pyjson(io::IO, ::Nothing, level::Integer=0) = print(io, "null")
+function pyjson(io::IO, x::AbstractFloat, level::Integer=0)
+    isfinite(x) || error("simulation.json cannot hold $x")
+    s = string(Float64(x))                      # shortest repr, as Python's; exponents differ in form
+    m = match(r"^(-?\d+(?:\.\d+)?)e(-?)(\d+)$", s)
+    if m !== nothing                            # 1.0e-5 -> 1e-05
+        mant = endswith(m[1], ".0") ? m[1][1:end-2] : m[1]
+        s = "$(mant)e$(m[2] == "-" ? "-" : "+")$(lpad(m[3], 2, '0'))"
+    end
+    print(io, s)
+end
+function pyjson(io::IO, x::AbstractString, level::Integer=0)
+    print(io, '"')
+    for c in x
+        if c == '"' || c == '\\'
+            print(io, '\\', c)
+        elseif c == '\n'
+            print(io, "\\n")
+        elseif c == '\t'
+            print(io, "\\t")
+        elseif c < ' ' || c > '~'               # ensure_ascii, as Python's default
+            for u in transcode(UInt16, string(c))
+                print(io, "\\u", string(u; base=16, pad=4))
+            end
+        else
+            print(io, c)
+        end
+    end
+    print(io, '"')
+end
+
+"""Write `x` to `path` as Python's json.dumps(x, indent=2) does (with no newline at the end)."""
+write_pyjson(path::AbstractString, x) = open(io -> pyjson(io, x), path, "w")
