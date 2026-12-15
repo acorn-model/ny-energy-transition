@@ -1,7 +1,7 @@
-# pv_shape.png, the figure of the report's section "Epsilon against an irradiance scale for PV"
-# (data/calibration/README.md): mean PV output over its mean for July 2018 to December 2019, by hour ending (EST),
-# EIA-930's against the epsilon correction (the uncalibrated shape) and the irradiance scale, for ISONE and PJM in
-# June-August and December-February.
+# pv_shape.png, the figure of the report's sections "Epsilon against an irradiance scale for PV" and "Clear-sky index
+# mapping for PV" (data/calibration/README.md): mean PV output over its mean for July 2018 to December 2019, by hour
+# ending (EST), EIA-930's against the epsilon correction (the uncalibrated shape), the irradiance scale and the
+# clear-sky index mapping, for ISONE and PJM in June-August and December-February.
 #
 # Usage, from the repository root (this folder's environment has Plots; see plot_checks.jl):
 #   julia +1.12 --project=figures/calibration figures/calibration/plot_pv_methods.jl <pv_methods_diurnal.csv> \
@@ -29,6 +29,7 @@ for region in ("ISONE", "PJM"), (season, months) in (("summer", "June-August"), 
           label="epsilon (uncalibrated shape)")
     plot!(p, s.hour_ending_est, s.irradiance_scale; color="#D55E00", linewidth=1.5, linestyle=:dash,
           label="irradiance scale")
+    plot!(p, s.hour_ending_est, s.kc_mapping; color="#009E73", linewidth=2, label="clear-sky index mapping")
     push!(panels, p)
 end
 savefig(plot(panels...; layout=(2, 2), size=(900, 640), left_margin=4Plots.mm, bottom_margin=3Plots.mm), ARGS[2])
