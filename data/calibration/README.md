@@ -20,7 +20,7 @@ the downloads are not archived (see "Reproducing" below). The weather is TGW's h
 
 For each region (NYIS, ISONE, PJM) and kind, `calibrate.jl` fits the bias epsilon, the observed over the uncalibrated
 generation, to EIA-923's annual generation in the plant-years of 2012-2018 in which all of a plant's generators were
-online for the whole year:
+online for the whole year and EIA-923's twelve months are not all zero:
 
 - Onshore wind follows Staffell and Pfenninger (2016, https://doi.org/10.1016/j.energy.2016.08.068), with RenewableCF's
   `fit_wind` and `calibrate_wind`. Each generator gets the IEC class composite power curve of its design wind speed
@@ -58,17 +58,17 @@ uncalibrated series.
 | --- | --- | --- | --- | --- | --- |
 | NYIS | onshore_wind | 0.629 | 0.577 | 24 | 148 |
 | ISONE | onshore_wind | 0.704 | 0.622 | 54 | 257 |
-| PJM | onshore_wind | 0.754 | 0.652 | 88 | 505 |
+| PJM | onshore_wind | 0.754 | 0.652 | 88 | 502 |
 | NYIS | utility_pv | 0.769 | | 56 | 150 |
-| ISONE | utility_pv | 0.745 | | 313 | 966 |
-| PJM | utility_pv | 0.774 | | 398 | 1,562 |
+| ISONE | utility_pv | 0.752 | | 313 | 956 |
+| PJM | utility_pv | 0.775 | | 398 | 1,555 |
 
 The file's other rows (offshore wind, distributed PV and IESO) copy these (see "Assumptions"). `eq6_speed_scale` is for
 information: `tgw.jl` doesn't read it, and `calibrate_wind` computes the same scale from epsilon and pairs it with each
 site's own offset.
 
 RenewableCF's default wind sites have no losses (`losses = 0`: no availability, wake or curtailment losses), so epsilon
-includes them. Its PV model has PVWatts' 14% system losses, so the PV epsilon of 0.75-0.77 is the bias left after those
+includes them. Its PV model has PVWatts' 14% system losses, so the PV epsilon of 0.75-0.78 is the bias left after those
 losses. It includes any bias in TGW's surface shortwave, which no check here compares with measured irradiance.
 
 ## Checks
@@ -79,14 +79,14 @@ These three targets were set before the fits were run:
 
 | Target | Result | Met |
 | --- | --- | --- |
-| Fitted epsilon within 0.5-1.5 | wind 0.629-0.754, PV 0.745-0.774 | yes |
-| 2019 (held out) within about 5% of EIA-923 in each region | wind: NYIS -0.6%, ISONE -2.5%, PJM -3.5%; PV: NYIS +2.1%, ISONE +0.9%, PJM +1.0% | yes |
+| Fitted epsilon within 0.5-1.5 | wind 0.629-0.754, PV 0.752-0.775 | yes |
+| 2019 (held out) within about 5% of EIA-923 in each region | wind: NYIS -0.6%, ISONE -2.7%, PJM -3.5%; PV: NYIS +2.1%, ISONE +1.8%, PJM +1.0% | yes |
 | Hourly correlation with NYISO's wind no lower than before calibration | 0.884 uncalibrated, 0.890 calibrated (2016-2019, 34,514 hours) | yes; 2019 alone fell, from 0.892 to 0.886 |
 
 Without calibration, the simulated 2019 generation was 27-56% above EIA-923's for wind and 30-35% above for PV.
 
 The yearly epsilon (`annual.csv`) varies around the fitted value: 0.60-0.66 for NYIS wind, 0.57-0.75 for ISONE wind,
-0.71-0.79 for PJM wind and 0.70-0.83 for PV. ISONE's wind epsilon rose from 0.57 in 2012 to 0.75 in 2015, and PJM's from
+0.71-0.79 for PJM wind and 0.73-0.83 for PV. ISONE's wind epsilon rose from 0.57 in 2012 to 0.75 in 2015, and PJM's from
 0.71 in 2012 to 0.79 in 2016. PJM's yearly epsilon since 2016 (0.767-0.785, and 0.785 in 2019) is above the fitted
 0.754, so its 2019 wind comes out 3.5% low.
 
@@ -191,11 +191,15 @@ and `lag.png`.
 - A plant-year is used only if EIA-923 has all twelve months and every one of the plant's generators was online for the
   whole year by EIA-860's operating and retirement months. EIA-923's months are local; the simulated years are UTC
   years.
+- A plant-year whose twelve months are all zero is taken as a missing report and left out of the fit and the hold-out.
+  This leaves out 17 fitted PV plant-years (10 in ISONE, 7 in PJM) and 3 held-out ones (PJM), and 3 fitted wind
+  plant-years (PJM) and 3 held-out ones (2 in PJM, 1 in ISONE). Without the rule, ISONE's PV epsilon was 0.745 and PJM's
+  0.774. No plant-year is screened by its ratio of observed to simulated generation.
 - The terms are those fitted on 2012-2018. They were not refitted on 2012-2019 after the hold-out check.
 
 ## Reproducing
 
-`calibrate.jl` with its defaults wrote `terms_tgw.csv` and `checks/` in about 8 minutes, with a peak memory of 3.7 GB,
+`calibrate.jl` with its defaults wrote `terms_tgw.csv` and `checks/` in about 5 minutes, with a peak memory of 3.6 GB,
 on a laptop. Its three observed inputs, written by the downloaders in December 2026, had these SHA-256 sums:
 
 | Input | SHA-256 |
