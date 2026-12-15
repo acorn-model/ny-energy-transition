@@ -7,7 +7,7 @@
 # cf.sbatch runs it on a SLURM cluster, one array task per group of years.
 #
 # Inputs:
-# - --extraction: extract_tgw_sites.py's out directory, with a folder per TGW experiment of the climate (study.toml's
+# - --extraction: extract_tgw_sites.jl's out directory, with a folder per TGW experiment of the climate (study.toml's
 #   [climates]) holding cells.csv and tgw_<year>.arrow;
 # - each run's config/gen/wind_config.csv, solar_upv_config.csv and solar_dpv_config.csv (build_runs.jl);
 # - --alpha: acorn-julia's wind-shear exponents (default data/weather/alpha_2007_2013.csv; tgw.jl describes the
@@ -16,7 +16,8 @@
 #   data/calibration/terms_tgw.csv. The runs' units are in region NYIS. Where the terms give a wind bias (epsilon),
 #   each wind series' offset is found once over --calibration-years (default 2012-2019) of the weather in the
 #   extraction's historical experiment, whatever the climate, so that every climate and weather year has the same
-#   calibration.
+#   calibration. Where the terms give a PV epsilon, each PV series is NYIS's epsilon for its kind times the
+#   uncalibrated series.
 # Each unit takes the extracted cell nearest its coordinates; a name starting with "offshore" marks offshore wind.
 # RenewableCF computes one series per cell, kind and (for wind) NYISO zone, with its default turbines and PV systems.
 #
@@ -35,7 +36,7 @@ function arguments(args)
     @add_arg_table! s begin
         "--extraction"
             required = true
-            help = "extract_tgw_sites.py's out directory (a folder per TGW experiment)"
+            help = "extract_tgw_sites.jl's out directory (a folder per TGW experiment)"
         "--climate"
             default = "historical"
         "--years"
