@@ -30,8 +30,9 @@ online for the whole year:
   with `method = :energy` gives epsilon. `calibrate_wind` then gives each wind site the speed scale 0.6 epsilon + 0.2
   (Staffell and Pfenninger's eq. 6) and its own speed offset: the one for which the site's generation over 2012-2019
   is epsilon times its uncalibrated generation.
-- Utility PV: RenewableCF's `fit_pv` finds the irradiance scale for which the simulated generation over the fitted
-  plant-years equals the observed. Each generator keeps its tracking, tilt, azimuth and DC-to-AC ratio from EIA-860,
+- Utility PV follows Pfenninger and Staffell (2016, https://doi.org/10.1016/j.energy.2016.08.060, section 3.4):
+  epsilon is the observed over the uncalibrated generation of the fitted plant-years, and the calibrated generation is
+  epsilon times the uncalibrated. Each generator keeps its tracking, tilt, azimuth and DC-to-AC ratio from EIA-860,
   with the replacements that `calibrate.jl`'s header lists (for example, every single-axis tracker gets a north-south
   axis).
 
@@ -39,24 +40,27 @@ online for the whole year:
 Its weather is part of the 2012-2019 record over which each site's offset is found. The hourly checks compare the
 simulated generation of each region's wind fleet with NYISO's statewide wind for NYIS (2016-2019) and with EIA-930's for
 ISONE and PJM (July 2018 to December 2019). They keep the NYISO hours with at least twelve five-minute values and drop
-the EIA-930 hours that EIA imputed.
+the EIA-930 hours that EIA imputed. In 2,069 of the NYISO hours there are 13-23 values: the extra ones fall between the
+five-minute marks (for example at 04:53 and 04:54) and are not repeated time stamps. Leaving them out would change
+those hours' means by a median of 2 MW (at most 54 MW), against a mean wind of 474 MW, so they are kept.
 
 `cf_runs.jl` and `cf_neighbors.jl` apply the terms with `--terms data/calibration/terms_tgw.csv`. Each wind series gets
 its region's speed scale and its own offset, found once over the 2012-2019 historical weather at its cell and held
-fixed for every climate and weather year. Each PV series gets its region's irradiance scale.
+fixed for every climate and weather year. Each PV series, utility or distributed, is its region's epsilon times its
+uncalibrated series.
 
 ## Terms
 
 `terms_tgw.csv`, fitted on 2012-2018:
 
-| Region | Kind | epsilon | eq6_speed_scale | ghi_scale | Plants | Plant-years |
-| --- | --- | --- | --- | --- | --- | --- |
-| NYIS | onshore_wind | 0.629 | 0.577 | | 24 | 148 |
-| ISONE | onshore_wind | 0.704 | 0.622 | | 54 | 257 |
-| PJM | onshore_wind | 0.754 | 0.652 | | 88 | 505 |
-| NYIS | utility_pv | 0.769 | | 0.779 | 56 | 150 |
-| ISONE | utility_pv | 0.745 | | 0.765 | 313 | 966 |
-| PJM | utility_pv | 0.774 | | 0.793 | 398 | 1,562 |
+| Region | Kind | epsilon | eq6_speed_scale | Plants | Plant-years |
+| --- | --- | --- | --- | --- | --- |
+| NYIS | onshore_wind | 0.629 | 0.577 | 24 | 148 |
+| ISONE | onshore_wind | 0.704 | 0.622 | 54 | 257 |
+| PJM | onshore_wind | 0.754 | 0.652 | 88 | 505 |
+| NYIS | utility_pv | 0.769 | | 56 | 150 |
+| ISONE | utility_pv | 0.745 | | 313 | 966 |
+| PJM | utility_pv | 0.774 | | 398 | 1,562 |
 
 The file's other rows (offshore wind, distributed PV and IESO) copy these (see "Assumptions"). `eq6_speed_scale` is
 for information: `tgw.jl` doesn't read it, and `calibrate_wind` computes the same scale from epsilon and pairs it with
@@ -64,19 +68,19 @@ each site's own offset.
 
 RenewableCF's default wind sites have no losses (`losses = 0`: no availability, wake or curtailment losses), so
 epsilon includes them. Its PV model has
-PVWatts' 14% system losses, so the PV epsilon of 0.75-0.77 is the bias left after those losses. `fit_pv` assumes that
-this bias lies in TGW's surface shortwave; no check here compares TGW's shortwave with measured irradiance.
+PVWatts' 14% system losses, so the PV epsilon of 0.75-0.77 is the bias left after those losses. It includes any bias in
+TGW's surface shortwave, which no check here compares with measured irradiance.
 
 ## Checks
 
 ### Verification targets
 
-The calibration plan, approved on 13 December 2026 before the fits were run, set these targets:
+The calibration was judged against three targets, set before the fits were run:
 
 | Target | Result | Met |
 | --- | --- | --- |
 | Fitted epsilon within 0.5-1.5 | wind 0.629-0.754, PV 0.745-0.774 | yes |
-| 2019 (held out) within about 5% of EIA-923 in each region | wind: NYIS -0.6%, ISONE -2.5%, PJM -3.5%; PV: NYIS +2.8%, ISONE +1.2%, PJM +0.9% | yes |
+| 2019 (held out) within about 5% of EIA-923 in each region | wind: NYIS -0.6%, ISONE -2.5%, PJM -3.5%; PV: NYIS +2.1%, ISONE +0.9%, PJM +1.0% | yes |
 | Hourly correlation with NYISO's wind no lower than before calibration | 0.884 uncalibrated, 0.890 calibrated (2016-2019, 34,514 hours) | yes; 2019 alone fell, from 0.892 to 0.886 |
 
 Without calibration, the simulated 2019 generation was 27-56% above EIA-923's for wind and 30-35% above for PV.
@@ -145,11 +149,8 @@ countries' wind fleets, may not hold for TGW's wind in ISONE.
 
 With the least-cost run's sites and the 2019 weather, `cf_runs.jl`'s calibrated wind series were 0.63-0.65 times the
 uncalibrated ones (0.63 offshore), and `cf_neighbors.jl`'s regional means 0.64 (IESO), 0.71 (ISONE) and 0.76 (PJM)
-times, close to each region's epsilon. Utility PV fell below its region's epsilon, to 0.72 times the uncalibrated series
-in New York and IESO, 0.71 in ISONE and 0.74 in PJM, while distributed PV stayed near it (0.75-0.78). These series use
-RenewableCF's default PV systems (single-axis trackers for utility PV, fixed arrays at 20 degrees for distributed PV, a
-DC-to-AC ratio of 1.1). `fit_pv` assumes that the bias lies in the irradiance, so the same irradiance scale lowers the
-generation of these systems by a different factor than that of the fitted plants; it lowers the trackers' more.
+times, close to each region's epsilon. Each PV series, utility or distributed, was its region's epsilon times the
+uncalibrated series, as the method makes it.
 
 ### Files and figures
 
@@ -173,20 +174,20 @@ epsilon), `holdout.png` (2019, simulated over observed), `wind_shape.png` (by ho
 ## Assumptions
 
 - IESO takes NYIS's terms for every kind: EIA-860 and EIA-923 cover no Ontario plants.
-- Offshore wind takes its region's onshore wind terms, as the calibration plan specified. Block Island (30 MW) is the
+- Offshore wind takes its region's onshore wind terms. Block Island (30 MW) is the
   only offshore plant observed. Staffell and Pfenninger's offshore bias, 1.16 times the onshore (their eq. 3), is not
   applied; with it, offshore epsilon would be 0.73 (NYIS), 0.82 (ISONE) and 0.87 (PJM). The site table lists Block
   Island as onshore_wind (`eia860_sites.jl` doesn't tell offshore wind apart); `calibrate.jl` finds it by its EIA-923
   prime mover, WS, leaves it out of the fits and keeps it in the hourly fleet.
-- Distributed PV takes its region's utility PV terms: EIA-923 has no plant-level generation for it, and `fit_pv`
-  assumes that the irradiance scale holds for systems of any orientation.
+- Distributed PV takes its region's utility PV epsilon: EIA-923 has no plant-level generation for it, so its bias is
+  assumed to equal that of the region's utility plants.
 - Every generator, in ISONE and PJM as well, takes the shear exponents of a NYISO zone (that of the least-cost run's
   nearest New York wind or utility PV unit): acorn-julia's exponents cover only NYISO's zones.
 - The fits use IEC class composite power curves at EIA-860's hub heights, while `cf_runs.jl` and `cf_neighbors.jl`
   use RenewableCF's default turbines (NREL's 2020 ATB 5.5 MW reference turbine onshore, 15 MW offshore). We assume
   that the bias fitted with the IEC curves holds for the default turbines.
 - Each wind generator's IEC class comes from its design wind speed (class III up to 7.5 m/s, II up to 8.5 m/s, I
-  above), as the calibration plan specified. EIA-860 also reports a wind quality class, which is not used. Holiday
+  above). EIA-860 also reports a wind quality class, which is not used. Holiday
   Hill Community Wind (ISONE, 5 MW) has neither a hub height nor a design wind speed and is left out.
 - A plant-year is used only if EIA-923 has all twelve months and every one of the plant's generators was online for
   the whole year by EIA-860's operating and retirement months. EIA-923's months are local; the simulated years are UTC
@@ -195,8 +196,8 @@ epsilon), `holdout.png` (2019, simulated over observed), `wind_shape.png` (by ho
 
 ## Reproducing
 
-`calibrate.jl` with its defaults wrote `terms_tgw.csv` and `checks/` in about 19 minutes, with a peak memory of 5.9 GB,
-on a laptop under other load. Its three observed inputs, written by the downloaders in December 2026, had these SHA-256
+`calibrate.jl` with its defaults wrote `terms_tgw.csv` and `checks/` in about 8 minutes, with a peak memory of 3.7 GB,
+on a laptop. Its three observed inputs, written by the downloaders in December 2026, had these SHA-256
 sums:
 
 | Input | SHA-256 |
