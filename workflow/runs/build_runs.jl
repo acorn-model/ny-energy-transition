@@ -22,6 +22,7 @@
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and New York's monthly load factors.
 #   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISO-NE's and IESO's their tie-rating shares.
+#   Hydrogen units take their heat rates and costs from the GenX case ([genx]'s case), as New York's do.
 #   The factors depend on the load levels: before load_scaling.jl has set them, the reference run's levels stand in,
 #   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
@@ -93,8 +94,9 @@ function main(args)
         error("GenXTools $(pkgversion(GenXTools)) has no build_neighbors: update the workflow environment")
     "PJM_East" in values(GenXTools.NEIGHBOR_ZONES) ||
         error("GenXTools $(pkgversion(GenXTools)) sums PJM_East and PJM_Rest as PJM: update the workflow environment")
-    isdefined(GenXTools, :with_bus_shares) ||
-        error("GenXTools $(pkgversion(GenXTools)) takes no bus shares: update the workflow environment")
+    all(f -> isdefined(GenXTools, f), (:with_bus_shares, :hydrogen_costs)) ||
+        error("GenXTools $(pkgversion(GenXTools)) lacks the bus shares and hydrogen costs of " *
+              "NY-Energy-Transition/genx-tools#22: update the workflow environment")
     scaling_path = joinpath(root, "load_scaling.json")
     scaling = isfile(scaling_path) ? JSON.parsefile(scaling_path) : nothing
     scaling === nothing && println("no $scaling_path yet: the runs get load_scaling from workflow/load/load_scaling.jl")
@@ -110,6 +112,7 @@ function main(args)
     bus_shares = joinpath(REPO, nb["bus_shares"])
     factor_years = parse_years(nb["factor_years"])
     mga_table = joinpath(a["genx"], study["genx"]["mga_table"])
+    genx_case = joinpath(a["genx"], study["genx"]["case"])
     cpa = joinpath(a["genx"], study["genx"]["cpa_table"])
     mkpath(joinpath(root, "logs"))
 
@@ -144,7 +147,7 @@ function main(args)
             open(log, "a") do io
                 redirect_stdout(io) do
                     GenXTools.build_neighbors(mga_table, out; mga=sol.mga, iteration=sol.iteration, load_dir,
-                                              years=factor_years, bus_shares)
+                                              years=factor_years, bus_shares, genx_case)
                 end
             end
         end
