@@ -69,7 +69,8 @@ site's own offset.
 
 RenewableCF's default wind sites have no losses (`losses = 0`: no availability, wake or curtailment losses), so epsilon
 includes them. Its PV model has PVWatts' 14% system losses, so the PV epsilon of 0.75-0.78 is the bias left after those
-losses. It includes any bias in TGW's surface shortwave, which no check here compares with measured irradiance.
+losses. It includes TGW's bias in global horizontal irradiance (GHI), which "TGW's irradiance at ground stations" puts
+at 19-26%.
 
 ## Checks
 
@@ -169,6 +170,131 @@ In `checks/`, capacity factors are generation over the EIA-860 capacity online, 
 `figures/calibration/plot_checks.jl` draws these into `figures/calibration/`: `epsilon_by_year.png` (each year's
 epsilon), `holdout.png` (2019, simulated over observed), `wind_shape.png` (by hour and by month), `wind_quantiles.png`
 and `lag.png`.
+
+## Epsilon against an irradiance scale for PV
+
+RenewableCF's `fit_pv` offers a second calibration for PV (the one used until 14 December 2026): one scale for each
+region on TGW's GHI, applied before the PV model and chosen so that the simulated generation matches EIA-923's summed
+over the fit years. Fitted to the same plant-years as epsilon, it is 0.770 for ISONE and 0.794 for PJM; NYIS has no
+EIA-930 solar to compare with, so it was not fitted there. The first check below compares the two methods' hourly shapes
+with EIA-930's; the second compares TGW's GHI with ground measurements. Scripts outside the repository ran both and drew
+`figures/calibration/pv_shape.png`; the workflow uses neither.
+
+The irradiance scale matches EIA-930's hourly solar slightly better on most measures. Both methods share larger errors,
+which follow the pattern of TGW's irradiance error at ground stations: 19-26% above the measurements, more in cloudy
+hours and in winter.
+
+### Hourly shape
+
+For ISONE and PJM, the simulated output of every modeled utility PV generator online (the fleet of `solar_lag.csv`) is
+compared with EIA-930's hourly solar from July 2018 to December 2019 (13,171 and 11,463 hours; EIA-930 has no solar for
+NYIS). Each simulated hour is the mean of TGW's values at the hour's two ends. PJM's values are taken as the hour that
+starts at their time stamp, following the one-hour offset of PJM's solar in "Timing". EIA-930's solar is only part of
+each fleet: in 2019 it was 14% of EIA-923's utility PV in ISONE and 51% in PJM. Each series is therefore divided by its
+own mean over these hours, and only shapes are compared. Divided by its mean, the epsilon series is the uncalibrated
+series. The ISONE comparison rests on a small part of the fleet, whose plants may differ from the rest in location,
+tracking or size.
+
+Correlation and root-mean-square error with EIA-930, and quantiles, of the hourly output over its mean:
+
+| Region | Series | Correlation | RMSE | 50% | 90% | 95% | 99% | 99.9% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ISONE | EIA-930 | | | 0.14 | 3.56 | 4.48 | 5.80 | 6.62 |
+| ISONE | epsilon | 0.911 | 0.631 | 0.05 | 3.54 | 4.04 | 4.61 | 4.75 |
+| ISONE | irradiance scale | 0.915 | 0.620 | 0.04 | 3.51 | 4.12 | 4.92 | 5.37 |
+| PJM | EIA-930 | | | 0.10 | 3.50 | 4.06 | 4.62 | 4.92 |
+| PJM | epsilon | 0.959 | 0.402 | 0.06 | 3.22 | 3.61 | 3.99 | 4.14 |
+| PJM | irradiance scale | 0.962 | 0.385 | 0.05 | 3.29 | 3.77 | 4.30 | 4.62 |
+
+The irradiance scale correlates slightly better with EIA-930, has a 2-4% smaller root-mean-square error, and its
+quantiles from 95% up are closer. In the brightest hours it lowers the output less: the fleet's highest hourly capacity
+factor is 0.87 (ISONE) and 0.88 (PJM) with the irradiance scale, against 0.75 and 0.76 with epsilon, which multiplies
+output that the inverters already limit. EIA-930 gives no capacity behind its solar, so these capacity factors cannot be
+checked. Both methods share larger errors (`figures/calibration/pv_shape.png`): their upper tail is too low, and their
+winter output is too high against their summer output. Mean output in December-February over mean output in June-August
+is 0.40 for ISONE and 0.41 for PJM in EIA-930, against 0.63 and 0.53 with epsilon and 0.56 and 0.49 with the irradiance
+scale. In winter the overestimate, relative to EIA-930, is largest in the morning and late afternoon. EIA-930 also
+reports small values at night (1-6% of its mean), which raise its median (0.14 and 0.10) above the simulated ones
+(0.04-0.06).
+
+Mean output over its mean for July 2018 to December 2019, in each season's hours of highest demand (the "Demand (MW)
+(Adjusted)" column of the balancing authority's EIA-930 balance files, which `eia930.jl` reads):
+
+| Region | Season | Demand hours | Hours | EIA-930 | Epsilon | Irradiance scale |
+| --- | --- | --- | --- | --- | --- | --- |
+| ISONE | June-August | top 1% | 37 | 1.81 | 1.79 | 1.82 |
+| ISONE | June-August | top 10% | 370 | 2.04 | 1.96 | 2.03 |
+| ISONE | December-February | top 1% | 29 | 0.21 | 0.99 | 0.91 |
+| ISONE | December-February | top 10% | 290 | 0.17 | 0.53 | 0.49 |
+| PJM | June-August | top 1% | 25 | 2.52 | 2.10 | 2.13 |
+| PJM | June-August | top 10% | 243 | 2.28 | 1.99 | 2.03 |
+| PJM | December-February | top 1% | 29 | 0.97 | 1.09 | 1.05 |
+| PJM | December-February | top 10% | 290 | 0.88 | 1.02 | 0.97 |
+
+The irradiance scale is closer in all eight rows, by 0.02-0.08. In PJM's summer peaks both give about 2.1 where EIA-930
+gives 2.5. In ISONE's winter peaks both give about 1 where EIA-930 gives 0.21. Eighteen of those 29 hours fall on 21 and
+22 January 2019 (EST). On 20 January (UTC), the USCRN stations below at Durham, Kingston and Millbrook had 20-65 mm of
+precipitation (all of it below 0 °C at Durham and Millbrook, nearly all above at Kingston), and on 21-22 January their
+temperatures were near -15 °C. In the 12 of the 29 hours with the sun up (10 on 21-22 January, 2 on 31 January),
+EIA-930's solar averages 0.52, against 2.2 with the irradiance scale and 2.4 with epsilon, consistent with snow or ice
+on the panels, which neither method models. The top 1% rows rest on 25-37 hours from five to nine days each.
+
+### TGW's irradiance at ground stations
+
+TGW's GHI (WRF's SWDOWN) at the extracted cell nearest each of seven ground stations is compared with the station's
+measurements over 2012-2019. Six stations are in NOAA's US Climate Reference Network (USCRN; Diamond et al. 2013,
+https://doi.org/10.1175/BAMS-D-12-00170.1), whose hourly means are used where USCRN's quality flag is 0. The seventh is
+NOAA's SURFRAD station at Penn State (Augustine et al. 2000,
+https://doi.org/10.1175/1520-0477(2000)081<2341:SANSRB>2.3.CO;2), whose broadband pyranometer, run to the Baseline
+Surface Radiation Network's standards, is a check on USCRN's silicon pyranometers; only its monthly means are used (95
+of 96 months, those with at least 90% of their minutes). SURFRAD's hourly data, and those of NOAA's SOLRAD station at
+Sterling, Virginia, come as one file a day and were not downloaded. TGW's value for an hour is the mean of its
+instantaneous values at the hour's two ends: at every USCRN station this mean correlates better with the measured hourly
+mean (0.916-0.934) than either end alone. An hour is clear if its GHI is at least 0.8 of Haurwitz's (1945,
+https://doi.org/10.1175/1520-0469(1945)002<0154:IIRTCA>2.0.CO;2) clear-sky GHI at the middle of the hour, with the sun
+at least 8.6° above the horizon.
+
+| Station | Region | Distance to cell (km) | TGW / measured | Yearly range | June-August | December-February | Clear in both | Clear hours, measured | Clear hours, TGW |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Durham, NH | ISONE | 32.8 | 1.19 | 1.16-1.23 | 1.14 | 1.32 | 1.06 | 46% | 66% |
+| Kingston, RI | ISONE | 3.5 | 1.19 | 1.15-1.22 | 1.15 | 1.30 | 1.07 | 47% | 66% |
+| Ithaca, NY | NYIS | 5.8 | 1.26 | 1.21-1.31 | 1.19 | 1.50 | 1.07 | 35% | 60% |
+| Millbrook, NY | NYIS | 11.2 | 1.24 | 1.17-1.34 | 1.16 | 1.41 | 1.07 | 42% | 67% |
+| Avondale, PA | PJM | 5.6 | 1.22 | 1.19-1.26 | 1.17 | 1.35 | 1.07 | 44% | 68% |
+| Charlottesville, VA | PJM | 27.2 | 1.20 | 1.17-1.25 | 1.19 | 1.27 | 1.07 | 46% | 67% |
+| Penn State, PA (SURFRAD) | PJM | 12.4 | 1.22 | 1.19-1.24 | 1.17 | 1.38 | | | |
+
+TGW / measured is TGW's sum over the station's, over all hours with a measurement (months at Penn State), and then by
+year and by season. Clear in both is the same ratio over the hours clear at the station and in TGW. The last two columns
+are the shares of daytime hours that are clear.
+
+Over 2012-2019, TGW's GHI is 19-26% above the measured at the six USCRN stations and 22% above at Penn State, and it is
+above the measured in every year at every station (by 15-34%). The bias in TGW's irradiance thus accounts for most of
+the PV bias: over 2012-2018 the uncalibrated PV is 1.30 (NYIS), 1.33 (ISONE) and 1.29 (PJM) times EIA-923's generation,
+and the irradiance scale's 0.770 and 0.794 correspond to TGW's GHI being 30% and 26% too high. Divided by the stations'
+GHI ratios in its region, the uncalibrated PV is still 3-12% above EIA-923's. That remainder can come from plant losses
+beyond PVWatts' 14%; from TGW's excess of clear hours, which raises the irradiance on tilted and tracking panels by more
+than it raises GHI; or from a GHI bias at the plants that differs from the stations'. These checks do not separate them.
+
+TGW's bias differs between clear and cloudy hours and between seasons. In the hours clear at the station and in TGW, TGW
+is 6-7% high; in the hours that are cloudy at a station, it is 52-60% high. TGW is clear in 60-68% of daytime hours,
+against 35-47% at the stations, and its excess is larger in winter (27-50%) than in summer (14-19%). A single factor of
+0.75-0.79, on the irradiance or on the output, lowers TGW's clear hours by 21-25% when they are only 6-7% high, and
+leaves its winter output too high against its summer output: the two errors that both methods show in "Hourly shape".
+
+USCRN's hourly files (https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/) and SURFRAD's monthly means
+(https://gml.noaa.gov/aftp/data/radiation/surfrad/averages/) were downloaded on 15 December 2026. SHA-256 of each
+station's eight yearly files (2012-2019), concatenated in order:
+
+| Station | Files | SHA-256 |
+| --- | --- | --- |
+| Durham, NH | `CRNH0203-<year>-NH_Durham_2_N.txt` | `9d84a712d8ff50885c2188082ab2e5833d3f434fd2f034df3a05a208474c807d` |
+| Kingston, RI | `CRNH0203-<year>-RI_Kingston_1_W.txt` | `d61005c04d6b96985d001a81399963f99cee830566d9ccd2c10a251c4b2a199f` |
+| Ithaca, NY | `CRNH0203-<year>-NY_Ithaca_13_E.txt` | `6e2e941dc9de227bbe33fed8bfae1ed66d9bfa59e6da5283a1f76a4d3f92719a` |
+| Millbrook, NY | `CRNH0203-<year>-NY_Millbrook_3_W.txt` | `6b6b955936710c86264524084bdf2859a454de677ba3dd7d709dc26561afeb5a` |
+| Avondale, PA | `CRNH0203-<year>-PA_Avondale_2_N.txt` | `c3d2f14335ced7d82bbba16224118bd84535e06df7689163c4dcee8e6b21fe13` |
+| Charlottesville, VA | `CRNH0203-<year>-VA_Charlottesville_2_SSE.txt` | `4c721eeb3fc3fc792863e2e6904337c25e10a6c465752f7de3cffff9ecb689d1` |
+| Penn State, PA | `psu<yy>ave.dat` | `bb49172723fbd57d6c5c2c27e7d169e1043208671ab932dc356f5aeea885eaed` |
 
 ## Assumptions
 
