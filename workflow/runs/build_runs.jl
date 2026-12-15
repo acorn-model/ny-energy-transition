@@ -20,7 +20,7 @@
 #   load_scaling.json. Before load_scaling.jl has written that file (it needs the runs' distributed PV series), the
 #   reference run's load_scaling is removed, so that ACORN stops on a run whose levels are not yet set;
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
-#   fleets from GenX's neighbor zones of the same solution, their load buses, and New York's monthly load factors.
+#   fleets from GenX's neighbor zones of the same solution, their load buses, and the monthly load factors.
 #   The factors depend on the load levels: before load_scaling.jl has set them, the reference run's levels stand in,
 #   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
