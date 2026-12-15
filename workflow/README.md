@@ -20,15 +20,16 @@ order and arguments are in the top-level `README.md` ("How to reproduce the expe
   - `eia923.jl` downloads EIA-923's annual archives and writes the monthly generation of the wind and PV plants in a
     site table, and whether each plant reports to EIA monthly or annually.
   - `uscrn.jl` downloads the hourly files of the USCRN ground stations in `data/calibration/uscrn_stations.csv`.
-  - `calibrate.jl` fits the calibration terms of TGW's wind and solar capacity factors to the EIA-860 plants'
-    EIA-923 generation and, for PV, the clear-sky index mapping of TGW's GHI to the USCRN stations' measurements;
-    writes them to `data/calibration/terms_tgw.csv` and `data/calibration/kc_mapping_tgw.csv`; and writes the tables
-    of its checks. `data/calibration/README.md` describes the method and the results, and
+  - `calibrate.jl` fits the clear-sky index mapping of TGW's GHI to the USCRN stations' measurements, then the
+    calibration terms of TGW's wind and solar capacity factors to the EIA-860 plants' EIA-923 generation. It writes the
+    terms to `data/calibration/terms_tgw.csv`, the mapping to `data/calibration/kc_mapping_tgw.csv`, and the tables of
+    its checks. `data/calibration/README.md` describes the method and the results, and
     `figures/calibration/plot_checks.jl` draws the checks.
     - `checks/` holds checks of the PV calibration that the workflow does not run (`data/calibration/README.md`'s
     sections on PV). `eia930_demand.jl` writes EIA-930's hourly demand, `pv_methods.jl` compares the hourly shape of
     three PV calibrations with EIA-930's solar, `ground_ghi.jl` compares TGW's GHI with USCRN and SURFRAD ground
-    stations, and `kc_loso.jl` validates the clear-sky index mapping by leaving out one station site at a time;
+    stations, and `kc_loso.jl` fits the clear-sky index mapping without one station site at a time and compares it
+    with the left-out stations;
     `figures/calibration/plot_pv_methods.jl` draws `pv_methods.jl`'s figure.
 
 ## Building the study's runs and series in Julia
@@ -87,13 +88,14 @@ production batch; each file's header gives the commands.
 
 `weather/tgw.jl` holds the helpers that `cf_runs.jl`, `cf_neighbors.jl` and `calibration/calibrate.jl` share: TGW's
 weather tables, hub-height wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md`
-gives their source), the PV weather and calibration terms. Every PV series is computed from hour means of TGW's
-instantaneous weather, with the sun at the middle of the hour. Without calibration terms (`--terms`), the wind and PV
-series are RenewableCF's uncalibrated series. With `data/calibration/terms_tgw.csv` (`TERMS` in `cf.sbatch`) and the
-clear-sky index mapping `data/calibration/kc_mapping_tgw.csv` (`--kc-mapping`, `KC_MAPPING`), each wind series takes
-its region's speed scale (0.6 epsilon + 0.2) and its own offset, found once over the 2012-2019 historical weather at
-its cell and held fixed for every climate and weather year; each PV series takes GHI corrected by the mapping, a year
-at a time, and its region's fitted DC losses. For the wind offsets, the extraction must hold the historical
+gives their source), the hour means of TGW's weather for PV, and the calibration terms. Every PV series is computed
+from hour means of TGW's instantaneous weather, with the sun's position taken at the middle of the hour. Without
+calibration terms (`--terms`), the wind and PV series are RenewableCF's uncalibrated series. With
+`data/calibration/terms_tgw.csv` (`TERMS` in `cf.sbatch`), each wind series takes its region's speed scale (0.6
+epsilon + 0.2) and its own offset, found once over the 2012-2019 historical weather at its cell and held fixed for
+every climate and weather year. The terms' PV losses were fitted with the clear-sky index mapping, so the terms need
+it (`--kc-mapping data/calibration/kc_mapping_tgw.csv`, `KC_MAPPING` in `cf.sbatch`): each PV series takes GHI
+corrected by the mapping, a year at a time, and its region's fitted DC losses. For the wind offsets, the extraction must hold the historical
 experiment's 2012-2019 weather, whatever the climate. Series written with other terms, such as the earlier PV terms
 (an irradiance scale, then epsilon), need `--force`: both scripts skip a year whose files exist.
 
