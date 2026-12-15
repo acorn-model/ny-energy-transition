@@ -13,7 +13,9 @@
 # up to LAST_YEAR (default 2019); YEARS replaces them. CLIMATE selects the climate of study.toml (default historical),
 # RUNS some of its runs (cf_runs.jl's --runs; default all), NEIGHBOR_EXTRACTION another extraction for the neighbor
 # sites, TERMS a table of calibration terms (--terms), and JULIA the Julia command (default julia, e.g. "julia +1.12"
-# with juliaup).
+# with juliaup). With TERMS that give a wind bias, such as data/calibration/terms_tgw.csv, each extraction must also
+# hold the historical experiment's 2012-2019 weather, whatever the climate: each task finds the wind series' offsets
+# over those years (cf_runs.jl's --calibration-years).
 #
 # Writes the files that cf_runs.jl and cf_neighbors.jl describe, in the data root.
 #SBATCH --job-name=tgw-cf
