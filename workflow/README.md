@@ -146,20 +146,23 @@ A new checkout on a cluster such as Hopper lacks four inputs of these steps, whi
    download fails, copy `efs_high_moderate_ny.csv` (the scenario of `[load.levels]`) into `--efs-dir` from a machine
    that has it.
 
-Steps 6 to 8 and the batch can be submitted together as SLURM jobs that each wait for the one before it to end
+Steps 6 to 8 and a batch can be submitted together as SLURM jobs that each wait for the one before it to end
 successfully (`--dependency=afterok:<job id>`; for an array, such as `cf.sbatch`'s, it waits for every task).
 `load/load_scaling.sbatch` runs `load_scaling.jl`, which reads the least-cost run's solar series, and
-`ties/ties.sbatch` runs `build_ties.jl`, which reads the levels; each header gives its options. ACORN's
-`batch/slurm/submit.sh` takes `--dependency=afterok:<job id>` too, so the batch starts after the tie limits:
+`ties/ties.sbatch` runs `build_ties.jl`, which reads the levels. For the timing and memory experiments,
+`batch/experiments.sbatch` then loads Gurobi's module, checks out ACORN's experiment-trace branch, precompiles its
+environment, writes the manifest and submits the 72 jobs with ACORN's `batch/slurm/submit.sh`. Each header gives its
+options. Overnight, after the series of steps 1 to 5:
 ```
 CF=$(JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv sbatch --parsable workflow/weather/cf.sbatch <root> \
     <extraction> <sites.csv>)
 LV=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$CF workflow/load/load_scaling.sbatch <root> <EFS dir>)
 TIES=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$LV workflow/ties/ties.sbatch <root>)
-<ACORN checkout>/batch/slurm/submit.sh hopper <manifest.csv> --dependency=afterok:$TIES
+JULIA="julia +1.12" sbatch --dependency=afterok:$TIES workflow/batch/experiments.sbatch <root> <ACORN checkout>
 ```
-`submit.sh` needs the environment variables that the batch specification's header gives (`DATA_ROOT`, `CODE_ROOT` and
-others), and the manifest from ACORN's `batch/manifest.py`.
+`ARRAY=0` submits only the first job, as a test, and `DRY_RUN=1 bash workflow/batch/experiments.sbatch ...` stops
+before submitting and prints the command. Another batch can wait for the ties in the same way: ACORN's `submit.sh`
+takes `--dependency=afterok:<job id>`, with the environment variables that the batch specification's header gives.
 
 ## Calibrating the wind and solar capacity factors
 
