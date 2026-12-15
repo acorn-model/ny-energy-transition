@@ -1,20 +1,24 @@
 # data/calibration
 
 This folder holds the inputs and results of the calibration of the wind and solar capacity factors that
-`workflow/weather/cf_runs.jl` and `cf_neighbors.jl` compute from TGW's hourly weather: the site table, the calibration
-terms and the tables of their checks. `workflow/README.md` gives the commands that write these files, and each script's
-header describes its inputs and outputs.
+`workflow/weather/cf_runs.jl` and `cf_neighbors.jl` compute from TGW's hourly weather: the site table, the ground
+stations, the calibration terms, the clear-sky index mapping of TGW's GHI and the tables of their checks.
+`workflow/README.md` gives the commands that write these files, and each script's header describes its inputs and
+outputs.
 
 | File | Contents | Written by |
 | --- | --- | --- |
 | `eia860_sites_2019.csv` | the 1,460 EIA-860 wind and solar generators of NYISO, ISO-NE and PJM operable in 2019 or retired from 2015 on (retirements from 2012 on add none) | `workflow/calibration/eia860_sites.jl` |
+| `uscrn_stations.csv` | the twelve USCRN ground stations (eleven sites) of the clear-sky index mapping, with their region | chosen by hand |
 | `terms_tgw.csv` | the calibration terms by region and kind | `workflow/calibration/calibrate.jl` |
+| `kc_mapping_tgw.csv` | the clear-sky index mapping of TGW's GHI: for each month and quantile level (1-99%), the stations' and TGW's clear-sky index, with the month's cap and low-sun factor | `workflow/calibration/calibrate.jl` |
 | `checks/` | the tables of the calibration's checks | `workflow/calibration/calibrate.jl` |
 
 The observed generation comes from EIA-923 (monthly, by plant, 2012-2019), NYISO's real-time fuel mix (hourly means,
-2016-2019) and EIA-930 (hourly, by balancing authority, from July 2018). The top-level `README.md` lists the sources;
-the downloads are not archived (see "Reproducing" below). The weather is TGW's historical experiment (Jones et al.,
-2022, https://doi.org/10.57931/1885756) at the extracted cell nearest each generator, 2012-2019.
+2016-2019) and EIA-930 (hourly, by balancing authority, from July 2018), and the measured GHI from USCRN's hourly
+files (2012-2018). The top-level `README.md` lists the sources; the downloads are not archived (see "Reproducing"
+below). The weather is TGW's historical experiment (Jones et al., 2022, https://doi.org/10.57931/1885756) at the
+extracted cell nearest each generator, 2012-2019.
 
 ## Method
 
@@ -30,11 +34,21 @@ online for the whole year and EIA-923's twelve months are not all zero:
   `method = :energy` gives epsilon. `calibrate_wind` then gives each wind site the speed scale 0.6 epsilon + 0.2
   (Staffell and Pfenninger's eq. 6) and its own speed offset: the one for which the site's generation over 2012-2019 is
   epsilon times its uncalibrated generation.
-- Utility PV follows Pfenninger and Staffell (2016, https://doi.org/10.1016/j.energy.2016.08.060, section 3.4), who
-  multiply simulated PV output by one correction factor: the calibrated generation is epsilon times the uncalibrated.
-  Their factor is one for Europe, from the mean bias of individual sites' capacity factors; here it is fitted for each
-  region. Each generator keeps its tracking, tilt, azimuth and DC-to-AC ratio from EIA-860, with the replacements that
-  `calibrate.jl`'s header lists (for example, every single-axis tracker gets a north-south axis).
+- Utility PV is calibrated in two steps, on hour means of TGW's weather (the mean of each hour's two instantaneous
+  values) with the sun's position taken at the middle of the hour. First, a clear-sky index mapping corrects TGW's GHI.
+  The clear-sky index kc is GHI over Haurwitz's clear-sky GHI, in hours with the sun at least 8.6° up (cos z ≥ 0.15) at
+  their middle. For each month, `calibrate.jl` stores the 1-99% quantiles of kc over a centered three-month window of
+  2012-2018, pooled once over the twelve stations of `uscrn_stations.csv` and once over TGW's cells of the EIA-860 PV
+  generators in all three regions. `cf_runs.jl` corrects each cell's GHI one year at a time by quantile delta mapping in
+  its ratio form (Cannon et al. 2015, https://doi.org/10.1175/JCLI-D-14-00754.1): an hour's kc x, at quantile level τ
+  within its cell's year, becomes Q_stations(τ) x / Q_TGW(τ), capped at the largest station kc in the month's window.
+  Hours with the sun lower are scaled by the month's low-sun factor: the ratio of corrected to uncorrected GHI over
+  TGW's hours with cos z from 0.15 to 0.30. Second, RenewableCF's `fit_pv_losses` fits each region's DC losses, one
+  value in place of PVWatts' 0.1408, so that the generation simulated from the corrected weather matches EIA-923's over
+  the fitted plant-years. The remaining bias goes into the losses rather than into an irradiance scale, which would
+  again lower the irradiance of the clear hours that the mapping corrects. Each generator keeps its tracking, tilt,
+  azimuth and DC-to-AC ratio from EIA-860, with the replacements that `calibrate.jl`'s header lists (for example, every
+  single-axis tracker gets a north-south axis).
 
 2019 is held out: the fits use none of its observed generation, and its simulated generation is compared with EIA-923's.
 Its weather is part of the 2012-2019 record over which each site's offset is found. The hourly checks compare the
@@ -45,51 +59,59 @@ five-minute marks (for example at 04:53 and 04:54) and are not repeated time sta
 values fall on the marks. Leaving the extra values out would change those hours' means by a median of 2 MW (at most 54
 MW), against NYISO's mean wind of 474 MW over 2016-2019, so they are kept.
 
-`cf_runs.jl` and `cf_neighbors.jl` apply the terms with `--terms data/calibration/terms_tgw.csv`. Each wind series gets
-its region's speed scale and its own offset, found once over the 2012-2019 historical weather at its cell and held fixed
-for every climate and weather year. Each PV series, utility or distributed, is its region's epsilon times its
-uncalibrated series.
+`cf_runs.jl` and `cf_neighbors.jl` apply the terms with `--terms data/calibration/terms_tgw.csv` and `--kc-mapping
+data/calibration/kc_mapping_tgw.csv`. Each wind series gets its region's speed scale and its own offset, found once over
+the 2012-2019 historical weather at its cell and held fixed for every climate and weather year. Each PV series, utility
+or distributed, takes the mapped GHI of its cell and its region's losses. Every PV series, calibrated or not, is
+computed from hour means. PV series written before 15 December 2026 used TGW's instantaneous values and were
+calibrated by an irradiance scale (until 14 December) or by epsilon (see "Epsilon against an irradiance scale for
+PV"); they need rewriting.
 
 ## Terms
 
 `terms_tgw.csv`, fitted on 2012-2018:
 
-| Region | Kind | epsilon | eq6_speed_scale | Plants | Plant-years |
-| --- | --- | --- | --- | --- | --- |
-| NYIS | onshore_wind | 0.629 | 0.577 | 24 | 148 |
-| ISONE | onshore_wind | 0.704 | 0.622 | 54 | 257 |
-| PJM | onshore_wind | 0.754 | 0.652 | 88 | 502 |
-| NYIS | utility_pv | 0.769 | | 56 | 150 |
-| ISONE | utility_pv | 0.752 | | 313 | 956 |
-| PJM | utility_pv | 0.775 | | 398 | 1,555 |
+| Region | Kind | epsilon | eq6_speed_scale | losses | Plants | Plant-years |
+| --- | --- | --- | --- | --- | --- | --- |
+| NYIS | onshore_wind | 0.629 | 0.577 | | 24 | 148 |
+| ISONE | onshore_wind | 0.704 | 0.622 | | 54 | 257 |
+| PJM | onshore_wind | 0.754 | 0.652 | | 88 | 502 |
+| NYIS | utility_pv | | | 0.185 | 56 | 150 |
+| ISONE | utility_pv | | | 0.199 | 313 | 956 |
+| PJM | utility_pv | | | 0.166 | 398 | 1,555 |
 
 The file's other rows (offshore wind, distributed PV and IESO) copy these (see "Assumptions"). `eq6_speed_scale` is for
 information: `tgw.jl` doesn't read it, and `calibrate_wind` computes the same scale from epsilon and pairs it with each
 site's own offset.
 
 RenewableCF's default wind sites have no losses (`losses = 0`: no availability, wake or curtailment losses), so epsilon
-includes them. Its PV model has PVWatts' 14% system losses, so the PV epsilon of 0.75-0.78 is the bias left after those
-losses. It includes TGW's bias in global horizontal irradiance (GHI), which "TGW's irradiance at ground stations" puts
-at 19-26%.
+includes them. For PV, the fitted losses of 0.17-0.20 replace PVWatts' 0.1408. With the mapping and PVWatts' losses, the
+simulated generation over 2012-2018 is 3% (PJM), 5% (NYIS) and 7% (ISONE) above EIA-923's, against 29-33% above
+without the mapping; the extra 3-6 points of loss take up that remainder, whatever its cause (availability, snow,
+soiling, or GHI at the plants that differs from the stations').
 
 ## Checks
 
 ### Verification targets
 
-These three targets were set before the fits were run:
+These three targets were set before the fits were run. The PV method was changed afterward, following comparisons
+that used 2019's data (EIA-930's solar and the earlier hold-out), so for PV the 2019 hold-out is not fully
+independent:
 
 | Target | Result | Met |
 | --- | --- | --- |
-| Fitted epsilon within 0.5-1.5 | wind 0.629-0.754, PV 0.752-0.775 | yes |
-| 2019 (held out) within about 5% of EIA-923 in each region | wind: NYIS -0.6%, ISONE -2.7%, PJM -3.5%; PV: NYIS +2.1%, ISONE +1.8%, PJM +1.0% | yes |
+| Fitted epsilon within 0.5-1.5 | wind 0.629-0.754 (PV has fitted losses in place of epsilon) | yes |
+| 2019 (held out) within about 5% of EIA-923 in each region | wind: NYIS -0.6%, ISONE -2.7%, PJM -3.5%; PV: NYIS +3.1%, ISONE +2.3%, PJM +1.3% | yes |
 | Hourly correlation with NYISO's wind no lower than before calibration | 0.884 uncalibrated, 0.890 calibrated (2016-2019, 34,514 hours) | yes; 2019 alone fell, from 0.892 to 0.886 |
 
 Without calibration, the simulated 2019 generation was 27-56% above EIA-923's for wind and 30-35% above for PV.
 
-The yearly epsilon (`annual.csv`) varies around the fitted value: 0.60-0.66 for NYIS wind, 0.57-0.75 for ISONE wind,
-0.71-0.79 for PJM wind and 0.73-0.83 for PV. ISONE's wind epsilon rose from 0.57 in 2012 to 0.75 in 2015, and PJM's from
-0.71 in 2012 to 0.79 in 2016. PJM's yearly epsilon since 2016 (0.767-0.785, and 0.785 in 2019) is above the fitted
-0.754, so its 2019 wind comes out 3.5% low.
+The yearly epsilon (`annual.csv`) varies around the fitted value: 0.60-0.66 for NYIS wind, 0.57-0.75 for ISONE wind
+and 0.71-0.79 for PJM wind. ISONE's wind epsilon rose from 0.57 in 2012 to 0.75 in 2015, and PJM's from 0.71 in 2012
+to 0.79 in 2016. PJM's yearly epsilon since 2016 (0.767-0.785, and 0.785 in 2019) is above the fitted 0.754, so its
+2019 wind comes out 3.5% low. For PV, which has no epsilon term, observed over uncalibrated generation is 0.73-0.84 by
+year. Calibrated PV is 0.91-1.03 times EIA-923's by year in NYIS (0.91-0.96 in 2012-2015, 1.02-1.03 in 2016-2019;
+2012's 0.91 rests on one plant), 0.96-1.03 in ISONE and 0.97-1.04 in PJM.
 
 ### Hourly wind
 
@@ -114,14 +136,15 @@ PJM), through the hours in which the observed wind is lowest, and is lowest at 2
 ### Timing
 
 `lag.csv` and `solar_lag.csv` give the correlation of the observed hour ending at t with TGW at t + k, for shifts k from
--6 to 6 h (`lag.png`). An hourly mean over the hour ending at t is centered on t - 0.5 h, and TGW's values are
-instantaneous at their time stamps, so for a simulation with the right timing the correlation peaks at k of about -0.5
-h. The peaks below are the vertices of a parabola through the three highest correlations of the uncalibrated series.
+-6 to 6 h (`lag.png`). An hourly mean over the hour ending at t is centered on t - 0.5 h. TGW's wind values are
+instantaneous at their time stamps, so for wind with the right timing the correlation peaks at k of about -0.5 h. The
+solar fleet is computed from hour means (the value at t is the mean of TGW's values at t - 1 h and t), so for solar with
+the right timing the correlation peaks at k = 0. The peaks below are the vertices of a parabola through the three
+highest correlations of the uncalibrated series.
 
 - Solar generation tests the time stamps, since its timing follows the sun. The correlation with ISONE's EIA-930 solar
-  peaks at k = -0.6 h (0.901 at k = -1), so TGW's UTC time stamps are correct. With PJM's it peaks at k = +0.5 h (0.947
-  at k = 0), about an hour later, as if PJM's EIA-930 values were stamped at the start of their hour rather than the
-  end.
+  peaks at k = -0.1 h (0.911 at k = 0), so TGW's UTC time stamps are correct. With PJM's it peaks at k = +1.0 h (0.959
+  at k = +1), an hour later, as if PJM's EIA-930 values were stamped at the start of their hour rather than the end.
 - The correlation with the wind peaks at k = +0.7 h in NYIS (0.887 at k = +1, against 0.884 at 0), +0.4 h in ISONE
   (0.853 at k = 0) and +2.4 h in PJM (0.841 at k = +2, against 0.812 at 0); the calibrated series peak at +0.8, +0.2 and
   +2.4 h. Against -0.5 h, or +0.5 h for PJM's time stamps, TGW's wind is about 1.2 h late in NYIS, 0.9 h in ISONE and
@@ -148,9 +171,11 @@ wind fleets, may not hold for TGW's wind in ISONE.
 ### The series of `cf_runs.jl` and `cf_neighbors.jl`
 
 With the least-cost run's sites and the 2019 weather, `cf_runs.jl`'s calibrated wind series were 0.63-0.65 times the
-uncalibrated ones (0.63 offshore), and `cf_neighbors.jl`'s regional means 0.64 (IESO), 0.71 (ISONE) and 0.76 (PJM)
-times, close to each region's epsilon. Each PV series, utility or distributed, was its region's epsilon times the
-uncalibrated series.
+uncalibrated ones (0.63 offshore), and `cf_neighbors.jl`'s regional means 0.64 (IESO), 0.71 (ISONE) and 0.76 (PJM East
+and PJM Rest) times, close to each region's epsilon. With the mapping and the fitted losses, `cf_runs.jl`'s PV series
+were 0.74-0.78 times the uncalibrated ones (both from hour means), and `cf_neighbors.jl`'s regional PV means 0.73-0.79
+times. The ratio varied by hour: the highest hourly capacity factor of each New York PV series was 0.85-0.96
+calibrated and 0.94-1.00 uncalibrated; one factor of 0.75 would have made it 0.70-0.75.
 
 ### Files and figures
 
@@ -166,35 +191,148 @@ In `checks/`, capacity factors are generation over the EIA-860 capacity online, 
 - `lag.csv`, `solar_lag.csv`: correlation of the observed wind or solar at t with the simulated at t + k, for k from -6
   to 6 hours.
 - `least_squares.csv`: the least-squares fit against eq. 6, as above.
+- `monthly.csv`: each region's observed, uncalibrated and calibrated MWh by kind, year and month (EIA-923's months,
+  the simulated ones in UTC).
+- `kc.csv`: by season, the stations', TGW's and mapped TGW's hours with a kc, mean kc, share of clear hours (kc of at
+  least 0.8) and 5-95% quantiles, over the fit years.
+- `kc_stations.csv`: the USCRN stations, their nearest extracted cells and distances, and their hours with a kc.
 
 `figures/calibration/plot_checks.jl` draws these into `figures/calibration/`: `epsilon_by_year.png` (each year's
-epsilon), `holdout.png` (2019, simulated over observed), `wind_shape.png` (by hour and by month), `wind_quantiles.png`
-and `lag.png`.
+epsilon), `holdout.png` (2019, simulated over observed), `monthly.png` (calibrated over observed by month),
+`wind_shape.png` (by hour and by month), `wind_quantiles.png`, `kc_quantiles.png` (kc by season) and `lag.png`.
+
+## Clear-sky index mapping for PV
+
+In "TGW's irradiance at ground stations" below, TGW's GHI is 6-7% above the stations' in hours clear at both and
+52-60% above in hours cloudy at a station, and TGW is clear in 60-68% of daytime hours against 35-47% at the stations.
+One factor of 0.75-0.79 on the irradiance or on the output lowers the clear hours by 21-25%. The clear-sky index
+mapping ("Method") corrects the distribution of TGW's clear-sky index kc instead; RenewableCF's README gives its
+formulas.
+
+### Stations
+
+`uscrn_stations.csv` lists every USCRN station in NYISO's, ISO-NE's and PJM's territories with hourly data in 2012-2018:
+twelve stations at eleven sites, two in NYIS (Ithaca and Millbrook), three in ISONE (Durham, Kingston and Old Town) and
+seven in PJM (Avondale, Charlottesville, Cape Charles, Coshocton, Wooster, Elkins and Shabbona). Limestone, Maine, is
+left out: northern Maine is outside ISO-NE. Coshocton closed in September 2016 and Wooster, 45 km away, replaced it, so
+the two count as one site. The fit uses each station's hours of 2012-2018 with USCRN's quality flag 0 and cos z at least
+0.15: 291,027 hours, of which 26,167-26,788 at each station but Coshocton (18,059) and Wooster (7,928)
+(`checks/kc_stations.csv`). Each station's nearest extracted cell is 3.5-36 km away. TGW's sample is its kc at the 598
+cells of the EIA-860 PV generators over the same years, 15.9 million hours.
+
+### The mapping
+
+Mean kc, and the share of hours with kc of at least 0.8 (clear), over 2012-2018 (`checks/kc.csv`). In
+`kc_mapping_tgw.csv`, `observed` holds the stations' quantiles and `reference` TGW's.
+
+| Season | Mean, stations | Mean, TGW | Mean, TGW mapped | Clear, stations | Clear, TGW | Clear, TGW mapped |
+| --- | --- | --- | --- | --- | --- | --- |
+| All | 0.644 | 0.801 | 0.647 | 43% | 66% | 45% |
+| December-February | 0.608 | 0.836 | 0.626 | 39% | 65% | 42% |
+| March-May | 0.637 | 0.792 | 0.638 | 43% | 64% | 44% |
+| June-August | 0.667 | 0.790 | 0.663 | 45% | 67% | 44% |
+| September-November | 0.649 | 0.796 | 0.654 | 46% | 67% | 47% |
+
+The mapping is applied to each cell a year at a time, with each hour's quantile level taken within that cell's year,
+so the mapped sample matches the stations' only approximately: its quantiles are within 0.03 of the stations' in every
+season (`figures/calibration/kc_quantiles.png`).
+
+Each month's cap, the largest station kc in its three-month window, is 1.34-1.49 from April to September, 1.62 in
+October, 1.86 in March and 2.24-2.40 from November to February. The caps above 2 come from hours at Old Town between 24
+December 2013 and 1 January 2014, and one at Elkins on 28 January 2015, whose GHI is 2.1-2.4 times the clear-sky GHI
+although USCRN flags them as good; 44 of the 291,027 station hours have a kc above 1.5. Above the 99% level the mapping
+multiplies TGW's kc by 0.97-1.01, so a cap limits only hours whose own kc is within 1% of it or above. At the EIA-860 PV
+cells over 2012-2018, no hour reaches its month's cap: TGW's highest kc is 1.20-1.45 by month, and the mapped 1.18-1.41.
+The low-sun factor, the mapped over the uncorrected GHI in TGW's hours with cos z from 0.15 to 0.30, is 0.73 (December)
+to 0.84 (June).
+
+### Monthly generation
+
+By month, the calibrated generation over EIA-923's, summed over 2012-2018 (`checks/monthly.csv`,
+`figures/calibration/monthly.png`), is compared below with that of one annual factor, the uncalibrated generation
+scaled to EIA-923's total as epsilon did. Averaged over the twelve months it is 0.03 (NYIS), 0.07 (ISONE) and 0.04
+(PJM) from 1, against 0.07, 0.10 and 0.04 with one factor:
+
+| Month | NYIS, mapped | NYIS, one factor | ISONE, mapped | ISONE, one factor | PJM, mapped | PJM, one factor |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1.03 | 1.17 | 1.30 | 1.47 | 1.00 | 1.10 |
+| 2 | 0.99 | 1.11 | 0.98 | 1.12 | 0.98 | 1.10 |
+| 3 | 1.03 | 1.04 | 1.13 | 1.13 | 1.03 | 1.05 |
+| 4 | 0.98 | 0.95 | 1.03 | 1.00 | 1.04 | 1.01 |
+| 5 | 1.00 | 0.98 | 0.98 | 0.95 | 1.00 | 0.98 |
+| 6 | 1.00 | 0.94 | 1.01 | 0.95 | 1.05 | 1.00 |
+| 7 | 1.01 | 0.95 | 0.98 | 0.92 | 1.03 | 0.98 |
+| 8 | 1.00 | 0.94 | 0.97 | 0.91 | 1.01 | 0.95 |
+| 9 | 1.05 | 1.01 | 1.02 | 0.98 | 0.98 | 0.96 |
+| 10 | 1.02 | 1.03 | 0.92 | 0.92 | 1.00 | 0.99 |
+| 11 | 0.88 | 0.95 | 0.89 | 0.96 | 0.90 | 0.94 |
+| 12 | 0.98 | 1.15 | 0.88 | 1.02 | 0.86 | 1.00 |
+
+Over December-February the mapped generation is 1.00 (NYIS), 1.03 (ISONE) and 0.95 (PJM) times EIA-923's, against
+1.14, 1.18 and 1.07 with one factor; over June-August it is 1.00, 0.98 and 1.03, against 0.94, 0.93 and 0.98.
+November and December come out low in all three regions (0.92, 0.88 and 0.88 over the two months), and
+these checks do not show why. ISONE's January comes out 30% high and its March 13% high, consistent with snow on the
+panels, which RenewableCF does not model. In the held-out 2019, the monthly ratios are 0.88-1.12 (NYIS), 0.82-1.21
+(ISONE) and 0.89-1.10 (PJM). Wind, whose terms do not vary by month, has monthly ratios of 0.90-1.17 over 2012-2018,
+highest in PJM from July to September.
+
+### Leaving out one site
+
+`workflow/calibration/checks/kc_loso.jl` fits the mapping eleven more times, each time without one site, and applies
+it to TGW's kc at the left-out stations' nearest cells over the years each station has (2012-2018). TGW / station is
+TGW's GHI over the station's, summed over the hours both have a kc; left out is the same with the mapping fitted
+without the station's site. Quantile error is the mean absolute difference between the 1-99% quantiles of the series'
+kc and the station's. In sample is the same with the mapping fitted on all eleven sites.
+
+| Station | Region | Distance to cell (km) | TGW / station | Left out / station | TGW / station, December-February | Left out / station, December-February | Quantile error, TGW | Quantile error, left out | Quantile error, in sample |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ithaca, NY | NYIS | 5.8 | 1.24 | 1.03 | 1.47 | 1.12 | 0.175 | 0.040 | 0.037 |
+| Millbrook, NY | NYIS | 11.2 | 1.22 | 1.00 | 1.38 | 1.03 | 0.172 | 0.016 | 0.015 |
+| Durham, NH | ISONE | 32.8 | 1.18 | 0.97 | 1.29 | 0.96 | 0.138 | 0.016 | 0.015 |
+| Kingston, RI | ISONE | 3.5 | 1.18 | 0.97 | 1.28 | 0.96 | 0.140 | 0.016 | 0.014 |
+| Old Town, ME | ISONE | 25.3 | 1.18 | 0.98 | 1.35 | 1.01 | 0.140 | 0.011 | 0.011 |
+| Avondale, PA | PJM | 5.6 | 1.21 | 0.99 | 1.34 | 1.00 | 0.159 | 0.007 | 0.007 |
+| Charlottesville, VA | PJM | 27.2 | 1.19 | 0.97 | 1.26 | 0.93 | 0.142 | 0.017 | 0.015 |
+| Cape Charles, VA | PJM | 8.6 | 1.16 | 0.95 | 1.24 | 0.93 | 0.130 | 0.036 | 0.031 |
+| Coshocton, OH | PJM | 36.1 | 1.20 | 0.99 | 1.37 | 1.04 | 0.160 | 0.017 | 0.016 |
+| Wooster, OH | PJM | 12.0 | 1.22 | 1.00 | 1.37 | 1.05 | 0.169 | 0.029 | 0.029 |
+| Elkins, WV | PJM | 20.8 | 1.25 | 1.04 | 1.42 | 1.10 | 0.173 | 0.040 | 0.035 |
+| Shabbona, IL | PJM | 6.1 | 1.24 | 1.01 | 1.42 | 1.06 | 0.187 | 0.023 | 0.022 |
+
+Left out, the mapping brings TGW's GHI from 1.16-1.25 times the station's to 0.95-1.04, and the quantile error from
+0.13-0.19 to 0.007-0.040. At every station the left-out mapping does nearly as well as the in-sample one (a quantile
+error at most 0.005 higher), so leaving out any one site changes the mapping little. One pooled mapping leaves the
+differences between sites: with the left-out mapping, the share of clear hours is 43-46% at every station, against 35%
+at Ithaca and Elkins and 50% at Cape Charles. In December-February the left-out mapping leaves TGW's GHI 0.93
+(Charlottesville and Cape Charles) to 1.12 (Ithaca) times the station's, against 0.95-1.04 over the year.
 
 ## Epsilon against an irradiance scale for PV
 
-RenewableCF's `fit_pv` offers a second calibration for PV (the one used until 14 December 2026): one scale for each
-region on TGW's GHI, applied before the PV model and chosen so that the simulated generation matches EIA-923's summed
-over the fit years. Fitted to the same plant-years as epsilon, it is 0.770 for ISONE and 0.794 for PJM; NYIS has no
-EIA-930 solar to compare with, so it was not fitted there. The first check below compares the two methods' hourly shapes
-with EIA-930's; the second compares TGW's GHI with ground measurements. The workflow runs neither check. Their scripts
-are in `workflow/calibration/checks/`. `eia930_demand.jl` writes EIA-930's hourly demand of ISNE and PJM.
-`pv_methods.jl` writes the two tables of "Hourly shape", the fleets' highest capacity factors, and the hourly series
-from which the winter-to-summer ratios and the dates and daylight means of ISONE's winter peak hours are taken.
-`ground_ghi.jl` writes the station table of "TGW's irradiance at ground stations" and the section's other station
-numbers, except the precipitation and temperatures of January 2019, which come from the same USCRN files.
-`figures/calibration/plot_pv_methods.jl` draws `figures/calibration/pv_shape.png` from `pv_methods.jl`'s diurnal table.
-Each script's header gives its command, inputs and outputs.
+Before the clear-sky index mapping, PV was calibrated by RenewableCF's `fit_pv` until 14 December 2026 and by epsilon
+until 15 December. `fit_pv` fits one scale for each region on TGW's GHI, applied before the PV model and chosen so that
+the simulated generation matches EIA-923's summed over the fit years. Fitted to the same plant-years as epsilon, it is
+0.770 for ISONE and 0.794 for PJM; NYIS has no EIA-930 solar to compare with, so it was not fitted there. The first
+check below compares the hourly shapes of the three calibrations with EIA-930's; the second compares TGW's GHI with
+ground measurements. The workflow runs neither check. Their scripts are in `workflow/calibration/checks/`.
+`eia930_demand.jl` writes EIA-930's hourly demand of ISNE and PJM. `pv_methods.jl` writes the two tables of "Hourly
+shape", the fleets' highest capacity factors, and the hourly series from which the winter-to-summer ratios and the dates
+and daylight means of ISONE's winter peak hours are taken. `ground_ghi.jl` writes the station table of "TGW's irradiance
+at ground stations" and the section's other station numbers, except the precipitation and temperatures of January 2019,
+which come from the same USCRN files. `figures/calibration/plot_pv_methods.jl` draws `figures/calibration/pv_shape.png`
+from `pv_methods.jl`'s diurnal table. Each script's header gives its command, inputs and outputs.
 
-The irradiance scale matches EIA-930's hourly solar slightly better on most measures. Both methods share larger errors,
-which follow the pattern of TGW's irradiance error at ground stations: 19-26% above the measurements, more in cloudy
-hours and in winter.
+Of the two earlier methods, the irradiance scale matches EIA-930's hourly solar slightly better on most measures. Both
+share larger errors, which follow the pattern of TGW's irradiance error at ground stations: 19-26% above the
+measurements, more in cloudy hours and in winter. The clear-sky index mapping has the closest upper tail of the three,
+and a ratio of winter to summer output of 0.51 (ISONE) and 0.44 (PJM) against EIA-930's 0.40 and 0.41, with a
+root-mean-square error 0.5-6% above the other two.
 
 ### Hourly shape
 
 For ISONE and PJM, the simulated output of every modeled utility PV generator online (the fleet of `solar_lag.csv`) is
 compared with EIA-930's hourly solar from July 2018 to December 2019 (13,171 and 11,463 hours; EIA-930 has no solar for
-NYIS). Each simulated hour is the mean of TGW's values at the hour's two ends. PJM's values are taken as the hour that
+NYIS). For epsilon and the irradiance scale, each simulated hour is the mean of the output at the hour's two ends;
+the mapping's fleet is computed from hour means of the weather. PJM's values are taken as the hour that
 starts at their time stamp, following the one-hour offset of PJM's solar in "Timing". EIA-930's solar is only part of
 each fleet: in 2019 it was 14% of EIA-923's utility PV in ISONE and 51% in PJM. Each series is therefore divided by its
 own mean over these hours, and only shapes are compared. Divided by its mean, the epsilon series is the uncalibrated
@@ -208,9 +346,11 @@ Correlation and root-mean-square error with EIA-930, and quantiles, of the hourl
 | ISONE | EIA-930 | | | 0.14 | 3.56 | 4.48 | 5.80 | 6.62 |
 | ISONE | epsilon | 0.911 | 0.631 | 0.05 | 3.54 | 4.04 | 4.61 | 4.75 |
 | ISONE | irradiance scale | 0.915 | 0.620 | 0.04 | 3.51 | 4.12 | 4.92 | 5.37 |
+| ISONE | clear-sky index mapping | 0.915 | 0.634 | 0.01 | 3.72 | 4.56 | 5.53 | 5.96 |
 | PJM | EIA-930 | | | 0.10 | 3.50 | 4.06 | 4.62 | 4.92 |
 | PJM | epsilon | 0.959 | 0.402 | 0.06 | 3.22 | 3.61 | 3.99 | 4.14 |
 | PJM | irradiance scale | 0.962 | 0.385 | 0.05 | 3.29 | 3.77 | 4.30 | 4.62 |
+| PJM | clear-sky index mapping | 0.959 | 0.407 | 0.02 | 3.49 | 4.09 | 4.77 | 5.14 |
 
 The irradiance scale correlates slightly better with EIA-930, has a 2-4% smaller root-mean-square error, and its
 quantiles from 95% up are closer. In the brightest hours it lowers the output less: the fleet's highest hourly capacity
@@ -221,33 +361,42 @@ winter output is too high against their summer output. Mean output in December-F
 is 0.40 for ISONE and 0.41 for PJM in EIA-930, against 0.63 and 0.53 with epsilon and 0.56 and 0.49 with the irradiance
 scale. In winter the overestimate, relative to EIA-930, is largest in the morning and late afternoon. EIA-930 also
 reports small values at night (1-6% of its mean), which raise its median (0.14 and 0.10) above the simulated ones
-(0.04-0.06).
+(0.01-0.06).
+
+The clear-sky index mapping, with the fitted losses (the fleet as `cf_runs.jl` computes it), correlates with EIA-930 as
+well as the irradiance scale in ISONE (0.915) and as epsilon in PJM (0.959). Its root-mean-square error is 0.5-1% above
+epsilon's and 2-6% above the irradiance scale's. Its upper tail is the closest of the three: its quantiles from 95% up
+are closer to EIA-930's in both regions, and in PJM its 99% and 99.9% quantiles are 3-5% above EIA-930's. Its fleet's
+highest hourly capacity factor is 0.97 in both regions. Its ratio of winter to summer output is 0.51 (ISONE) and 0.44
+(PJM), against EIA-930's 0.40 and 0.41.
 
 Mean output over its mean for July 2018 to December 2019, in each season's hours of highest demand (the balancing
 authority's EIA-930 demand, as `eia930_demand.jl` writes it, paired with its solar by the same time stamp):
 
-| Region | Season | Demand hours | Hours | EIA-930 | Epsilon | Irradiance scale |
-| --- | --- | --- | --- | --- | --- | --- |
-| ISONE | June-August | top 1% | 37 | 1.81 | 1.79 | 1.82 |
-| ISONE | June-August | top 10% | 370 | 2.04 | 1.96 | 2.03 |
-| ISONE | December-February | top 1% | 29 | 0.21 | 0.99 | 0.91 |
-| ISONE | December-February | top 10% | 290 | 0.17 | 0.53 | 0.49 |
-| PJM | June-August | top 1% | 25 | 2.52 | 2.10 | 2.13 |
-| PJM | June-August | top 10% | 243 | 2.28 | 1.99 | 2.03 |
-| PJM | December-February | top 1% | 29 | 0.97 | 1.09 | 1.05 |
-| PJM | December-February | top 10% | 290 | 0.88 | 1.02 | 0.97 |
+| Region | Season | Demand hours | Hours | EIA-930 | Epsilon | Irradiance scale | Clear-sky index mapping |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ISONE | June-August | top 1% | 37 | 1.81 | 1.79 | 1.82 | 1.81 |
+| ISONE | June-August | top 10% | 370 | 2.04 | 1.96 | 2.03 | 2.02 |
+| ISONE | December-February | top 1% | 29 | 0.21 | 0.99 | 0.91 | 0.83 |
+| ISONE | December-February | top 10% | 290 | 0.17 | 0.53 | 0.49 | 0.47 |
+| PJM | June-August | top 1% | 25 | 2.52 | 2.10 | 2.13 | 2.17 |
+| PJM | June-August | top 10% | 243 | 2.28 | 1.99 | 2.03 | 2.06 |
+| PJM | December-February | top 1% | 29 | 0.97 | 1.09 | 1.05 | 1.30 |
+| PJM | December-February | top 10% | 290 | 0.88 | 1.02 | 0.97 | 1.03 |
 
-The irradiance scale is closer in all eight rows, by 0.02-0.08. In PJM's summer peaks both give about 2.1 where EIA-930
-gives 2.5. In ISONE's winter peaks both give about 1 where EIA-930 gives 0.21. Eighteen of those 29 hours fall on 21 and
-22 January 2019 (EST). On 20 January (UTC), the USCRN stations below at Durham, Kingston and Millbrook had 20-65 mm of
+Of the first two methods, the irradiance scale is closer in all eight rows, by 0.02-0.08. The mapping is the closest
+of the three in ISONE's winter rows and PJM's summer rows, and the furthest in PJM's winter rows (1.30 against
+EIA-930's 0.97 for the top 1%). In PJM's summer peaks the three give 2.10-2.17 where EIA-930 gives 2.52. In ISONE's
+winter peaks they give 0.83-0.99 where EIA-930 gives 0.21. Eighteen of those 29 hours fall on 21 and 22 January 2019
+(EST). On 20 January (UTC), the USCRN stations below at Durham, Kingston and Millbrook had 20-65 mm of
 precipitation (all of it below 0 °C at Durham and Millbrook, nearly all above at Kingston), and on 21-22 January their
 temperatures were near -15 °C. In the 12 of the 29 hours with the sun up (10 on 21-22 January, 2 on 31 January),
-EIA-930's solar averages 0.52, against 2.2 with the irradiance scale and 2.4 with epsilon, consistent with snow or ice
-on the panels, which neither method models. The top 1% rows rest on 25-37 hours from five to nine days each. PJM's rows
-also depend on the pairing of demand and solar: if PJM stamps its demand at the end of the hour but its solar at the
-start, as "Timing" suggests for the solar, each solar hour goes with the demand stamped an hour later, and PJM's top 1%
-rows become 3.05 (EIA-930), 2.56 (epsilon) and 2.64 (irradiance scale) in summer and 0.61, 0.78 and 0.73 in winter. The
-methods then compare as before.
+EIA-930's solar averages 0.52, against 2.0 with the mapping, 2.2 with the irradiance scale and 2.4 with epsilon,
+consistent with snow or ice on the panels, which none of the methods models. The top 1% rows rest on 25-37 hours from
+five to nine days each. PJM's rows also depend on the pairing of demand and solar: if PJM stamps its demand at the end
+of the hour but its solar at the start, as "Timing" suggests for the solar, each solar hour goes with the demand stamped
+an hour later, and PJM's top 1% rows become 3.05 (EIA-930), 2.56 (epsilon), 2.64 (irradiance scale) and 2.70 (mapping)
+in summer and 0.61, 0.78, 0.73 and 0.87 in winter. The methods then compare as before.
 
 ### TGW's irradiance at ground stations
 
@@ -283,18 +432,21 @@ above the measured in every year at every station (by 15-34%). The bias in TGW's
 the PV bias: over 2012-2018 the uncalibrated PV is 1.30 (NYIS), 1.33 (ISONE) and 1.29 (PJM) times EIA-923's generation,
 and the irradiance scale's 0.770 and 0.794 correspond to TGW's GHI being 30% and 26% too high. Divided by the stations'
 GHI ratios in its region, the uncalibrated PV is still 3-12% above EIA-923's. That remainder can come from plant losses
-beyond PVWatts' 14%; from TGW's excess of clear hours, which raises the irradiance on tilted and tracking panels by more
-than it raises GHI; or from a GHI bias at the plants that differs from the stations'. These checks do not separate them.
+beyond PVWatts' 0.1408; from TGW's excess of clear hours, which raises the irradiance on tilted and tracking panels by
+more than it raises GHI; or from a GHI bias at the plants that differs from the stations'. These checks do not separate
+them.
 
 TGW's bias differs between clear and cloudy hours and between seasons. In the hours clear at the station and in TGW, TGW
 is 6-7% high; in the hours that are cloudy at a station, it is 52-60% high. TGW is clear in 60-68% of daytime hours,
 against 35-47% at the stations, and its excess is larger in winter (27-50%) than in summer (14-19%). A single factor of
 0.75-0.79, on the irradiance or on the output, lowers TGW's clear hours by 21-25% when they are only 6-7% high, and
-leaves its winter output too high against its summer output: the two errors that both methods show in "Hourly shape".
+leaves its winter output too high against its summer output: the two errors that epsilon and the irradiance scale show
+in "Hourly shape".
 
 USCRN's hourly files (https://www.ncei.noaa.gov/pub/data/uscrn/products/hourly02/) and SURFRAD's monthly means
-(https://gml.noaa.gov/aftp/data/radiation/surfrad/averages/) were downloaded on 15 December 2026. SHA-256 of each
-station's eight yearly files (2012-2019), concatenated in order:
+(https://gml.noaa.gov/aftp/data/radiation/surfrad/averages/) were downloaded on 15 December 2026, USCRN's with
+`workflow/calibration/uscrn.jl`. SHA-256 of each station's yearly files (2012-2019 unless noted), concatenated in
+order; the clear-sky index mapping uses all twelve USCRN stations:
 
 | Station | Files | SHA-256 |
 | --- | --- | --- |
@@ -304,6 +456,12 @@ station's eight yearly files (2012-2019), concatenated in order:
 | Millbrook, NY | `CRNH0203-<year>-NY_Millbrook_3_W.txt` | `6b6b955936710c86264524084bdf2859a454de677ba3dd7d709dc26561afeb5a` |
 | Avondale, PA | `CRNH0203-<year>-PA_Avondale_2_N.txt` | `c3d2f14335ced7d82bbba16224118bd84535e06df7689163c4dcee8e6b21fe13` |
 | Charlottesville, VA | `CRNH0203-<year>-VA_Charlottesville_2_SSE.txt` | `4c721eeb3fc3fc792863e2e6904337c25e10a6c465752f7de3cffff9ecb689d1` |
+| Old Town, ME | `CRNH0203-<year>-ME_Old_Town_2_W.txt` | `bd153a2b682f4c5b1ac30407c263752784ef3eb8ab73cb2e04e56107b6f7eb41` |
+| Cape Charles, VA | `CRNH0203-<year>-VA_Cape_Charles_5_ENE.txt` | `e1807c497bba8c3a099d5f5f9ed30fe3b434c2137265b9831220abc50f8538e8` |
+| Coshocton, OH (2012-2016) | `CRNH0203-<year>-OH_Coshocton_8_NNE.txt` | `112f86c495adaf29dfb14c8793697f9575ff568b2eec8b352004ffc3f27a0508` |
+| Wooster, OH (2016-2019) | `CRNH0203-<year>-OH_Wooster_3_SSE.txt` | `d079336e8c2b26537066a10a95a8e60590cca3a38877e21f22baa7d34288818b` |
+| Elkins, WV | `CRNH0203-<year>-WV_Elkins_21_ENE.txt` | `3a20af2c666479d7011627014e7706fae31547fe51df0f6f6f59d7f9a2e9ef50` |
+| Shabbona, IL | `CRNH0203-<year>-IL_Shabbona_5_NNE.txt` | `cac2493426a95bb58bee45b2b1b420d85d2ab09d546e4175c166c504a3193335` |
 | Penn State, PA | `psu<yy>ave.dat` | `bb49172723fbd57d6c5c2c27e7d169e1043208671ab932dc356f5aeea885eaed` |
 
 ## Assumptions
@@ -314,8 +472,8 @@ station's eight yearly files (2012-2019), concatenated in order:
   epsilon would be 0.73 (NYIS), 0.82 (ISONE) and 0.87 (PJM). The site table lists Block Island as onshore_wind
   (`eia860_sites.jl` doesn't tell offshore wind apart); `calibrate.jl` finds it by its EIA-923 prime mover, WS, leaves
   it out of the fits and keeps it in the hourly fleet.
-- Distributed PV takes its region's utility PV epsilon: EIA-923 has no plant-level generation for it, so its bias is
-  assumed to equal that of the region's utility plants.
+- Distributed PV takes the clear-sky index mapping and its region's utility PV losses: EIA-923 has no plant-level
+  generation for it, so its bias is assumed to equal that of the region's utility plants.
 - Every generator, in ISONE and PJM as well, takes the shear exponents of a NYISO zone (that of the least-cost run's
   nearest New York wind or utility PV unit): acorn-julia's exponents cover only NYISO's zones.
 - The fits use IEC class composite power curves at EIA-860's hub heights, while `cf_runs.jl` and `cf_neighbors.jl` use
@@ -329,14 +487,29 @@ station's eight yearly files (2012-2019), concatenated in order:
   years.
 - A plant-year whose twelve months are all zero is taken as a missing report and left out of the fit and the hold-out.
   In PV it leaves out 17 fitted plant-years (10 in ISONE, 7 in PJM) and 3 held-out ones (PJM); in wind, 3 fitted (PJM)
-  and 3 held-out (2 in PJM, 1 in ISONE). Without the rule, ISONE's PV epsilon would be 0.745 and PJM's 0.774; the other
-  terms are the same to three figures. No plant-year is screened by its ratio of observed to simulated generation.
+  and 3 held-out (2 in PJM, 1 in ISONE). Without the rule, the wind terms are the same to three figures. Its effect on
+  the PV losses was not computed; under the earlier PV epsilon, it changed ISONE's term by 1% and PJM's by 0.1%. No
+  plant-year is screened by its ratio of observed to simulated generation.
 - The terms are those fitted on 2012-2018. They were not refitted on 2012-2019 after the hold-out check.
+- The clear-sky index mapping takes USCRN's silicon pyranometers as the truth. At Penn State, TGW's GHI is 1.22 times
+  SURFRAD's broadband measurement, within the 1.19-1.26 of the six USCRN stations in "TGW's irradiance at ground
+  stations", so a bias in USCRN's pyranometers larger than that spread would have shown up there; a smaller one would
+  not.
+- One mapping serves every region and site: the stations and TGW's cells are pooled over NYIS, ISONE and PJM. "Leaving
+  out one site" gives the error this leaves at each station: TGW's GHI 0.95-1.04 times the station's over the year,
+  0.93-1.12 in December-February.
+- RenewableCF does not model snow on the panels. The fitted losses take up its effect on annual generation, but not its
+  timing (see "Monthly generation").
+- Hours with the sun below 8.6° at the middle of the hour (cos z under 0.15) take the month's low-sun factor rather
+  than a mapping of their own: the clear-sky GHI is small at low sun, so a small error in it changes kc by a large
+  fraction.
 
 ## Reproducing
 
-`calibrate.jl` with its defaults wrote `terms_tgw.csv` and `checks/` in about 5 minutes, with a peak memory of 3.6 GB,
-on a laptop. Its three observed inputs, written by the downloaders in December 2026, had these SHA-256 sums:
+`calibrate.jl` with its defaults wrote `terms_tgw.csv`, `kc_mapping_tgw.csv` and `checks/` in about 12 minutes with
+four threads, with a maximum resident memory of 4.8 GB, on a laptop. Its observed inputs were the USCRN files, whose
+sums are in "TGW's irradiance at ground stations", and three tables written by the downloaders in December 2026, with
+these SHA-256 sums:
 
 | Input | SHA-256 |
 | --- | --- |
