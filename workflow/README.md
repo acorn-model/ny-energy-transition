@@ -30,11 +30,15 @@ folders:
 ```
 <data root>/runs/<run>/                          config/, simulation.json
 <data root>/fuel/, load_config/, load_scaling.json
-<data root>/time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv, hydro_<year>.csv
+<data root>/time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv, hydro_<year>.csv,
+                                                 hydro_periods_<year>.csv and, for a future climate, hydro_delta.csv
 <data root>/time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv
 <data root>/time_series/<climate>/ties/          tie_limits_<year>.csv
 <data root>/time_series/<climate>/ties_htp975/   the same files, for the HTP/VFT sensitivity
 <data root>/time_series/<climate>/neighbors/     neighbor_{load,wind,solar,hydro}_<year>.csv
+<data root>/time_series/<climate>/hydro_low/     hydro_<year>.csv, hydro_periods_<year>.csv and hydro_delta.csv, for a
+                                                 future climate's low-hydro sensitivity (future_large = "liu" only)
+<data root>/time_series/<climate>/hydro_high/    the same, for its high-hydro sensitivity
 ```
 
 The scripts share one Julia environment, `Project.toml` in this folder, with GenXTools (genx-tools, the Julia version
@@ -54,7 +58,7 @@ skipped. Run them in this order:
 | 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites (Python, on Hopper; `FIRST_YEAR` runs a year per task) |
-| 5 | `hydro/hydro.jl` | the hydro series (historical climate only; `data/hydro/README.md` gives the sources) |
+| 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method) |
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
 | 7 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity |
 
@@ -77,7 +81,10 @@ $J workflow/load/build_load.jl --data-root <root> --temperature-dir <dir> --base
 $J workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN>
 $J workflow/weather/sites.jl --data-root <root> --acorn <ACORN> --out <sites.csv>
 FIRST_YEAR=1982 sbatch --array=0-37%20 workflow/weather/extract_tgw_sites.sbatch <TGW> <extraction> <sites.csv>
-$J workflow/hydro/hydro.jl --data-root <root> --liu-dir <dir> --godeeep-weekly <file> --godeeep-plants <file>
+$J workflow/hydro/hydro.jl --data-root <root> --liu-dir <dir> --godeeep-weekly <hist weekly file> \
+    --godeeep-plants <file>
+$J workflow/hydro/hydro.jl --data-root <root> --climate rcp45cooler_2020_2059 --liu-dir <dir> \
+    --godeeep-weekly <rcp45cooler weekly file> --godeeep-hist <hist weekly file> --godeeep-plants <file>
 JULIA="julia +1.12" sbatch workflow/weather/cf.sbatch <root> <extraction> <sites.csv>
 $J workflow/ties/build_ties.jl --data-root <root>
 ```

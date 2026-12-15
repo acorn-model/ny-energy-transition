@@ -24,12 +24,28 @@ mga_case_id = "MGA_0.1_{i}"
 # Climates: the folder name under time_series/ in the data root, the TGW experiments it is built from (the
 # extraction's and the zonal temperatures' names) and its weather years. TGW's historical experiment starts in 1980;
 # the study starts in 1982, the first year of GODEEEP's weekly hydropower output.
-# The future climates are TGW's four 2020-2059 experiments (rcp45cooler_2020_2059, rcp45hotter_2020_2059,
-# rcp85cooler_2020_2059 and rcp85hotter_2020_2059); the study does not use the 2060-2099 experiments (decided
-# 2026-12-13). Their entries are added with their extraction and a hydro source for future climates.
+# The future climates are TGW's four 2020-2059 experiments, which repeat the weather of 1980-2019 with a warming
+# signal; their years 2022-2059 are the study's historical years 1982-2019 forty years on. The study does not use the
+# 2060-2099 experiments (decided 2026-12-13).
 [climates.historical]
 experiments = ["historical_1980_2019"]
 years = "1982-2019"
+
+[climates.rcp45cooler_2020_2059]
+experiments = ["rcp45cooler_2020_2059"]
+years = "2022-2059"
+
+[climates.rcp45hotter_2020_2059]
+experiments = ["rcp45hotter_2020_2059"]
+years = "2022-2059"
+
+[climates.rcp85cooler_2020_2059]
+experiments = ["rcp85cooler_2020_2059"]
+years = "2022-2059"
+
+[climates.rcp85hotter_2020_2059]
+experiments = ["rcp85hotter_2020_2059"]
+years = "2022-2059"
 
 # New York's load, from ny-load-model's networks (workflow/load/build_load.jl). The ResStock and ComStock series are
 # written at full adoption (level 1), and ACORN's load_scaling sets their levels. The EV series is ACORN's, relative to
@@ -51,6 +67,17 @@ target_columns = ["Demand_MW_z2", "Demand_MW_z3", "Demand_MW_z4", "Demand_MW_z5"
 efs_electrification = "High"
 efs_technology = "Moderate"
 efs_year = 2040
+
+# Hydro (workflow/hydro/hydro.jl; data/hydro/README.md gives the sources). future_large chooses how Niagara's and St.
+# Lawrence's output changes in a future climate: "godeeep", by GODEEEP-hydro v1.2.0's monthly change at each plant,
+# or "liu", by Liu et al.'s (2025) climate-scenario runs whose temperature change is within liu_window (degrees C) of
+# the experiment's warming. GODEEEP is the default while the pipeline and the runs' run times are tested (December
+# 2026). Liu et al.'s scenarios change precipitation as well as temperature, and their files give only the temperature
+# change; with each scenario's precipitation change (requested from Scott Steinschneider, December 2026), the match
+# could use both.
+[hydro]
+future_large = "godeeep"
+liu_window = 0.25
 
 # The neighbors = "nodes" option's tables (GenXTools.build_neighbors): New York's monthly load factors are averaged
 # over these years of the climate's load series.
@@ -77,8 +104,8 @@ Source_PJM_HTP_VFT_81 = 975.0
 _comment = """\
     GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from ny-load-model \
     with TGW temperatures (ComStock 1+8); wind and solar from RenewableCF with TGW weather (uncalibrated); hydro from \
-    Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods) and GODEEEP (small plants); EV load held at \
-    test_run's 1983 series"""
+    Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; in future climates scaled by the ratio that \
+    [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants); EV load held at test_run's 1983 series"""
 transmission_ratings = "static"
 tie_limits = "hourly"
 internal_interface_slack = false
