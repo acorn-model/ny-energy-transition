@@ -1,7 +1,8 @@
-# ACORN's load_scaling: the levels of New York's load components (NYLoadModel.target_levels) that make New York's load,
-# less the distributed PV output that ACORN subtracts from it, add up in one weather year to the GenX case's New York
-# demand. GenX's demand is net of distributed PV (the GenX team, 14 December 2026), so the levels are fitted to the
-# demand plus the PV output of the same weather year.
+# ACORN's load_scaling: the levels of New York's load components (NYLoadModel.target_levels) that make New York's load
+# add up in one weather year to the GenX case's New York demand. Both are gross of distributed PV. In the GenX case the
+# PV is a resource (PowerGenome's dg_as_resource is true), and its New York demand follows EFS's 2040 profile with no
+# midday dip from the PV. ACORN subtracts each weather year's PV output from its load in every run, so the bulk system
+# serves the gross load less the PV in both models. The PV output of the weather year is only reported here.
 #
 # Usage, from the repository root, after cf_runs.jl:
 #   julia +1.12 --project=workflow workflow/load/load_scaling.jl --data-root <data root> --efs-dir <dir> \
@@ -12,22 +13,23 @@
 #   [load] resstock_level and comstock_level are 1;
 # - the GenX case's system/Demand_data.csv (under --genx), the columns of target_columns;
 # - the shared load_{baseline,resstock,comstock}_<year>.csv of [neighbors]'s climate and factor_years, for the
-#   neighbors' monthly load factors;
-# - the least-cost run's config/gen/solar_dpv_config.csv (build_runs.jl) and solar_<year>.csv (cf_runs.jl). Every run
-#   must have the same distributed PV, as in GenX, where it is existing capacity;
+#   monthly load factors;
+# - the least-cost run's config/gen/solar_dpv_config.csv (build_runs.jl) and solar_<year>.csv (cf_runs.jl), for the
+#   PV output that the table reports;
 # - EFS's New York profiles for the scenario of [load.levels], <efs-dir>/efs_<electrification>_<technology>_ny.csv,
 #   which NYLoadModel.download_efs downloads from NREL (about 315 MB zipped) when the folder lacks them.
 #
 # Writes, in the data root:
 # - load_scaling.json: the levels;
 # - load_scaling.csv: each component's level, energy (TWh) and peak (MW) in the weather year and the EFS increase it
-#   stands for, the total, the target (GenX's demand plus the PV output), and the two parts of the target;
+#   stands for, the total, the target (GenX's demand), the least-cost run's distributed PV output and the total less
+#   that output;
 # - load_scaling in the simulation.json of every run built so far;
-# - config/neighbors/monthly_factors.csv in every run that has config/neighbors/: New York's monthly load factors
-#   (GenXTools.monthly_factors), which depend on the levels. build_runs.jl writes them first with the reference run's
-#   levels.
-# An existing load_scaling.json is used as it is, and only the runs' load_scaling and monthly factors are set, unless
-# --force is given.
+# - config/neighbors/monthly_factors.csv in every run that has config/neighbors/: the monthly load factors
+#   (GenXTools.monthly_factors), which depend on the levels. build_runs.jl writes them first, with the reference run's
+#   levels when load_scaling.json doesn't exist yet.
+# An existing load_scaling.json is used as it is, and only the runs' load_scaling and monthly load factors are set,
+# unless --force is given.
 
 using CSV
 using DataFrames
@@ -63,17 +65,6 @@ function distributed_pv(root, run)
     return sort!(CSV.read(path, DataFrame; select=["Name", "bus_id", "Pmax"]), :Name)
 end
 
-"""Stop unless every run built so far has the least-cost run's distributed PV."""
-function check_same_pv(root, runs, reference)
-    ref = distributed_pv(root, reference)
-    for run in runs
-        pv = distributed_pv(root, run)
-        same = pv.Name == ref.Name && pv.bus_id == ref.bus_id && isapprox(pv.Pmax, ref.Pmax; atol=1e-6)
-        same || error("$run's distributed PV differs from $reference's: one load_scaling no longer serves every run")
-    end
-    return ref
-end
-
 """Hourly distributed PV output (MW, New York) in `year`, in GenX's hours."""
 function pv_output(root, climate, run, year, pv)
     path = joinpath(series_dir(root, climate, "runs", run), "solar_$year.csv")
@@ -83,7 +74,8 @@ function pv_output(root, climate, run, year, pv)
     return circshift(utc, GENX_UTC_OFFSET)     # local[j] = utc[j - offset]; the year wraps at the ends
 end
 
-"""The levels and their table, from the GenX case's demand plus the PV output of the weather year."""
+"""The levels and their table, from the GenX case's demand; the table also gives the PV output of the weather
+year and the load less it."""
 function levels(a, study, root, reference, pv)
     load, lv = study["load"], study["load"]["levels"]
     (load["resstock_level"] == 1 && load["comstock_level"] == 1) ||
@@ -104,15 +96,17 @@ function levels(a, study, root, reference, pv)
     length(genx) == length(dpv) || error("GenX's demand has $(length(genx)) hours and the PV series $(length(dpv))")
     efs = NYLoadModel.download_efs(lv["efs_electrification"], lv["efs_technology"], a["efs-dir"])
     growth = NYLoadModel.efs_growth(NYLoadModel.read_efs(efs), lv["efs_year"])
-    r = NYLoadModel.target_levels(genx .+ dpv, full, growth)
-    for (part, x) in ("genx_demand" => genx, "distributed_pv" => dpv)
+    r = NYLoadModel.target_levels(genx, full, growth)
+    net = sum(r.levels[k] .* full[k] for k in NYLoadModel.LEVEL_KEYS) .- dpv
+    for (part, x) in ("distributed_pv" => dpv, "total_less_pv" => net)
         push!(r.table, (part, missing, NYLoadModel.annual_twh(x), maximum(x), missing))
     end
     println("load_scaling: " * join(["$k $(round(r.levels[k]; digits=4))" for k in NYLoadModel.LEVEL_KEYS], ", ") *
             " (EFS $(lv["efs_electrification"])/$(lv["efs_technology"]) $(lv["efs_year"]) scaled by " *
             "$(round(r.scale; digits=4)); weather year $y; GenX's demand " *
-            "$(round(NYLoadModel.annual_twh(genx); digits=1)) TWh plus $(round(sum(pv.Pmax); digits=1)) MW of " *
-            "distributed PV, $(round(NYLoadModel.annual_twh(dpv); digits=1)) TWh)")
+            "$(round(NYLoadModel.annual_twh(genx); digits=1)) TWh; $(round(sum(pv.Pmax); digits=1)) MW of " *
+            "distributed PV produce $(round(NYLoadModel.annual_twh(dpv); digits=1)) TWh, leaving " *
+            "$(round(NYLoadModel.annual_twh(net); digits=1)) TWh for the bulk system)")
     show(stdout, MIME("text/plain"), r.table; summary=false, eltypes=false)
     println()
     return r
@@ -135,7 +129,7 @@ function main(args)
     runs = [r for r in study_runs(study) if isfile(joinpath(root, "runs", r, "simulation.json"))]
     reference = study["runs"]["least_cost"]
     reference in runs || error("no run $reference in $root: run workflow/runs/build_runs.jl first")
-    pv = check_same_pv(root, runs, reference)
+    pv = distributed_pv(root, reference)
 
     path = joinpath(root, "load_scaling.json")
     if a["force"] || !isfile(path)
