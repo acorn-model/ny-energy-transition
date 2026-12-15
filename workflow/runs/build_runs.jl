@@ -22,7 +22,8 @@
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and New York's monthly load factors.
 #   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISONE's and IESO's their tie-rating shares.
-#   Hydrogen units take their heat rates and costs from the GenX case ([genx]'s case), as New York's do.
+#   Their hydrogen units take their heat rates and hydrogen price from the GenX case ([genx]'s case), priced as New
+#   York's are (heat rate times price); New York's hydrogen units all take 6.08 MMBtu/MWh.
 #   The factors depend on the load levels: before load_scaling.jl has set them, the reference run's levels stand in,
 #   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
