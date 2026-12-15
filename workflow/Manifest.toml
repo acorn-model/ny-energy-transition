@@ -665,11 +665,11 @@ version = "3.9.0"
 
 [[deps.GenXTools]]
 deps = ["ArgParse", "CSV", "DataFrames", "Dates", "JSON", "Printf"]
-git-tree-sha1 = "a195acaee6df9808791eb07635f560a5f77f596d"
-repo-rev = "v0.2.0"
+git-tree-sha1 = "e53dd8b9d8ca2a6b480192ce9922b3280cf64ba2"
+repo-rev = "v0.3.0"
 repo-url = "https://github.com/NY-Energy-Transition/genx-tools"
 uuid = "7bdde481-b8a8-467e-989a-339c42c52981"
-version = "0.1.0"
+version = "0.3.0"
 weakdeps = ["XLSX"]
 
     [deps.GenXTools.extensions]
@@ -1240,12 +1240,12 @@ version = "0.9.62"
     cuDNN = "02a925ec-e4fe-4b08-9a7e-0d78e3d38ccd"
 
 [[deps.NYLoadModel]]
-deps = ["ArgParse", "CSV", "DataFrames", "Dates", "Downloads", "JSON", "LinearAlgebra", "Lux", "Optimisers", "Parquet2", "Printf", "Random", "Statistics", "TimeZones", "URIs", "XLSX", "ZipArchives", "Zygote"]
-git-tree-sha1 = "2a3339036b2e8f9c35d0c8a985635523847b8719"
-repo-rev = "v0.1.0"
+deps = ["ArgParse", "Artifacts", "CSV", "DataFrames", "Dates", "Downloads", "JSON", "LazyArtifacts", "LinearAlgebra", "Lux", "Optimisers", "Parquet2", "Printf", "Random", "Statistics", "TimeZones", "URIs", "XLSX", "ZipArchives", "Zygote"]
+git-tree-sha1 = "e6fef0ec978c1789c922550124f889711b1ece85"
+repo-rev = "v0.2.0"
 repo-url = "https://github.com/NY-Energy-Transition/ny-load-model"
 uuid = "4da900ca-dbe3-49b8-9439-1d84cc7f998c"
-version = "0.1.0"
+version = "0.2.0"
 
 [[deps.NaNMath]]
 deps = ["OpenLibm_jll"]
@@ -1427,7 +1427,7 @@ version = "1.2.2"
 [[deps.RenewableCF]]
 deps = ["CSV", "DataFrames", "Dates", "SolarPosition", "Statistics"]
 git-tree-sha1 = "f83eb9ed2c76a0f08f31731235228d33738b1a06"
-repo-rev = "kc-mapping"
+repo-rev = "v0.2.0"
 repo-url = "https://github.com/NY-Energy-Transition/RenewableCF.jl"
 uuid = "835a4650-c2b3-47d5-82c3-4bccdd276ff2"
 version = "0.2.0"
