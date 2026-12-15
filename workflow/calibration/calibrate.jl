@@ -50,7 +50,7 @@
 # pv_weather). First, a clear-sky index mapping corrects TGW's GHI (RenewableCF's fit_kc_mapping): the clear-sky index
 # kc is the hour's GHI over Haurwitz's clear-sky GHI, in hours with cos z at least 0.15 at the middle of the hour, z the
 # solar zenith angle. The observed sample is the kc of the USCRN stations over --fit-years, the reference sample TGW's
-# kc at the cells of every modeled PV site over the same years, each pooled over all its places and regions. For each
+# kc at the cells of the EIA-860 PV generators over the same years, each pooled over all three regions. For each
 # month, the mapping stores both samples' 1-99% quantiles over a centered three-month window; correct_ghi applies it by
 # quantile delta mapping in its ratio form, each cell a year at a time (tgw.jl). Second, for each region, RenewableCF's
 # fit_pv_losses fits the DC losses (one value for the region's sites) for which the generation simulated from the

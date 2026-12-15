@@ -10,8 +10,8 @@
 # functions.
 #
 # For each site of --stations (a site has one station, or two in turn), the mapping is fitted again without the site's
-# stations, against the same TGW sample as calibrate.jl's (the cells of every modeled PV site), and applied to TGW's kc
-# at the extracted cell nearest each of the site's stations, one year at a time, as cf_runs.jl applies it. The
+# stations, against the same TGW sample as calibrate.jl's (the cells of the EIA-860 PV generators), and applied to
+# TGW's kc at the extracted cell nearest each of the site's stations, one year at a time, as cf_runs.jl applies it. The
 # result is compared with the station's measured kc over the years the station has measurements in --fit-years, with
 # TGW's uncorrected kc and with the mapping fitted to every station (in sample).
 #
