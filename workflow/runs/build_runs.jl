@@ -13,7 +13,8 @@
 # Writes, for each run, <data root>/runs/<run>/:
 # - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses (the least-cost
 #   run from the GenX case's results/, the others from their rows of the MGA table), with new wind and solar placed
-#   at their candidate project areas; config/grid/, config/load/ and simulation.json start as the reference run's;
+#   at their candidate project areas, and the hydrogen units priced at [genx]'s hydrogen_fuel_price; config/grid/,
+#   config/load/ and simulation.json start as the reference run's;
 # - config/load/load_{baseline,resstock,comstock}_config.csv: ny-load-model's bus participation factors, from
 #   load_config/;
 # - simulation.json with study.toml's [options], fuel_price_file (fuel/<file>) and load_scaling from
@@ -29,9 +30,9 @@
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
 # A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if its
 # config/neighbors/loads.csv holds the bus shares that build_neighbors would write. --force deletes runs/<run>/ and
-# builds it again. The load buses and the options are set every time. A run built before PJM was split into PJM_East
-# and PJM_Rest, whose config/grid/bus_config.csv has the zone PJM, is an error: rebuild it with --force, from an ACORN
-# checkout whose reference run has the two regions.
+# builds it again, so a changed hydrogen_fuel_price needs --force. The load buses and the options are set every time.
+# A run built before PJM was split into PJM_East and PJM_Rest, whose config/grid/bus_config.csv has the zone PJM, is
+# an error: rebuild it with --force, from an ACORN checkout whose reference run has the two regions.
 
 using CSV
 using DataFrames
@@ -115,6 +116,7 @@ function main(args)
     mga_table = joinpath(a["genx"], study["genx"]["mga_table"])
     genx_case = joinpath(a["genx"], study["genx"]["case"])
     cpa = joinpath(a["genx"], study["genx"]["cpa_table"])
+    hydrogen_price = Float64(study["genx"]["hydrogen_fuel_price"])
     mkpath(joinpath(root, "logs"))
 
     for run in select_runs(study, a["runs"])
@@ -132,7 +134,8 @@ function main(args)
             open(log, "w") do io
                 redirect_stdout(io) do
                     GenXTools.build_run(sol.path, reference, out; cpa_path=cpa, case_id=sol.case_id,
-                                        iteration=sol.iteration, mga=sol.mga, fuel_prices=fuel_src)
+                                        iteration=sol.iteration, mga=sol.mga, fuel_prices=fuel_src,
+                                        hydrogen_fuel_price=hydrogen_price)
                 end
             end
         end

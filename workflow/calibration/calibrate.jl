@@ -38,7 +38,8 @@
 #
 # The fit uses each plant's annual EIA-923 generation (the sum of its twelve months, prime mover WT for wind and PV for
 # PV) in the years in which every one of its generators of that kind was online for the whole year by EIA-860's
-# operating and retirement months. Block Island, the only offshore plant (prime mover WS), is left out of the wind
+# operating and retirement months; a plant-year whose twelve months are all zero is taken as a missing report and left
+# out of the fit and the hold-out. Block Island, the only offshore plant (prime mover WS), is left out of the wind
 # fits. For each region, RenewableCF's fit_wind (method = :energy) fits the bias epsilon of onshore wind over
 # --fit-years, and the bias epsilon of utility PV is the observed over the uncalibrated generation of its plant-years
 # in --fit-years. The checks then apply the terms as cf_runs.jl does: calibrate_wind finds each wind generator's offset
@@ -224,21 +225,26 @@ end
     plant_years(gens, e923, prime_mover, years)
 
 The plant-years used in the fit and the hold-out: plant_code, year and mwh (EIA-923's twelve months summed) for each
-plant and year in which EIA-923 has all twelve months of `prime_mover`, and every generator of the plant in `gens` (all
-of one kind) was online for the whole year. `gens` has a column `used` that is false for a generator the model leaves
-out; a plant with such a generator is left out.
+plant and year in which EIA-923 has all twelve months of `prime_mover`, not all of them zero, and every generator of the
+plant in `gens` (all of one kind) was online for the whole year. Twelve zero months are taken as a missing report.
+`gens` has a column `used` that is false for a generator the model leaves out; a plant with such a generator is left
+out. Prints how many plant-years the zero rule leaves out, by year.
 """
 function plant_years(gens, e923, prime_mover, years)
     e = e923[(e923.prime_mover .== prime_mover) .& in.(e923.year, Ref(years)), :]
     a = combine(groupby(e, [:plant_code, :year]; sort=true), :month => (m -> length(unique(m))) => :months,
-                :mwh => sum => :mwh)
+                :mwh => sum => :mwh, :mwh => (m -> all(iszero, m)) => :all_zero)
     by_plant = Dict(k.plant_code => v for (k, v) in pairs(groupby(gens, :plant_code)))
-    keep = map(eachrow(a)) do r
+    eligible = map(eachrow(a)) do r
         gs = get(by_plant, r.plant_code, nothing)
         gs !== nothing && r.months == 12 && all(gs.used) &&
             all(whole_year(o, x, r.year) for (o, x) in zip(gs.online, gs.retired))
     end
-    return select(a[keep, :], :plant_code, :year, :mwh)
+    zero = eligible .& a.all_zero
+    say("$prime_mover: $(count(zero)) plant-years with twelve zero months left out as missing reports" *
+        (any(zero) ? " ($(join(["$y: $(count(zero .& (a.year .== y)))" for y in sort(unique(a.year[zero]))], ", ")))" :
+         ""))
+    return select(a[eligible .& .!a.all_zero, :], :plant_code, :year, :mwh)
 end
 
 """
