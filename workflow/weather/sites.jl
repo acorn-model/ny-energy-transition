@@ -9,7 +9,7 @@
 #
 # Inputs: the CPA table of study.toml's [genx] (under --genx); config/gen/wind_config.csv, solar_upv_config.csv and
 # solar_dpv_config.csv of every run in <data root>/runs (build_runs.jl) and of the reference run ([acorn]); the
-# EIA-860 site table (eia860_sites.py).
+# EIA-860 site table (eia860_sites.jl).
 #
 # Writes --out with columns Name (s00000, s00001, ...: the name the extraction's cells.csv gives each site), latitude,
 # longitude, name (cpa_<i>, numbering the CPA table's distinct coordinates from 0; the unit's Name; the generator's

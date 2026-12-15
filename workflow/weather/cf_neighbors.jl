@@ -5,7 +5,8 @@
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/weather/cf_neighbors.jl --data-root <data root> --extraction <folder> \
 #       --sites <site table> [--sites <site table> ...] [--eia860 data/calibration/eia860_sites_2019.csv] \
-#       [--climate historical] [--years 2012-2013] [--terms <CSV>] [--alpha <CSV>] [--region-cf-dir <folder>] [--force]
+#       [--climate historical] [--years 2012-2013] [--terms <CSV>] [--calibration-years 2012-2019] [--alpha <CSV>] \
+#       [--region-cf-dir <folder>] [--force]
 # Run it after cf_runs.jl (for the least-cost run's wind) and hydro.jl; cf.sbatch runs cf_runs.jl and then this
 # script on a SLURM cluster.
 #
@@ -14,11 +15,11 @@
 # - --sites: the site tables given to the extraction (sites.jl writes one), whose source column marks the EIA-860
 #   generators of ISO-NE and PJM (eia860_ISNE, eia860_PJM; name is the generator's Name in --eia860) and the grid
 #   around southern Ontario (ontario_grid);
-# - --eia860: each generator's kind and capacity (eia860_sites.py);
+# - --eia860: each generator's kind and capacity (eia860_sites.jl);
 # - the least-cost run's config/gen/ (each neighbor site takes the exponents of the NYISO zone of the nearest New
 #   York wind or utility PV unit) and its wind_<year>.csv; the shared hydro_<year>.csv (hydro.jl);
 # - every run's config/neighbors/renewable_config.csv and hydro_config.csv (build_runs.jl);
-# - --alpha and --terms, as in cf_runs.jl; the regions are ISONE, PJM and IESO.
+# - --alpha, --terms and --calibration-years, as in cf_runs.jl; the regions are ISONE, PJM and IESO.
 #
 # Each region's capacity factor of a technology: ISO-NE's and PJM's onshore wind is the weighted mean over the sites
 # of their EIA-860 onshore wind generators, and their utility and distributed PV the weighted mean over the sites of
@@ -65,6 +66,9 @@ function arguments(args)
             help = "weather years (default: the climate's)"
         "--terms"
             help = "calibration terms by region and kind (default: none)"
+        "--calibration-years"
+            default = "2012-2019"
+            help = "historical weather years over which the wind series' offsets are found, for terms with epsilon"
         "--alpha"
             default = ALPHA
             help = "acorn-julia's wind-shear exponents"
@@ -85,20 +89,20 @@ nearest New York unit in `ny`) and weight (the capacity of the EIA-860 generator
 its coordinates, or 1 on the Ontario grid).
 """
 function site_groups(nb, eia, ny)
-    nearest_zone(lat, lon) = ny.zone[argmin(haversine_km.(lat, lon, ny.latitude, ny.longitude))]
+    zone(lat, lon) = nearest_zone(ny, lat, lon)
     eia_idx = Dict(r.Name => r for r in eachrow(eia))
     groups = Dict{String, DataFrame}()
     for (region, ba) in REGIONS_860
         rows = nb[(nb.source .== "eia860_$ba") .& haskey.(Ref(eia_idx), nb.name), :]
         for (tech, kind) in TECHNOLOGIES
             sel = rows[[eia_idx[n].kind == kind for n in rows.name], :]
-            groups["$(region)_$tech"] = DataFrame(cell=sel.cell, zone=nearest_zone.(sel.latitude, sel.longitude),
+            groups["$(region)_$tech"] = DataFrame(cell=sel.cell, zone=zone.(sel.latitude, sel.longitude),
                                                   weight=[Float64(eia_idx[n].capacity_mw) for n in sel.name])
         end
     end
     on = nb[nb.source .== "ontario_grid", :]
     for (tech, _) in TECHNOLOGIES
-        groups["IESO_$tech"] = DataFrame(cell=on.cell, zone=nearest_zone.(on.latitude, on.longitude),
+        groups["IESO_$tech"] = DataFrame(cell=on.cell, zone=zone.(on.latitude, on.longitude),
                                          weight=ones(nrow(on)))
     end
     return sort!(collect(groups); by=first)
@@ -151,6 +155,8 @@ function main(args)
     mkpath(out)
     alpha = read_alpha(a["alpha"])
     terms = read_terms(a["terms"])
+    calibration_years = parse_years(a["calibration-years"])
+    history(y) = joinpath(a["extraction"], experiment(study, "historical", y))
 
     renewable, nruns = neighbor_units(root, "renewable_config.csv", [:Name, :region, :kind, :technology])
     hydro, _ = neighbor_units(root, "hydro_config.csv", [:Name, :region])
@@ -187,6 +193,8 @@ function main(args)
                                    [pos[p[1]][2] for p in parts], [String(p[4]) for p in parts], terms)
             cell_of = Dict(k => String(p[1]) for (k, p) in zip(keys_, parts))
             zone_of = Dict(k => String(p[3]) for (k, p) in zip(keys_, parts))
+            sites = calibrate_sites(sites, [String(p[4]) for p in parts], terms, cell_of, zone_of, alpha, history,
+                                    calibration_years)
             setup[exp] = (groups=groups, sites=sites, cell_of=cell_of, zone_of=zone_of)
             println("$exp: $(nrow(sites)) series (cell, technology, zone and region)")
         end

@@ -2,7 +2,8 @@
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/weather/cf_runs.jl --data-root <data root> --extraction <folder> \
-#       [--climate historical] [--years 2012-2013] [--runs lc,min29,max24] [--terms <CSV>] [--alpha <CSV>] [--force]
+#       [--climate historical] [--years 2012-2013] [--runs lc,min29,max24] [--terms <CSV>] \
+#       [--calibration-years 2012-2019] [--alpha <CSV>] [--force]
 # cf.sbatch runs it on a SLURM cluster, one array task per group of years.
 #
 # Inputs:
@@ -11,8 +12,11 @@
 # - each run's config/gen/wind_config.csv, solar_upv_config.csv and solar_dpv_config.csv (build_runs.jl);
 # - --alpha: acorn-julia's wind-shear exponents (default data/weather/alpha_2007_2013.csv; tgw.jl describes the
 #   profile);
-# - --terms: calibration terms by region and kind (tgw.jl describes the table; default none, uncalibrated). The runs'
-#   units are in region NYIS.
+# - --terms: calibration terms by region and kind (tgw.jl describes the table; default none, uncalibrated), such as
+#   data/calibration/terms_tgw.csv. The runs' units are in region NYIS. Where the terms give a wind bias (epsilon),
+#   each wind series' offset is found once over --calibration-years (default 2012-2019) of the weather in the
+#   extraction's historical experiment, whatever the climate, so that every climate and weather year has the same
+#   calibration.
 # Each unit takes the extracted cell nearest its coordinates; a name starting with "offshore" marks offshore wind.
 # RenewableCF computes one series per cell, kind and (for wind) NYISO zone, with its default turbines and PV systems.
 #
@@ -40,6 +44,9 @@ function arguments(args)
             help = "runs, e.g. lc,min29,max24 (default: every run of the study)"
         "--terms"
             help = "calibration terms by region and kind (default: none)"
+        "--calibration-years"
+            default = "2012-2019"
+            help = "historical weather years over which the wind series' offsets are found, for terms with epsilon"
         "--alpha"
             default = ALPHA
             help = "acorn-julia's wind-shear exponents"
@@ -85,6 +92,8 @@ function main(args)
     runs = select_runs(study, a["runs"])
     alpha = read_alpha(a["alpha"])
     terms = read_terms(a["terms"])
+    calibration_years = parse_years(a["calibration-years"])
+    history(y) = joinpath(a["extraction"], experiment(study, "historical", y))
     out_root = series_dir(root, climate, "runs")
     done(y) = all(isfile(joinpath(out_root, r, "$(f)_$y.csv")) for r in runs for f in ("wind", "solar"))
     todo = a["force"] ? years : filter(!done, years)
@@ -106,6 +115,8 @@ function main(args)
                                    [pos[p[1]][2] for p in parts], fill("NYIS", length(keys_)), terms)
             cell_of = Dict(k => String(p[1]) for (k, p) in zip(keys_, parts))
             zone_of = Dict(k => String(p[3]) for (k, p) in zip(keys_, parts))
+            sites = calibrate_sites(sites, fill("NYIS", nrow(sites)), terms, cell_of, zone_of, alpha, history,
+                                    calibration_years)
             setup[exp] = (units=units, sites=sites, cell_of=cell_of, zone_of=zone_of)
             println("$exp: $(length(runs)) runs, $(nrow(sites)) series (cell, kind and zone)")
         end
