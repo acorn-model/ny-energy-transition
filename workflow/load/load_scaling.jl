@@ -12,12 +12,14 @@
 # - the shared load_{baseline,resstock,comstock,ev}_<year>.csv (build_load.jl), at full adoption, since study.toml's
 #   [load] resstock_level and comstock_level are 1;
 # - the GenX case's system/Demand_data.csv (under --genx), the columns of target_columns;
-# - the shared load_{baseline,resstock,comstock}_<year>.csv of [neighbors]'s climate and factor_years, for the
-#   monthly load factors;
+# - the shared load_{baseline,resstock,comstock}_<year>.csv of [neighbors]'s climate and factor_years (1982-2019), for
+#   the monthly load factors (the script stops first if a year's series are missing);
 # - the least-cost run's config/gen/solar_dpv_config.csv (build_runs.jl) and solar_<year>.csv (cf_runs.jl), for the
 #   PV output that the table reports;
 # - EFS's New York profiles for the scenario of [load.levels], <efs-dir>/efs_<electrification>_<technology>_ny.csv,
-#   which NYLoadModel.download_efs downloads from NREL (about 315 MB zipped) when the folder lacks them.
+#   which NYLoadModel.download_efs downloads from the data site of NLR (formerly NREL), data.nlr.gov, when the folder
+#   lacks them (about 315 MB zipped). When the site is down, a copy of the file that download_efs wrote on another
+#   machine can be put in --efs-dir.
 #
 # Writes, in the data root:
 # - load_scaling.json: the levels;
@@ -94,7 +96,16 @@ function levels(a, study, root, reference, pv)
     genx = vec(sum(Matrix{Float64}(demand[!, lv["target_columns"]]); dims=2))
     dpv = pv_output(root, climate, reference, y, pv)
     length(genx) == length(dpv) || error("GenX's demand has $(length(genx)) hours and the PV series $(length(dpv))")
-    efs = NYLoadModel.download_efs(lv["efs_electrification"], lv["efs_technology"], a["efs-dir"])
+    el, tech = lv["efs_electrification"], lv["efs_technology"]
+    efs = try
+        NYLoadModel.download_efs(el, tech, a["efs-dir"])
+    catch e
+        e isa Union{InterruptException, ArgumentError} && rethrow()     # stopped, or a scenario EFS doesn't have
+        error("could not get EFS's $el/$tech profiles for New York ($(sprint(showerror, e))). " *
+              "NYLoadModel.download_efs downloads them from the data site of NLR (formerly NREL), data.nlr.gov, " *
+              "which may be down. A copy of efs_$(lowercase(el))_$(lowercase(tech))_ny.csv that " *
+              "NYLoadModel.download_efs wrote on another machine can be put in --efs-dir ($(a["efs-dir"])) instead")
+    end
     growth = NYLoadModel.efs_growth(NYLoadModel.read_efs(efs), lv["efs_year"])
     r = NYLoadModel.target_levels(genx, full, growth)
     net = sum(r.levels[k] .* full[k] for k in NYLoadModel.LEVEL_KEYS) .- dpv
@@ -130,9 +141,13 @@ function main(args)
     reference = study["runs"]["least_cost"]
     reference in runs || error("no run $reference in $root: run workflow/runs/build_runs.jl first")
     pv = distributed_pv(root, reference)
+    nb = study["neighbors"]
+    factor_years = parse_years(nb["factor_years"])
+    check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] factor_years)")
 
     path = joinpath(root, "load_scaling.json")
     if a["force"] || !isfile(path)
+        check_genx(study, a["genx"], ("case",))
         r = levels(a, study, root, reference, pv)
         NYLoadModel.write_levels_json(path, r.levels)
         CSV.write(joinpath(root, "load_scaling.csv"), r.table)
@@ -143,9 +158,7 @@ function main(args)
     for run in runs
         set_scaling!(joinpath(root, "runs", run, "simulation.json"), scaling)
     end
-    nb = study["neighbors"]
-    factors = GenXTools.monthly_factors(series_dir(root, nb["climate"], "shared"), scaling,
-                                        parse_years(nb["factor_years"]))
+    factors = GenXTools.monthly_factors(series_dir(root, nb["climate"], "shared"), scaling, factor_years)
     with_neighbors = filter(r -> isdir(joinpath(root, "runs", r, "config", "neighbors")), runs)
     for run in with_neighbors
         GenXTools.write_table(joinpath(root, "runs", run, "config", "neighbors", "monthly_factors.csv"), factors)

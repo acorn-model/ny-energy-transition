@@ -4,6 +4,9 @@ Scripts that fetch the GenX files, build ACORN runs from them and run them. Run 
 order and arguments are in the top-level `README.md` ("How to reproduce the experiment").
 
 - `get_genx.sh` copies the GenX case and MGA tables from shared Google Drive folders into `data/genx/`.
+- `load/get_load_inputs.sh` downloads the inputs of `load/build_load.jl` (ny-load-model's networks, PJM_East's share
+  of PJM's load, and the zone temperatures of New York and its neighbors) into `data/load/`, from the release of
+  ny-load-model that `study.toml`'s `[load] inputs_release` names.
 - `build_run.sh` builds a run under `runs/<run>/` from a GenX solution with genx-downscale and from one TGW
   experiment's load series, which ny-load-model writes.
 - `run_local.sh` runs one weather year of a run on this machine.
@@ -66,18 +69,19 @@ julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
 
 Each script's header gives its inputs, outputs and options. Paths that depend on the machine are arguments. The Julia
 scripts other than `sites.jl` skip outputs that exist, and `--force` writes them again; each header says what is
-skipped. Run them in this order:
+skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/get_load_inputs.sh` fills `data/load/`. Run the
+scripts in this order:
 
 | Step | Script | Writes |
 | --- | --- | --- |
-| 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and, with `--region-model-dir`, `--region-temperature-dir` and `--pjm-share`, the neighbors' load (ISONE, PJM_East, PJM_Rest and IESO) |
+| 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and the neighbors' load (ISONE, PJM_East, PJM_Rest and IESO), from the networks and zone temperatures in `data/load/`; steps 2 and 7 need New York's historical load for every year of `study.toml`'s `[neighbors] factor_years` (1982-2019) |
 | 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then), with PJM_East's and PJM_Rest's buses given the shares of `data/neighbors/pjm_bus_shares.csv` (written by `runs/pjm_bus_shares.jl`); runs whose `config/grid/bus_config.csv` has the zone PJM need `--force` |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites, for every experiment (on Hopper; a task per experiment and decade) |
 | 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method) |
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
-| 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`), which depend on the levels |
-| 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity |
+| 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`), which depend on the levels; `load/load_scaling.sbatch` runs it on a SLURM cluster |
+| 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity; `ties/ties.sbatch` runs it on a SLURM cluster |
 
 The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
 `batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
@@ -97,9 +101,8 @@ From the repository root, these commands run steps 1 to 8, with `<...>` standing
 (`build_load.jl`'s header describes the load model's files; the extraction needs the workflow's environment
 precompiled and `mkdir -p logs` first, as its header says):
 ```
-julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root> --temperature-dir <dir> \
-    --baseline-model <file> --resstock-model <file> --comstock-model <file> \
-    --region-model-dir <dir> --region-temperature-dir <dir> --pjm-share <pjm_share.json>
+workflow/load/get_load_inputs.sh
+julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root>
 julia +1.12 --project=workflow workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN>
 julia +1.12 --project=workflow workflow/weather/sites.jl --data-root <root> --acorn <ACORN> --out <sites.csv>
 JULIA="julia +1.12" sbatch workflow/weather/extract_tgw_sites.sbatch <TGW> <extraction> <sites.csv>
@@ -113,6 +116,53 @@ JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv sbatch workflow/weather
 julia +1.12 --project=workflow workflow/load/load_scaling.jl --data-root <root> --efs-dir <dir>
 julia +1.12 --project=workflow workflow/ties/build_ties.jl --data-root <root>
 ```
+
+## On a cluster
+
+A new checkout on a cluster such as Hopper lacks four inputs of these steps, which it gets in this order:
+
+1. The GenX files in `data/genx/`. `get_genx.sh` needs rclone with read access to the GenX team's Google Drive
+   folders, which Hopper does not have, so copy the folder from a machine that has run `get_genx.sh`:
+   ```
+   rsync -a data/genx/ <cluster>:<repository>/data/genx/
+   ```
+   `runs/build_runs.jl`, `weather/sites.jl`, `load/load_scaling.jl` and `ties/build_ties.jl` stop before any work
+   when a GenX file they read is missing.
+2. The load model's inputs in `data/load/`. `workflow/load/get_load_inputs.sh` downloads them from ny-load-model's
+   release (about 435 MiB for the five experiments of `study.toml`'s climates) with curl, or with `gh` while the
+   release is a draft, and checks each tarball's SHA-256 sum against `load/<release>.sha256`. It takes other
+   experiments as arguments, or `all` for TGW's nine. `build_load.jl` reads `data/load/` by default and stops before
+   building anything if an input of the years it builds is missing.
+3. New York's historical load for every year of `[neighbors] factor_years` (1982-2019). `build_runs.jl` and
+   `load_scaling.jl` average the monthly load factors over these years, so `build_load.jl` has to build them before
+   step 2 even when the runs use only a few weather years:
+   ```
+   julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root> --years 1982-2019
+   ```
+   `build_runs.jl` and `load_scaling.jl` stop at the start if a factor year's series are missing, and name the
+   years to build.
+4. EFS's New York profiles for `load_scaling.jl` (`--efs-dir`). `NYLoadModel.download_efs` downloads them from the
+   data site of NLR (formerly NREL), data.nlr.gov, which returned HTTP status 503 on 15 December 2026. If the
+   download fails, copy `efs_high_moderate_ny.csv` (the scenario of `[load.levels]`) into `--efs-dir` from a machine
+   that has it.
+
+Steps 6 to 8 and a batch can be submitted together as SLURM jobs that each wait for the one before it to end
+successfully (`--dependency=afterok:<job id>`; for an array, such as `cf.sbatch`'s, it waits for every task).
+`load/load_scaling.sbatch` runs `load_scaling.jl`, which reads the least-cost run's solar series, and
+`ties/ties.sbatch` runs `build_ties.jl`, which reads the levels. For the timing and memory experiments,
+`batch/experiments.sbatch` then loads Gurobi's module, checks out ACORN's experiment-trace branch, precompiles its
+environment, writes the manifest and submits the 72 jobs with ACORN's `batch/slurm/submit.sh`. Each header gives its
+options. Overnight, after the series of steps 1 to 5:
+```
+CF=$(JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv sbatch --parsable workflow/weather/cf.sbatch <root> \
+    <extraction> <sites.csv>)
+LV=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$CF workflow/load/load_scaling.sbatch <root> <EFS dir>)
+TIES=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$LV workflow/ties/ties.sbatch <root>)
+JULIA="julia +1.12" sbatch --dependency=afterok:$TIES workflow/batch/experiments.sbatch <root> <ACORN checkout>
+```
+`ARRAY=0` submits only the first job, as a test, and `DRY_RUN=1 bash workflow/batch/experiments.sbatch ...` stops
+before submitting and prints the command. Another batch can wait for the ties in the same way: ACORN's `submit.sh`
+takes `--dependency=afterok:<job id>`, with the environment variables that the batch specification's header gives.
 
 ## Calibrating the wind and solar capacity factors
 
