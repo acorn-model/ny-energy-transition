@@ -1,0 +1,76 @@
+# Timing and memory experiments on the production series, before the production batch: three runs, four weather
+# years and six variants (72 jobs), with the neighboring regions as load and generators (ACORN's neighbors = "nodes").
+#
+# Runs, from data/genx/MGA_p3/combined_capacity_multIter_p3.csv:
+# - lc, the least-cost solution;
+# - max13, the MGA solution with the most New York storage (10,779 MW, 59,295 MWh) and the second least gas (5,527 MW);
+# - min24, the one with the least New York wind and solar (31,195 MW) and the second most gas (11,539 MW).
+# Years, from the TGW historical load series at full electrification levels (before load_scaling):
+# - 1994 and 2016, the years with the highest New York peak load (114 and 108 GW, both in winter) that have a year on
+#   each side for the overlap (1982's peak is higher, but the study's historical years start in 1982);
+# - 2013, whose annual load (264 TWh) is close to the median of 1982-2019;
+# - 2012, the weather year of GenX's demand (study.toml's [load.levels]), so that the runs can be compared directly with
+#   the GenX case's own dispatch and flows.
+#
+# Variants:
+# - base: the production settings, with a 7-day overlap at each end of the year;
+# - overlap0 and overlap28: no overlap, and 28 days. Storage holds at most 16 hours, so overlap28's first and last weeks
+#   are the reference for base's and overlap0's;
+# - full: results_detail = "full", which also writes results.nc;
+# - sources: the neighbors as Sources at the tie limits, to compare New York's imports and exports with base's;
+# - old_defaults: warm_start = true and branch_flow_limits = "always", ACORN's settings before its PR #44.
+# Every job records its stage times and peak memory in timing.json. ACORN's experiment-trace branch also records the
+# time and memory of each step; its README describes the file.
+#
+# Before submitting:
+# 1. Build the production series for these runs (study.toml's steps, with the calibration terms) for 1993-1995
+#    and 2011-2017: the overlap reads the year before and the year after.
+# 2. Check out ACORN's experiment-trace branch on the cluster. It has the overlap option and the step trace, which the
+#    batch image lacks, so the jobs run without the container.
+# From the repository root, expand with
+#   python <ACORN checkout>/batch/manifest.py workflow/batch/experiments.toml
+# and submit with
+#   DATA_ROOT=<data root> CODE_ROOT=<ACORN checkout> CONTAINER_RUNTIME=none MEM=16G TIME=12:00:00 THROTTLE=40 \
+#       <ACORN checkout>/batch/slurm/submit.sh hopper workflow/batch/experiments.csv
+# At the site's default of 6 GB, 501 of the battery's 1,315 run-years were killed partway through the year. At 16 GB,
+# a 192 GB Xeon node holds 11 jobs, so THROTTLE = 40 uses about 4 nodes. Some battery run-years took 9 hours, hence
+# 12 hours.
+name = "experiments"
+years = [1994, 2012, 2013, 2016]
+climates = ["historical"]
+solver = "site"
+series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties",
+          "time_series/{climate}/neighbors"]
+options = { neighbors = "nodes", overlap_days = 7 }
+
+[[runs]]
+name = "lc"
+
+[[runs]]
+name = "max13"
+
+[[runs]]
+name = "min24"
+
+[[variants]]
+name = "base"
+
+[[variants]]
+name = "overlap0"
+options = { overlap_days = 0 }
+
+[[variants]]
+name = "overlap28"
+options = { overlap_days = 28 }
+
+[[variants]]
+name = "full"
+options = { results_detail = "full" }
+
+[[variants]]
+name = "sources"
+options = { neighbors = "sources" }
+
+[[variants]]
+name = "old_defaults"
+options = { warm_start = true, branch_flow_limits = "always" }
