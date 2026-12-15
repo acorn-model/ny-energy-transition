@@ -15,13 +15,14 @@
 #   RenewableCF.calibrate_wind's terms (Staffell and Pfenninger, 2016): speed_scale 0.6 epsilon + 0.2 and its own
 #   speed_offset, found once over the historical weather of the calibration years (all hours, 29 February included)
 #   and then held fixed for every weather year and climate (calibrate_sites). Each PV site's capacity factors are
-#   multiplied by epsilon (Pfenninger and Staffell, 2016, section 3.4; tgw_capacity_factors). data/calibration/README.md
-#   gives both references.
+#   multiplied by epsilon (Pfenninger and Staffell, 2016, section 3.4; tgw_capacity_factors), so a PV row's epsilon
+#   must be at most 1, or the capacity factors could exceed 1. data/calibration/README.md gives both references.
 # - one or both of RenewableCF's site-table columns speed_scale and speed_offset, which each wind site of the row's
 #   region and kind takes as they are, except that calibrate_wind's terms replace them where the row has epsilon.
 # Other columns are ignored, such as eq6_speed_scale, fit_years, plants and source in the table calibrate.jl writes
-# (data/calibration/terms_tgw.csv). Sites without a row keep RenewableCF's defaults, which leave the capacity factors
-# uncalibrated.
+# (data/calibration/terms_tgw.csv). Wind sites without a row keep RenewableCF's defaults, which leave the capacity
+# factors uncalibrated. Every PV site needs an epsilon: with terms, a PV site whose region and kind have no row, or a
+# blank epsilon, is an error (site_table_for), since its series would be about 30% high.
 
 using Arrow
 using CSV
@@ -168,6 +169,9 @@ function read_terms(path)
     if BIAS_COLUMN in names(t)
         bad = [!ismissing(r.epsilon) && !(r.epsilon > 0) for r in eachrow(t)]
         any(bad) && error("$path: epsilon must be positive")
+        high = [r.kind in RenewableCF.PV_KINDS && !ismissing(r.epsilon) && r.epsilon > 1 for r in eachrow(t)]
+        any(high) && error("$path: PV epsilon above 1 for $(join(t.region[high] .* " " .* t.kind[high], ", ")); " *
+                           "PV capacity factors are multiplied by epsilon, and nothing would keep them at or below 1")
     end
     return t
 end
@@ -217,8 +221,8 @@ end
 
 RenewableCF's site table for the given sites, with each site's calibration columns (speed_scale, speed_offset) from
 `terms` (by region and kind), or RenewableCF's defaults where `terms` is `nothing` or has no row for the site. Each PV
-site's epsilon goes in column pv_epsilon (`missing` without one), which tgw_capacity_factors applies; calibrate_sites
-applies a wind row's epsilon.
+site's epsilon goes in column pv_epsilon, which tgw_capacity_factors applies; calibrate_sites applies a wind row's
+epsilon. With `terms`, a PV site without an epsilon (no row for its region and kind, or a blank one) is an error.
 """
 function site_table_for(site_names, kinds, latitudes, longitudes, regions, terms)
     sites = DataFrame(name=site_names, kind=kinds, latitude=latitudes, longitude=longitudes)
@@ -227,9 +231,13 @@ function site_table_for(site_names, kinds, latitudes, longitudes, regions, terms
         for c in intersect(names(terms), CALIBRATION_COLUMNS)
             sites[!, c] = [haskey(rows, (r, k)) ? rows[(r, k)][c] : missing for (r, k) in zip(regions, kinds)]
         end
-        if BIAS_COLUMN in names(terms)
-            sites[!, PV_BIAS_COLUMN] = [k in RenewableCF.PV_KINDS && haskey(rows, (r, k)) ? rows[(r, k)][BIAS_COLUMN] :
-                                        missing for (r, k) in zip(regions, kinds)]
+        bias(r, k) = haskey(rows, (r, k)) && BIAS_COLUMN in names(terms) ? rows[(r, k)][BIAS_COLUMN] : missing
+        sites[!, PV_BIAS_COLUMN] = [k in RenewableCF.PV_KINDS ? bias(r, k) : missing for (r, k) in zip(regions, kinds)]
+        none = findall(i -> kinds[i] in RenewableCF.PV_KINDS && ismissing(sites[i, PV_BIAS_COLUMN]), eachindex(kinds))
+        if !isempty(none)
+            groups = sort(unique(string.(regions[none], " ", kinds[none])))
+            error("the calibration terms give no PV epsilon for $(length(none)) PV sites ($(join(groups, ", "))), " *
+                  "such as $(join(first(site_names[none], 5), ", ")); their series would be uncalibrated")
         end
     end
     return site_table(sites)

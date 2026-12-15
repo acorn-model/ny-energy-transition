@@ -502,11 +502,12 @@ function main(args)
         end
         fit = in.(py.year, Ref(fit_years))
         issetequal(py.year[fit], fit_years) || error("$region PV: no plant-years in some of the fit years")
-        epsilon = sum(py.mwh[fit]) / sum(unc[fit])
+        pv_epsilon = sum(py.mwh[fit]) / sum(unc[fit])
+        isfinite(pv_epsilon) && pv_epsilon > 0 || error("$region PV: epsilon $pv_epsilon is not finite and positive")
         n = length(unique(py.plant_code[fit]))
-        say("$region utility PV: epsilon $(r4(epsilon)); $n plants, $(count(fit)) plant-years; " *
+        say("$region utility PV: epsilon $(r4(pv_epsilon)); $n plants, $(count(fit)) plant-years; " *
                 "$(round(Int, time() - t0)) s")
-        push!(terms, (region, "utility_pv", epsilon, missing, year_range(fit_years), n, "fit"))
+        push!(terms, (region, "utility_pv", pv_epsilon, missing, year_range(fit_years), n, "fit"))
         if haskey(observed_solar, region)
             idx = Dict(t => i for (i, t) in enumerate(times))
             o = observed_solar[region]
@@ -516,7 +517,7 @@ function main(args)
                                        cor_uncalibrated=[lag_cor(o.generation, fleet, rows, times, k) for k in LAGS]))
         end
         py.region .= region
-        py.uncalibrated, py.calibrated = unc, epsilon .* unc
+        py.uncalibrated, py.calibrated = unc, pv_epsilon .* unc
         insertcols!(py, 1, :kind => "utility_pv")
         push!(plant_rows, py)
         by_cell = nothing
