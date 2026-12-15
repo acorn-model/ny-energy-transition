@@ -16,7 +16,8 @@
 #   data/calibration/terms_tgw.csv. The runs' units are in region NYIS. Where the terms give a wind bias (epsilon),
 #   each wind series' offset is found once over --calibration-years (default 2012-2019) of the weather in the
 #   extraction's historical experiment, whatever the climate, so that every climate and weather year has the same
-#   calibration.
+#   calibration. Where the terms give a PV epsilon, each PV series is NYIS's epsilon for its kind times the
+#   uncalibrated series.
 # Each unit takes the extracted cell nearest its coordinates; a name starting with "offshore" marks offshore wind.
 # RenewableCF computes one series per cell, kind and (for wind) NYISO zone, with its default turbines and PV systems.
 #

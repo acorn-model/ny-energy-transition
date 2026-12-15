@@ -11,14 +11,14 @@
 #
 # Calibration terms (optional): a CSV table with columns region (NYIS for New York, or ISONE, PJM or IESO), kind
 # (onshore_wind, offshore_wind, utility_pv or distributed_pv) and either or both of:
-# - epsilon, for wind rows: the bias of Staffell and Pfenninger's (2016) correction, the observed over the uncalibrated
-#   generation. Each wind site of the row's region and kind gets RenewableCF.calibrate_wind's terms: speed_scale
-#   0.6 epsilon + 0.2 and its own speed_offset, found once over the historical weather of the calibration years (all
-#   hours, 29 February included) and then held fixed for every weather year and climate (calibrate_sites).
-#   epsilon is not used for PV rows.
-# - any of RenewableCF's site-table columns speed_scale, speed_offset and ghi_scale, which each site of the row's region
-#   and kind takes as they are, except that calibrate_wind's terms replace speed_scale and speed_offset where the row
-#   has epsilon.
+# - epsilon: the bias, the observed over the uncalibrated generation. Each wind site of the row's region and kind gets
+#   RenewableCF.calibrate_wind's terms (Staffell and Pfenninger, 2016): speed_scale 0.6 epsilon + 0.2 and its own
+#   speed_offset, found once over the historical weather of the calibration years (all hours, 29 February included)
+#   and then held fixed for every weather year and climate (calibrate_sites). Each PV site's capacity factors are
+#   multiplied by epsilon (Pfenninger and Staffell, 2016, section 3.4; tgw_capacity_factors). data/calibration/README.md
+#   gives both references.
+# - one or both of RenewableCF's site-table columns speed_scale and speed_offset, which each wind site of the row's
+#   region and kind takes as they are, except that calibrate_wind's terms replace them where the row has epsilon.
 # Other columns are ignored, such as eq6_speed_scale, fit_years, plants and source in the table calibrate.jl writes
 # (data/calibration/terms_tgw.csv). Sites without a row keep RenewableCF's defaults, which leave the capacity factors
 # uncalibrated.
@@ -31,7 +31,8 @@ using RenewableCF
 using Statistics
 
 const ALPHA = joinpath(REPO, "data", "weather", "alpha_2007_2013.csv")
-const CALIBRATION_COLUMNS = ("speed_scale", "speed_offset", "ghi_scale")
+const CALIBRATION_COLUMNS = ("speed_scale", "speed_offset")
+const PV_BIAS_COLUMN = "pv_epsilon"         # a PV site's epsilon in the site table, applied by tgw_capacity_factors
 const BIAS_COLUMN = "epsilon"
 const WIND_PROFILE = PowerLaw()             # RenewableCF's 1/7 power law from the 100 m wind to hub height
 const PROFILE_HEIGHT = 100
@@ -165,7 +166,7 @@ function read_terms(path)
     isempty(intersect(names(t), used)) && error("$path has none of the columns $(join(used, ", "))")
     nrow(unique(t, [:region, :kind])) == nrow(t) || error("$path repeats a region and kind")
     if BIAS_COLUMN in names(t)
-        bad = [r.kind in RenewableCF.WIND_KINDS && !ismissing(r.epsilon) && !(r.epsilon > 0) for r in eachrow(t)]
+        bad = [!ismissing(r.epsilon) && !(r.epsilon > 0) for r in eachrow(t)]
         any(bad) && error("$path: epsilon must be positive")
     end
     return t
@@ -214,9 +215,10 @@ end
 """
     site_table_for(site_names, kinds, latitudes, longitudes, regions, terms)
 
-RenewableCF's site table for the given sites, with each site's calibration columns (speed_scale, speed_offset,
-ghi_scale) from `terms` (by region and kind), or RenewableCF's defaults where `terms` is `nothing` or has no row for
-the site. A row's epsilon is not applied here: calibrate_sites applies it.
+RenewableCF's site table for the given sites, with each site's calibration columns (speed_scale, speed_offset) from
+`terms` (by region and kind), or RenewableCF's defaults where `terms` is `nothing` or has no row for the site. Each PV
+site's epsilon goes in column pv_epsilon (`missing` without one), which tgw_capacity_factors applies; calibrate_sites
+applies a wind row's epsilon.
 """
 function site_table_for(site_names, kinds, latitudes, longitudes, regions, terms)
     sites = DataFrame(name=site_names, kind=kinds, latitude=latitudes, longitude=longitudes)
@@ -224,6 +226,10 @@ function site_table_for(site_names, kinds, latitudes, longitudes, regions, terms
         rows = Dict((r.region, r.kind) => r for r in eachrow(terms))
         for c in intersect(names(terms), CALIBRATION_COLUMNS)
             sites[!, c] = [haskey(rows, (r, k)) ? rows[(r, k)][c] : missing for (r, k) in zip(regions, kinds)]
+        end
+        if BIAS_COLUMN in names(terms)
+            sites[!, PV_BIAS_COLUMN] = [k in RenewableCF.PV_KINDS && haskey(rows, (r, k)) ? rows[(r, k)][BIAS_COLUMN] :
+                                        missing for (r, k) in zip(regions, kinds)]
         end
     end
     return site_table(sites)
@@ -233,7 +239,8 @@ end
     tgw_capacity_factors(sites, weather, cell_of, zone_of, alpha)
 
 Capacity factors of RenewableCF's site table `sites`, each site taking the weather of its cell (`cell_of[name]`), with
-the 100 m wind of acorn-julia's profile in its zone (`zone_of[name]`) for wind sites.
+the 100 m wind of acorn-julia's profile in its zone (`zone_of[name]`) for wind sites. A PV site with an epsilon in
+column pv_epsilon (site_table_for) has its capacity factors multiplied by it.
 """
 function tgw_capacity_factors(sites, weather, cell_of, zone_of, alpha)
     w = Dict{String, DataFrame}()
@@ -241,5 +248,11 @@ function tgw_capacity_factors(sites, weather, cell_of, zone_of, alpha)
         c = weather[cell_of[s.name]]
         w[s.name] = endswith(s.kind, "wind") ? acorn_weather(c, zone_of[s.name], alpha) : c
     end
-    return capacity_factors(sites, w; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT)
+    cf = capacity_factors(sites, w; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT)
+    if PV_BIAS_COLUMN in names(sites)
+        for s in eachrow(sites)
+            ismissing(s[PV_BIAS_COLUMN]) || (cf[!, s.name] = cf[!, s.name] .* s[PV_BIAS_COLUMN])
+        end
+    end
+    return cf
 end
