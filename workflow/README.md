@@ -43,7 +43,10 @@ folders:
 
 The scripts share one Julia environment, `Project.toml` in this folder, with GenXTools (genx-tools, the Julia version
 of genx-downscale), RenewableCF (wind and solar capacity factors from gridded weather) and NYLoadModel (ny-load-model's
-Julia package) added from their GitHub repositories at tagged versions. Install it with Julia 1.12:
+Julia package) added from their GitHub repositories at tagged versions. `load/build_load.jl` needs NYLoadModel's EV
+model (`NYLoadModel.EVModel`), which version 0.1.0, the one in `Project.toml`, does not have: the environment has to
+move to the first tag of ny-load-model that has it, and until then `load/build_load.jl` stops with an error. Install
+the environment with Julia 1.12:
 ```
 julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
 ```
@@ -54,8 +57,8 @@ skipped. Run them in this order:
 
 | Step | Script | Writes |
 | --- | --- | --- |
-| 1 | `load/build_load.jl` | New York's load series (ny-load-model), the bus participation factors and, with `--region-model-dir` and `--region-temperature-dir`, the neighbors' load |
-| 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the neighbors' monthly load factors use the reference run's levels until then) |
+| 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and, with `--region-model-dir` and `--region-temperature-dir`, the neighbors' load |
+| 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then) |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites (Python, on Hopper; `FIRST_YEAR` runs a year per task) |
 | 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method) |
@@ -77,7 +80,7 @@ From the repository root, these commands run steps 1 to 8, with `<...>` standing
 ```
 J="julia +1.12 --project=workflow"
 $J workflow/load/build_load.jl --data-root <root> --temperature-dir <dir> --baseline-model <file> \
-    --resstock-model <file> --comstock-model <file> --acorn <ACORN> \
+    --resstock-model <file> --comstock-model <file> \
     --region-model-dir <dir> --region-temperature-dir <dir>
 $J workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN>
 $J workflow/weather/sites.jl --data-root <root> --acorn <ACORN> --out <sites.csv>
