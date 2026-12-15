@@ -9,8 +9,9 @@
 # take G's exponents. RenewableCF's power law with exponent 1/7 then estimates each turbine's hub-height wind from the
 # 100 m wind.
 #
-# Calibration terms (optional): a CSV table with columns region (NYIS for New York, or ISONE, PJM or IESO), kind
-# (onshore_wind, offshore_wind, utility_pv or distributed_pv) and either or both of:
+# Calibration terms (optional): a CSV table with columns region (a balancing authority: NYIS for New York, or ISONE,
+# PJM or IESO; cf_neighbors.jl gives PJM_East's and PJM_Rest's sites PJM's rows), kind (onshore_wind, offshore_wind,
+# utility_pv or distributed_pv) and either or both of:
 # - epsilon, for wind rows: the bias of Staffell and Pfenninger's (2016) correction, the observed over the uncalibrated
 #   generation. Each wind site of the row's region and kind gets RenewableCF.calibrate_wind's terms: speed_scale
 #   0.6 epsilon + 0.2 and its own speed_offset, found once over the historical weather of the calibration years (all
@@ -33,6 +34,7 @@ using Statistics
 const ALPHA = joinpath(REPO, "data", "weather", "alpha_2007_2013.csv")
 const CALIBRATION_COLUMNS = ("speed_scale", "speed_offset", "ghi_scale")
 const BIAS_COLUMN = "epsilon"
+const TERMS_REGIONS = ("NYIS", "ISONE", "PJM", "IESO")    # the terms' regions, balancing authorities
 const WIND_PROFILE = PowerLaw()             # RenewableCF's 1/7 power law from the 100 m wind to hub height
 const PROFILE_HEIGHT = 100
 const WIND_COLUMNS = [:wind_speed, :temperature, :pressure, :specific_humidity]
@@ -164,6 +166,9 @@ function read_terms(path)
     used = (CALIBRATION_COLUMNS..., BIAS_COLUMN)
     isempty(intersect(names(t), used)) && error("$path has none of the columns $(join(used, ", "))")
     nrow(unique(t, [:region, :kind])) == nrow(t) || error("$path repeats a region and kind")
+    unknown = setdiff(unique(t.region), TERMS_REGIONS)
+    isempty(unknown) || error("$path has rows for $(join(unknown, ", ")): the terms' regions are the balancing " *
+                              "authorities $(join(TERMS_REGIONS, ", "))")
     if BIAS_COLUMN in names(t)
         bad = [r.kind in RenewableCF.WIND_KINDS && !ismissing(r.epsilon) && !(r.epsilon > 0) for r in eachrow(t)]
         any(bad) && error("$path: epsilon must be positive")

@@ -58,7 +58,9 @@ years = "2022-2059"
 resstock_level = 1.0
 comstock_level = 1.0
 ev_vehicles = 3_000_000
-neighbor_regions = ["ISONE", "PJM", "IESO"]               # columns of neighbor_load_<year>.csv, in this order
+# The neighbors' networks (<region>.network.json), in the order of neighbor_load_<year>.csv's columns. build_load.jl
+# splits PJM's load into PJM_East and PJM_Rest (--pjm-share), so the columns are ISONE, PJM_East, PJM_Rest and IESO.
+neighbor_regions = ["ISONE", "PJM", "IESO"]
 
 # load_scaling (workflow/load/load_scaling.jl): levels that make New York's annual load in weather year weather_year,
 # less the least-cost run's distributed PV output, equal the GenX case's annual New York demand, with the

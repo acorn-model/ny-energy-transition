@@ -62,6 +62,11 @@ submodules are pinned at these commits:
   `scripts/hopper/train_tgw.sbatch` and `build_tgw.sbatch` make the networks and the baseline and building series,
   and `workflow/load/build_load.jl` makes the Julia workflow's EV series with ny-load-model's EV model, which
   evaluates NREL's EVI-Pro Lite charging profiles at the zones' temperatures.
+- The neighbors' load (ACORN's `neighbors: "nodes"`) comes from ny-load-model's networks of ISO-NE, PJM and IESO, at
+  TGW's temperatures of each region's zones. PJM's load is split between the GenX case's PJM_East and PJM_Rest by
+  PJM_East's share, which ny-load-model fits on EIA-930's hourly load by PJM transmission zone
+  (https://www.eia.gov/electricity/gridmonitor/). ny-load-model's release `data-2026-12-14` publishes the networks,
+  the share and the series; `workflow/load/build_load.jl` writes the series with `--pjm-share`.
 - `analysis/heating_compare.py` also reads NOAA ISD-Lite hourly observations for one airport per NYISO zone (the
   stations are listed in the script), for 2012 (the weather year of GenX's demand) and for the run's weather year.
   NOAA serves one file per station and year, at

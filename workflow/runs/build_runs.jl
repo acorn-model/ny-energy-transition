@@ -23,10 +23,14 @@
 #   The factors depend on the load levels: before load_scaling.jl has set them, the reference run's levels stand in,
 #   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
-# A run whose config/gen/capacity_check.csv exists is not built again, and one whose config/neighbors/loads.csv
-# exists keeps its neighbor tables, unless --force is given, which deletes runs/<run>/ and builds it again; the load
-# buses and the options are set every time.
+# A run whose config/gen/capacity_check.csv exists is not built again, and one whose config/neighbors/loads.csv exists
+# keeps its neighbor tables, unless --force is given, which deletes runs/<run>/ and builds it again; the load buses and
+# the options are set every time. A run built before PJM was split into PJM_East and PJM_Rest, whose
+# config/grid/bus_config.csv has the zone PJM, is an error: rebuild it with --force, from an ACORN checkout whose
+# reference run has the two regions.
 
+using CSV
+using DataFrames
 using GenXTools
 using JSON
 
@@ -76,6 +80,8 @@ function main(args)
     root = a["data-root"]
     isdefined(GenXTools, :build_neighbors) ||
         error("GenXTools $(pkgversion(GenXTools)) has no build_neighbors: update the workflow environment")
+    "PJM_East" in values(GenXTools.NEIGHBOR_ZONES) ||
+        error("GenXTools $(pkgversion(GenXTools)) sums PJM_East and PJM_Rest as PJM: update the workflow environment")
     scaling_path = joinpath(root, "load_scaling.json")
     scaling = isfile(scaling_path) ? JSON.parsefile(scaling_path) : nothing
     scaling === nothing && println("no $scaling_path yet: the runs get load_scaling from workflow/load/load_scaling.jl")
@@ -98,6 +104,11 @@ function main(args)
         out = joinpath(root, "runs", run)
         log = joinpath(root, "logs", "build_$run.log")
         built = isfile(joinpath(out, "config", "gen", "capacity_check.csv"))
+        if built && !a["force"]
+            zones = CSV.read(joinpath(out, "config", "grid", "bus_config.csv"), DataFrame; select=[:zone]).zone
+            "PJM" in string.(zones) && error("$run was built before PJM was split (zone PJM in " *
+                                             "config/grid/bus_config.csv): rebuild it with --force")
+        end
         if a["force"] || !built
             a["force"] && rm(out; recursive=true, force=true)
             open(log, "w") do io

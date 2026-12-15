@@ -15,37 +15,49 @@
 # - --sites: the site tables given to the extraction (sites.jl writes one), whose source column marks the EIA-860
 #   generators of ISO-NE and PJM (eia860_ISNE, eia860_PJM; name is the generator's Name in --eia860) and the grid
 #   around southern Ontario (ontario_grid);
-# - --eia860: each generator's kind and capacity (eia860_sites.jl);
+# - --eia860: each generator's kind, capacity, state and coordinates (eia860_sites.jl);
 # - the least-cost run's config/gen/ (each neighbor site takes the exponents of the NYISO zone of the nearest New
 #   York wind or utility PV unit) and its wind_<year>.csv; the shared hydro_<year>.csv (hydro.jl);
 # - every run's config/neighbors/renewable_config.csv and hydro_config.csv (build_runs.jl);
-# - --alpha, --terms and --calibration-years, as in cf_runs.jl; the regions are ISONE, PJM and IESO.
+# - --alpha, --terms and --calibration-years, as in cf_runs.jl. The regions are ISONE, PJM_East, PJM_Rest and IESO,
+#   as in ACORN and GenXTools; the calibration terms are by balancing authority, so PJM_East's and PJM_Rest's sites
+#   take PJM's rows (TERMS_REGION).
 #
-# Each region's capacity factor of a technology: ISO-NE's and PJM's onshore wind is the weighted mean over the sites
-# of their EIA-860 onshore wind generators, and their utility and distributed PV the weighted mean over the sites of
-# their utility PV generators, computed with RenewableCF's utility PV and distributed PV models respectively. A site's
+# Each region's capacity factor of a technology: ISO-NE's, PJM_East's and PJM_Rest's onshore wind is the weighted mean
+# over the sites of their EIA-860 onshore wind generators, and their utility and distributed PV the weighted mean over
+# the sites of their utility PV generators, computed with RenewableCF's utility PV and distributed PV models
+# respectively. PJM's generators go to PJM_East or PJM_Rest by state and coordinates (pjm_region, in pjm.jl). A site's
 # weight is the capacity of the first EIA-860 generator at its coordinates (sites.jl keeps one site per coordinate
 # pair). IESO, which EIA-860 does not cover, takes the unweighted mean over the Ontario grid's points for every
-# technology; the grid (42.0-45.5 N, 83.0-74.5 W) also covers New York's zones A-C. Wind speeds come from tgw.jl's
-# hub-height profile. Proxies where no sites were extracted: offshore wind takes the mean of the least-cost run's New
-# York offshore wind columns; hydro in IESO takes the mean of Niagara and St. Lawrence (hydro_00, hydro_03), and in
-# ISO-NE and PJM the mean of New York's other four hydro units.
+# technology; the grid (42.0-45.5 N, 83.0-74.5 W) also covers New York's zones A-C. A region and technology without a
+# site is an error. Wind speeds come from tgw.jl's hub-height profile. Proxies where no sites were extracted: offshore
+# wind takes the mean of the least-cost run's New York offshore wind columns; hydro in IESO takes the mean of Niagara
+# and St. Lawrence (hydro_00, hydro_03), and in ISO-NE, PJM_East and PJM_Rest the mean of New York's other four hydro
+# units.
 #
 # Writes <data root>/time_series/<climate>/neighbors/neighbor_wind_<year>.csv, neighbor_solar_<year>.csv and
 # neighbor_hydro_<year>.csv: a datetime column (ACORN's 2019 calendar, UTC), then one column per unit of any run's
 # config/neighbors, sorted by name, rounded to 4 decimals. With --region-cf-dir, also each year's regional capacity
-# factors, region_cf_<year>.csv (time, then <region>_<technology>). A year whose three files exist is skipped, unless
-# --force is given.
+# factors, region_cf_<year>.csv (time, then <region>_<technology>). A year whose three files exist with a column for
+# each unit is skipped, unless --force is given. Units of the region PJM, from runs built before PJM was split, are an
+# error: build_runs.jl --force rebuilds those runs.
 
 include(joinpath(@__DIR__, "..", "study.jl"))
+include(joinpath(@__DIR__, "..", "pjm.jl"))
 include(joinpath(@__DIR__, "tgw.jl"))
 
-const REGIONS_860 = (("ISONE", "ISNE"), ("PJM", "PJM"))
+const NEIGHBOR_REGIONS = ("ISONE", "PJM_East", "PJM_Rest", "IESO")
+# each region with EIA-860 sites => the balancing authority of its generators
+const REGIONS_860 = (("ISONE", "ISNE"), ("PJM_East", "PJM"), ("PJM_Rest", "PJM"))
+# each region => the region of the calibration terms it takes: the terms are by balancing authority, as EIA-923 and
+# EIA-930 report generation
+const TERMS_REGION = Dict("ISONE" => "ISONE", "PJM_East" => "PJM", "PJM_Rest" => "PJM", "IESO" => "IESO")
 # the region's technology => the EIA-860 kind whose plants stand for it
 const TECHNOLOGIES = (("onshore_wind", "onshore_wind"), ("utility_pv", "utility_pv"), ("distributed_pv", "utility_pv"))
 const HYDRO_PROXY = Dict("IESO" => ["hydro_00", "hydro_03"],
                          "ISONE" => ["hydro_01", "hydro_02", "hydro_04", "hydro_05"],
-                         "PJM" => ["hydro_01", "hydro_02", "hydro_04", "hydro_05"])
+                         "PJM_East" => ["hydro_01", "hydro_02", "hydro_04", "hydro_05"],
+                         "PJM_Rest" => ["hydro_01", "hydro_02", "hydro_04", "hydro_05"])
 
 function arguments(args)
     s = add_common_args!(ArgParseSettings(; description="Series for the neighboring regions' wind, solar and hydro"))
@@ -81,38 +93,47 @@ function arguments(args)
     return parse_args(args, s)
 end
 
+"""The region of an EIA-860 generator of balancing authority `ba` (a row of the site table)."""
+region_of(g, ba) =
+    ba == "PJM" ? pjm_region(g.state, g.latitude, g.longitude) : only(r for (r, b) in REGIONS_860 if b == ba)
+
 """
     site_groups(nb, eia, ny)
 
-The sites of each region and technology ("<region>_<technology>"): a table of cell, zone (the NYISO zone of the
+The sites of each region and technology, keyed (region, technology): a table of cell, zone (the NYISO zone of the
 nearest New York unit in `ny`) and weight (the capacity of the EIA-860 generator that names the site, the first at
-its coordinates, or 1 on the Ontario grid).
+its coordinates, or 1 on the Ontario grid). A group without a site is an error, since its capacity factors would be 0.
 """
 function site_groups(nb, eia, ny)
     zone(lat, lon) = nearest_zone(ny, lat, lon)
     eia_idx = Dict(r.Name => r for r in eachrow(eia))
-    groups = Dict{String, DataFrame}()
+    groups = Dict{Tuple{String, String}, DataFrame}()
     for (region, ba) in REGIONS_860
         rows = nb[(nb.source .== "eia860_$ba") .& haskey.(Ref(eia_idx), nb.name), :]
+        rows = rows[[region_of(eia_idx[n], ba) == region for n in rows.name], :]
         for (tech, kind) in TECHNOLOGIES
             sel = rows[[eia_idx[n].kind == kind for n in rows.name], :]
-            groups["$(region)_$tech"] = DataFrame(cell=sel.cell, zone=zone.(sel.latitude, sel.longitude),
-                                                  weight=[Float64(eia_idx[n].capacity_mw) for n in sel.name])
+            groups[(region, tech)] = DataFrame(cell=sel.cell, zone=zone.(sel.latitude, sel.longitude),
+                                               weight=[Float64(eia_idx[n].capacity_mw) for n in sel.name])
         end
     end
     on = nb[nb.source .== "ontario_grid", :]
     for (tech, _) in TECHNOLOGIES
-        groups["IESO_$tech"] = DataFrame(cell=on.cell, zone=zone.(on.latitude, on.longitude),
-                                         weight=ones(nrow(on)))
+        groups[("IESO", tech)] = DataFrame(cell=on.cell, zone=zone.(on.latitude, on.longitude), weight=ones(nrow(on)))
     end
+    empty = [group_name(g) for (g, d) in groups if nrow(d) == 0]
+    isempty(empty) || error("no sites for $(join(sort(empty), ", ")) in the site tables")
     return sort!(collect(groups); by=first)
 end
 
-"""Split "<region>_<technology>" at its first underscore."""
-region_tech(g) = (r = split(g, "_"; limit=2); (String(r[1]), String(r[2])))
+"""A group's column in region_cf: "<region>_<technology>"."""
+group_name((region, tech)) = "$(region)_$tech"
 
-"""The series key of each site of a group: cell|technology|zone|region."""
-group_keys(g, d) = ((region, tech) = region_tech(g); string.(d.cell, "|", tech, "|", d.zone, "|", region))
+"""The series key of each site of a group: cell|technology|zone|terms region (TERMS_REGION)."""
+group_keys((region, tech), d) = string.(d.cell, "|", tech, "|", d.zone, "|", TERMS_REGION[region])
+
+"""The column names of a series file other than datetime, or `nothing` if it does not exist."""
+series_columns(path) = isfile(path) ? split(readline(path), ",")[2:end] : nothing
 
 """Every run's neighbor units of a config/neighbors table, each name once, sorted by name."""
 function neighbor_units(root, file, cols)
@@ -149,18 +170,24 @@ function main(args)
     years = climate_years(study, climate, a["years"])
     lc = study["runs"]["least_cost"]
     out = series_dir(root, climate, "neighbors")
-    done(y) = all(isfile(joinpath(out, "neighbor_$(k)_$y.csv")) for k in ("wind", "solar", "hydro"))
+    renewable, nruns = neighbor_units(root, "renewable_config.csv", [:Name, :region, :kind, :technology])
+    hydro, _ = neighbor_units(root, "hydro_config.csv", [:Name, :region])
+    println("$(nrow(renewable)) wind and solar units and $(nrow(hydro)) hydro units over $nruns runs")
+    unknown = setdiff(unique(vcat(renewable.region, hydro.region)), NEIGHBOR_REGIONS)
+    isempty(unknown) || error("config/neighbors has units of $(join(unknown, ", ")), not of " *
+                              "$(join(NEIGHBOR_REGIONS, ", ")): runs built before PJM was split, which " *
+                              "build_runs.jl --force rebuilds")
+    units = Dict("wind" => renewable.Name[renewable.kind .== "wind"],
+                 "solar" => renewable.Name[renewable.kind .== "solar"], "hydro" => hydro.Name)
+    done(y) = all(series_columns(joinpath(out, "neighbor_$(k)_$y.csv")) == units[k] for k in keys(units))
     todo = a["force"] ? years : filter(!done, years)
-    isempty(todo) && return println("$climate: every neighbor series file exists for $(join(years, ", "))")
+    isempty(todo) && return println("$climate: every neighbor series file exists, with a column for each unit, for " *
+                                    join(years, ", "))
     mkpath(out)
     alpha = read_alpha(a["alpha"])
     terms = read_terms(a["terms"])
     calibration_years = parse_years(a["calibration-years"])
     history(y) = joinpath(a["extraction"], experiment(study, "historical", y))
-
-    renewable, nruns = neighbor_units(root, "renewable_config.csv", [:Name, :region, :kind, :technology])
-    hydro, _ = neighbor_units(root, "hydro_config.csv", [:Name, :region])
-    println("$(nrow(renewable)) wind and solar units and $(nrow(hydro)) hydro units over $nruns runs")
     nb = vcat([CSV.read(p, DataFrame; types=Dict(:Name => String, :name => String, :source => String))
                for p in a["sites"]]...; cols=:union)
     nb = nb[in.(nb.source, Ref(("eia860_ISNE", "eia860_PJM", "ontario_grid"))), :]
@@ -183,7 +210,8 @@ function main(args)
             sites_nb = transform(nb, :Name => ByRow(n -> site_cell[n]) => :cell)
             groups = site_groups(sites_nb, eia, ny)
             for (g, d) in groups
-                println("$g: $(nrow(d)) sites in $(length(unique(d.cell))) cells, weight $(round(sum(d.weight)))")
+                println("$(group_name(g)): $(nrow(d)) sites in $(length(unique(d.cell))) cells, " *
+                        "weight $(round(sum(d.weight)))")
             end
             keys_ = unique(reduce(vcat, [group_keys(g, d) for (g, d) in groups]))
             parts = split.(keys_, "|")
@@ -204,7 +232,7 @@ function main(args)
         region_cf = DataFrame(time=cf.time)
         for (g, d) in s.groups
             w = combine(groupby(DataFrame(col=group_keys(g, d), weight=d.weight), :col), :weight => sum => :weight)
-            region_cf[!, g] = Matrix(cf[:, w.col]) * (w.weight ./ sum(w.weight))    # plants can share a cell
+            region_cf[!, group_name(g)] = Matrix(cf[:, w.col]) * (w.weight ./ sum(w.weight))  # plants can share a cell
         end
         if a["region-cf-dir"] !== nothing
             mkpath(a["region-cf-dir"])
@@ -225,7 +253,8 @@ function main(args)
         end
         write_units(joinpath(out, "neighbor_hydro_$y.csv"), stamps, hydro, u -> row_mean(shared, HYDRO_PROXY[u.region]))
         println("$y: $(round(Int, time() - t0)) s; regional means " *
-                join(["$g $(round(mean(region_cf[!, g]); digits=3))" for (g, _) in s.groups], ", "))
+                join(["$(group_name(g)) $(round(mean(region_cf[!, group_name(g)]); digits=3))" for (g, _) in s.groups],
+                     ", "))
         flush(stdout)
     end
 end
