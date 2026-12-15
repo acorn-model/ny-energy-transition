@@ -4,6 +4,9 @@ Scripts that fetch the GenX files, build ACORN runs from them and run them. Run 
 order and arguments are in the top-level `README.md` ("How to reproduce the experiment").
 
 - `get_genx.sh` copies the GenX case and MGA tables from shared Google Drive folders into `data/genx/`.
+- `load/get_load_inputs.sh` downloads the inputs of `load/build_load.jl` (ny-load-model's networks, PJM_East's share
+  of PJM's load, and the zone temperatures of New York and its neighbors) into `data/load/`, from the release of
+  ny-load-model that `study.toml`'s `[load] inputs_release` names.
 - `build_run.sh` builds a run under `runs/<run>/` from a GenX solution with genx-downscale and from one TGW
   experiment's load series, which ny-load-model writes.
 - `run_local.sh` runs one weather year of a run on this machine.
@@ -66,11 +69,12 @@ julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
 
 Each script's header gives its inputs, outputs and options. Paths that depend on the machine are arguments. The Julia
 scripts other than `sites.jl` skip outputs that exist, and `--force` writes them again; each header says what is
-skipped. Run them in this order:
+skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/get_load_inputs.sh` fills `data/load/`. Run the
+scripts in this order:
 
 | Step | Script | Writes |
 | --- | --- | --- |
-| 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and, with `--region-model-dir`, `--region-temperature-dir` and `--pjm-share`, the neighbors' load (ISONE, PJM_East, PJM_Rest and IESO) |
+| 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and the neighbors' load (ISONE, PJM_East, PJM_Rest and IESO), from the networks and zone temperatures in `data/load/`; steps 2 and 7 need New York's historical load for every year of `study.toml`'s `[neighbors] factor_years` (1982-2019) |
 | 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then), with PJM_East's and PJM_Rest's buses given the shares of `data/neighbors/pjm_bus_shares.csv` (written by `runs/pjm_bus_shares.jl`); runs whose `config/grid/bus_config.csv` has the zone PJM need `--force` |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites, for every experiment (on Hopper; a task per experiment and decade) |
@@ -97,9 +101,8 @@ From the repository root, these commands run steps 1 to 8, with `<...>` standing
 (`build_load.jl`'s header describes the load model's files; the extraction needs the workflow's environment
 precompiled and `mkdir -p logs` first, as its header says):
 ```
-julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root> --temperature-dir <dir> \
-    --baseline-model <file> --resstock-model <file> --comstock-model <file> \
-    --region-model-dir <dir> --region-temperature-dir <dir> --pjm-share <pjm_share.json>
+workflow/load/get_load_inputs.sh
+julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root>
 julia +1.12 --project=workflow workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN>
 julia +1.12 --project=workflow workflow/weather/sites.jl --data-root <root> --acorn <ACORN> --out <sites.csv>
 JULIA="julia +1.12" sbatch workflow/weather/extract_tgw_sites.sbatch <TGW> <extraction> <sites.csv>
@@ -113,6 +116,35 @@ JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv sbatch workflow/weather
 julia +1.12 --project=workflow workflow/load/load_scaling.jl --data-root <root> --efs-dir <dir>
 julia +1.12 --project=workflow workflow/ties/build_ties.jl --data-root <root>
 ```
+
+## On a cluster
+
+A new checkout on a cluster such as Hopper lacks four inputs of these steps, which it gets in this order:
+
+1. The GenX files in `data/genx/`. `get_genx.sh` needs rclone with read access to the GenX team's Google Drive
+   folders, which Hopper does not have, so copy the folder from a machine that has run `get_genx.sh`:
+   ```
+   rsync -a data/genx/ <cluster>:<repository>/data/genx/
+   ```
+   `runs/build_runs.jl`, `weather/sites.jl`, `load/load_scaling.jl` and `ties/build_ties.jl` stop before any work
+   when a GenX file they read is missing.
+2. The load model's inputs in `data/load/`. `workflow/load/get_load_inputs.sh` downloads them from ny-load-model's
+   release (about 435 MiB for the five experiments of `study.toml`'s climates) with curl, or with `gh` while the
+   release is a draft, and checks each tarball's SHA-256 sum against `load/<release>.sha256`. It takes other
+   experiments as arguments, or `all` for TGW's nine. `build_load.jl` reads `data/load/` by default and stops before
+   building anything if an input of the years it builds is missing.
+3. New York's historical load for every year of `[neighbors] factor_years` (1982-2019). `build_runs.jl` and
+   `load_scaling.jl` average the monthly load factors over these years, so `build_load.jl` has to build them before
+   step 2 even when the runs use only a few weather years:
+   ```
+   julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root> --years 1982-2019
+   ```
+   `build_runs.jl` and `load_scaling.jl` stop at the start if a factor year's series are missing, and name the
+   years to build.
+4. EFS's New York profiles for `load_scaling.jl` (`--efs-dir`). `NYLoadModel.download_efs` downloads them from the
+   data site of NLR (formerly NREL), data.nlr.gov, which returned HTTP status 503 on 15 December 2026. If the
+   download fails, copy `efs_high_moderate_ny.csv` (the scenario of `[load.levels]`) into `--efs-dir` from a machine
+   that has it.
 
 ## Calibrating the wind and solar capacity factors
 

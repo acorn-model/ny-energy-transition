@@ -70,6 +70,10 @@ submodules are pinned at these commits:
   PJM_East's share, which ny-load-model fits to EIA-930's hourly load by PJM transmission zone (EIA-930's
   subregions; https://www.eia.gov/electricity/gridmonitor/). ny-load-model's release `data-2026-12-14` holds the
   networks, the share and the series; `workflow/load/build_load.jl` writes the series with `--pjm-share`.
+- ny-load-model's release `inputs-2026-12-15` holds the inputs of `workflow/load/build_load.jl`: New York's and the
+  neighbors' networks, PJM_East's share, and the zone temperatures of New York, which acorn-julia averaged from TGW,
+  and of the neighbors, for TGW's nine experiments. `workflow/load/get_load_inputs.sh` downloads them into
+  `data/load/` (not tracked).
 - `data/neighbors/pjm_bus_shares.csv` gives each of ACORN's PJM buses its share of PJM_East's or PJM_Rest's load and
   capacity, in proportion to the net generation of PJM's plants in 2019, from EIA-923
   (https://www.eia.gov/electricity/data/eia923/) and EIA-860's plant locations
