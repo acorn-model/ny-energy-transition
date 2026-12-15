@@ -80,8 +80,8 @@ scripts in this order:
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites, for every experiment (on Hopper; a task per experiment and decade) |
 | 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method) |
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
-| 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`), which depend on the levels |
-| 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity |
+| 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`), which depend on the levels; `load/load_scaling.sbatch` runs it on a SLURM cluster |
+| 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity; `ties/ties.sbatch` runs it on a SLURM cluster |
 
 The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
 `batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
@@ -145,6 +145,21 @@ A new checkout on a cluster such as Hopper lacks four inputs of these steps, whi
    data site of NLR (formerly NREL), data.nlr.gov, which returned HTTP status 503 on 15 December 2026. If the
    download fails, copy `efs_high_moderate_ny.csv` (the scenario of `[load.levels]`) into `--efs-dir` from a machine
    that has it.
+
+Steps 6 to 8 and the batch can be submitted together as SLURM jobs that each wait for the one before it to end
+successfully (`--dependency=afterok:<job id>`; for an array, such as `cf.sbatch`'s, it waits for every task).
+`load/load_scaling.sbatch` runs `load_scaling.jl`, which reads the least-cost run's solar series, and
+`ties/ties.sbatch` runs `build_ties.jl`, which reads the levels; each header gives its options. ACORN's
+`batch/slurm/submit.sh` takes `--dependency=afterok:<job id>` too, so the batch starts after the tie limits:
+```
+CF=$(JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv sbatch --parsable workflow/weather/cf.sbatch <root> \
+    <extraction> <sites.csv>)
+LV=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$CF workflow/load/load_scaling.sbatch <root> <EFS dir>)
+TIES=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$LV workflow/ties/ties.sbatch <root>)
+<ACORN checkout>/batch/slurm/submit.sh hopper <manifest.csv> --dependency=afterok:$TIES
+```
+`submit.sh` needs the environment variables that the batch specification's header gives (`DATA_ROOT`, `CODE_ROOT` and
+others), and the manifest from ACORN's `batch/manifest.py`.
 
 ## Calibrating the wind and solar capacity factors
 
