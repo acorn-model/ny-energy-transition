@@ -177,8 +177,14 @@ RenewableCF's `fit_pv` offers a second calibration for PV (the one used until 14
 region on TGW's GHI, applied before the PV model and chosen so that the simulated generation matches EIA-923's summed
 over the fit years. Fitted to the same plant-years as epsilon, it is 0.770 for ISONE and 0.794 for PJM; NYIS has no
 EIA-930 solar to compare with, so it was not fitted there. The first check below compares the two methods' hourly shapes
-with EIA-930's; the second compares TGW's GHI with ground measurements. Scripts outside the repository ran both and drew
-`figures/calibration/pv_shape.png`; the workflow uses neither.
+with EIA-930's; the second compares TGW's GHI with ground measurements. The workflow runs neither check. Their scripts
+are in `workflow/calibration/checks/`. `eia930_demand.jl` writes EIA-930's hourly demand of ISNE and PJM.
+`pv_methods.jl` writes the two tables of "Hourly shape", the fleets' highest capacity factors, and the hourly series
+from which the winter-to-summer ratios and the dates and daylight means of ISONE's winter peak hours are taken.
+`ground_ghi.jl` writes the station table of "TGW's irradiance at ground stations" and the section's other station
+numbers, except the precipitation and temperatures of January 2019, which come from the same USCRN files.
+`figures/calibration/plot_pv_methods.jl` draws `figures/calibration/pv_shape.png` from `pv_methods.jl`'s diurnal table.
+Each script's header gives its command, inputs and outputs.
 
 The irradiance scale matches EIA-930's hourly solar slightly better on most measures. Both methods share larger errors,
 which follow the pattern of TGW's irradiance error at ground stations: 19-26% above the measurements, more in cloudy
@@ -217,8 +223,8 @@ scale. In winter the overestimate, relative to EIA-930, is largest in the mornin
 reports small values at night (1-6% of its mean), which raise its median (0.14 and 0.10) above the simulated ones
 (0.04-0.06).
 
-Mean output over its mean for July 2018 to December 2019, in each season's hours of highest demand (the "Demand (MW)
-(Adjusted)" column of the balancing authority's EIA-930 balance files, which `eia930.jl` reads):
+Mean output over its mean for July 2018 to December 2019, in each season's hours of highest demand (the balancing
+authority's EIA-930 demand, as `eia930_demand.jl` writes it, paired with its solar by the same time stamp):
 
 | Region | Season | Demand hours | Hours | EIA-930 | Epsilon | Irradiance scale |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -237,7 +243,11 @@ gives 2.5. In ISONE's winter peaks both give about 1 where EIA-930 gives 0.21. E
 precipitation (all of it below 0 °C at Durham and Millbrook, nearly all above at Kingston), and on 21-22 January their
 temperatures were near -15 °C. In the 12 of the 29 hours with the sun up (10 on 21-22 January, 2 on 31 January),
 EIA-930's solar averages 0.52, against 2.2 with the irradiance scale and 2.4 with epsilon, consistent with snow or ice
-on the panels, which neither method models. The top 1% rows rest on 25-37 hours from five to nine days each.
+on the panels, which neither method models. The top 1% rows rest on 25-37 hours from five to nine days each. PJM's rows
+also depend on the pairing of demand and solar: if PJM stamps its demand at the end of the hour but its solar at the
+start, as "Timing" suggests for the solar, each solar hour goes with the demand stamped an hour later, and PJM's top 1%
+rows become 3.05 (EIA-930), 2.56 (epsilon) and 2.64 (irradiance scale) in summer and 0.61, 0.78 and 0.73 in winter. The
+methods then compare as before.
 
 ### TGW's irradiance at ground stations
 
