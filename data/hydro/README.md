@@ -23,15 +23,15 @@ script takes their paths as arguments. This folder holds one table the script re
     `<scenario>_weekly.parquet`, with one row per plant and week and the columns datetime (the week's first day),
     eia_id, plant (its name), p_avg (the week's mean output, MW) and scenario. A CSV file with these columns, gzipped
     or not, will also do;
-  - `--godeeep-hist`: `hist_weekly.parquet` again, for a future climate whose Niagara and St. Lawrence series take
+  - `--godeeep-hist`: `hist_weekly.parquet` again, for a future climate whose Niagara and St. Lawrence series follow
     GODEEEP's change (below).
 
   Version 1.2.0 drops two predictors (year and month) that version 1.1's plant regressions used by mistake. The
   historical and future series come from this one version: `hydro.jl` stops if the historical file's scenario is not
   named `hist`, which earlier versions name `historical`. The files that acorn-julia's `src/python/hydro_utils.py`
-  reads, `godeeep-hydro-plants.csv` and `godeeep-hydro-historical-weekly.csv`, are from an earlier version, and the
-  small plants' historical series differ with version 1.2.0. Their mean output over 1982-2019 in `hydro.jl`'s series
-  is 12.0 MW at Rochester 5 (19.1 MW from acorn-julia's files), 3.9 MW at Neversink (6.0 MW), 10.3 MW at Bennetts
+  reads, `godeeep-hydro-plants.csv` and `godeeep-hydro-historical-weekly.csv`, are from an earlier version, and
+  version 1.2.0 gives the small plants different historical series. Their mean output over 1982-2019 in `hydro.jl`'s
+  series is 12.0 MW at Rochester 5 (19.1 MW from acorn-julia's files), 3.9 MW at Neversink (6.0 MW), 10.3 MW at Bennetts
   Bridge (9.7 MW) and 26.0 MW at Spier Falls (25.5 MW).
 
   The whole tables or only their New York rows will do: `hydro.jl` keeps the plants whose state is NY and looks up,
@@ -50,16 +50,14 @@ https://doi.org/10.1038/s41597-023-02485-5). Year 2040 of rcp45cooler_2020_2059 
   (`rcp45cooler_weekly.parquet`, ...); the plant table is the same.
 - Niagara and St. Lawrence: the historical year's hourly output from Liu et al. (above), with each quarter-month's
   output multiplied by a ratio. `study.toml`'s `[hydro] future_large` chooses the ratio's source: GODEEEP's change at
-  the two plants (`"godeeep"`, the default) or Liu et al.'s climate scenarios (`"liu"`). Either way the output stays
-  constant within each quarter-month, so each quarter-month's energy is the historical year's times the ratio, and
-  `hydro_periods_<year>.csv` is the historical year's. `hydro_delta.csv`, in each folder of series, gives the method,
-  its source and each plant's energy ratio for each experiment. `hydro.jl` stops if `shared/` holds series written
-  by the other method, unless `--force` is given.
+  the two plants (`"godeeep"`, the default) or Liu et al.'s climate scenarios (`"liu"`). Either way the ratio is
+  constant within each quarter-month, so each quarter-month's energy is the historical year's times the ratio. Liu et
+  al.'s output is constant within each quarter-month too, so the scaled output is, and `hydro_periods_<year>.csv` is
+  the historical year's. `hydro_delta.csv`, in each folder of series, gives the method, its source and each plant's
+  energy ratio for each experiment. `hydro.jl` stops if `shared/` holds series written by the other method, unless
+  `--force` is given.
 
-GODEEEP is the default while the pipeline and the runs' timing are tested. Liu et al.'s scenarios change
-precipitation as well as temperature, but their data repository gives only each scenario's temperature change, so
-`"liu"` matches TGW's experiments to them on temperature alone. Each scenario's precipitation change has been asked
-of Steinschneider; with it, the match could use both.
+GODEEEP is the default while the pipeline and the runs' run times are tested (December 2026).
 
 ### GODEEEP's change (`future_large = "godeeep"`)
 
@@ -73,12 +71,12 @@ offsets of 38, 39, 41 and 42 years.
 The ratio is monthly. GODEEEP's weekly output at Niagara runs from 0 MW to its 2,429 MW nameplate capacity (1% of
 the historical weeks are below 170 MW), so weekly and quarter-month ratios are zero or infinite in some periods.
 Monthly ratios are finite and keep GODEEEP's seasonal change: averaged over 2022-2059, Niagara's ratio is about 1
-from January to June and 0.78-0.97 from July to December. They still vary a lot from year to year, as GODEEEP's
-Niagara output drops toward 0 MW in some dry weeks: over 2022-2059, Niagara's monthly ratios run from 0.08 to 1.74
-(below 0.5 in 3 of 456 months in rcp45cooler and 13 in rcp85hotter) and St. Lawrence's from 0.70 to 1.51.
-GODEEEP's monthly files, which come from separate monthly regressions, vary as much (Niagara's ratios reach 3.9),
-and the weekly files are the small units' source. Over 2022-2059, GODEEEP's energy is 0.95-0.98 of its 1982-2019
-energy at Niagara and 1.00-1.01 at St. Lawrence.
+from January to June and 0.78-0.97 from July to December. They still vary from year to year: over 2022-2059,
+Niagara's monthly ratios run from 0.08 to 1.74 (below 0.5 in 3 of 456 months in rcp45cooler and 13 in rcp85hotter,
+in months when GODEEEP's Niagara output nears 0 MW) and St. Lawrence's from 0.70 to 1.51. GODEEEP's monthly files,
+which come from separate monthly regressions, vary as much (Niagara's ratios reach 3.9), so they give no steadier
+ratio, and the weekly files keep the large plants on the small units' source. Over 2022-2059, across the four
+scenarios, GODEEEP's energy is 0.95-0.98 of its 1982-2019 energy at Niagara and 1.00-1.01 at St. Lawrence.
 
 ### Liu et al.'s scenarios (`future_large = "liu"`)
 
@@ -96,7 +94,10 @@ Without git-lfs, the files can be downloaded from
 `https://media.githubusercontent.com/media/AndersonEnergyLab-Cornell/ny-clcpa2050/main/<path>`; their SHA-256
 checksums are in the repository's LFS pointer files. Liu et al. built the scenarios by applying monthly change factors
 from 46 CMIP6 models under four SSPs to 1952-2019 temperature and precipitation over the Great Lakes basin (section
-2.3), so they differ in precipitation change (-3% to +14%) as well as in temperature change.
+2.3), so they differ in precipitation change (-3% to +14%) as well as in temperature change. The repository gives
+only each scenario's temperature change, so `"liu"` matches TGW's experiments to the scenarios on temperature alone.
+We asked Scott Steinschneider in December 2026 for each scenario's precipitation change; with it, the match could
+use both.
 
 The ratio for a year and quarter-month is a scenario run's energy divided by the historical run's, for the same
 historical year and quarter-month. `hydro.jl` uses the scenarios whose temperature change is within
