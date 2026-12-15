@@ -8,7 +8,7 @@
 #       [--terms data/calibration/terms_tgw.csv] [--checks data/calibration/checks]
 #
 # Inputs:
-# - --extraction: extract_tgw_sites.py's out directory, whose historical experiment (study.toml's historical climate)
+# - --extraction: extract_tgw_sites.jl's out directory, whose historical experiment (study.toml's historical climate)
 #   holds cells.csv and tgw_<year>.arrow for the calibration years, at the sites of --eia860;
 # - --eia860: the EIA-860 site table (eia860_sites.jl; default data/calibration/eia860_sites_2019.csv);
 # - --eia923: the plants' monthly generation (eia923.jl); --nyiso: NYISO's hourly fuel mix (nyiso_fuel_mix.jl);
@@ -94,7 +94,7 @@ function arguments(args)
     @add_arg_table! s begin
         "--extraction"
             required = true
-            help = "extract_tgw_sites.py's out directory (a folder per TGW experiment)"
+            help = "extract_tgw_sites.jl's out directory (a folder per TGW experiment)"
         "--eia860"
             default = joinpath(REPO, "data", "calibration", "eia860_sites_2019.csv")
             help = "EIA-860 site table"

@@ -12,9 +12,6 @@ dependencies = [
     "pandas>=2.2",
 ]
 
-[project.optional-dependencies]
-tgw = ["netCDF4>=1.6", "pyarrow>=15"]   # reading TGW's WRF files on Hopper (workflow/weather/extract_tgw_sites.py)
-
 [tool.uv]
 package = false
 

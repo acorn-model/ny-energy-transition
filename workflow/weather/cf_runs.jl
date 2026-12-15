@@ -7,7 +7,7 @@
 # cf.sbatch runs it on a SLURM cluster, one array task per group of years.
 #
 # Inputs:
-# - --extraction: extract_tgw_sites.py's out directory, with a folder per TGW experiment of the climate (study.toml's
+# - --extraction: extract_tgw_sites.jl's out directory, with a folder per TGW experiment of the climate (study.toml's
 #   [climates]) holding cells.csv and tgw_<year>.arrow;
 # - each run's config/gen/wind_config.csv, solar_upv_config.csv and solar_dpv_config.csv (build_runs.jl);
 # - --alpha: acorn-julia's wind-shear exponents (default data/weather/alpha_2007_2013.csv; tgw.jl describes the
@@ -38,7 +38,7 @@ function arguments(args)
     @add_arg_table! s begin
         "--extraction"
             required = true
-            help = "extract_tgw_sites.py's out directory (a folder per TGW experiment)"
+            help = "extract_tgw_sites.jl's out directory (a folder per TGW experiment)"
         "--climate"
             default = "historical"
         "--years"

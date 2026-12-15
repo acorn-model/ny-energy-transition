@@ -1,4 +1,4 @@
-# Helpers for TGW weather extracted at grid cells by extract_tgw_sites.py, shared by cf_runs.jl, cf_neighbors.jl and
+# Helpers for TGW weather extracted at grid cells by extract_tgw_sites.jl, shared by cf_runs.jl, cf_neighbors.jl and
 # calibration/calibrate.jl (each includes study.jl first, then this file): an extraction's weather tables, the 8,760
 # hours of a year without 29 February (RenewableCF.standard_hours), the weather of several years at once, hub-height
 # wind from acorn-julia's profile, the nearest extracted cell and NYISO zone of a site, calibration terms and the
