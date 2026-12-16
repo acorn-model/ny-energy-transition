@@ -135,7 +135,7 @@ function main(args)
     current(y) = (p = joinpath(out, "neighbor_load_$y.csv");
                   isfile(p) && split(readline(p), ",")[2:end] == columns)
     nb_todo = a["force"] ? years : filter(!current, years)
-    neighbor_ev = get(load, "neighbor_ev_efs", false)
+    neighbor_ev = neighbor_ev_efs(study)
     ev_absent = [y for y in years if !isfile(joinpath(out, "neighbor_ev_$y.csv"))]
     ev_todo = !neighbor_ev ? Int[] : a["force"] ? years : sort!(union(nb_todo, ev_absent))
     !isempty(ev_todo) && a["efs-dir"] === nothing &&

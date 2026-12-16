@@ -6,12 +6,15 @@
 #       [--genx data/genx] [--runs lc,min29,max24] [--efs-dir <dir>] [--force]
 #
 # Inputs: the GenX case and MGA tables of study.toml's [genx], under --genx; ACORN's reference run and fuel prices
-# ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and New York's load series of every
-# year of [neighbors]' factor_years (1982-2019), for the monthly load factors; [neighbors]' bus_shares
-# (data/neighbors/pjm_bus_shares.csv, from pjm_bus_shares.jl); and, when load_scaling.jl has written it,
-# load_scaling.json; with [neighbors] growth = "efs", EFS's profiles of New York and of the neighbor regions' states in
-# --efs-dir (downloaded when absent). The script stops before building any run if the GenX files, load_config/ or the
-# load series of a factor year are missing.
+# ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and, with [neighbors] growth = "ny"
+# or "efs", New York's load series of every year of [neighbors]' factor_years (1982-2019), for the monthly load
+# factors; [neighbors]' bus_shares (data/neighbors/pjm_bus_shares.csv, from pjm_bus_shares.jl); when load_scaling.jl
+# has written it, load_scaling.json; with growth = "genx" (the study's setting), the neighbors' load series of
+# [load.levels]' climate and weather year (time_series/historical/neighbors/neighbor_load_2012.csv, from
+# build_load.jl); and with growth = "efs", EFS's profiles of New York and of the neighbor regions' states in --efs-dir
+# (downloaded when absent). The script stops before building any run if the GenX files, load_config/, or the series
+# that [neighbors] growth needs are missing: New York's of each factor year with "ny" or "efs", or the neighbors' of
+# 2012 with "genx".
 #
 # Writes, for each run, <data root>/runs/<run>/:
 # - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses (the least-cost
@@ -30,12 +33,14 @@
 #   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISONE's and IESO's their tie-rating shares.
 #   Their hydrogen units take their heat rates and hydrogen price from the GenX case ([genx]'s case), priced as New
 #   York's are (heat rate times price); New York's hydrogen units all take 6.08 MMBtu/MWh.
-#   The factors depend on the load levels: before load_scaling.jl has set them, the reference run's levels stand in,
-#   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels. [neighbors] growth chooses New York's
-#   factors for every region ("ny") or each region's own from EFS ("efs"); after it changes, load_scaling.jl rewrites
-#   the runs' monthly_factors.csv. [neighbors] thermal chooses one thermal unit per GenX technology and bus ("units")
-#   or one per fuel and unit type at each bus ("type"), and [neighbors] storage one storage unit per technology and
-#   bus ("units") or one per bus ("bus").
+#   [neighbors] thermal chooses one thermal unit per GenX technology and bus ("units") or one per fuel and unit type
+#   at each bus ("type"), and [neighbors] storage one storage unit per technology and bus ("units") or one per bus
+#   ("bus"). [neighbors] growth chooses New York's factors for every region ("ny"), New York's scaled by each
+#   region's EFS growth ("efs"; IESO, outside EFS, keeps New York's), or factors that scale each region's load in
+#   2012 weather to the GenX case's demand month by month ("genx"). The "ny" and "efs" factors depend on the load
+#   levels: until load_scaling.jl has fitted them, the reference run's levels stand in. The "genx" factors do not
+#   depend on them. Each time load_scaling.jl runs, it rewrites the runs' monthly_factors.csv, so run it again after
+#   [neighbors] growth changes.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
 # A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if its
 # config/neighbors/loads.csv holds the bus shares that build_neighbors would write and its thermal_config.csv and
@@ -144,13 +149,15 @@ function main(args)
     renewables in ("units", "bus") ||
         error("study.toml's [neighbors] renewables is \"units\" or \"bus\", not $(repr(renewables))")
     factor_years = parse_years(nb["factor_years"])
-    check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] factor_years)")
+    growth = neighbor_growth(study, a["efs-dir"]; genx_dir=a["genx"], root)
+    growth isa GenXTools.GenXGrowth ||
+        check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] " *
+                      "factor_years)")
     for c in ("baseline", "resstock", "comstock")
         path = joinpath(root, "load_config", "load_$(c)_config.csv")
         isfile(path) || error("no $path: run workflow/load/build_load.jl first")
     end
-    growth = neighbor_growth(study, a["efs-dir"])
-    neighbor_ev = get(study["load"], "neighbor_ev_efs", false)
+    neighbor_ev = neighbor_ev_efs(study)
     scaling_path = joinpath(root, "load_scaling.json")
     scaling = isfile(scaling_path) ? JSON.parsefile(scaling_path) : nothing
     scaling === nothing && println("no $scaling_path yet: the runs get load_scaling from workflow/load/load_scaling.jl")

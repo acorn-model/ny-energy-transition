@@ -72,7 +72,9 @@ neighbor_regions = ["ISONE", "PJM", "IESO"]
 # factors. build_load.jl then needs --efs-dir. The EV load is the same in every weather year: New York's EV series
 # varies least of the load components between weather years (0.6% in annual energy over 1982-2019, against 1.1% for
 # the baseline, 11.8% for ResStock and 17.4% for ComStock). IESO has no source other than New York's increase.
-neighbor_ev_efs = true
+# neighbor_ev_efs is off in the study: [neighbors] growth = "genx" scales the neighbors' load to GenX's demand, which
+# already includes their EV charging. The scripts stop if both are set.
+neighbor_ev_efs = false
 # The release of ny-load-model that holds build_load.jl's inputs: the networks, PJM_East's share and the zone
 # temperatures. workflow/load/get_load_inputs.sh downloads them into data/load/, where build_load.jl reads them by
 # default, and checks them against workflow/load/<release>.sha256.
@@ -102,23 +104,28 @@ efs_year = 2040
 future_large = "godeeep"
 liu_window = 0.25
 
-# The neighbors = "nodes" option's tables (GenXTools.build_neighbors): New York's monthly load factors are averaged
-# over these years of the climate's load series. bus_shares (relative to the repository) gives PJM_East's and
-# PJM_Rest's buses their shares of the regions' load and capacity, in proportion to their plants' net generation in
-# 2019 (workflow/runs/pjm_bus_shares.jl); ISONE's and IESO's buses keep their shares by tie rating.
+# The neighbors = "nodes" option's tables (GenXTools.build_neighbors): with growth "ny" or "efs", the monthly load
+# factors are averaged over factor_years of the climate's load series. bus_shares (relative to the repository) gives
+# PJM_East's and PJM_Rest's buses their shares of the regions' load and capacity, in proportion to their plants' net
+# generation in 2019 (workflow/runs/pjm_bus_shares.jl); ISONE's and IESO's buses keep their shares by tie rating.
 # growth sets how the neighbors' load grows from the networks' 2019 level. "ny" gives every region New York's monthly
 # factors. "efs" gives ISONE, PJM_East and PJM_Rest New York's growth in each of the base, res and com components,
 # scaled by the region's EFS growth in that component relative to New York's (GenXTools.monthly_factors); IESO, outside
 # EFS, keeps New York's factors. With "efs", build_runs.jl needs --efs-dir, as load_scaling.jl always does. The EFS
-# scenario is [load.levels]' unless efs_electrification, efs_technology or efs_year are set here.
-# The study uses "efs" with the neighbors' EV load ([load] neighbor_ev_efs), the option closest to the GenX case's
-# neighbor demand: for the least-cost run, the monthly factors' RMS difference from factors fitted to GenX's demand is
-# 0.05 for ISONE and PJM_Rest, 0.25 for PJM_East and 0.32 for IESO, against 0.12-0.50 with "ny" (December 2026).
+# scenario is [load.levels]' unless efs_electrification, efs_technology or efs_year are set here. "genx" scales each
+# region's load so that in [load.levels]' weather year (2012) it equals the GenX case's demand in the region's zone in
+# each month (GenXTools.genx_factors); other weather years keep the networks' variation with temperature. New York's
+# levels are fitted to GenX's demand the same way, but over the year rather than by month; since GenX's demand is
+# gross of distributed PV, so are New York's load and the neighbors'.
+# The study uses "genx" (decision of 2026-12-16). With New York's factors, IESO's load in 2012 weather was 151.6 TWh,
+# against GenX's 219.0 TWh, so IESO's GenX portfolio, built for 219 TWh, had a large surplus and exported at its tie
+# limits. GenX's demand is 1.45-1.85 times IESO's network load, month by month, and 1.13-1.56 times the other
+# regions'.
 [neighbors]
 climate = "historical"
 factor_years = "1982-2019"
 bus_shares = "data/neighbors/pjm_bus_shares.csv"
-growth = "efs"
+growth = "genx"
 # thermal: "type" writes one representative thermal unit per fuel and unit type at each of a region's buses, for an
 # approximate merit order and a smaller model; a bus's gas combined cycles and its combustion turbines, which peak
 # differently, stay two units, each with their summed capacity and capacity-weighted heat rate, and gas steam units

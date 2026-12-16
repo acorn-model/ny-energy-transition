@@ -12,16 +12,19 @@
 # - the shared load_{baseline,resstock,comstock,ev}_<year>.csv (build_load.jl), at full adoption, since study.toml's
 #   [load] resstock_level and comstock_level are 1;
 # - the GenX case's system/Demand_data.csv (under --genx), the columns of target_columns;
-# - the shared load_{baseline,resstock,comstock}_<year>.csv of [neighbors]'s climate and factor_years (1982-2019), for
-#   the monthly load factors (the script stops first if a year's series are missing);
+# - with [neighbors] growth = "ny" or "efs", the shared load_{baseline,resstock,comstock}_<year>.csv of [neighbors]'s
+#   climate and factor_years (1982-2019), for the monthly load factors (the script stops first if a year's series are
+#   missing);
 # - the least-cost run's config/gen/solar_dpv_config.csv (build_runs.jl) and solar_<year>.csv (cf_runs.jl), for the
 #   PV output that the table reports;
 # - EFS's New York profiles for the scenario of [load.levels], <efs-dir>/efs_<electrification>_<technology>_ny.csv,
 #   which NYLoadModel.download_efs downloads from the data site of NLR (formerly NREL), data.nlr.gov, when the folder
 #   lacks them (about 315 MB zipped). When the site is down, a copy of the file that download_efs wrote on another
 #   machine can be put in --efs-dir;
-# - with [neighbors] growth = "efs", EFS's profiles of New York and of the neighbor regions' states
-#   (GenXTools.EFS_STATES) for [neighbors]' scenario, in --efs-dir as well.
+# - with [neighbors] growth = "genx" (the study's setting), the neighbors' load series of [load.levels]' weather year,
+#   2012 (time_series/<climate>/neighbors/neighbor_load_<year>.csv, from build_load.jl); with growth = "efs", EFS's
+#   profiles of New York and of the neighbor regions' states (GenXTools.EFS_STATES) for [neighbors]' scenario, in
+#   --efs-dir as well.
 #
 # Writes, in the data root:
 # - load_scaling.json: the levels;
@@ -30,9 +33,10 @@
 #   that output;
 # - load_scaling in the simulation.json of every run built so far;
 # - config/neighbors/monthly_factors.csv in every run that has config/neighbors/: the monthly load factors
-#   (GenXTools.monthly_factors), which depend on the levels, New York's for every region or, with [neighbors] growth =
-#   "efs", each region's own. build_runs.jl writes them first, with the reference run's levels when load_scaling.json
-#   doesn't exist yet.
+#   (GenXTools.monthly_factors). With [neighbors] growth = "genx", they scale each region's load to the GenX case's
+#   demand month by month. With "ny" (New York's factors for every region) or "efs" (each region's own), they depend
+#   on the levels, and build_runs.jl writes them first with the reference run's levels when load_scaling.json doesn't
+#   exist yet.
 # An existing load_scaling.json is used as it is, and only the runs' load_scaling and monthly load factors are set,
 # unless --force is given.
 
@@ -137,7 +141,10 @@ function main(args)
     pv = distributed_pv(root, reference)
     nb = study["neighbors"]
     factor_years = parse_years(nb["factor_years"])
-    check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] factor_years)")
+    growth = neighbor_growth(study, a["efs-dir"]; genx_dir=a["genx"], root)
+    growth isa GenXTools.GenXGrowth ||
+        check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] " *
+                      "factor_years)")
 
     path = joinpath(root, "load_scaling.json")
     if a["force"] || !isfile(path)
@@ -152,7 +159,6 @@ function main(args)
     for run in runs
         set_scaling!(joinpath(root, "runs", run, "simulation.json"), scaling)
     end
-    growth = neighbor_growth(study, a["efs-dir"])
     factors = GenXTools.monthly_factors(series_dir(root, nb["climate"], "shared"), scaling, factor_years; growth)
     with_neighbors = filter(r -> isdir(joinpath(root, "runs", r, "config", "neighbors")), runs)
     for run in with_neighbors

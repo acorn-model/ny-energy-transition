@@ -181,18 +181,52 @@ function neighbor_efs_files(study, efs_dir)
 end
 
 """
-    neighbor_growth(study, efs_dir)
+    neighbor_ev_efs(study)
+
+Whether the runs add the neighbors' EV load: [load] neighbor_ev_efs, false when absent. Setting it to true with
+[neighbors] growth = "genx" is an error: those factors scale the neighbors' load to the GenX case's demand, which
+already includes their EV charging.
+"""
+function neighbor_ev_efs(study)
+    ev = get(study["load"], "neighbor_ev_efs", false)
+    ev && get(study["neighbors"], "growth", "ny") == "genx" &&
+        error("study.toml's [load] neighbor_ev_efs is true, but [neighbors] growth = \"genx\" scales the neighbors' " *
+              "load to the GenX case's demand, which already includes their EV charging: set neighbor_ev_efs = false")
+    return ev
+end
+
+"""
+    neighbor_growth(study, efs_dir; genx_dir, root)
 
 The neighbors' growth for GenXTools.monthly_factors and build_neighbors, from [neighbors] growth: `nothing` for "ny"
-(the default), so that every region takes New York's monthly factors, and GenXTools.efs_growth's table for "efs".
+(the default when growth is absent), so that every region takes New York's monthly factors; GenXTools.efs_growth's
+table for "efs"; and for "genx", a GenXTools.GenXGrowth, whose factors scale each region's load to the demand of
+the GenX case ([genx] case, under `genx_dir`) month by month. "genx" reads the neighbors' load in [load.levels]'
+climate and weather year (2012, the weather year of GenX's demand) from `root`,
+time_series/<climate>/neighbors/neighbor_load_<year>.csv, and is an error when [load] neighbor_ev_efs is true
+(`neighbor_ev_efs`).
 """
-function neighbor_growth(study, efs_dir)
+function neighbor_growth(study, efs_dir; genx_dir, root)
     isdefined(GenXTools, :efs_growth) ||
         error("GenXTools $(pkgversion(GenXTools)) has no growth option for the neighbors' monthly factors " *
               "(GenXTools.efs_growth): update the workflow environment")
     growth = get(study["neighbors"], "growth", "ny")
     growth == "ny" && return nothing
-    growth == "efs" || error("study.toml's [neighbors] growth is \"ny\" or \"efs\", not $(repr(growth))")
+    if growth == "genx"
+        isdefined(GenXTools, :GenXGrowth) ||
+            error("GenXTools $(pkgversion(GenXTools)) has no \"genx\" growth for the neighbors' monthly factors " *
+                  "(GenXTools.GenXGrowth): update the workflow environment")
+        neighbor_ev_efs(study)
+        check_genx(study, genx_dir, ("case",))
+        lv = study["load"]["levels"]
+        load = joinpath(series_dir(root, lv["climate"], "neighbors"), "neighbor_load_$(lv["weather_year"]).csv")
+        isfile(load) || error("no $load, the neighbors' load in the weather year of GenX's demand, for [neighbors] " *
+                              "growth = \"genx\": run workflow/load/build_load.jl --data-root $root --climate " *
+                              "$(lv["climate"]) --years $(lv["weather_year"]) first")
+        return GenXTools.GenXGrowth(joinpath(genx_dir, study["genx"]["case"]), load)
+    end
+    growth == "efs" ||
+        error("study.toml's [neighbors] growth is \"ny\", \"efs\" or \"genx\", not $(repr(growth))")
     neighbor_efs_files(study, efs_dir)
     s = neighbor_efs(study)
     return GenXTools.efs_growth(efs_dir, s.electrification, s.technology, s.year)
