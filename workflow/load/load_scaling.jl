@@ -42,7 +42,6 @@ using NYLoadModel
 include(joinpath(@__DIR__, "..", "study.jl"))
 
 const COMPONENTS = ("baseline" => "base", "resstock" => "res", "comstock" => "com", "ev" => "ev")
-const GENX_UTC_OFFSET = -5     # GenX's hours are EST (the GenX team, 14 December 2026); ACORN's are UTC
 
 function arguments(args)
     s = add_common_args!(ArgParseSettings(; description="ACORN's load_scaling from the GenX case's New York demand"))
@@ -67,13 +66,13 @@ function distributed_pv(root, run)
     return sort!(CSV.read(path, DataFrame; select=["Name", "bus_id", "Pmax"]), :Name)
 end
 
-"""Hourly distributed PV output (MW, New York) in `year`, in GenX's hours."""
+"""Hourly distributed PV output (MW, New York) in `year`, in the hours of ACORN's series (UTC), as ACORN subtracts it
+from the load."""
 function pv_output(root, climate, run, year, pv)
     path = joinpath(series_dir(root, climate, "runs", run), "solar_$year.csv")
     isfile(path) || error("no $path: run workflow/weather/cf_runs.jl first")
     cf = CSV.read(path, DataFrame; select=pv.Name)
-    utc = vec(Matrix{Float64}(cf[!, pv.Name]) * pv.Pmax)
-    return circshift(utc, GENX_UTC_OFFSET)     # local[j] = utc[j - offset]; the year wraps at the ends
+    return vec(Matrix{Float64}(cf[!, pv.Name]) * pv.Pmax)
 end
 
 """The levels and their table, from the GenX case's demand; the table also gives the PV output of the weather
@@ -94,8 +93,9 @@ function levels(a, study, root, reference, pv)
     demand = CSV.read(joinpath(a["genx"], study["genx"]["case"], "system", "Demand_data.csv"), DataFrame;
                       select=lv["target_columns"])
     genx = vec(sum(Matrix{Float64}(demand[!, lv["target_columns"]]); dims=2))
-    dpv = pv_output(root, climate, reference, y, pv)
-    length(genx) == length(dpv) || error("GenX's demand has $(length(genx)) hours and the PV series $(length(dpv))")
+    dpv = pv_output(root, climate, reference, y, pv)     # on the load's hours, not GenX's
+    length(dpv) == length(full["base"]) ||
+        error("the PV series has $(length(dpv)) hours and the load series $(length(full["base"]))")
     el, tech = lv["efs_electrification"], lv["efs_technology"]
     efs = try
         NYLoadModel.download_efs(el, tech, a["efs-dir"])
