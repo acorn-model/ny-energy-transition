@@ -13,6 +13,10 @@ script takes their paths as arguments. This folder holds one table the script re
   8-14, 15-21 and 22-28), and `hydro.jl` also writes the quarter-month of each hour, so that ACORN can hold the plants
   to each quarter-month's energy rather than to its hourly mean (ACORN's `hydro_energy_periods` option). The files
   stamp the hour ending at midnight with the next day's date, and that hour belongs to the next day's quarter-month.
+
+  Liu et al.'s series are simulations with the Great Lakes Regulation and Routing Model (GLRRM). They are to be
+  replaced by series built from LOCA2 projections: monthly Lake Erie levels and Niagara River outflows for Robert Moses
+  Niagara, and monthly Lake Ontario levels and outflows for Robert Moses - St. Lawrence.
 - Bracken et al. (2025), Scientific Data, https://doi.org/10.1038/s41597-025-05097-3 (GODEEEP-hydro): weekly output of
   US hydropower plants, 1982-2019, and projections for TGW's four future scenarios, 2021-2099. The study uses version
   1.2.0, https://doi.org/10.5281/zenodo.17873037 (CC0 1.0; the record holds one zip file, and the concept DOI
