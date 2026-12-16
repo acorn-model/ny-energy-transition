@@ -50,7 +50,7 @@ folders:
 <data root>/time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv, hydro_<year>.csv,
                                                  hydro_periods_<year>.csv and, for a future climate, hydro_delta.csv
 <data root>/time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv
-<data root>/time_series/<climate>/ties/          tie_limits_<year>.csv
+<data root>/time_series/<climate>/ties/          tie_limits_<year>.csv, tie_schedule_<year>.csv
 <data root>/time_series/<climate>/ties_htp975/   the same files, for the HTP/VFT sensitivity
 <data root>/time_series/<climate>/neighbors/     neighbor_{load,wind,solar,hydro}_<year>.csv
 <data root>/time_series/<climate>/hydro_low/     hydro_<year>.csv, hydro_periods_<year>.csv and hydro_delta.csv, for a
@@ -86,6 +86,7 @@ says what is skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
 | 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`), which depend on the levels; `load/load_scaling.sbatch` runs it on a SLURM cluster |
 | 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity; `ties/ties.sbatch` runs it on a SLURM cluster |
+| 9 | `ties/hq_schedule.jl` | the hourly schedules of Hydro-Québec's ties into zone D and through CHPE, at the levels of `study.toml`'s `[hq]`, from the fitted model in `data/ties/hq_schedule.toml` and TGW's temperature at Montréal-Trudeau airport (`data/ties/README.md` gives the data and the method); it needs only the extraction of step 4 |
 
 The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
 `batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
@@ -106,7 +107,7 @@ corrected by the mapping, a year at a time, and its region's fitted DC losses. F
 experiment's 2012-2019 weather, whatever the climate. Series written with other terms, such as the earlier PV terms
 (an irradiance scale, then epsilon), need `--force`: both scripts skip a year whose files exist.
 
-From the repository root, these commands run steps 1 to 8, with `<...>` standing for paths on the machine
+From the repository root, these commands run steps 1 to 9, with `<...>` standing for paths on the machine
 (`build_load.jl`'s header describes the load model's files; the extraction needs the workflow's environment
 precompiled and `mkdir -p logs` first, as its header says):
 ```
@@ -125,6 +126,7 @@ JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv KC_MAPPING=data/calibra
     sbatch workflow/weather/cf.sbatch <root> <extraction> <sites.csv>
 julia +1.12 --project=workflow workflow/load/load_scaling.jl --data-root <root> --efs-dir <dir>
 julia +1.12 --project=workflow workflow/ties/build_ties.jl --data-root <root>
+julia +1.12 --project=workflow workflow/ties/hq_schedule.jl --data-root <root> --extraction <extraction>
 ```
 
 ## On a cluster
