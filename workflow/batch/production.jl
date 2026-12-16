@@ -1,10 +1,11 @@
 # The batch specification of the production runs, for ACORN's batch/manifest.py: every run of every policy of study.toml
 # (or those of --runs) in every weather year of the climates of --climates. Each run reads the shared series, its own
-# wind and solar, the files of time_series/<climate>/ties/ itself, which serve every policy, its policy's tie limits
-# (ties/<policy>/, which a batch-wide series list cannot name, so each run lists its folders) and the neighbors' series,
-# with the neighbors as load and generators (ACORN's neighbors = "nodes") and a 7-day overlap at each end of the year,
-# as experiments.toml's base variant. A specification has one list of years, so the climates of one specification must
-# share their years: the historical climate (1982-2019) in one, and TGW's 2020-2059 experiments (2022-2059) in another.
+# wind and solar series, the files, if any, in time_series/<climate>/ties/ itself, which every policy shares, its
+# policy's tie limits in ties/<policy>/ and the neighbors' series. A batch-wide series list cannot name a policy's
+# folder, so each run lists its own folders. Runs have the neighbors as load and generators (ACORN's neighbors =
+# "nodes") and a 7-day overlap at each end of the year, as in experiments.toml's base variant. A specification has one
+# list of years, so the climates of one specification must share their years: the historical climate (1982-2019) in one,
+# and TGW's four 2020-2059 experiments, whose study years are 2022-2059, in another.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/batch/production.jl --climates historical \
@@ -18,7 +19,8 @@
 #   python <ACORN checkout>/batch/manifest.py workflow/batch/production_historical.toml --data-root <data root>
 #   DATA_ROOT=<data root> CODE_ROOT=<ACORN checkout> <ACORN checkout>/batch/slurm/submit.sh <site> \
 #       workflow/batch/production_historical.csv
-# The batch is large: every run of the four policies (244) in the historical climate's 38 years is 9,272 jobs.
+# The historical specification has 9,272 jobs: 244 runs (61 for each of the four policies) in 38 weather years. Each
+# future climate, also 38 years (2022-2059), adds as many.
 #
 # Writes the specification (name "production"): results go to <results root>/production/<policy>/<run>/base/
 # <climate>/<year>/.

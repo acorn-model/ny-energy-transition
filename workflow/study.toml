@@ -3,29 +3,33 @@
 # the machine (the data root, the TGW extraction, the load model's files) are their command-line arguments.
 
 # The GenX inputs, relative to the GenX folder (data/genx/ by default, which workflow/get_genx.sh fills). case is the
-# least-cost Current Policy case (results/, settings/, system/, resources/ and policies/), whose inputs every policy
-# shares: the policies' GenX cases differ from it in the hydrogen price and in limits on new nuclear and hydrogen, and
-# their folders hold results only. Its system/Demand_data.csv sets New York's load levels and the neighbors' growth,
-# its resources/ and system/Fuels_data.csv price the nuclear units and give the neighbors' hydrogen heat rates, and its
-# system/Network.csv and Demand_data.csv date the GenX days of each policy's tie limits.
+# Current Policy case (results/, settings/, system/, resources/ and policies/), whose least-cost solution is cp_rng's
+# and whose inputs every policy shares. The other policies' GenX cases differ from it in the hydrogen price and, for
+# hh_nonuc_jk and capnuc_noh2_j, in limits on new nuclear and hydrogen; their folders hold no inputs, only results and
+# MGA tables. The case's system/Demand_data.csv sets New York's load levels and the neighbors' growth. Its resources/
+# and system/Fuels_data.csv price the nuclear units and give the neighbors' hydrogen heat rates. build_ties.jl dates
+# each policy's GenX representative days by the calendar days of the case's Demand_data.csv, and reads from its
+# system/Network.csv which GenX lines cross New York's border and in which direction.
 [genx]
 case = "Current_Policy_p3"
 
-# The policies: GenX's portfolios of 2040 under four sets of policies, each with a least-cost solution and 30 MGA
-# iterations of each of the Min and Max searches (decision of 2026-12-16). For each policy:
+# The policies: GenX's portfolios of 2040 in four policy cases, of which the study takes the least-cost solution and MGA
+# iterations 1-30 of each of the Min and Max searches (decision of 2026-12-16). For each policy:
 # - drive_folder: the folder of its GenX output under workflow/get_genx.sh's MGA folder on Google Drive;
 # - mga_table: every solution's capacity, with the columns case id, Iter and MGA (Min, Max, or Results for the
 #   least-cost solution); every run takes its capacity from this table, the least-cost run included;
-# - least_cost: the folder whose results/ holds the least-cost solution, whose flows set the policy's tie limits
-#   (build_ties.jl);
+# - least_cost: the folder whose results/ hold the least-cost solution; build_ties.jl sets the policy's tie limits
+#   from that solution's flows;
 # - hydrogen_fuel_price: the hydrogen units' fuel price in New York and in the neighbor regions, $/MMBtu, flat over the
-#   year: 29.26 for Current Policy with RNG, from the case's Fuels_data.csv, and 80.00 for the HighHydrogen cases, the
-#   fuel cost over the fuel use of each of their least-cost solutions' hydrogen plants;
+#   year: 29.26 for Current Policy with RNG, from the case's Fuels_data.csv, and 80.00 for the HighHydrogen cases: in
+#   each case's least-cost solution, the hydrogen plants' fuel cost divided by their fuel use;
 # - iterations: the MGA iterations of the Min and Max searches that become runs;
 # - cpa_table (optional): new wind and solar capacity by candidate project area (CPA). With it, build_runs.jl places
-#   new wind and solar at their CPAs; without it, GenXTools.build_run spreads them over each pool's buses in
-#   proportion to the wind and solar of ACORN's reference run. Only Current Policy with RNG has a CPA table, so the
-#   study builds every policy without one and places wind and solar the same way in each (decision of 2026-12-16).
+#   new wind and solar at their CPAs; without it, GenXTools.build_run spreads them over each GenX zone's buses in
+#   proportion to the wind or solar capacity at each bus in ACORN's reference run. Only Current Policy with RNG has a
+#   CPA table, so the study builds every policy without one and places wind and solar the same way in each (decision
+#   of 2026-12-16).
+
 # Current Policy with RNG
 [policies.cp_rng]
 drive_folder = "inputs_p3"
@@ -64,12 +68,12 @@ iterations = "1-30"
 reference_run = "runs/test_run"                           # every run's starting grid, load buses and simulation.json
 fuel_prices = "time_series/fuelPriceWeekly_2023.csv"      # weekly 2023 fuel prices, copied to <data root>/fuel/
 
-# The runs of each policy: the least-cost solution, and each iteration of the MGA table's Min and Max searches, named
-# min<i> and max<i>. A run is named <policy>/<run> in the data root and in the scripts' --runs, such as cp_hh/min7.
-# mga_case_id gives the MGA table's case id of iteration {i}. reference_policy's least-cost run (cp_rng/lc) stands for
-# every run where a script needs one run's units: the New York zones of the wind-shear exponents (cf_neighbors.jl and
-# the calibration), the hydro units, which every run shares (hydro.jl), and the distributed PV that load_scaling.jl
-# reports.
+# The runs of each policy: the least-cost solution, and each of the policy's iterations of the MGA table's Min and Max
+# searches, named min<i> and max<i>. A run is named <policy>/<run> in the data root and in the scripts' --runs, such as
+# cp_hh/min7. mga_case_id gives the MGA table's case id of iteration {i}. reference_policy's least-cost run (cp_rng/lc)
+# stands in for every run where a script needs one run's units: the New York zones of the wind-shear exponents
+# (cf_neighbors.jl and the calibration), the hydro units, which every run shares (hydro.jl), and the distributed PV that
+# load_scaling.jl reports.
 [runs]
 least_cost = "lc"
 mga = ["Min", "Max"]

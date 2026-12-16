@@ -49,13 +49,14 @@ available, its license or terms of use, and the actions left.
 - The GenX New York study `NY_EnergyMasterPlan_v15`, period 3 (`p3`, model year 2040):
   - the least-cost solution of its Current Policy case (`Current_Policy/Inputs/Inputs_p3`: `results/`, `settings/`,
     `resources/`, `policies/` and `system/`'s `Demand_data.csv`, `Fuels_data.csv` and `Network.csv`);
-  - the MGA (modeling to generate alternatives) tables and the least-cost `results/` of four policy cases. Each
-    table holds a case's least-cost solution and its MGA solutions. The cases are Current Policy with RNG
-    (`inputs_p3`, whose tables include `CPA_downscaled_capacity_p3.csv`, the capacity of new wind and solar in each
-    candidate project area, CPA) and three cases at a hydrogen price of 80 $/MMBtu
-    (`inputs_p3_HighHydrogen_CurrentPolicy`, `inputs_p3_HighHydrogen_NoNewBuild_zone_J_K_Nuclear` and
-    `inputs_p3_HighHydrogen_CapNuc_NoNewHydrogenBuild_zone_J`). The study's runs place new wind and solar without the
-    CPA table (`workflow/README.md`).
+  - the MGA (modeling to generate alternatives) tables of four policy cases, each holding a case's least-cost solution
+    and its MGA solutions. The cases are Current Policy with RNG (`inputs_p3`), whose least-cost solution is the Current
+    Policy case above, and three cases at a hydrogen price of 80 $/MMBtu (`inputs_p3_HighHydrogen_CurrentPolicy`,
+    `inputs_p3_HighHydrogen_NoNewBuild_zone_J_K_Nuclear` and `inputs_p3_HighHydrogen_CapNuc_NoNewHydrogenBuild_zone_J`),
+    whose `results/` hold their least-cost solutions. The tables of Current Policy with RNG include
+    `CPA_downscaled_capacity_p3.csv`, the capacity of new wind and solar in each candidate project area (CPA). The
+    study's Julia workflow places new wind and solar without the CPA table (`workflow/README.md`); `runs/genx_lc` keeps
+    the CPA siting.
 
   The resource tables give every zone's units, the neighbors' included, with their heat rates, costs and fuels.
   `Fuels_data.csv` gives hourly fuel prices by region, and `policies/` holds the CO2 cap, the capacity reserve margin,
@@ -180,7 +181,7 @@ repository will write their fleets from GenX's neighbor zones, with a new genx-d
 | --- | --- |
 | `sienna_ny/` | submodule: the ACORN model |
 | `genx-downscale/` | submodule: turns a GenX solution into ACORN's generator, storage and tie-limit inputs |
-| `data/genx/` | the Current Policy case, and each policy's MGA tables and least-cost results in `data/genx/<policy>/`, copied from shared Google Drive folders by `workflow/get_genx.sh` (not tracked) |
+| `data/genx/` | the Current Policy case, and in `data/genx/<policy>/` each policy's MGA tables and, for the HighHydrogen cases, its least-cost results, copied from shared Google Drive folders by `workflow/get_genx.sh` (not tracked) |
 | `data/calibration/` | the EIA-860 wind and solar generators, the calibration terms of the wind and solar capacity factors and the tables of their checks |
 | `runs/genx_lc/` | the least-cost Current Policy portfolio: `config/` and `simulation.json` (tracked); `time_series/` and `output/` (not tracked) |
 | `workflow/` | scripts that fetch the GenX files, build a run and run it; `workflow/batch/` holds batch specifications, `workflow/weather/` and `workflow/calibration/` the scripts for the wind and solar series |
