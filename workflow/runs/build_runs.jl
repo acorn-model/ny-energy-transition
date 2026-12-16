@@ -33,14 +33,14 @@
 #   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISONE's and IESO's their tie-rating shares.
 #   Their hydrogen units take their heat rates and hydrogen price from the GenX case ([genx]'s case), priced as New
 #   York's are (heat rate times price); New York's hydrogen units all take 6.08 MMBtu/MWh.
-#   [neighbors] growth chooses New York's factors for every region ("ny"), each region's own from EFS ("efs"), or
-#   factors that scale each region's load to the GenX case's demand month by month ("genx"); after it changes,
-#   load_scaling.jl rewrites the runs' monthly_factors.csv. The "ny" and "efs" factors depend on the load levels:
-#   before load_scaling.jl has set them, the reference run's levels stand in, and load_scaling.jl rewrites
-#   monthly_factors.csv with the fitted levels. The "genx" factors do not depend on them.
 #   [neighbors] thermal chooses one thermal unit per GenX technology and bus ("units") or one per fuel and unit type
 #   at each bus ("type"), and [neighbors] storage one storage unit per technology and bus ("units") or one per bus
-#   ("bus").
+#   ("bus"). [neighbors] growth chooses New York's factors for every region ("ny"), New York's scaled by each
+#   region's EFS growth ("efs"; IESO, outside EFS, keeps New York's), or factors that scale each region's load in
+#   2012 weather to the GenX case's demand month by month ("genx"). The "ny" and "efs" factors depend on the load
+#   levels: until load_scaling.jl has fitted them, the reference run's levels stand in. The "genx" factors do not
+#   depend on them. Each time load_scaling.jl runs, it rewrites the runs' monthly_factors.csv, so run it again after
+#   [neighbors] growth changes.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
 # A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if its
 # config/neighbors/loads.csv holds the bus shares that build_neighbors would write and its thermal_config.csv and
