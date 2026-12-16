@@ -1,10 +1,11 @@
 # Timing and memory experiments on the production series, before the production batch: three runs, four weather
 # years and six variants (72 jobs), with the neighboring regions as load and generators (ACORN's neighbors = "nodes").
 #
-# Runs, from data/genx/MGA_p3/combined_capacity_multIter_p3.csv:
-# - lc, the least-cost solution;
-# - max13, the MGA solution with the most New York storage (10,779 MW, 59,295 MWh) and the second least gas (5,527 MW);
-# - min24, the one with the least New York wind and solar (31,195 MW) and the second most gas (11,539 MW).
+# Runs of the policy cp_rng (Current Policy with RNG), from data/genx/cp_rng/combined_capacity_multIter_p3.csv:
+# - cp_rng/lc, the least-cost solution;
+# - cp_rng/max13, the MGA solution with the most New York storage (10,779 MW, 59,295 MWh) and the second least gas
+#   (5,527 MW);
+# - cp_rng/min24, the one with the least New York wind and solar (31,195 MW) and the second most gas (11,539 MW).
 # Years, from the TGW historical load series at full electrification levels (before load_scaling):
 # - 1994 and 2016, the years with the highest New York peak load (114 and 108 GW, both in winter) that have a year on
 #   each side for the overlap (1982's peak is higher, but the study's historical years start in 1982);
@@ -48,18 +49,18 @@ name = "experiments"
 years = [1994, 2012, 2013, 2016]
 climates = ["historical"]
 solver = "site"
-series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties",
+series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties/cp_rng",
           "time_series/{climate}/neighbors"]
 options = { neighbors = "nodes", overlap_days = 7 }
 
 [[runs]]
-name = "lc"
+name = "cp_rng/lc"
 
 [[runs]]
-name = "max13"
+name = "cp_rng/max13"
 
 [[runs]]
-name = "min24"
+name = "cp_rng/min24"
 
 [[variants]]
 name = "base"

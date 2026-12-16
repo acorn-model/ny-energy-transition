@@ -1,4 +1,5 @@
-# The battery of runs, third part: every run of study.toml in the other twenty weather years of 1982-2011.
+# The battery of runs, third part: every run of the policy cp_rng (Current Policy with RNG) in the other twenty
+# weather years of 1982-2011.
 # From the repository root, expand with
 #   python <ACORN checkout>/batch/manifest.py workflow/batch/battery_b.toml
 # and submit with DATA_ROOT set to the data root that workflow/ builds and, on a site that runs jobs without the
@@ -9,187 +10,188 @@ years = [1985, 1986, 1987, 1988, 1989, 1991, 1992, 1993, 1996, 1997, 1998, 2000,
          2009, 2010]
 climates = ["historical"]
 solver = "site"
-series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties"]
+series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}",
+          "time_series/{climate}/ties/cp_rng"]
 
 [[runs]]
-name = "lc"
+name = "cp_rng/lc"
 
 [[runs]]
-name = "max1"
+name = "cp_rng/max1"
 
 [[runs]]
-name = "max2"
+name = "cp_rng/max2"
 
 [[runs]]
-name = "max3"
+name = "cp_rng/max3"
 
 [[runs]]
-name = "max4"
+name = "cp_rng/max4"
 
 [[runs]]
-name = "max5"
+name = "cp_rng/max5"
 
 [[runs]]
-name = "max6"
+name = "cp_rng/max6"
 
 [[runs]]
-name = "max7"
+name = "cp_rng/max7"
 
 [[runs]]
-name = "max8"
+name = "cp_rng/max8"
 
 [[runs]]
-name = "max9"
+name = "cp_rng/max9"
 
 [[runs]]
-name = "max10"
+name = "cp_rng/max10"
 
 [[runs]]
-name = "max11"
+name = "cp_rng/max11"
 
 [[runs]]
-name = "max12"
+name = "cp_rng/max12"
 
 [[runs]]
-name = "max13"
+name = "cp_rng/max13"
 
 [[runs]]
-name = "max14"
+name = "cp_rng/max14"
 
 [[runs]]
-name = "max15"
+name = "cp_rng/max15"
 
 [[runs]]
-name = "max16"
+name = "cp_rng/max16"
 
 [[runs]]
-name = "max17"
+name = "cp_rng/max17"
 
 [[runs]]
-name = "max18"
+name = "cp_rng/max18"
 
 [[runs]]
-name = "max19"
+name = "cp_rng/max19"
 
 [[runs]]
-name = "max20"
+name = "cp_rng/max20"
 
 [[runs]]
-name = "max21"
+name = "cp_rng/max21"
 
 [[runs]]
-name = "max22"
+name = "cp_rng/max22"
 
 [[runs]]
-name = "max23"
+name = "cp_rng/max23"
 
 [[runs]]
-name = "max24"
+name = "cp_rng/max24"
 
 [[runs]]
-name = "max25"
+name = "cp_rng/max25"
 
 [[runs]]
-name = "max26"
+name = "cp_rng/max26"
 
 [[runs]]
-name = "max27"
+name = "cp_rng/max27"
 
 [[runs]]
-name = "max28"
+name = "cp_rng/max28"
 
 [[runs]]
-name = "max29"
+name = "cp_rng/max29"
 
 [[runs]]
-name = "max30"
+name = "cp_rng/max30"
 
 [[runs]]
-name = "min1"
+name = "cp_rng/min1"
 
 [[runs]]
-name = "min2"
+name = "cp_rng/min2"
 
 [[runs]]
-name = "min3"
+name = "cp_rng/min3"
 
 [[runs]]
-name = "min4"
+name = "cp_rng/min4"
 
 [[runs]]
-name = "min5"
+name = "cp_rng/min5"
 
 [[runs]]
-name = "min6"
+name = "cp_rng/min6"
 
 [[runs]]
-name = "min7"
+name = "cp_rng/min7"
 
 [[runs]]
-name = "min8"
+name = "cp_rng/min8"
 
 [[runs]]
-name = "min9"
+name = "cp_rng/min9"
 
 [[runs]]
-name = "min10"
+name = "cp_rng/min10"
 
 [[runs]]
-name = "min11"
+name = "cp_rng/min11"
 
 [[runs]]
-name = "min12"
+name = "cp_rng/min12"
 
 [[runs]]
-name = "min13"
+name = "cp_rng/min13"
 
 [[runs]]
-name = "min14"
+name = "cp_rng/min14"
 
 [[runs]]
-name = "min15"
+name = "cp_rng/min15"
 
 [[runs]]
-name = "min16"
+name = "cp_rng/min16"
 
 [[runs]]
-name = "min17"
+name = "cp_rng/min17"
 
 [[runs]]
-name = "min18"
+name = "cp_rng/min18"
 
 [[runs]]
-name = "min19"
+name = "cp_rng/min19"
 
 [[runs]]
-name = "min20"
+name = "cp_rng/min20"
 
 [[runs]]
-name = "min21"
+name = "cp_rng/min21"
 
 [[runs]]
-name = "min22"
+name = "cp_rng/min22"
 
 [[runs]]
-name = "min23"
+name = "cp_rng/min23"
 
 [[runs]]
-name = "min24"
+name = "cp_rng/min24"
 
 [[runs]]
-name = "min25"
+name = "cp_rng/min25"
 
 [[runs]]
-name = "min26"
+name = "cp_rng/min26"
 
 [[runs]]
-name = "min27"
+name = "cp_rng/min27"
 
 [[runs]]
-name = "min28"
+name = "cp_rng/min28"
 
 [[runs]]
-name = "min29"
+name = "cp_rng/min29"
 
 [[runs]]
-name = "min30"
+name = "cp_rng/min30"
