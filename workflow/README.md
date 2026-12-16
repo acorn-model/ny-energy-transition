@@ -78,11 +78,11 @@ scripts in this order:
 
 | Step | Script | Writes |
 | --- | --- | --- |
-| 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and the neighbors' load (ISONE, PJM_East, PJM_Rest and IESO), from the networks and zone temperatures in `data/load/`; steps 2 and 7 need New York's historical load for every year of `study.toml`'s `[neighbors] factor_years` (1982-2019) |
+| 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and the neighbors' load (ISONE, PJM_East, PJM_Rest and IESO), from the networks and zone temperatures in `data/load/`; steps 2 and 7 need New York's historical load for every year of `study.toml`'s `[neighbors] factor_years` (1982-2019); `load/build_load.sbatch` runs it on a SLURM cluster |
 | 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then), with PJM_East's and PJM_Rest's buses given the shares of `data/neighbors/pjm_bus_shares.csv` (written by `runs/pjm_bus_shares.jl`); runs whose `config/grid/bus_config.csv` has the zone PJM need `--force` |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites, for every experiment (on Hopper; a task per experiment and decade) |
-| 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method) |
+| 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method); `hydro/hydro.sbatch` runs it on a SLURM cluster |
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
 | 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`), which depend on the levels; `load/load_scaling.sbatch` runs it on a SLURM cluster |
 | 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity; `ties/ties.sbatch` runs it on a SLURM cluster |
