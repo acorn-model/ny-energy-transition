@@ -1,7 +1,7 @@
 #!/bin/bash
-# The tie limits (build_ties.jl) as one SLURM task, to run after load_scaling.sbatch: build_ties.jl normalizes New
-# York's load by its peak at the levels that load_scaling.jl sets in the least-cost run's simulation.json, and it
-# reads the least-cost run's solar series (cf.sbatch) and the hydro series (hydro.jl).
+# The tie limits of every policy (build_ties.jl) as one SLURM task, to run after load_scaling.sbatch: build_ties.jl
+# normalizes New York's load by its peak at the levels that load_scaling.jl sets in the runs' simulation.json, and it
+# reads each policy's least-cost run's solar series (cf.sbatch) and the hydro series (hydro.jl).
 # Submit from the repository root, with the workflow's environment instantiated and load_scaling.sbatch submitted:
 #   mkdir -p logs
 #   sbatch --dependency=afterok:<load_scaling.sbatch job id> workflow/ties/ties.sbatch <data root>
@@ -10,7 +10,8 @@
 # default the climate's). FORCE=1 writes existing tie limit files again (--force), and JULIA gives the Julia command
 # (default julia, e.g. "julia +1.12" with juliaup).
 #
-# Writes the files that build_ties.jl describes, in the data root's time_series/<climate>/ties/ and ties_<name>/.
+# Writes the files that build_ties.jl describes, in the data root's time_series/<climate>/ties/<policy>/ and
+# ties_<name>/<policy>/.
 #SBATCH --job-name=ties
 #SBATCH --partition=normal
 #SBATCH --nodes=1

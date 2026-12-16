@@ -1,7 +1,7 @@
 #!/bin/bash
 # ACORN's load_scaling (load_scaling.jl) as one SLURM task, to run after the wind and solar series: load_scaling.jl
-# reports the least-cost run's distributed PV output in [load.levels]' weather year, so it reads that run's
-# solar_<year>.csv, which cf.sbatch writes.
+# reports the distributed PV output of cp_rng/lc (the least-cost run of study.toml's [runs] reference_policy) in
+# [load.levels]' weather year, so it reads that run's solar_<year>.csv, which cf.sbatch writes.
 # Submit from the repository root, after build_load.jl and build_runs.jl, with the workflow's environment
 # instantiated and the cf.sbatch job submitted:
 #   mkdir -p logs

@@ -15,8 +15,8 @@
 # - with [neighbors] growth = "ny" or "efs", the shared load_{baseline,resstock,comstock}_<year>.csv of [neighbors]'s
 #   climate and factor_years (1982-2019), for the monthly load factors (the script stops first if a year's series are
 #   missing);
-# - the least-cost run's config/gen/solar_dpv_config.csv (build_runs.jl) and solar_<year>.csv (cf_runs.jl), for the
-#   PV output that the table reports;
+# - config/gen/solar_dpv_config.csv (build_runs.jl) and solar_<year>.csv (cf_runs.jl) of the least-cost run of
+#   study.toml's [runs] reference_policy (cp_rng/lc), for the PV output that the table reports;
 # - EFS's New York profiles for the scenario of [load.levels], <efs-dir>/efs_<electrification>_<technology>_ny.csv,
 #   which NYLoadModel.download_efs downloads from the data site of NLR (formerly NREL), data.nlr.gov, when the folder
 #   lacks them (about 315 MB zipped). When the site is down, a copy of the file that download_efs wrote on another
@@ -29,7 +29,7 @@
 # Writes, in the data root:
 # - load_scaling.json: the levels;
 # - load_scaling.csv: each component's level, energy (TWh) and peak (MW) in the weather year and the EFS increase it
-#   stands for, the total, the target (GenX's demand), the least-cost run's distributed PV output and the total less
+#   stands for, the total, the target (GenX's demand), cp_rng/lc's distributed PV output and the total less
 #   that output;
 # - load_scaling in the simulation.json of every run built so far;
 # - config/neighbors/monthly_factors.csv in every run that has config/neighbors/: the monthly load factors
@@ -58,7 +58,7 @@ function arguments(args)
             help = "folder of EFS profiles (downloaded when absent)"
         "--genx"
             default = joinpath(REPO, "data", "genx")
-            help = "GenX folder (study.toml's [genx] paths are relative to it)"
+            help = "GenX folder (study.toml's GenX paths are relative to it)"
         "--force"
             action = :store_true
             help = "set the levels again"
@@ -136,7 +136,7 @@ function main(args)
     study = read_study(a["study"])
     root = a["data-root"]
     runs = [r for r in study_runs(study) if isfile(joinpath(root, "runs", r, "simulation.json"))]
-    reference = study["runs"]["least_cost"]
+    reference = reference_lc(study)
     reference in runs || error("no run $reference in $root: run workflow/runs/build_runs.jl first")
     pv = distributed_pv(root, reference)
     nb = study["neighbors"]

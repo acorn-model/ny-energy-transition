@@ -7,12 +7,13 @@
 #       --godeeep-weekly <weekly Parquet or CSV file> --godeeep-plants <plant CSV> [--climate historical] \
 #       [--godeeep-hist <file>] [--liu-scenarios <folder>] [--warming <CSV>] [--years 1982-2019] [--force]
 #
-# Inputs: the units in the least-cost run's config/gen/hydro_config.csv (every built run must have the same hydro
-# units); Liu et al.'s (2025) hourly output of Niagara and St. Lawrence, RMN_<year>.csv and STL_<year>.csv in
-# --liu-dir; GODEEEP-hydro v1.2.0's plant table and its weekly output by plant for the climate (hist_weekly.parquet for
-# the historical climate, <scenario>_weekly.parquet for a future one). hydro.jl checks that the historical file's
-# scenario is named "hist", as in version 1.2.0 only. For a future climate, study.toml's [hydro] future_large chooses
-# how Niagara and St. Lawrence change, and with it the further inputs:
+# Inputs: the units in config/gen/hydro_config.csv of the least-cost run of study.toml's [runs] reference_policy
+# (cp_rng/lc; every built run of every policy must have the same hydro units); Liu et al.'s (2025) hourly output of
+# Niagara and St. Lawrence, RMN_<year>.csv and STL_<year>.csv in --liu-dir; GODEEEP-hydro v1.2.0's plant table and its
+# weekly output by plant for the climate (hist_weekly.parquet for the historical climate, <scenario>_weekly.parquet for
+# a future one). hydro.jl checks that the historical file's scenario is named "hist", as in version 1.2.0 only. For a
+# future climate, study.toml's [hydro] future_large chooses how Niagara and St. Lawrence change, and with it the further
+# inputs:
 # - "godeeep": GODEEEP's historical weekly output as well (--godeeep-hist);
 # - "liu": Liu et al.'s scenario runs (--liu-scenarios) and the warming of each TGW experiment (--warming, by default
 #   data/hydro/tgw_great_lakes_warming.csv, which workflow/hydro/warming.jl writes).
@@ -109,17 +110,19 @@ function arguments(args)
     return parse_args(args, s)
 end
 
-"""The hydro units of the least-cost run, after checking that every built run has the same ones."""
+"""The hydro units of the reference policy's least-cost run, after checking that every built run has the same ones."""
 function hydro_units(root, study)
-    lc = joinpath(root, "runs", study["runs"]["least_cost"], "config", "gen", "hydro_config.csv")
-    units = CSV.read(lc, DataFrame; types=Dict(:plant => String, :Name => String))
+    reference = reference_lc(study)
+    path = joinpath(root, "runs", reference, "config", "gen", "hydro_config.csv")
+    isfile(path) || error("no $path: run workflow/runs/build_runs.jl first")
+    units = CSV.read(path, DataFrame; types=Dict(:plant => String, :Name => String))
     key = select(units, :Name, :plant, :Pmax)
-    for run in filter(r -> isdir(joinpath(root, "runs", r)), readdir(joinpath(root, "runs")))
+    for run in study_runs(study)
         path = joinpath(root, "runs", run, "config", "gen", "hydro_config.csv")
         isfile(path) || continue
         other = CSV.read(path, DataFrame; types=Dict(:plant => String, :Name => String))
         select(other, :Name, :plant, :Pmax) == key ||
-            error("$run's hydro units differ from $(study["runs"]["least_cost"])'s; the shared series assume one set")
+            error("$run's hydro units differ from $reference's; the shared series assume one set")
     end
     return units
 end

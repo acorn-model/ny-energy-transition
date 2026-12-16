@@ -16,7 +16,7 @@
 #   generators of ISO-NE and PJM (eia860_ISNE, eia860_PJM; name is the generator's Name in --eia860) and the grid
 #   around southern Ontario (ontario_grid);
 # - --eia860: each generator's kind, capacity, state and coordinates (eia860_sites.jl);
-# - the least-cost run's config/gen/ (each neighbor site takes the exponents of the NYISO zone of the nearest New
+# - cp_rng/lc's config/gen/ (each neighbor site takes the exponents of the NYISO zone of the nearest New
 #   York wind or utility PV unit) and its wind_<year>.csv; the shared hydro_<year>.csv (hydro.jl);
 # - every run's config/neighbors/renewable_config.csv and hydro_config.csv (build_runs.jl);
 # - --alpha, --terms, --kc-mapping and --calibration-years, as in cf_runs.jl. The regions are ISONE, PJM_East,
@@ -138,10 +138,10 @@ group_keys((region, tech), d) = string.(d.cell, "|", tech, "|", d.zone, "|", TER
 """The column names of a series file other than datetime, or `nothing` if it does not exist."""
 series_columns(path) = isfile(path) ? split(readline(path), ",")[2:end] : nothing
 
-"""Every run's neighbor units of a config/neighbors table, each name once, sorted by name."""
-function neighbor_units(root, file, cols)
-    runs = sort(filter(r -> isdir(joinpath(root, "runs", r, "config", "neighbors")), readdir(joinpath(root, "runs"))))
-    isempty(runs) && error("no run in $(joinpath(root, "runs")) has config/neighbors")
+"""Every built run's neighbor units of a config/neighbors table, each name once, sorted by name."""
+function neighbor_units(root, study, file, cols)
+    runs = filter(r -> isdir(joinpath(root, "runs", r, "config", "neighbors")), study_runs(study))
+    isempty(runs) && error("no run of the study in $(joinpath(root, "runs")) has config/neighbors")
     t = vcat([CSV.read(joinpath(root, "runs", r, "config", "neighbors", file), DataFrame; select=cols,
                        types=Dict(c => String for c in cols)) for r in runs]...)
     return sort!(unique(t, :Name), :Name), length(runs)
@@ -171,10 +171,10 @@ function main(args)
     study = read_study(a["study"])
     root, climate = a["data-root"], a["climate"]
     years = climate_years(study, climate, a["years"])
-    lc = study["runs"]["least_cost"]
+    lc = reference_lc(study)                     # the least-cost run of [runs] reference_policy
     out = series_dir(root, climate, "neighbors")
-    renewable, nruns = neighbor_units(root, "renewable_config.csv", [:Name, :region, :kind, :technology])
-    hydro, _ = neighbor_units(root, "hydro_config.csv", [:Name, :region])
+    renewable, nruns = neighbor_units(root, study, "renewable_config.csv", [:Name, :region, :kind, :technology])
+    hydro, _ = neighbor_units(root, study, "hydro_config.csv", [:Name, :region])
     println("$(nrow(renewable)) wind and solar units and $(nrow(hydro)) hydro units over $nruns runs")
     unknown = setdiff(unique(vcat(renewable.region, hydro.region)), NEIGHBOR_REGIONS)
     isempty(unknown) || error("config/neighbors has units of $(join(unknown, ", ")), not of " *
