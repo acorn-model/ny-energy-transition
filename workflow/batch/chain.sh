@@ -10,7 +10,9 @@
 # 4. cf.sbatch, the wind and solar series, after 1 and 2 (cf_neighbors.jl reads the hydro series), calibrated with
 #    data/calibration/terms_tgw.csv and kc_mapping_tgw.csv (TERMS and KC_MAPPING give other files). The weather years
 #    are split into groups, one task per group, with at most CF_TASKS tasks running at once over all the climates
-#    (default 40) and a time limit that grows with the years in a group.
+#    (default 40) and a time limit that grows with the years in a group. Each task asks for CF_CPUS CPUs (default 4),
+#    although it uses one: a scheduler that places jobs by CPUs alone, without counting their memory, would otherwise
+#    put up to one task per core on a node. A node of 80 CPUs then holds 20 tasks.
 # 5. ties.sbatch, the tie limits, after 2, 3 and 4 and the historical climate's load series, whose peak normalizes
 #    every climate's limits.
 # With EFS_DIR (load_scaling.jl's --efs-dir), the script also submits load_scaling.sbatch, which sets the load levels,
@@ -58,6 +60,9 @@ TERMS="${TERMS:-data/calibration/terms_tgw.csv}"
 KC_MAPPING="${KC_MAPPING:-data/calibration/kc_mapping_tgw.csv}"
 EXTRACT_THROTTLE="${EXTRACT_THROTTLE:-8}"
 CF_TASKS="${CF_TASKS:-40}"
+CF_CPUS="${CF_CPUS:-4}"
+[[ "$CF_TASKS" =~ ^[1-9][0-9]*$ && "$CF_CPUS" =~ ^[1-9][0-9]*$ ]] ||
+    die "CF_TASKS and CF_CPUS must be positive integers"
 # The jobs read these from the environment, which sbatch passes on; this script sets them for each job, and values
 # left in the calling shell would reach every job.
 unset CLIMATE YEARS FIRST_YEAR LAST_YEAR YEARS_PER_TASK EXPERIMENT FORCE NEIGHBOR_EXTRACTION
@@ -248,8 +253,8 @@ for i in "${!LIST[@]}"; do
     # shellcheck disable=SC2046  # after prints one argument or none
     submit "cf.$c" env CLIMATE="$c" FIRST_YEAR="$first" LAST_YEAR="$last" YEARS_PER_TASK="$per" TERMS="$TERMS" \
         KC_MAPPING="$KC_MAPPING" FORCE="$force" sbatch --parsable --array="0-$((tasks - 1))%$THROTTLE" \
-        --time="$((minutes / 60)):$(printf '%02d' $((minutes % 60))):00" $(after "${deps[@]}") \
-        workflow/weather/cf.sbatch "$ROOT" "$EXT" "${SITES[@]}"
+        --cpus-per-task="$CF_CPUS" --time="$((minutes / 60)):$(printf '%02d' $((minutes % 60))):00" \
+        $(after "${deps[@]}") workflow/weather/cf.sbatch "$ROOT" "$EXT" "${SITES[@]}"
     CF[i]="$JOB"
 done
 
