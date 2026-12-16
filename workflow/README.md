@@ -10,7 +10,8 @@ order and arguments are in the top-level `README.md` ("How to reproduce the expe
 - `build_run.sh` builds a run under `runs/<run>/` from a GenX solution with genx-downscale and from one TGW
   experiment's load series, which ny-load-model writes.
 - `run_local.sh` runs one weather year of a run on this machine.
-- `batch/` holds batch specifications for `sienna_ny/batch/manifest.py`.
+- `batch/` holds batch specifications for `sienna_ny/batch/manifest.py`, and `chain.sh`, which submits the series of
+  one or more climates as SLURM jobs ("On a cluster" below).
 - `weather/extract_tgw_sites.jl` (with `extract_tgw_sites.sbatch` for Hopper) extracts TGW's hourly weather at the
   grid cells nearest the wind and solar units of one or more site tables, such as a run's `config/gen/` files.
 - `calibration/` holds the Julia scripts that write the EIA-860 site table, download the observed generation and fit
@@ -171,6 +172,19 @@ with other calibration terms need. With `experiments.sbatch`, `ARRAY=0` submits 
 `DRY_RUN=1 bash workflow/batch/experiments.sbatch ...` stops before submitting and prints the command. Another batch
 can wait for the ties in the same way: ACORN's `submit.sh` takes `--dependency=afterok:<job id>`, with the environment
 variables that the batch specification's header gives.
+
+`batch/chain.sh` submits the series of one or more climates in this way, from the extraction to the tie limits. For
+each climate it submits the extraction of the weather years missing from the extraction folder (none if it has them
+all), the hydro series (`hydro/hydro.sbatch`), the load (`load/build_load.sbatch`), the wind and solar series and the
+tie limits, and with `EFS_DIR` it sets the levels after the historical climate's series; its header gives the options.
+For the five climates of `study.toml`, with the historical climate's wind and solar series and tie limits written
+again, as after a change of the calibration:
+```
+DRY_RUN=1 JULIA="julia +1.12" FORCE_CLIMATES=historical GODEEEP=<GODEEEP v1.2.0 folder> LIU=<Liu et al. folder> \
+    EFS_DIR=<EFS dir> workflow/batch/chain.sh <root> <extraction> <site table> [<site table> ...]
+```
+`DRY_RUN=1` checks the inputs and prints the `sbatch` commands. Without it, the script submits them and prints the
+ids of the tie limit jobs, which a batch can wait for.
 
 ## Calibrating the wind and solar capacity factors
 
