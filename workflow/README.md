@@ -160,15 +160,17 @@ successfully (`--dependency=afterok:<job id>`; for an array, such as `cf.sbatch`
 environment, writes the manifest and submits the 72 jobs with ACORN's `batch/slurm/submit.sh`. Each header gives its
 options. Overnight, after the series of steps 1 to 5:
 ```
-CF=$(JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv sbatch --parsable workflow/weather/cf.sbatch <root> \
-    <extraction> <sites.csv>)
+CF=$(JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv KC_MAPPING=data/calibration/kc_mapping_tgw.csv \
+    sbatch --parsable workflow/weather/cf.sbatch <root> <extraction> <sites.csv>)
 LV=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$CF workflow/load/load_scaling.sbatch <root> <EFS dir>)
 TIES=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$LV workflow/ties/ties.sbatch <root>)
 JULIA="julia +1.12" sbatch --dependency=afterok:$TIES workflow/batch/experiments.sbatch <root> <ACORN checkout>
 ```
-`ARRAY=0` submits only the first job, as a test, and `DRY_RUN=1 bash workflow/batch/experiments.sbatch ...` stops
-before submitting and prints the command. Another batch can wait for the ties in the same way: ACORN's `submit.sh`
-takes `--dependency=afterok:<job id>`, with the environment variables that the batch specification's header gives.
+`FORCE=1` makes `cf.sbatch`, `load_scaling.sbatch` and `ties.sbatch` write their files again, which series written
+with other calibration terms need. With `experiments.sbatch`, `ARRAY=0` submits only the first job, as a test, and
+`DRY_RUN=1 bash workflow/batch/experiments.sbatch ...` stops before submitting and prints the command. Another batch
+can wait for the ties in the same way: ACORN's `submit.sh` takes `--dependency=afterok:<job id>`, with the environment
+variables that the batch specification's header gives.
 
 ## Calibrating the wind and solar capacity factors
 
