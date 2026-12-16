@@ -86,9 +86,9 @@ scripts in this order:
 | 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`): with `"genx"`, those at which each neighbor region's load in 2012 weather equals the GenX case's demand in each month, and with `"ny"` or `"efs"`, factors that depend on the levels; `load/load_scaling.sbatch` runs it on a SLURM cluster |
 | 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity; `ties/ties.sbatch` runs it on a SLURM cluster |
 
-Steps 2 and 7 need New York's load of `factor_years` only with `[neighbors] growth = "ny"` or `"efs"`. With `"genx"`
-(the study's setting), they need the neighbors' load of 2012 instead, and step 8 still needs New York's historical
-load for every year of `[ties] peak_years` (1982-2019).
+Steps 2 and 7 need New York's load of `factor_years`, for the monthly load factors, only with `[neighbors]
+growth = "ny"` or `"efs"`. With `"genx"` (the study's setting), the factors need the neighbors' load of 2012 instead,
+and step 8 still needs New York's historical load for every year of `[ties] peak_years` (1982-2019).
 
 The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
 `batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
