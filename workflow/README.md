@@ -188,7 +188,9 @@ DRY_RUN=1 JULIA="julia +1.12" FORCE_CLIMATES=historical GODEEEP=<GODEEEP-hydro v
     workflow/batch/chain.sh <root> <extraction> <site table> [<site table> ...]
 ```
 `DRY_RUN=1` checks the inputs and prints the `sbatch` commands. Without it, the script submits them and prints the
-ids of the tie limit jobs, which a batch can wait for.
+ids of the tie limit jobs, which a batch can wait for. `chain.sh` does not run `hydro/ieso.jl`, which downloads
+IESO's reports: run it first, once the historical climate's hydro series exist, because every climate's
+`cf_neighbors.jl` reads its tables.
 
 ## Calibrating the wind and solar capacity factors
 
