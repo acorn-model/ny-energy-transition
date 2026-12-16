@@ -35,8 +35,8 @@
 # lists those whose wind and solar series and tie limits are written again (cf.sbatch's and ties.sbatch's FORCE=1),
 # such as historical after a change in the calibration. With EFS_DIR and historical among them, the levels are set
 # again as well, which updates the distributed PV output that load_scaling.csv reports. RUNS limits the wind and solar
-# series to some runs (cf.sbatch's RUNS), and JULIA gives the Julia command (default julia, e.g. "julia +1.12" with
-# juliaup).
+# series to some runs (cf.sbatch's RUNS: runs named <policy>/<run> and policies, such as cp_rng/lc,cp_hh), and JULIA
+# gives the Julia command (default julia, e.g. "julia +1.12" with juliaup).
 #
 # Each job's log is in logs/. The script prints each job's id and, at the end, the tie limit jobs' ids joined by
 # colons, for a batch that waits for them (--dependency=afterok:<ids>).
@@ -155,9 +155,14 @@ for c in "${LIST[@]}" ${FORCED[@]+"${FORCED[@]}"}; do
     contains "$c" "${ALL[@]}" || die "no climate $c in $STUDY; it has ${ALL[*]}"
 done
 
-# Check the inputs before submitting anything.
+# Check the inputs before submitting anything. The tie limits read each policy's least-cost run.
 LC="$(study_value runs least_cost)"
-[[ -f "$ROOT/runs/$LC/simulation.json" ]] || die "no $ROOT/runs/$LC: run workflow/runs/build_runs.jl first"
+mapfile -t POLICIES < <(sed -n 's/^\[policies\.\([^]]*\)\]$/\1/p' "$STUDY")
+[[ ${#POLICIES[@]} -gt 0 ]] || die "no [policies.<name>] in $STUDY"
+for p in "${POLICIES[@]}"; do
+    [[ -f "$ROOT/runs/$p/$LC/simulation.json" ]] ||
+        die "no $ROOT/runs/$p/$LC: run workflow/runs/build_runs.jl first"
+done
 for s in "${SITES[@]}"; do
     [[ -f "$s" ]] || die "no site table $s"
 done

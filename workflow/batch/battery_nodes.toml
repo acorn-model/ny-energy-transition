@@ -10,40 +10,41 @@ name = "battery"
 years = [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019]
 climates = ["historical"]
 solver = "site"
-series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties"]
+series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties",
+          "time_series/{climate}/ties/cp_rng"]
 
 [[runs]]
-name = "lc"
+name = "cp_rng/lc"
 
 [[runs]]
-name = "min29"
+name = "cp_rng/min29"
 
 [[runs]]
-name = "min13"
+name = "cp_rng/min13"
 
 [[runs]]
-name = "min22"
+name = "cp_rng/min22"
 
 [[runs]]
-name = "min20"
+name = "cp_rng/min20"
 
 [[runs]]
-name = "min7"
+name = "cp_rng/min7"
 
 [[runs]]
-name = "max24"
+name = "cp_rng/max24"
 
 [[runs]]
-name = "max5"
+name = "cp_rng/max5"
 
 [[runs]]
-name = "max17"
+name = "cp_rng/max17"
 
 [[runs]]
-name = "max3"
+name = "cp_rng/max3"
 
 [[runs]]
-name = "max12"
+name = "cp_rng/max12"
 
 [[variants]]
 name = "nodes"

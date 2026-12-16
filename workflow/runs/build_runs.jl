@@ -1,11 +1,13 @@
-# ACORN run folders for the study's GenX solutions (study.toml's [runs]): the least-cost solution and each MGA
-# iteration.
+# ACORN run folders for the study's GenX solutions (study.toml's [policies] and [runs]): each policy's least-cost
+# solution and each of its MGA iterations.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/runs/build_runs.jl --data-root <data root> --acorn <ACORN checkout> \
-#       [--genx data/genx] [--runs lc,min29,max24] [--efs-dir <dir>] [--force]
+#       [--genx data/genx] [--runs cp_rng/lc,cp_hh/min29,hh_nonuc_jk] [--efs-dir <dir>] [--force]
+# --runs takes runs (<policy>/<run>) and policies (all of a policy's runs).
 #
-# Inputs: the GenX case and MGA tables of study.toml's [genx], under --genx; ACORN's reference run and fuel prices
+# Inputs: under --genx, the GenX case of study.toml's [genx] and each policy's MGA table (and CPA table, when the
+# policy sets cpa_table); ACORN's reference run and fuel prices
 # ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and, with [neighbors] growth = "ny"
 # or "efs", New York's load series of every year of [neighbors]' factor_years (1982-2019), for the monthly load
 # factors; [neighbors]' bus_shares (data/neighbors/pjm_bus_shares.csv, from pjm_bus_shares.jl); when load_scaling.jl
@@ -16,11 +18,12 @@
 # that [neighbors] growth needs are missing: New York's of each factor year with "ny" or "efs", or the neighbors' of
 # 2012 with "genx".
 #
-# Writes, for each run, <data root>/runs/<run>/:
-# - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses (the least-cost
-#   run from the GenX case's results/, the others from their rows of the MGA table), with new wind and solar placed
-#   at their candidate project areas, and the hydrogen units priced at [genx]'s hydrogen_fuel_price; config/grid/,
-#   config/load/ and simulation.json start as the reference run's;
+# Writes, for each run, <data root>/runs/<policy>/<run>/:
+# - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses, from its rows
+#   of the policy's MGA table (MGA = Results for the least-cost run), with the nuclear units priced from the GenX case
+#   ([genx]'s case) and the hydrogen units at the policy's hydrogen_fuel_price. New wind and solar are spread over
+#   each pool's buses in proportion to the reference run's wind and solar, or placed at their candidate project areas
+#   when the policy has a cpa_table. config/grid/, config/load/ and simulation.json start as the reference run's;
 # - config/load/load_{baseline,resstock,comstock}_config.csv: ny-load-model's bus participation factors, from
 #   load_config/;
 # - simulation.json with study.toml's [options], fuel_price_file (fuel/<file>), neighbor_ev = true when [load]
@@ -31,8 +34,9 @@
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and the monthly load factors.
 #   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISONE's and IESO's their tie-rating shares.
-#   Their hydrogen units take their heat rates and hydrogen price from the GenX case ([genx]'s case), priced as New
-#   York's are (heat rate times price); New York's hydrogen units all take 6.08 MMBtu/MWh.
+#   Their nuclear units are priced from the GenX case, and their hydrogen units take their heat rates from it and the
+#   policy's hydrogen_fuel_price, priced as New York's are (heat rate times price); New York's hydrogen units all take
+#   6.08 MMBtu/MWh.
 #   [neighbors] thermal chooses one thermal unit per GenX technology and bus ("units") or one per fuel and unit type
 #   at each bus ("type"), and [neighbors] storage one storage unit per technology and bus ("units") or one per bus
 #   ("bus"). [neighbors] growth chooses New York's factors for every region ("ny"), New York's scaled by each
@@ -41,11 +45,14 @@
 #   levels: until load_scaling.jl has fitted them, the reference run's levels stand in. The "genx" factors do not
 #   depend on them. Each time load_scaling.jl runs, it rewrites the runs' monthly_factors.csv, so run it again after
 #   [neighbors] growth changes.
-# It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
+# It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to
+# <data root>/logs/<policy>/build_<run>.log.
 # A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if its
 # config/neighbors/loads.csv holds the bus shares that build_neighbors would write and its thermal_config.csv and
-# storage_config.csv have the units that [neighbors] thermal and storage choose. --force deletes runs/<run>/ and
-# builds it again, so a changed hydrogen_fuel_price needs --force. The load buses and the options are set every time.
+# storage_config.csv have the units that [neighbors] thermal and storage choose. --force deletes runs/<policy>/<run>/
+# and builds it again, so a changed hydrogen_fuel_price or cpa_table needs --force. The load buses, the neighbors'
+# hydrogen price and the options are set every time. Run folders of the layout before the policy level
+# (runs/lc/, runs/min<i>/, runs/max<i>/) are left as they are, and the scripts no longer read them.
 # A run built before PJM was split into PJM_East and PJM_Rest, whose config/grid/bus_config.csv has the zone PJM, is
 # an error: rebuild it with --force, from an ACORN checkout whose reference run has the two regions.
 
@@ -65,9 +72,9 @@ function arguments(args)
             help = "ACORN checkout, for the reference run and the fuel prices"
         "--genx"
             default = joinpath(REPO, "data", "genx")
-            help = "GenX folder (study.toml's [genx] paths are relative to it)"
+            help = "GenX folder (study.toml's GenX paths are relative to it)"
         "--runs"
-            help = "runs to build, e.g. lc,min29,max24 (default: every run of the study)"
+            help = "runs (<policy>/<run>) or policies to build, e.g. cp_rng/lc,cp_hh (default: every run of the study)"
         "--efs-dir"
             help = "folder of EFS's profiles, for [neighbors] growth = \"efs\" (downloaded when absent)"
         "--force"
@@ -97,6 +104,23 @@ function current_neighbors(out, bus_shares, thermal, storage)
     units = CSV.read(path, DataFrame)
     by_bus = all(r -> r.Name == GenXTools.storage_unit_name(r.region, r.bus_id), eachrow(units))
     return nrow(units) == 0 || by_bus == (storage == "bus")
+end
+
+"""Set COST_1 of the hydrogen units in a run's config/neighbors/thermal_config.csv to their heat rate times `price`
+(\$/MMBtu), the policy's hydrogen price. GenXTools.build_neighbors prices them at the GenX case's hydrogen price, and
+the policies differ from the case in that price. The other columns are written back as they were read."""
+function price_neighbor_hydrogen!(out, price)
+    path = joinpath(out, "config", "neighbors", "thermal_config.csv")
+    units = CSV.read(path, DataFrame; types=String, missingstring=nothing)
+    h2 = units.FuelType .== "Hydrogen"
+    any(h2) || return 0
+    cost = Any[c for c in units.COST_1]
+    for i in findall(h2)
+        cost[i] = parse(Float64, units.heat_rate[i]) * price
+    end
+    units.COST_1 = cost
+    GenXTools.write_table(path, units)
+    return count(h2)
 end
 
 """Set this study's options, neighbor_ev (removed when false), neighbor_renewables (removed when "units") and
@@ -138,7 +162,16 @@ function main(args)
     isdefined(GenXTools, :merge_storage) ||
         error("GenXTools $(pkgversion(GenXTools)) cannot merge the neighbors' storage by bus: update the workflow " *
               "environment")
-    check_genx(study, a["genx"])
+    isdefined(GenXTools, :nuclear_costs) ||
+        error("GenXTools $(pkgversion(GenXTools)) cannot price nuclear units from the GenX case: update the workflow " *
+              "environment")
+    runs = select_runs(study, a["runs"])
+    policies = unique(first.(split_run.(runs)))
+    check_genx(study, a["genx"]; policies)
+    runs_dir = joinpath(root, "runs")
+    old = isdir(runs_dir) ? filter(r -> occursin(r"^(lc|min\d+|max\d+)$", r), readdir(runs_dir)) : String[]
+    isempty(old) || println("runs/ also holds $(join(old, ", ")), from before the policy level: the scripts read " *
+                            "runs/<policy>/<run>/ only")
     nb = study["neighbors"]
     thermal = get(nb, "thermal", "units")
     thermal in ("units", "type") ||
@@ -170,16 +203,16 @@ function main(args)
     order = table_keys(a["study"], "options")
     load_dir = series_dir(root, nb["climate"], "shared")
     bus_shares = joinpath(REPO, nb["bus_shares"])
-    mga_table = joinpath(a["genx"], study["genx"]["mga_table"])
     genx_case = joinpath(a["genx"], study["genx"]["case"])
-    cpa = joinpath(a["genx"], study["genx"]["cpa_table"])
-    hydrogen_price = Float64(study["genx"]["hydrogen_fuel_price"])
-    mkpath(joinpath(root, "logs"))
 
-    for run in select_runs(study, a["runs"])
+    for run in runs
         sol = solution(study, run, a["genx"])
+        policy, name = split_run(run)
+        cpa = cpa_table(study, policy, a["genx"])
+        hydrogen_price = Float64(policy_table(study, policy)["hydrogen_fuel_price"])
         out = joinpath(root, "runs", run)
-        log = joinpath(root, "logs", "build_$run.log")
+        log = joinpath(root, "logs", policy, "build_$name.log")
+        mkpath(dirname(log))
         built = isfile(joinpath(out, "config", "gen", "capacity_check.csv"))
         if built && !a["force"]
             zones = CSV.read(joinpath(out, "config", "grid", "bus_config.csv"), DataFrame; select=[:zone]).zone
@@ -192,7 +225,7 @@ function main(args)
                 redirect_stdout(io) do
                     GenXTools.build_run(sol.path, reference, out; cpa_path=cpa, case_id=sol.case_id,
                                         iteration=sol.iteration, mga=sol.mga, fuel_prices=fuel_src,
-                                        hydrogen_fuel_price=hydrogen_price)
+                                        hydrogen_fuel_price=hydrogen_price, genx_case)
                 end
             end
         end
@@ -208,11 +241,13 @@ function main(args)
                          renewables)
             open(log, "a") do io
                 redirect_stdout(io) do
-                    GenXTools.build_neighbors(mga_table, out; mga=sol.mga, iteration=sol.iteration, load_dir,
-                                              years=factor_years, bus_shares, genx_case, growth, thermal, storage)
+                    GenXTools.build_neighbors(sol.path, out; mga=sol.mga, iteration=sol.iteration,
+                                              case_id=sol.case_id, load_dir, years=factor_years, bus_shares,
+                                              genx_case, growth, thermal, storage)
                 end
             end
         end
+        price_neighbor_hydrogen!(out, hydrogen_price)
         set_options!(sim, study["options"], order, fuel, scaling, neighbor_ev, renewables)
         println("$run: $(built && !a["force"] ? "kept" : "built") config/gen; " *
                 "$(neighbors && !a["force"] ? "kept" : "wrote") config/neighbors; set the options (log $log)")

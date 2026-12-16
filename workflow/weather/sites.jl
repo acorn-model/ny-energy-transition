@@ -8,9 +8,10 @@
 #   julia +1.12 --project=workflow workflow/weather/sites.jl --data-root <data root> --acorn <ACORN checkout> \
 #       --out <sites.csv> [--genx data/genx] [--eia860 data/calibration/eia860_sites_2019.csv]
 #
-# Inputs: the CPA table of study.toml's [genx] (under --genx; the script stops first if it is missing);
-# config/gen/wind_config.csv, solar_upv_config.csv and solar_dpv_config.csv of every run in <data root>/runs
-# (build_runs.jl) and of the reference run ([acorn]); the EIA-860 site table (eia860_sites.jl).
+# Inputs: the CPA table of each policy of study.toml that has one (cpa_table, under --genx; none in the study, so the
+# table has no cpa sites; the script stops first if one is missing); config/gen/wind_config.csv, solar_upv_config.csv
+# and solar_dpv_config.csv of every built run of the study in <data root>/runs (build_runs.jl) and of the reference
+# run ([acorn]); the EIA-860 site table (eia860_sites.jl).
 #
 # Writes --out with columns Name (s00000, s00001, ...: the name the extraction's cells.csv gives each site), latitude,
 # longitude, name (cpa_<i>, numbering the CPA table's distinct coordinates from 0; the unit's Name; the generator's
@@ -39,7 +40,7 @@ function arguments(args)
             help = "site table to write"
         "--genx"
             default = joinpath(REPO, "data", "genx")
-            help = "GenX folder (study.toml's [genx] paths are relative to it)"
+            help = "GenX folder (study.toml's GenX paths are relative to it)"
         "--eia860"
             default = joinpath(REPO, "data", "calibration", "eia860_sites_2019.csv")
             help = "EIA-860 site table"
@@ -56,11 +57,14 @@ function main(args)
     check_genx(study, a["genx"], ("cpa_table",))
     parts = DataFrame[]
 
-    cpa = unique(CSV.read(joinpath(a["genx"], study["genx"]["cpa_table"]), DataFrame; select=[:latitude, :longitude]))
-    push!(parts, part(cpa.latitude, cpa.longitude, ["cpa_$(i - 1)" for i in 1:nrow(cpa)], fill("cpa", nrow(cpa))))
+    cpa_tables = unique(filter(!isnothing, [cpa_table(study, p, a["genx"]) for p in policy_names(study)]))
+    if !isempty(cpa_tables)
+        cpa = unique(vcat([CSV.read(t, DataFrame; select=[:latitude, :longitude]) for t in cpa_tables]...))
+        push!(parts, part(cpa.latitude, cpa.longitude, ["cpa_$(i - 1)" for i in 1:nrow(cpa)], fill("cpa", nrow(cpa))))
+    end
 
     runs_dir = joinpath(a["data-root"], "runs")
-    gen_dirs = [joinpath(runs_dir, r, "config", "gen") for r in sort(readdir(runs_dir))
+    gen_dirs = [joinpath(runs_dir, r, "config", "gen") for r in study_runs(study)
                 if isdir(joinpath(runs_dir, r, "config", "gen"))]
     push!(gen_dirs, joinpath(a["acorn"], study["acorn"]["reference_run"], "config", "gen"))
     for g in gen_dirs, f in GEN_FILES

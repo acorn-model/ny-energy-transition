@@ -20,7 +20,9 @@
 #                                        neighbor_{wind,solar,hydro}_<year>.csv (cf_neighbors.jl)
 #   time_series/<climate>/hydro_low/     a future climate's hydro_<year>.csv for its low and high hydro sensitivities
 #   time_series/<climate>/hydro_high/    (hydro.jl, with [hydro] future_large = "liu")
-# <climate> is a key of study.toml's [climates], such as historical.
+# <climate> is a key of study.toml's [climates], such as historical. <run> is a run's name, <policy>/<run> (study.toml's
+# [policies] and [runs]), such as cp_hh/min7. ties/ and each ties_<name>/ hold a folder per policy, <policy>/, with
+# the tie limits from that policy's least-cost flows.
 
 using ArgParse
 using TOML
@@ -60,37 +62,84 @@ function years_string(years)
     return join(parts, ",")
 end
 
-"""The study's runs: the least-cost run, then min<i> and max<i> for each MGA iteration."""
-function study_runs(study)
-    r = study["runs"]
-    return [r["least_cost"]; ["$(lowercase(m))$i" for m in r["mga"] for i in parse_years(r["iterations"])]]
+"""The study's policies, the tables of study.toml's [policies], in alphabetical order."""
+policy_names(study) = sort!(collect(keys(study["policies"])))
+
+"""A policy's table in study.toml."""
+function policy_table(study, policy::AbstractString)
+    haskey(study["policies"], policy) ||
+        error("no policy $policy in study.toml; it has $(join(policy_names(study), ", "))")
+    return study["policies"][policy]
 end
 
-"""The runs named in `arg` (comma-separated), or every run of the study when `arg` is `nothing`."""
+"""A policy's runs, without the policy: the least-cost run, then min<i> and max<i> for each of its MGA iterations."""
+function policy_runs(study, policy::AbstractString)
+    r = study["runs"]
+    iterations = parse_years(policy_table(study, policy)["iterations"])
+    return [r["least_cost"]; ["$(lowercase(m))$i" for m in r["mga"] for i in iterations]]
+end
+
+"""The study's runs, each named <policy>/<run>: every policy's least-cost run, then its min<i> and max<i>."""
+study_runs(study) = ["$p/$r" for p in policy_names(study) for r in policy_runs(study, p)]
+
+"""A run's policy and its name within the policy: split_run("cp_hh/min7") is ("cp_hh", "min7")."""
+function split_run(run::AbstractString)
+    parts = split(run, "/")
+    length(parts) == 2 || error("run $run is not named <policy>/<run>, such as cp_hh/min7")
+    return String(parts[1]), String(parts[2])
+end
+
+"""A policy's least-cost run, <policy>/<least_cost>."""
+least_cost_run(study, policy::AbstractString) = "$policy/$(study["runs"]["least_cost"])"
+
+"""The least-cost run of [runs] reference_policy, which stands for every run where a script needs one run's units."""
+reference_lc(study) = least_cost_run(study, study["runs"]["reference_policy"])
+
+"""
+    select_runs(study, arg)
+
+The runs named in `arg`, or every run of the study when `arg` is `nothing`. `arg` is comma-separated, each part a run
+(<policy>/<run>, such as cp_hh/min7) or a policy, which stands for all of its runs.
+"""
 function select_runs(study, arg)
     arg === nothing && return study_runs(study)
-    runs = String.(strip.(split(arg, ",")))
-    unknown = setdiff(runs, study_runs(study))
-    isempty(unknown) || error("runs not in the study: $(join(unknown, ", "))")
-    return runs
+    all_runs = study_runs(study)
+    runs = String[]
+    for x in String.(strip.(split(arg, ",")))
+        if haskey(study["policies"], x)
+            append!(runs, ["$x/$r" for r in policy_runs(study, x)])
+        elseif x in all_runs
+            push!(runs, x)
+        else
+            error("$x is neither a run of the study (<policy>/<run>, such as cp_hh/min7) nor a policy " *
+                  "($(join(policy_names(study), ", ")))")
+        end
+    end
+    return unique!(runs)
 end
 
 """
     solution(study, run, genx_dir)
 
-A run's GenX solution: `path` (the case folder for the least-cost run, the MGA table for the others) and the keywords
-`case_id`, `iteration` and `mga` that pick its rows of the MGA table (`nothing` for the least-cost run).
+A run's GenX solution: its `policy`, `path` (the policy's MGA table) and the keywords `case_id`, `iteration` and `mga`
+that pick its rows of the table. The least-cost run takes the rows whose MGA is Results.
 """
 function solution(study, run::AbstractString, genx_dir::AbstractString)
-    g, r = study["genx"], study["runs"]
-    run == r["least_cost"] &&
-        return (path=joinpath(genx_dir, g["case"]), case_id=nothing, iteration=nothing, mga=nothing)
-    m = match(r"^(min|max)(\d+)$", run)
-    m === nothing && error("run $run is neither $(r["least_cost"]) nor min<i> or max<i>")
+    policy, name = split_run(run)
+    p, r = policy_table(study, policy), study["runs"]
+    table = joinpath(genx_dir, p["mga_table"])
+    name == r["least_cost"] && return (policy=policy, path=table, case_id=nothing, iteration=nothing, mga="Results")
+    m = match(r"^(min|max)(\d+)$", name)
+    m === nothing && error("run $run is neither $policy/$(r["least_cost"]) nor $policy/min<i> or $policy/max<i>")
     mga, i = uppercasefirst(m[1]), parse(Int, m[2])
-    (mga in r["mga"] && i in parse_years(r["iterations"])) || error("run $run is not in the study")
-    return (path=joinpath(genx_dir, g["mga_table"]), case_id=replace(r["mga_case_id"], "{i}" => string(i)),
-            iteration=i, mga=mga)
+    (mga in r["mga"] && i in parse_years(p["iterations"])) || error("run $run is not in the study")
+    return (policy=policy, path=table, case_id=replace(r["mga_case_id"], "{i}" => string(i)), iteration=i, mga=mga)
+end
+
+"""A policy's CPA table under `genx_dir`, or `nothing` when the policy has none (study.toml's cpa_table)."""
+function cpa_table(study, policy::AbstractString, genx_dir::AbstractString)
+    p = policy_table(study, policy)
+    return haskey(p, "cpa_table") ? joinpath(genx_dir, p["cpa_table"]) : nothing
 end
 
 """A climate's table in study.toml."""
@@ -121,13 +170,20 @@ series_dir(root::AbstractString, climate::AbstractString, parts::AbstractString.
     joinpath(root, "time_series", climate, parts...)
 
 """
-    check_genx(study, genx_dir, parts=("case", "mga_table", "cpa_table"))
+    check_genx(study, genx_dir, parts=("case", "mga_table", "cpa_table"); policies=policy_names(study))
 
-Stop with a message unless the GenX folder holds the entries of study.toml's [genx] named in `parts`: the case
-folder, the MGA table and the CPA table.
+Stop with a message unless the GenX folder holds the entries of study.toml named in `parts`: "case", [genx]'s case
+folder, and for each policy of `policies`, "mga_table", its MGA table, "cpa_table", its CPA table (when it has one),
+and "least_cost", the results/ folder of its least-cost solution.
 """
-function check_genx(study, genx_dir::AbstractString, parts=("case", "mga_table", "cpa_table"))
-    paths = [joinpath(genx_dir, study["genx"][p]) for p in parts]
+function check_genx(study, genx_dir::AbstractString, parts=("case", "mga_table", "cpa_table");
+                    policies=policy_names(study))
+    paths = "case" in parts ? [joinpath(genx_dir, study["genx"]["case"])] : String[]
+    for policy in policies, part in ("mga_table", "cpa_table", "least_cost")
+        p = policy_table(study, policy)
+        (part in parts && haskey(p, part)) || continue
+        push!(paths, part == "least_cost" ? joinpath(genx_dir, p[part], "results") : joinpath(genx_dir, p[part]))
+    end
     absent = [p for p in paths if !ispath(p)]
     isempty(absent) && return nothing
     error("no $(join(absent, ", ")). The GenX case and MGA tables come from the GenX team's shared Google Drive " *

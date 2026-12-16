@@ -14,14 +14,15 @@
 # - --eia860: the EIA-860 site table (eia860_sites.jl; default data/calibration/eia860_sites_2019.csv);
 # - --eia923: the plants' monthly generation (eia923.jl); --nyiso: NYISO's hourly fuel mix (nyiso_fuel_mix.jl);
 #   --eia930: hourly wind and solar generation by balancing authority (eia930.jl);
-# - the least-cost run's config/gen/wind_config.csv and solar_upv_config.csv in the data root, for NYISO zones;
+# - config/gen/wind_config.csv and solar_upv_config.csv of the least-cost run of study.toml's [runs] reference_policy
+#   (cp_rng/lc) in the data root, for NYISO zones;
 # - --alpha: acorn-julia's wind-shear exponents (default data/weather/alpha_2007_2013.csv);
 # - --uscrn: USCRN's hourly files (uscrn.jl) for the stations of --stations (default
 #   data/calibration/uscrn_stations.csv: station, site and region; a site can have two stations, one after the other).
 #
 # Each generator takes the weather of the extracted cell nearest it, and its region from its balancing authority (NYIS,
 # ISONE for ISNE, PJM). Wind speed at 100 m comes from tgw.jl's acorn-julia profile, with the exponents of the NYISO
-# zone of the least-cost run's nearest New York wind or utility PV unit (as in cf_neighbors.jl); RenewableCF's power law
+# zone of cp_rng/lc's nearest New York wind or utility PV unit (as in cf_neighbors.jl); RenewableCF's power law
 # (exponent 1/7) then gives the wind at each farm's hub height. Each wind generator gets the IEC class composite power
 # curve of its design wind speed (EIA-860's average annual wind speed at the site): class III up to 7.5 m/s, class II up
 # to 8.5 m/s and class I above, the classes' annual average wind speeds in Table 5 of EIA-860's instructions; the design
@@ -602,7 +603,7 @@ function main(args)
     alpha = read_alpha(a["alpha"])
     dir_of(y) = joinpath(a["extraction"], experiment(study, "historical", y))
     cells = read_cells(dir_of(first(record_years)))
-    gen = joinpath(a["data-root"], "runs", study["runs"]["least_cost"], "config", "gen")
+    gen = joinpath(a["data-root"], "runs", reference_lc(study), "config", "gen")
     ny = vcat([CSV.read(joinpath(gen, f), DataFrame; select=[:zone, :latitude, :longitude], types=Dict(:zone => String))
                for f in ("wind_config.csv", "solar_upv_config.csv")]...)
     g = generators(a["eia860"], cells, ny)

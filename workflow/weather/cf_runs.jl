@@ -2,7 +2,7 @@
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/weather/cf_runs.jl --data-root <data root> --extraction <folder> \
-#       [--climate historical] [--years 2012-2013] [--runs lc,min29,max24] [--terms <CSV> --kc-mapping <CSV>] \
+#       [--climate historical] [--years 2012-2013] [--runs cp_rng/lc,cp_hh] [--terms <CSV> --kc-mapping <CSV>] \
 #       [--calibration-years 2012-2019] [--alpha <CSV>] [--force]
 # cf.sbatch runs it on a SLURM cluster, one array task per group of years.
 #
@@ -23,8 +23,8 @@
 # RenewableCF computes one series per cell, kind and (for wind) NYISO zone, with its default turbines and PV systems.
 #
 # Writes, rounded to 4 decimals, in ACORN's format (RenewableCF.write_sienna_series):
-# - <data root>/time_series/<climate>/runs/<run>/wind_<year>.csv and solar_<year>.csv (utility PV, then distributed
-#   PV columns);
+# - <data root>/time_series/<climate>/runs/<policy>/<run>/wind_<year>.csv and solar_<year>.csv (utility PV, then
+#   distributed PV columns);
 # - <data root>/time_series/<climate>/runs/summary_<first year>_<last year>.csv: the mean capacity factor by run, year
 #   and kind, over the distinct series of each kind.
 # A year whose files exist for every run is skipped, unless --force is given. The check looks only at the files, so
@@ -45,7 +45,7 @@ function arguments(args)
         "--years"
             help = "weather years (default: the climate's)"
         "--runs"
-            help = "runs, e.g. lc,min29,max24 (default: every run of the study)"
+            help = "runs (<policy>/<run>) or policies, e.g. cp_rng/lc,cp_hh (default: every run of the study)"
         "--terms"
             help = "calibration terms by region and kind (default: none)"
         "--kc-mapping"
