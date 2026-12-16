@@ -32,11 +32,13 @@
 #   The factors depend on the load levels: before load_scaling.jl has set them, the reference run's levels stand in,
 #   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels. [neighbors] growth chooses New York's
 #   factors for every region ("ny") or each region's own from EFS ("efs"); after it changes, load_scaling.jl rewrites
-#   the runs' monthly_factors.csv.
+#   the runs' monthly_factors.csv. [neighbors] thermal chooses one thermal unit per GenX technology and bus ("units")
+#   or one per fuel and unit type at each bus ("type").
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
 # A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if its
-# config/neighbors/loads.csv holds the bus shares that build_neighbors would write. --force deletes runs/<run>/ and
-# builds it again, so a changed hydrogen_fuel_price needs --force. The load buses and the options are set every time.
+# config/neighbors/loads.csv holds the bus shares that build_neighbors would write and its thermal_config.csv has the
+# units that [neighbors] thermal chooses. --force deletes runs/<run>/ and builds it again, so a changed
+# hydrogen_fuel_price needs --force. The load buses and the options are set every time.
 # A run built before PJM was split into PJM_East and PJM_Rest, whose config/grid/bus_config.csv has the zone PJM, is
 # an error: rebuild it with --force, from an ACORN checkout whose reference run has the two regions.
 
@@ -68,13 +70,21 @@ function arguments(args)
     return parse_args(args, s)
 end
 
-"""Whether a run's config/neighbors/loads.csv holds the bus shares that build_neighbors would write now."""
-function current_shares(out, bus_shares)
+"""Whether a run's config/neighbors/ holds the bus shares (loads.csv) and the kind of thermal units
+(thermal_config.csv: one per technology and bus for "units", one per fuel and unit type at each bus for "type") that
+build_neighbors would write now."""
+function current_neighbors(out, bus_shares, thermal)
     path = joinpath(out, "config", "neighbors", "loads.csv")
     isfile(path) || return false
     have = CSV.read(path, DataFrame; types=Dict(:region => String))
     want = GenXTools.with_bus_shares(GenXTools.neighbor_shares(joinpath(out, "config", "grid")), bus_shares)
-    return have.region == want.region && have.bus_id == want.bus_id && isapprox(have.share, want.share)
+    (have.region == want.region && have.bus_id == want.bus_id && isapprox(have.share, want.share)) || return false
+    path = joinpath(out, "config", "neighbors", "thermal_config.csv")
+    isfile(path) || return false
+    units = CSV.read(path, DataFrame)
+    nrow(units) == 0 && return true
+    by_type = all(r -> r.Name == GenXTools.type_unit_name(r.region, r.FuelType, r.UnitType, r.bus_id), eachrow(units))
+    return by_type == (thermal == "type")
 end
 
 """Set this study's options, neighbor_ev (removed when false) and load_scaling (removed when `scaling` is `nothing`) in
@@ -109,8 +119,14 @@ function main(args)
     all(f -> isdefined(GenXTools, f), (:with_bus_shares, :hydrogen_costs)) ||
         error("GenXTools $(pkgversion(GenXTools)) lacks the bus shares and hydrogen costs of " *
               "NY-Energy-Transition/genx-tools#22: update the workflow environment")
+    isdefined(GenXTools, :type_unit_name) ||
+        error("GenXTools $(pkgversion(GenXTools)) cannot merge the neighbors' thermal units by fuel and unit type: " *
+              "update the workflow environment")
     check_genx(study, a["genx"])
     nb = study["neighbors"]
+    thermal = get(nb, "thermal", "units")
+    thermal in ("units", "type") ||
+        error("study.toml's [neighbors] thermal is \"units\" or \"type\", not $(repr(thermal))")
     factor_years = parse_years(nb["factor_years"])
     check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] factor_years)")
     for c in ("baseline", "resstock", "comstock")
@@ -162,14 +178,14 @@ function main(args)
                joinpath(out, "config", "load", "load_$(c)_config.csv"); force=true)
         end
         sim = joinpath(out, "simulation.json")
-        neighbors = current_shares(out, bus_shares)
+        neighbors = current_neighbors(out, bus_shares, thermal)
         if a["force"] || !neighbors
             # build_neighbors reads the levels for monthly_factors.csv from simulation.json
             set_options!(sim, study["options"], order, fuel, something(scaling, reference_scaling), neighbor_ev)
             open(log, "a") do io
                 redirect_stdout(io) do
                     GenXTools.build_neighbors(mga_table, out; mga=sol.mga, iteration=sol.iteration, load_dir,
-                                              years=factor_years, bus_shares, genx_case, growth)
+                                              years=factor_years, bus_shares, genx_case, growth, thermal)
                 end
             end
         end
