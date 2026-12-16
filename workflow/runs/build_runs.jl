@@ -3,14 +3,15 @@
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/runs/build_runs.jl --data-root <data root> --acorn <ACORN checkout> \
-#       [--genx data/genx] [--runs lc,min29,max24] [--force]
+#       [--genx data/genx] [--runs lc,min29,max24] [--efs-dir <dir>] [--force]
 #
 # Inputs: the GenX case and MGA tables of study.toml's [genx], under --genx; ACORN's reference run and fuel prices
 # ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and New York's load series of every
 # year of [neighbors]' factor_years (1982-2019), for the monthly load factors; [neighbors]' bus_shares
 # (data/neighbors/pjm_bus_shares.csv, from pjm_bus_shares.jl); and, when load_scaling.jl has written it,
-# load_scaling.json. The script stops before building any run if the GenX files, load_config/ or the load series of a
-# factor year are missing.
+# load_scaling.json; with [neighbors] growth = "efs", EFS's profiles of New York and of the neighbor regions' states in
+# --efs-dir (downloaded when absent). The script stops before building any run if the GenX files, load_config/ or the
+# load series of a factor year are missing.
 #
 # Writes, for each run, <data root>/runs/<run>/:
 # - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses (the least-cost
@@ -19,16 +20,19 @@
 #   config/load/ and simulation.json start as the reference run's;
 # - config/load/load_{baseline,resstock,comstock}_config.csv: ny-load-model's bus participation factors, from
 #   load_config/;
-# - simulation.json with study.toml's [options], fuel_price_file (fuel/<file>) and load_scaling from
-#   load_scaling.json. Before load_scaling.jl has written that file (it needs the runs' distributed PV series), the
-#   reference run's load_scaling is removed, so that ACORN stops on a run whose levels are not yet set;
+# - simulation.json with study.toml's [options], fuel_price_file (fuel/<file>), neighbor_ev = true when [load]
+#   neighbor_ev_efs is true, and load_scaling from load_scaling.json. Before load_scaling.jl has written that file (it
+#   needs the runs' distributed PV series), the reference run's load_scaling is removed, so that ACORN stops on a run
+#   whose levels are not yet set;
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and the monthly load factors.
 #   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISONE's and IESO's their tie-rating shares.
 #   Their hydrogen units take their heat rates and hydrogen price from the GenX case ([genx]'s case), priced as New
 #   York's are (heat rate times price); New York's hydrogen units all take 6.08 MMBtu/MWh.
 #   The factors depend on the load levels: before load_scaling.jl has set them, the reference run's levels stand in,
-#   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels.
+#   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels. [neighbors] growth chooses New York's
+#   factors for every region ("ny") or each region's own from EFS ("efs"); after it changes, load_scaling.jl rewrites
+#   the runs' monthly_factors.csv.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
 # A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if its
 # config/neighbors/loads.csv holds the bus shares that build_neighbors would write. --force deletes runs/<run>/ and
@@ -40,6 +44,7 @@ using CSV
 using DataFrames
 using GenXTools
 using JSON
+using NYLoadModel
 
 include(joinpath(@__DIR__, "..", "study.jl"))
 
@@ -54,6 +59,8 @@ function arguments(args)
             help = "GenX folder (study.toml's [genx] paths are relative to it)"
         "--runs"
             help = "runs to build, e.g. lc,min29,max24 (default: every run of the study)"
+        "--efs-dir"
+            help = "folder of EFS's profiles, for [neighbors] growth = \"efs\" (downloaded when absent)"
         "--force"
             action = :store_true
             help = "build every run again"
@@ -70,15 +77,16 @@ function current_shares(out, bus_shares)
     return have.region == want.region && have.bus_id == want.bus_id && isapprox(have.share, want.share)
 end
 
-"""Set this study's options and load_scaling (removed when `scaling` is `nothing`) in a run's simulation.json, keeping
-the order of its keys."""
-function set_options!(path, options, order, fuel, scaling)
+"""Set this study's options, neighbor_ev (removed when false) and load_scaling (removed when `scaling` is `nothing`) in
+a run's simulation.json, keeping the order of its keys."""
+function set_options!(path, options, order, fuel, scaling, neighbor_ev::Bool)
     config = JSON.parsefile(path)
     config["_comment"] = options["_comment"]
     config["fuel_price_file"] = "fuel/$fuel"
     for k in order
         k == "_comment" || (config[k] = options[k])
     end
+    neighbor_ev ? (config["neighbor_ev"] = true) : delete!(config, "neighbor_ev")
     if scaling === nothing
         delete!(config, "load_scaling")
     else
@@ -109,6 +117,8 @@ function main(args)
         path = joinpath(root, "load_config", "load_$(c)_config.csv")
         isfile(path) || error("no $path: run workflow/load/build_load.jl first")
     end
+    growth = neighbor_growth(study, a["efs-dir"])
+    neighbor_ev = get(study["load"], "neighbor_ev_efs", false)
     scaling_path = joinpath(root, "load_scaling.json")
     scaling = isfile(scaling_path) ? JSON.parsefile(scaling_path) : nothing
     scaling === nothing && println("no $scaling_path yet: the runs get load_scaling from workflow/load/load_scaling.jl")
@@ -155,15 +165,15 @@ function main(args)
         neighbors = current_shares(out, bus_shares)
         if a["force"] || !neighbors
             # build_neighbors reads the levels for monthly_factors.csv from simulation.json
-            set_options!(sim, study["options"], order, fuel, something(scaling, reference_scaling))
+            set_options!(sim, study["options"], order, fuel, something(scaling, reference_scaling), neighbor_ev)
             open(log, "a") do io
                 redirect_stdout(io) do
                     GenXTools.build_neighbors(mga_table, out; mga=sol.mga, iteration=sol.iteration, load_dir,
-                                              years=factor_years, bus_shares, genx_case)
+                                              years=factor_years, bus_shares, genx_case, growth)
                 end
             end
         end
-        set_options!(sim, study["options"], order, fuel, scaling)
+        set_options!(sim, study["options"], order, fuel, scaling, neighbor_ev)
         println("$run: $(built && !a["force"] ? "kept" : "built") config/gen; " *
                 "$(neighbors && !a["force"] ? "kept" : "wrote") config/neighbors; set the options (log $log)")
     end

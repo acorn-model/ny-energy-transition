@@ -13,7 +13,8 @@
 #   time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv (cf_runs.jl)
 #   time_series/<climate>/ties/          tie_limits_<year>.csv (build_ties.jl)
 #   time_series/<climate>/ties_<name>/   the same, for each sensitivity of study.toml's [ties] (build_ties.jl)
-#   time_series/<climate>/neighbors/     neighbor_load_<year>.csv (build_load.jl) and
+#   time_series/<climate>/neighbors/     neighbor_load_<year>.csv and, with [load] neighbor_ev_efs,
+#                                        neighbor_ev_<year>.csv (build_load.jl), and
 #                                        neighbor_{wind,solar,hydro}_<year>.csv (cf_neighbors.jl)
 #   time_series/<climate>/hydro_low/     a future climate's hydro_<year>.csv for its low and high hydro sensitivities
 #   time_series/<climate>/hydro_high/    (hydro.jl, with [hydro] future_large = "liu")
@@ -127,6 +128,69 @@ function check_genx(study, genx_dir::AbstractString, parts=("case", "mga_table",
     error("no $(join(absent, ", ")). The GenX case and MGA tables come from the GenX team's shared Google Drive " *
           "folders: run workflow/get_genx.sh on a machine with rclone and read access to them, or copy data/genx/ " *
           "from a machine that has run it (rsync -a data/genx/ <cluster>:<repository>/data/genx/), or give --genx")
+end
+
+"""
+    efs_files(electrification, technology, dir; state="NY")
+
+EFS's profiles of a scenario for `state` (a postal code, or a vector of them) in `dir`, from NYLoadModel.download_efs,
+which extracts the states that `dir` lacks from the scenario's zip and downloads the zip when it is absent. The calling
+script loads NYLoadModel.
+"""
+function efs_files(electrification, technology, dir; state="NY")
+    try
+        return NYLoadModel.download_efs(electrification, technology, dir; state)
+    catch e
+        e isa Union{InterruptException, ArgumentError} && rethrow()     # stopped, or a scenario EFS doesn't have
+        error("could not get EFS's $electrification/$technology profiles of $(join(vcat(state), ", ")) " *
+              "($(sprint(showerror, e))). NYLoadModel.download_efs downloads them from the data site of NLR " *
+              "(formerly NREL), data.nlr.gov, which may be down. Copies of the files that NYLoadModel.download_efs " *
+              "wrote on another machine (efs_$(lowercase(electrification))_$(lowercase(technology))_<state>.csv) " *
+              "can be put in $dir instead")
+    end
+end
+
+"""
+    neighbor_efs(study)
+
+The EFS scenario of the neighbors' growth and EV load: [neighbors]' efs_electrification, efs_technology and efs_year,
+each [load.levels]' when [neighbors] does not set it. A NamedTuple (electrification, technology, year).
+"""
+function neighbor_efs(study)
+    nb, lv = study["neighbors"], study["load"]["levels"]
+    key(k) = get(nb, k, lv[k])
+    return (electrification=key("efs_electrification"), technology=key("efs_technology"), year=key("efs_year"))
+end
+
+"""
+    neighbor_efs_files(study, efs_dir)
+
+EFS's profiles of New York and of the neighbor regions' states (GenXTools.EFS_STATES) for neighbor_efs(study), a Dict
+of state => path. The calling script loads GenXTools and NYLoadModel.
+"""
+function neighbor_efs_files(study, efs_dir)
+    efs_dir === nothing && error("the neighbors' EFS growth and EV load need --efs-dir, the folder of EFS's profiles")
+    s = neighbor_efs(study)
+    states = ["NY"; reduce(vcat, last.(GenXTools.EFS_STATES))]
+    return efs_files(s.electrification, s.technology, efs_dir; state=states)
+end
+
+"""
+    neighbor_growth(study, efs_dir)
+
+The neighbors' growth for GenXTools.monthly_factors and build_neighbors, from [neighbors] growth: `nothing` for "ny"
+(the default), so that every region takes New York's monthly factors, and GenXTools.efs_growth's table for "efs".
+"""
+function neighbor_growth(study, efs_dir)
+    isdefined(GenXTools, :efs_growth) ||
+        error("GenXTools $(pkgversion(GenXTools)) has no growth option for the neighbors' monthly factors " *
+              "(GenXTools.efs_growth): update the workflow environment")
+    growth = get(study["neighbors"], "growth", "ny")
+    growth == "ny" && return nothing
+    growth == "efs" || error("study.toml's [neighbors] growth is \"ny\" or \"efs\", not $(repr(growth))")
+    neighbor_efs_files(study, efs_dir)
+    s = neighbor_efs(study)
+    return GenXTools.efs_growth(efs_dir, s.electrification, s.technology, s.year)
 end
 
 """

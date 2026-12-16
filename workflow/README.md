@@ -109,8 +109,8 @@ From the repository root, these commands run steps 1 to 8, with `<...>` standing
 precompiled and `mkdir -p logs` first, as its header says):
 ```
 workflow/load/get_load_inputs.sh
-julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root>
-julia +1.12 --project=workflow workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN>
+julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root> --efs-dir <dir>
+julia +1.12 --project=workflow workflow/runs/build_runs.jl --data-root <root> --acorn <ACORN> --efs-dir <dir>
 julia +1.12 --project=workflow workflow/weather/sites.jl --data-root <root> --acorn <ACORN> --out <sites.csv>
 JULIA="julia +1.12" sbatch workflow/weather/extract_tgw_sites.sbatch <TGW> <extraction> <sites.csv>
 julia +1.12 --project=workflow workflow/hydro/hydro.jl --data-root <root> --liu-dir <dir> \
@@ -144,7 +144,7 @@ A new checkout on a cluster such as Hopper lacks four inputs of these steps, whi
    `load_scaling.jl` average the monthly load factors over these years, so `build_load.jl` has to build them before
    step 2 even when the runs use only a few weather years:
    ```
-   julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root> --years 1982-2019
+   julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <root> --years 1982-2019 --efs-dir <dir>
    ```
    `build_runs.jl` and `load_scaling.jl` stop at the start if a factor year's series are missing, and name the
    years to build.

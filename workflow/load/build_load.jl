@@ -2,7 +2,7 @@
 #
 # Usage, from the repository root, after workflow/load/get_load_inputs.sh:
 #   julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <data root> [--climate historical] \
-#       [--years 1982-2019] [--force]
+#       [--years 1982-2019] [--efs-dir <dir>] [--force]
 # The inputs are read from data/load/, where get_load_inputs.sh puts ny-load-model's release of study.toml's [load]
 # inputs_release. These arguments point at other copies: --temperature-dir <folder of zonal_T2C_<experiment>.csv>,
 # --baseline-model, --resstock-model and --comstock-model <.network.json>, --region-model-dir <folder of
@@ -23,7 +23,9 @@
 #   PJM_Rest's among them); and pjm_share.json, PJM_East's share of PJM's load (default
 #   data/load/neighbor_networks/pjm_share.json; ny-load-model's pjm-share command writes it). The share splits the PJM
 #   network's load into PJM_East and PJM_Rest, the regions of ACORN and GenXTools. It depends on temperature through a
-#   cooling term, which reads both regions' temperatures from T2_zones_<experiment>.parquet.
+#   cooling term, which reads both regions' temperatures from T2_zones_<experiment>.parquet;
+# - with [load] neighbor_ev_efs, EFS's profiles of New York and of the neighbor regions' states (GenXTools.EFS_STATES)
+#   for [neighbors]' EFS scenario, in --efs-dir (NYLoadModel.download_efs downloads them when absent).
 # The script stops before building anything if an input of the years to build is missing.
 #
 # Writes, in the data root:
@@ -35,10 +37,17 @@
 #   into each run (their informational columns total_zonal and load_MW average the years built in the call). EV load
 #   keeps the reference run's bus participation factors (config/load/load_ev_config.csv);
 # - time_series/<climate>/neighbors/neighbor_load_<year>.csv (a datetime column, then ISONE, PJM_East, PJM_Rest and
-#   IESO, in MW) and neighbor_load_summary.csv.
-# A year's New York files are skipped if they exist, and its neighbors' load if neighbor_load_<year>.csv exists with
-# these columns; --force writes both again.
+#   IESO, in MW) and neighbor_load_summary.csv;
+# - with [load] neighbor_ev_efs, time_series/<climate>/neighbors/neighbor_ev_<year>.csv, with the same columns: the
+#   neighbors' EV load (NYLoadModel.neighbor_ev), EFS's increase in light-duty-vehicle load from 2018 to the scenario's
+#   year, summed over each region's states and the same in every weather year; IESO, outside EFS, takes New York's
+#   increase per unit of load, times IESO's mean load in the year. neighbor_ev_summary.csv gives each year's energy and
+#   peak by region. ACORN adds it to the neighbors' load without the monthly factors (its neighbor_ev option).
+# A year's New York files are skipped if they exist, its neighbors' load if neighbor_load_<year>.csv exists with these
+# columns, and its EV load if neighbor_ev_<year>.csv exists and the neighbors' load was not written again; --force
+# writes all of them again, as a changed EFS scenario needs.
 
+using GenXTools
 using NYLoadModel
 
 include(joinpath(@__DIR__, "..", "study.jl"))
@@ -74,6 +83,8 @@ function arguments(args)
         "--pjm-share"
             default = joinpath(LOAD_INPUTS, "neighbor_networks", "pjm_share.json")
             help = "PJM_East's share of PJM's load, pjm_share.json, which splits PJM into PJM_East and PJM_Rest"
+        "--efs-dir"
+            help = "folder of EFS's profiles, for [load] neighbor_ev_efs (downloaded when absent)"
         "--force"
             action = :store_true
             help = "rewrite files that exist"
@@ -124,6 +135,11 @@ function main(args)
     current(y) = (p = joinpath(out, "neighbor_load_$y.csv");
                   isfile(p) && split(readline(p), ",")[2:end] == columns)
     nb_todo = a["force"] ? years : filter(!current, years)
+    neighbor_ev = get(load, "neighbor_ev_efs", false)
+    ev_absent = [y for y in years if !isfile(joinpath(out, "neighbor_ev_$y.csv"))]
+    ev_todo = !neighbor_ev ? Int[] : a["force"] ? years : sort!(union(nb_todo, ev_absent))
+    !isempty(ev_todo) && a["efs-dir"] === nothing &&
+        error("[load] neighbor_ev_efs needs --efs-dir, the folder of EFS's profiles (downloaded when absent)")
     absent = absent_inputs(a, study, climate, todo, nb_todo, regions)
     isempty(absent) ||
         error("no $(join(absent, ", ")). workflow/load/get_load_inputs.sh downloads the networks and the zone " *
@@ -162,6 +178,15 @@ function main(args)
         NYLoadModel.write_region_series(nets, temp, ys, out; share)
     end
     isempty(nb_todo) && println("$climate: the neighbors' load series of every year exist")
+
+    if !isempty(ev_todo)
+        efs = neighbor_efs(study)
+        ev = NYLoadModel.neighbor_ev(neighbor_efs_files(study, a["efs-dir"]), GenXTools.EFS_STATES, efs.year;
+                                     pinned=setdiff(columns, first.(GenXTools.EFS_STATES)))
+        NYLoadModel.write_neighbor_ev(ev, out, ev_todo, out)
+        println("$climate: the neighbors' EV load from EFS $(efs.electrification)/$(efs.technology) $(efs.year) " *
+                "for $(years_string(ev_todo))")
+    end
 end
 
 main(ARGS)
