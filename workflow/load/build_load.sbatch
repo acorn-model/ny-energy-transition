@@ -7,9 +7,10 @@
 #   CLIMATE=rcp45cooler_2020_2059 sbatch --dependency=afterany:<job id> workflow/load/build_load.sbatch <data root>
 # CLIMATE selects the climate of study.toml (default historical) and YEARS its weather years (build_load.jl's
 # --years; default the climate's). FORCE=1 writes existing files again (--force), and JULIA gives the Julia command
-# (default julia, e.g. "julia +1.12" with juliaup). Each task also rewrites the data root's load_config/, so tasks of
-# several climates should not run at once: --dependency=afterany:<job id>, as in the second example, starts a task
-# only after the one before it has ended.
+# (default julia, e.g. "julia +1.12" with juliaup). EFS_DIR gives build_load.jl's --efs-dir, the folder of EFS's
+# profiles, which study.toml's [load] neighbor_ev_efs needs. Each task also rewrites the data root's load_config/, so
+# tasks of several climates should not run at once: --dependency=afterany:<job id>, as in the second example, starts
+# a task only after the one before it has ended.
 #
 # Writes the files that build_load.jl describes, in the data root.
 #SBATCH --job-name=build-load
@@ -35,6 +36,9 @@ if [[ -n "${YEARS:-}" ]]; then
 fi
 if [[ "${FORCE:-0}" == 1 ]]; then
     ARGS+=(--force)
+fi
+if [[ -n "${EFS_DIR:-}" ]]; then
+    ARGS+=(--efs-dir "$EFS_DIR")
 fi
 
 echo "$CLIMATE, years ${YEARS:-of the climate}"
