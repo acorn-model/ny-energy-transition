@@ -1,7 +1,8 @@
 # One site table for TGW's extraction (extract_tgw_sites.jl): every candidate project area, the wind and solar units of
-# the built runs and of ACORN's reference run, the EIA-860 wind and solar generators of NYISO, ISO-NE and PJM, and a
-# 0.5-degree grid around southern Ontario (42.0-45.5 N, 83.0-74.5 W, which also takes in New York west of 74.5 W). One
-# extraction at these sites serves cf_runs.jl, cf_neighbors.jl and the calibration.
+# the built runs and of ACORN's reference run, the EIA-860 wind and solar generators of NYISO, ISO-NE and PJM, a
+# 0.5-degree grid around southern Ontario (42.0-45.5 N, 83.0-74.5 W, which also takes in New York west of 74.5 W), and
+# Montréal-Trudeau airport (study.toml's [hq] site), whose temperature drives Hydro-Québec's tie schedules. One
+# extraction at these sites serves cf_runs.jl, cf_neighbors.jl, the calibration and ties/hq_schedule.jl.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/weather/sites.jl --data-root <data root> --acorn <ACORN checkout> \
@@ -14,9 +15,10 @@
 #
 # Writes --out with columns Name (s00000, s00001, ...: the name the extraction's cells.csv gives each site), latitude,
 # longitude, name (cpa_<i>, numbering the CPA table's distinct coordinates from 0; the unit's Name; the generator's
-# Name in the EIA-860 table; or ontario_grid_<i>) and source (cpa, ny_site, eia860_NYIS, eia860_ISNE, eia860_PJM or
-# ontario_grid), in that order of sources. A site at the same coordinates as an earlier one (to 3 decimals) is left
-# out, so a plant whose generators share its coordinates appears once, with its first generator's name.
+# Name in the EIA-860 table; ontario_grid_<i>; or montreal_trudeau) and source (cpa, ny_site, eia860_NYIS,
+# eia860_ISNE, eia860_PJM, ontario_grid or hq_temperature), in that order of sources. A site at the same coordinates as
+# an earlier one (to 3 decimals) is left out, so a plant whose generators share its coordinates appears once, with its
+# first generator's name.
 
 using CSV
 using DataFrames
@@ -80,6 +82,8 @@ function main(args)
     grid = [(lat, lon) for lat in ONTARIO_LATITUDES for lon in ONTARIO_LONGITUDES]
     push!(parts, part(first.(grid), last.(grid), ["ontario_grid_$(i - 1)" for i in eachindex(grid)],
                       fill("ontario_grid", length(grid))))
+    lat, lon = study["hq"]["site"]
+    push!(parts, part([lat], [lon], ["montreal_trudeau"], ["hq_temperature"]))
 
     t = vcat(parts...)
     key = [(round(x; digits=3), round(y; digits=3)) for (x, y) in zip(t.latitude, t.longitude)]

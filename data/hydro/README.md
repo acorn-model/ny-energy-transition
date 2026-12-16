@@ -3,7 +3,8 @@
 `workflow/hydro/hydro.jl` writes the hourly capacity factors of ACORN's six New York hydro units from two hydropower
 data sets, for the historical climate and for TGW's future experiments. Their files are not in this repository; the
 script takes their paths as arguments. This folder holds one table the script reads, `tgw_great_lakes_warming.csv`
-(below).
+(below). The section "Ontario (IESO)" describes the IESO hydro units' series, which
+`workflow/weather/cf_neighbors.jl` makes from two tables that `workflow/hydro/ieso.jl` derives from IESO's reports.
 
 - Liu et al. (2025), Energy, https://doi.org/10.1016/j.energy.2025.137937: hourly output of the Robert Moses Niagara
   and Robert Moses - St. Lawrence plants. `hydro.jl` reads one file per plant and year from one folder (`--liu-dir`):
@@ -13,6 +14,10 @@ script takes their paths as arguments. This folder holds one table the script re
   8-14, 15-21 and 22-28), and `hydro.jl` also writes the quarter-month of each hour, so that ACORN can hold the plants
   to each quarter-month's energy rather than to its hourly mean (ACORN's `hydro_energy_periods` option). The files
   stamp the hour ending at midnight with the next day's date, and that hour belongs to the next day's quarter-month.
+
+  Liu et al.'s series are simulations with the Great Lakes Regulation and Routing Model (GLRRM). They are to be
+  replaced by series built from LOCA2 projections: monthly Lake Erie levels and Niagara River outflows for Robert Moses
+  Niagara, and monthly Lake Ontario levels and outflows for Robert Moses - St. Lawrence.
 - Bracken et al. (2025), Scientific Data, https://doi.org/10.1038/s41597-025-05097-3 (GODEEEP-hydro): weekly output of
   US hydropower plants, 1982-2019, and projections for TGW's four future scenarios, 2021-2099. The study uses version
   1.2.0, https://doi.org/10.5281/zenodo.17873037 (CC0 1.0; the record holds one zip file, and the concept DOI
@@ -121,3 +126,70 @@ julia +1.12 --project=workflow workflow/hydro/warming.jl <T2_zones folder> data/
 
 Liu et al.'s temperature changes are relative to their historical weather (1952-2019) and TGW's to 1980-2019; the
 difference between the two baselines is not corrected for.
+
+## Ontario (IESO)
+
+`workflow/hydro/ieso.jl` downloads IESO's hourly reports and writes two tables derived from them to the data root's
+`ieso/` folder. From those tables, `cf_neighbors.jl` gives every IESO hydro unit the capacity factor
+
+```
+cf(t) = w GL(t) + (1 - w) R(month, hour)
+```
+
+where:
+
+- `w` is the share of Sir Adam Beck (I, II and the pump-generating station) and Saunders in the hydro capacity of
+  IESO's reports, over 2023-2025. These two plants are on the Niagara and St. Lawrence rivers, opposite New York's
+  Niagara and St. Lawrence plants.
+- `GL(t)` is the weighted mean of New York's Niagara (`hydro_00`) and St. Lawrence (`hydro_03`) series, with Beck's
+  and Saunders's capacities as the weights, after each series is multiplied by a fixed factor and capped at 1. Each
+  factor makes its series' mean over 2010-2019 equal the observed mean capacity factor of the Ontario plant on the
+  same river over those years. Because the factors are the same in every year, the rescaled series keep the relative
+  differences between years in New York's series, and the change in output that `hydro.jl` gives a future climate,
+  up to the cap. The cap never binds in the historical weather years, 1982-2019.
+- `R(month, hour)` is the mean capacity factor of the other hydro generators in IESO's reports over 2010-2025, by
+  month and hour of day. It is the same in every weather year and every climate: we assume that the rest of Ontario's
+  hydro varies only with the month and the hour of day. Its months and hours are on Eastern Standard Time: hour h is
+  IESO's delivery hour h, which ends at h:00 EST. `cf_neighbors.jl` stamps each hour with the UTC time at which it
+  begins; it moves the stamp back 5 hours and takes R at the delivery hour that begins then.
+
+The two tables are:
+
+- `ieso_hydro_parameters.csv` (name, value, description): `w` (`great_lakes_share`), Beck's, Saunders's and the total
+  hydro capacity, Beck's and Saunders's mean capacity factors, the means of New York's two series over 2010-2019, and
+  the two factors;
+- `ieso_hydro_rest_cf.csv` (month, hour, cf): R's 288 values.
+
+The IESO units keep GenX's capacity, 14,565 MW, which is larger than the hydro capacity in IESO's reports, so their
+output exceeds the hydro output in IESO's reports by about the ratio of the two capacities.
+
+### Sources and method
+
+IESO's Generator Output and Capability reports give the hourly output and capability of each transmission-connected
+generator of 20 MW or more; embedded generation is not reported. `ieso.jl` downloads them (about 250 MB) into the
+folder given by `--downloads`, skipping files already there:
+
+- the yearly workbooks `GOC-<year>.xlsx` for 2010-2018 and `GOC-2019-Jan-April.xlsx`, listed in IESO's data directory
+  (https://www.ieso.ca/power-data/data-directory), from
+  `https://www.ieso.ca/-/media/Files/IESO/Power-Data/data-directory/<file>`;
+- the monthly reports for May 2019 to December 2025, which also give each generator's fuel type, from
+  `https://reports-public.ieso.ca/public/GenOutputCapabilityMonth/PUB_GenOutputCapabilityMonth_<yyyymm>.csv`.
+
+The hydro generators are those whose fuel type is HYDRO in the monthly reports, and SMOKY (Smoky Falls, reported until
+2015). A generator's capacity in a year is the 99th percentile of its hourly capabilities above 0 MW. Over 2023-2025
+it is the median of its yearly values, so that a reporting error in one year does not count. BECK1's capability in
+March-June 2024, for example, was well above both its capability in other years and its highest output. Hours with no
+hydro output at all are taken as reporting gaps and left out. The header of `ieso.jl` gives the details, and the
+script prints each year's capacities, energy and mean capacity factors along with the terms.
+
+Run `ieso.jl` after `hydro.jl`, and again whenever the Niagara and St. Lawrence series in the data root's
+`time_series/historical/shared/` change, because the factors depend on those series:
+
+```
+julia +1.12 --project=workflow workflow/hydro/ieso.jl --data-root <data root> --downloads <folder>
+```
+
+IESO's Terms of Use (https://www.ieso.ca/Terms-of-Use, last updated 25 July 2022) grant "a limited,
+non-exclusive, non-sublicensable, non-transferrable licence to use and reproduce the Content". `ieso.jl` therefore
+downloads the reports and derives the tables on the machine that runs it, under those terms; neither the reports nor
+the tables are in this repository or distributed with it.

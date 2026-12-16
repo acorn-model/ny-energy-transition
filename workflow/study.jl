@@ -8,10 +8,12 @@
 #   load_config/                         ny-load-model's bus participation factors (build_load.jl)
 #   load_scaling.json, load_scaling.csv  ACORN's load_scaling and how it was set (load_scaling.jl)
 #   logs/                                each run's build log (build_runs.jl)
+#   ieso/                                IESO's hydro terms, derived from IESO's reports (hydro/ieso.jl)
 #   time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv (build_load.jl),
 #                                        hydro_<year>.csv (hydro.jl)
 #   time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv (cf_runs.jl)
-#   time_series/<climate>/ties/          tie_limits_<year>.csv (build_ties.jl)
+#   time_series/<climate>/ties/          tie_limits_<year>.csv (build_ties.jl), tie_schedule_<year>.csv
+#                                        (hq_schedule.jl)
 #   time_series/<climate>/ties_<name>/   the same, for each sensitivity of study.toml's [ties] (build_ties.jl)
 #   time_series/<climate>/neighbors/     neighbor_load_<year>.csv and, with [load] neighbor_ev_efs,
 #                                        neighbor_ev_<year>.csv (build_load.jl), and
@@ -159,6 +161,9 @@ function experiment(study, climate::AbstractString, year::Integer)
     end
     error("no TGW experiment of climate $climate covers $year")
 end
+
+"""The data root's folder of IESO's hydro terms, which hydro/ieso.jl writes and weather/cf_neighbors.jl reads."""
+ieso_dir(root::AbstractString) = joinpath(root, "ieso")
 
 """A folder of the data root's series for a climate, such as series_dir(root, "historical", "shared")."""
 series_dir(root::AbstractString, climate::AbstractString, parts::AbstractString...) =

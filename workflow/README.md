@@ -55,7 +55,7 @@ every script includes, gives the data root's folders:
 <data root>/time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv, hydro_<year>.csv,
                                                  hydro_periods_<year>.csv and, for a future climate, hydro_delta.csv
 <data root>/time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv
-<data root>/time_series/<climate>/ties/          tie_limits_<year>.csv
+<data root>/time_series/<climate>/ties/          tie_limits_<year>.csv, tie_schedule_<year>.csv
 <data root>/time_series/<climate>/ties_htp975/   the same files, for the HTP/VFT sensitivity
 <data root>/time_series/<climate>/neighbors/     neighbor_{load,wind,solar,hydro}_<year>.csv
 <data root>/time_series/<climate>/hydro_low/     hydro_<year>.csv, hydro_periods_<year>.csv and hydro_delta.csv, for a
@@ -77,9 +77,9 @@ julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
 ```
 
 Each script's header gives its inputs, outputs and options. Paths that depend on the machine are arguments. The Julia
-scripts other than `sites.jl` skip outputs that exist, and `--force` writes them again; each header says what is
-skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/get_load_inputs.sh` fills `data/load/`. Run the
-scripts in this order:
+scripts other than `sites.jl` and `hydro/ieso.jl` skip outputs that exist, and `--force` writes them again; each header
+says what is skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/get_load_inputs.sh` fills
+`data/load/`. Run the scripts in this order:
 
 | Step | Script | Writes |
 | --- | --- | --- |
@@ -87,10 +87,11 @@ scripts in this order:
 | 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then), with PJM_East's and PJM_Rest's buses given the shares of `data/neighbors/pjm_bus_shares.csv` (written by `runs/pjm_bus_shares.jl`); runs whose `config/grid/bus_config.csv` has the zone PJM need `--force` |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites, for every experiment (on Hopper; a task per experiment and decade) |
-| 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method); `hydro/hydro.sbatch` runs it on a SLURM cluster |
+| 5 | `hydro/hydro.jl`, then `hydro/ieso.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method), and `hydro/hydro.sbatch` runs `hydro.jl` on a SLURM cluster; then the IESO hydro terms in `ieso/`, from IESO's reports, which `ieso.jl` downloads, and from `hydro.jl`'s historical Niagara and St. Lawrence series; run `ieso.jl` again whenever those series change |
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
 | 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`): with `"genx"`, those at which each neighbor region's load in 2012 weather equals the GenX case's demand in each month, and with `"ny"` or `"efs"`, factors that depend on the levels; `load/load_scaling.sbatch` runs it on a SLURM cluster |
 | 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity; `ties/ties.sbatch` runs it on a SLURM cluster |
+| 9 | `ties/hq_schedule.jl` | the hourly schedules of Hydro-Québec's ties into zone D and through CHPE, at the levels of `study.toml`'s `[hq]`, from the fitted model in `data/ties/hq_schedule.toml` and TGW's temperature at Montréal-Trudeau airport (`data/ties/README.md` gives the data and the method); it needs only the extraction of step 4 |
 
 Steps 2 and 7 need New York's load of `factor_years`, for the monthly load factors, only with `[neighbors]
 growth = "ny"` or `"efs"`. With `"genx"` (the study's setting), the factors need the neighbors' load of 2012 instead,
@@ -118,6 +119,8 @@ The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs
 `batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
 production batch; each file's header gives the commands.
 
+`weather/ieso_hydro.jl` holds `cf_neighbors.jl`'s IESO hydro series, from the IESO terms in the data root's `ieso/`.
+
 `weather/tgw.jl` holds the helpers that `cf_runs.jl`, `cf_neighbors.jl` and `calibration/calibrate.jl` share: TGW's
 weather tables, hub-height wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md`
 gives their source), the hour means of TGW's weather for PV, and the calibration terms. Every PV series is computed
@@ -131,7 +134,7 @@ corrected by the mapping, a year at a time, and its region's fitted DC losses. F
 experiment's 2012-2019 weather, whatever the climate. Series written with other terms, such as the earlier PV terms
 (an irradiance scale, then epsilon), need `--force`: both scripts skip a year whose files exist.
 
-From the repository root, these commands run steps 1 to 8, with `<...>` standing for paths on the machine
+From the repository root, these commands run steps 1 to 9, with `<...>` standing for paths on the machine
 (`build_load.jl`'s header describes the load model's files; the extraction needs the workflow's environment
 precompiled and `mkdir -p logs` first, as its header says):
 ```
@@ -145,10 +148,12 @@ julia +1.12 --project=workflow workflow/hydro/hydro.jl --data-root <root> --liu-
 julia +1.12 --project=workflow workflow/hydro/hydro.jl --data-root <root> --climate rcp45cooler_2020_2059 \
     --liu-dir <dir> --godeeep-weekly <rcp45cooler weekly file> --godeeep-hist <hist weekly file> \
     --godeeep-plants <file>
+julia +1.12 --project=workflow workflow/hydro/ieso.jl --data-root <root> --downloads <IESO reports folder>
 JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv KC_MAPPING=data/calibration/kc_mapping_tgw.csv \
     sbatch workflow/weather/cf.sbatch <root> <extraction> <sites.csv>
 julia +1.12 --project=workflow workflow/load/load_scaling.jl --data-root <root> --efs-dir <dir>
 julia +1.12 --project=workflow workflow/ties/build_ties.jl --data-root <root>
+julia +1.12 --project=workflow workflow/ties/hq_schedule.jl --data-root <root> --extraction <extraction>
 ```
 
 ## On a cluster
@@ -215,7 +220,9 @@ DRY_RUN=1 JULIA="julia +1.12" FORCE_CLIMATES=historical GODEEEP=<GODEEEP-hydro v
     workflow/batch/chain.sh <root> <extraction> <site table> [<site table> ...]
 ```
 `DRY_RUN=1` checks the inputs and prints the `sbatch` commands. Without it, the script submits them and prints the
-ids of the tie limit jobs, which a batch can wait for.
+ids of the tie limit jobs, which a batch can wait for. `chain.sh` does not run `hydro/ieso.jl`, which downloads
+IESO's reports: run it first, once the historical climate's hydro series exist, because every climate's
+`cf_neighbors.jl` reads its tables.
 
 ## Calibrating the wind and solar capacity factors
 
