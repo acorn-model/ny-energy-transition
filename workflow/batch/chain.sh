@@ -9,7 +9,8 @@
 #    rewrites the data root's load_config/.
 # 4. cf.sbatch, the wind and solar series, after 1 and 2 (cf_neighbors.jl reads the hydro series), calibrated with
 #    data/calibration/terms_tgw.csv and kc_mapping_tgw.csv (TERMS and KC_MAPPING give other files). The weather years
-#    are split into one task per year group, at most CF_TASKS tasks at once over all the climates (default 40).
+#    are split into one task per year group, at most CF_TASKS tasks at once over all the climates (default 40), with
+#    a time limit that grows with the years per task.
 # 5. ties.sbatch, the tie limits, after 2, 3 and 4.
 # With EFS_DIR (load_scaling.jl's --efs-dir), load_scaling.sbatch sets the load levels, after the historical climate's
 # load and wind and solar series if it is among the climates, and every climate's tie limits wait for it. The levels
@@ -226,9 +227,11 @@ for i in "${!LIST[@]}"; do
     HYDRO[i]="$JOB"
     submit "load.$c" env CLIMATE="$c" sbatch --parsable --dependency=singleton workflow/load/build_load.sbatch "$ROOT"
     LOAD[i]="$JOB"
-    # One wave of tasks: as many year groups as the climate's share of CF_TASKS, or fewer
+    # One wave of tasks: as many year groups as the climate's share of CF_TASKS, or fewer. A task's time limit allows
+    # 12 minutes a year (about 5 for the study's 61 runs and the neighbors), and at least cf.sbatch's 2 hours.
     per=$(( (last - first + THROTTLE) / THROTTLE ))
     tasks=$(( (last - first + per) / per ))
+    minutes=$(( per * 12 + 30 > 120 ? per * 12 + 30 : 120 ))
     deps=("${EXTRACT[i]}" "${HYDRO[i]}")
     if [[ $CAL_MISSING == 1 ]]; then
         deps+=("${EXTRACT[0]}")             # historical's extraction, which holds the calibration years
@@ -236,7 +239,8 @@ for i in "${!LIST[@]}"; do
     # shellcheck disable=SC2046  # after prints one argument or none
     submit "cf.$c" env CLIMATE="$c" FIRST_YEAR="$first" LAST_YEAR="$last" YEARS_PER_TASK="$per" TERMS="$TERMS" \
         KC_MAPPING="$KC_MAPPING" FORCE="$force" sbatch --parsable --array="0-$((tasks - 1))%$THROTTLE" \
-        $(after "${deps[@]}") workflow/weather/cf.sbatch "$ROOT" "$EXT" "${SITES[@]}"
+        --time="$((minutes / 60)):$(printf '%02d' $((minutes % 60))):00" $(after "${deps[@]}") \
+        workflow/weather/cf.sbatch "$ROOT" "$EXT" "${SITES[@]}"
     CF[i]="$JOB"
 done
 
