@@ -33,7 +33,7 @@
 #   and load_scaling.jl rewrites monthly_factors.csv with the fitted levels. [neighbors] growth chooses New York's
 #   factors for every region ("ny") or each region's own from EFS ("efs"); after it changes, load_scaling.jl rewrites
 #   the runs' monthly_factors.csv. [neighbors] thermal chooses one thermal unit per GenX technology and bus ("units")
-#   or one per fuel and bus ("fuel").
+#   or one per fuel and unit type at each bus ("type").
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to <data root>/logs/.
 # A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if its
 # config/neighbors/loads.csv holds the bus shares that build_neighbors would write and its thermal_config.csv has the
@@ -71,8 +71,8 @@ function arguments(args)
 end
 
 """Whether a run's config/neighbors/ holds the bus shares (loads.csv) and the kind of thermal units
-(thermal_config.csv: one per technology and bus for "units", one per fuel and bus for "fuel") that build_neighbors
-would write now."""
+(thermal_config.csv: one per technology and bus for "units", one per fuel and unit type at each bus for "type") that
+build_neighbors would write now."""
 function current_neighbors(out, bus_shares, thermal)
     path = joinpath(out, "config", "neighbors", "loads.csv")
     isfile(path) || return false
@@ -83,8 +83,8 @@ function current_neighbors(out, bus_shares, thermal)
     isfile(path) || return false
     units = CSV.read(path, DataFrame)
     nrow(units) == 0 && return true
-    by_fuel = all(r -> r.Name == GenXTools.fuel_unit_name(r.region, r.FuelType, r.bus_id), eachrow(units))
-    return by_fuel == (thermal == "fuel")
+    by_type = all(r -> r.Name == GenXTools.type_unit_name(r.region, r.FuelType, r.UnitType, r.bus_id), eachrow(units))
+    return by_type == (thermal == "type")
 end
 
 """Set this study's options, neighbor_ev (removed when false) and load_scaling (removed when `scaling` is `nothing`) in
@@ -119,14 +119,14 @@ function main(args)
     all(f -> isdefined(GenXTools, f), (:with_bus_shares, :hydrogen_costs)) ||
         error("GenXTools $(pkgversion(GenXTools)) lacks the bus shares and hydrogen costs of " *
               "NY-Energy-Transition/genx-tools#22: update the workflow environment")
-    isdefined(GenXTools, :merge_thermal) ||
-        error("GenXTools $(pkgversion(GenXTools)) cannot merge the neighbors' thermal units by fuel: update the " *
-              "workflow environment")
+    isdefined(GenXTools, :type_unit_name) ||
+        error("GenXTools $(pkgversion(GenXTools)) cannot merge the neighbors' thermal units by fuel and unit type: " *
+              "update the workflow environment")
     check_genx(study, a["genx"])
     nb = study["neighbors"]
     thermal = get(nb, "thermal", "units")
-    thermal in ("units", "fuel") ||
-        error("study.toml's [neighbors] thermal is \"units\" or \"fuel\", not $(repr(thermal))")
+    thermal in ("units", "type") ||
+        error("study.toml's [neighbors] thermal is \"units\" or \"type\", not $(repr(thermal))")
     factor_years = parse_years(nb["factor_years"])
     check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] factor_years)")
     for c in ("baseline", "resstock", "comstock")
