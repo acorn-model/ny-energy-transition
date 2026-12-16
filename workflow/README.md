@@ -3,7 +3,8 @@
 Scripts that fetch the GenX files, build ACORN runs from them and run them. Run each from the repository root; the
 order and arguments are in the top-level `README.md` ("How to reproduce the experiment").
 
-- `get_genx.sh` copies the GenX case and MGA tables from shared Google Drive folders into `data/genx/`.
+- `get_genx.sh` copies the Current Policy case and each policy's MGA tables and least-cost results from shared Google
+  Drive folders into `data/genx/`.
 - `load/get_load_inputs.sh` downloads the inputs of `load/build_load.jl` (ny-load-model's networks, PJM_East's share
   of PJM's load, and the zone temperatures of New York and its neighbors) into `data/load/`, from the release of
   ny-load-model that `study.toml`'s `[load] inputs_release` names.
@@ -39,10 +40,14 @@ order and arguments are in the top-level `README.md` ("How to reproduce the expe
 ## Building the study's runs and series in Julia
 
 The Julia scripts build every run of the study and its series in a data root, a folder outside the repository.
-`study.toml` describes the study: the GenX solutions that become runs (the least-cost solution, `lc`, and MGA
-iterations 1-30 of the Min and Max searches, `min<i>` and `max<i>`), the climates and their weather years, how the
-load is built and scaled, and the options of every run. `study.jl`, which every script includes, gives the data root's
-folders:
+`study.toml` describes the study: the GenX solutions that become runs, the climates and their weather years, how the
+load is built and scaled, and the options of every run. The runs come from four policy cases (`[policies]`), each with
+its own MGA table: Current Policy with RNG (`cp_rng`), Current Policy with a high hydrogen price (`cp_hh`), and, at
+the same hydrogen price, no new nuclear in zones J and K (`hh_nonuc_jk`) or capped nuclear and no new hydrogen in zone
+J (`capnuc_noh2_j`). Each policy has 61 runs: its least-cost solution, `lc`, and MGA iterations 1-30 of the Min and
+Max searches, `min<i>` and `max<i>`. A run is named `<policy>/<run>`, such as `cp_hh/min7`, in the data root and in
+the scripts' `--runs`, which also take a policy's name for all its runs. `study.jl`, which every script includes,
+gives the data root's folders:
 
 ```
 <data root>/runs/<run>/                          config/, simulation.json
@@ -91,6 +96,21 @@ Steps 2 and 7 need New York's load of `factor_years`, for the monthly load facto
 growth = "ny"` or `"efs"`. With `"genx"` (the study's setting), the factors need the neighbors' load of 2012 instead,
 and step 8 still needs New York's historical load for every year of `[ties] peak_years` (1982-2019).
 
+The policies share the Current Policy case's inputs (`[genx] case`): its demand, network, resources and fuel prices,
+which also price the nuclear units. Step 2 gives each policy's hydrogen price (29.26 $/MMBtu for `cp_rng` and 80.00
+for the others) to the hydrogen units of New York and of the neighbors, and it places new wind and solar without the
+CPA table: GenXTools spreads them over each GenX zone's buses in proportion to the wind and solar of ACORN's reference
+run. Each zone keeps its capacity, but the Current Policy runs' wind and solar move from their candidate project
+areas, so the site table, the extraction and the wind and solar series (steps 3, 4 and 6) have to be made again. A
+policy's `cpa_table` in `study.toml` restores the CPA siting. Step 8 writes each policy's tie limits, from its own
+least-cost flows, to `ties/<policy>/` and `ties_htp975/<policy>/`. Steps 5 to 7 and the calibration, which need one
+run's units, read `cp_rng/lc`, the least-cost run of `[runs] reference_policy`.
+
+`batch/production.jl` writes the production batch specification: every run of every policy, each with its policy's tie
+limits, with the neighbors as load and generators, in the climates given by `--climates`. A specification has one list
+of weather years, so the historical climate and the future climates need one each; the header gives the commands. The
+battery and experiment specifications below run `cp_rng`'s runs.
+
 The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
 `batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
 production batch; each file's header gives the commands.
@@ -137,6 +157,8 @@ A new checkout on a cluster such as Hopper lacks four inputs of these steps, whi
    ```
    rsync -a data/genx/ <cluster>:<repository>/data/genx/
    ```
+   `data/genx/` holds the Current Policy case, `Current_Policy_p3/`, and a folder per policy, `<policy>/`, with its
+   MGA tables and its least-cost `results/`.
    `runs/build_runs.jl`, `weather/sites.jl`, `load/load_scaling.jl` and `ties/build_ties.jl` stop before any work
    when a GenX file they read is missing.
 2. The load model's inputs in `data/load/`. `workflow/load/get_load_inputs.sh` downloads them from ny-load-model's

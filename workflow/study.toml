@@ -19,8 +19,8 @@ case = "Current_Policy_p3"
 # - least_cost: the folder whose results/ holds the least-cost solution, whose flows set the policy's tie limits
 #   (build_ties.jl);
 # - hydrogen_fuel_price: the hydrogen units' fuel price in New York and in the neighbor regions, $/MMBtu, flat over the
-#   year: 29.26 for Current Policy with renewable natural gas (RNG), from the case's Fuels_data.csv, and 80.00 for the
-#   HighHydrogen cases, the fuel cost over the fuel use of each of their least-cost solutions' hydrogen plants;
+#   year: 29.26 for Current Policy with RNG, from the case's Fuels_data.csv, and 80.00 for the HighHydrogen cases, the
+#   fuel cost over the fuel use of each of their least-cost solutions' hydrogen plants;
 # - iterations: the MGA iterations of the Min and Max searches that become runs;
 # - cpa_table (optional): new wind and solar capacity by candidate project area (CPA). With it, build_runs.jl places
 #   new wind and solar at their CPAs; without it, GenXTools.build_run spreads them over each pool's buses in

@@ -2,7 +2,7 @@
 # Build an ACORN run from a GenX solution with genx-downscale, starting from sienna_ny's test_run.
 #
 # Usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> <load series dir> [year]
-#   workflow/build_run.sh data/genx/Current_Policy_p3 data/genx/MGA_p3/CPA_downscaled_capacity_p3.csv genx_lc \
+#   workflow/build_run.sh data/genx/Current_Policy_p3 data/genx/cp_rng/CPA_downscaled_capacity_p3.csv genx_lc \
 #       <ny-load-model>/models/tgw/series/historical_1980_2019 1983
 #
 # <load series dir> is one TGW experiment's folder of load series, as ny-load-model's scripts/hopper/build_tgw.sbatch

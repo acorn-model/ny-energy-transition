@@ -49,8 +49,13 @@ available, its license or terms of use, and the actions left.
 - The GenX New York study `NY_EnergyMasterPlan_v15`, period 3 (`p3`, model year 2040):
   - the least-cost solution of its Current Policy case (`Current_Policy/Inputs/Inputs_p3`: `results/`, `settings/`,
     `resources/`, `policies/` and `system/`'s `Demand_data.csv`, `Fuels_data.csv` and `Network.csv`);
-  - the study's MGA (modeling to generate alternatives) tables, which combine its solutions, including
-    `CPA_downscaled_capacity_p3.csv`, the capacity of new wind and solar in each candidate project area (CPA).
+  - the MGA (modeling to generate alternatives) tables and the least-cost `results/` of four policy cases. Each
+    table holds a case's least-cost solution and its MGA solutions. The cases are Current Policy with RNG
+    (`inputs_p3`, whose tables include `CPA_downscaled_capacity_p3.csv`, the capacity of new wind and solar in each
+    candidate project area, CPA) and three cases at a hydrogen price of 80 $/MMBtu
+    (`inputs_p3_HighHydrogen_CurrentPolicy`, `inputs_p3_HighHydrogen_NoNewBuild_zone_J_K_Nuclear` and
+    `inputs_p3_HighHydrogen_CapNuc_NoNewHydrogenBuild_zone_J`). The study's runs place new wind and solar without the
+    CPA table (`workflow/README.md`).
 
   The resource tables give every zone's units, the neighbors' included, with their heat rates, costs and fuels.
   `Fuels_data.csv` gives hourly fuel prices by region, and `policies/` holds the CO2 cap, the capacity reserve margin,
@@ -175,7 +180,7 @@ repository will write their fleets from GenX's neighbor zones, with a new genx-d
 | --- | --- |
 | `sienna_ny/` | submodule: the ACORN model |
 | `genx-downscale/` | submodule: turns a GenX solution into ACORN's generator, storage and tie-limit inputs |
-| `data/genx/` | the GenX case and MGA tables, copied from shared Google Drive folders by `workflow/get_genx.sh` (not tracked) |
+| `data/genx/` | the Current Policy case, and each policy's MGA tables and least-cost results in `data/genx/<policy>/`, copied from shared Google Drive folders by `workflow/get_genx.sh` (not tracked) |
 | `data/calibration/` | the EIA-860 wind and solar generators, the calibration terms of the wind and solar capacity factors and the tables of their checks |
 | `runs/genx_lc/` | the least-cost Current Policy portfolio: `config/` and `simulation.json` (tracked); `time_series/` and `output/` (not tracked) |
 | `workflow/` | scripts that fetch the GenX files, build a run and run it; `workflow/batch/` holds batch specifications, `workflow/weather/` and `workflow/calibration/` the scripts for the wind and solar series |
@@ -210,8 +215,8 @@ repository will write their fleets from GenX's neighbor zones, with a new genx-d
 
 | Script Name | Description | How to Run |
 | --- | --- | --- |
-| `workflow/get_genx.sh` | copies the GenX case and MGA tables into `data/genx/` with rclone (set `RCLONE_REMOTE` to your Google Drive remote) | `RCLONE_REMOTE=<remote> workflow/get_genx.sh` |
-| `workflow/build_run.sh` | builds a run under `runs/<run>/` from a GenX solution with genx-downscale, starting from `sienna_ny`'s `test_run`: the run's configs, its series for one weather year with ny-load-model's load and GenX tie limits, and the series for the HTP/VFT sensitivity (below); then sets the study's options in `simulation.json` | `workflow/build_run.sh data/genx/Current_Policy_p3 data/genx/MGA_p3/CPA_downscaled_capacity_p3.csv genx_lc <load series>/historical_1980_2019 1983` |
+| `workflow/get_genx.sh` | copies the Current Policy case into `data/genx/Current_Policy_p3/`, and each policy of `workflow/study.toml` into `data/genx/<policy>/`, with rclone (set `RCLONE_REMOTE` to your Google Drive remote) | `RCLONE_REMOTE=<remote> workflow/get_genx.sh` |
+| `workflow/build_run.sh` | builds a run under `runs/<run>/` from a GenX solution with genx-downscale, starting from `sienna_ny`'s `test_run`: the run's configs, its series for one weather year with ny-load-model's load and GenX tie limits, and the series for the HTP/VFT sensitivity (below); then sets the study's options in `simulation.json` | `workflow/build_run.sh data/genx/Current_Policy_p3 data/genx/cp_rng/CPA_downscaled_capacity_p3.csv genx_lc <load series>/historical_1980_2019 1983` |
 | `workflow/run_local.sh` | runs one weather year on this machine with Julia 1.12 and the model's environment; output in `runs/<run>/output/` (`JULIA_CMD` selects the Julia command) | `JULIA_CMD="julia +1.12" workflow/run_local.sh genx_lc 1983` |
 | `workflow/batch/genx_lc_htp.toml` | batch specification: the base run and the HTP/VFT sensitivity, for weather year 1983 | commands below |
 | `workflow/batch/solver_timing.toml` | batch specification: HiGHS against Gurobi on the same full year of `runs/genx_lc`, to compare run times on Hopper | commands in the file's header |
