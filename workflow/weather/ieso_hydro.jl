@@ -1,15 +1,16 @@
 # The hydro capacity factor of IESO's units for cf_neighbors.jl (which includes study.jl first, then this file), from
-# the terms that workflow/hydro/ieso.jl writes to data/hydro (data/hydro/README.md gives the method):
+# the terms that workflow/hydro/ieso.jl derives from IESO's reports into <data root>/ieso (data/hydro/README.md gives
+# the method):
 #
 #   cf(t) = w * GL(t) + (1 - w) * R(month, hour)
 #
-# - w: the Great Lakes plants' share of Ontario's hydro capacity (Sir Adam Beck and Saunders);
+# - w: the Great Lakes plants' (Sir Adam Beck's and Saunders's) share of the hydro capacity in IESO's reports;
 # - GL(t): New York's Niagara (hydro_00) and St. Lawrence (hydro_03) series, each multiplied by a fixed factor that
 #   makes its mean over the great-lakes years equal Beck's or Saunders's, capped at 1, and averaged with Beck's and
 #   Saunders's capacities as weights. Year-to-year changes in New York's two series carry through;
-# - R: the rest of Ontario's hydro, a climatology of its capacity factor by month and hour, the same in every weather
-#   year. Its hour is IESO's delivery hour (ending at h:00 Eastern Standard Time), so an hour beginning at UTC stamp t
-#   takes R(month(t - 5 h), hour(t - 5 h) + 1).
+# - R: the mean capacity factor of the rest of the hydro in IESO's reports by month and hour, the same in every
+#   weather year and climate. Its hour is IESO's delivery hour (ending at h:00 Eastern Standard Time), so an hour
+#   beginning at UTC stamp t takes R(month(t - 5 h), hour(t - 5 h) + 1).
 
 const IESO_UTC_SHIFT = Hour(5)          # Eastern Standard Time is UTC - 5 h
 
@@ -20,6 +21,10 @@ The IESO hydro terms in `dir`: a named tuple of the parameters (a Dict of ieso_h
 and the rest's climatology, a 12 x 24 matrix by month and IESO delivery hour (ieso_hydro_rest_cf.csv).
 """
 function read_ieso_hydro(dir)
+    files = joinpath.(dir, ["ieso_hydro_parameters.csv", "ieso_hydro_rest_cf.csv"])
+    absent = filter(!isfile, files)
+    isempty(absent) || error("no $(join(absent, " or ")): run workflow/hydro/ieso.jl --data-root <data root> " *
+                             "--downloads <folder> first, which writes IESO's hydro terms to <data root>/ieso")
     p = CSV.read(joinpath(dir, "ieso_hydro_parameters.csv"), DataFrame; types=Dict(:name => String))
     params = Dict(zip(p.name, Float64.(p.value)))
     need = ["great_lakes_share", "beck_capacity_mw", "saunders_capacity_mw", "niagara_factor", "st_lawrence_factor"]

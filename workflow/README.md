@@ -71,9 +71,9 @@ julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
 ```
 
 Each script's header gives its inputs, outputs and options. Paths that depend on the machine are arguments. The Julia
-scripts other than `sites.jl` skip outputs that exist, and `--force` writes them again; each header says what is
-skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/get_load_inputs.sh` fills `data/load/`. Run the
-scripts in this order:
+scripts other than `sites.jl` and `hydro/ieso.jl` skip outputs that exist, and `--force` writes them again; each header
+says what is skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/get_load_inputs.sh` fills
+`data/load/`. Run the scripts in this order:
 
 | Step | Script | Writes |
 | --- | --- | --- |
@@ -81,7 +81,7 @@ scripts in this order:
 | 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then), with PJM_East's and PJM_Rest's buses given the shares of `data/neighbors/pjm_bus_shares.csv` (written by `runs/pjm_bus_shares.jl`); runs whose `config/grid/bus_config.csv` has the zone PJM need `--force` |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites, for every experiment (on Hopper; a task per experiment and decade) |
-| 5 | `hydro/hydro.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method); `hydro/ieso.jl` writes the IESO hydro terms in `data/hydro/` from IESO's reports, and needs to run again only when those reports or `hydro.jl`'s Niagara and St. Lawrence series change |
+| 5 | `hydro/hydro.jl`, then `hydro/ieso.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method); then the IESO hydro terms in `ieso/`, from IESO's reports, which `ieso.jl` downloads, and from `hydro.jl`'s historical Niagara and St. Lawrence series; run `ieso.jl` again whenever those series change |
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
 | 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`), which depend on the levels; `load/load_scaling.sbatch` runs it on a SLURM cluster |
 | 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity; `ties/ties.sbatch` runs it on a SLURM cluster |
@@ -90,7 +90,7 @@ The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs
 `batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
 production batch; each file's header gives the commands.
 
-`weather/ieso_hydro.jl` holds `cf_neighbors.jl`'s IESO hydro series, from `data/hydro/`'s IESO terms.
+`weather/ieso_hydro.jl` holds `cf_neighbors.jl`'s IESO hydro series, from the IESO terms in the data root's `ieso/`.
 
 `weather/tgw.jl` holds the helpers that `cf_runs.jl`, `cf_neighbors.jl` and `calibration/calibrate.jl` share: TGW's
 weather tables, hub-height wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md`
@@ -119,6 +119,7 @@ julia +1.12 --project=workflow workflow/hydro/hydro.jl --data-root <root> --liu-
 julia +1.12 --project=workflow workflow/hydro/hydro.jl --data-root <root> --climate rcp45cooler_2020_2059 \
     --liu-dir <dir> --godeeep-weekly <rcp45cooler weekly file> --godeeep-hist <hist weekly file> \
     --godeeep-plants <file>
+julia +1.12 --project=workflow workflow/hydro/ieso.jl --data-root <root> --downloads <IESO reports folder>
 JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv KC_MAPPING=data/calibration/kc_mapping_tgw.csv \
     sbatch workflow/weather/cf.sbatch <root> <extraction> <sites.csv>
 julia +1.12 --project=workflow workflow/load/load_scaling.jl --data-root <root> --efs-dir <dir>

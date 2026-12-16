@@ -6,9 +6,9 @@
 #   julia +1.12 --project=workflow workflow/weather/cf_neighbors.jl --data-root <data root> --extraction <folder> \
 #       --sites <site table> [--sites <site table> ...] [--eia860 data/calibration/eia860_sites_2019.csv] \
 #       [--climate historical] [--years 2012-2013] [--terms <CSV> --kc-mapping <CSV>] [--calibration-years 2012-2019] \
-#       [--alpha <CSV>] [--ieso-hydro data/hydro] [--region-cf-dir <folder>] [--force]
-# Run it after cf_runs.jl (for the least-cost run's wind) and hydro.jl; cf.sbatch runs cf_runs.jl and then this
-# script on a SLURM cluster.
+#       [--alpha <CSV>] [--ieso-hydro <data root>/ieso] [--region-cf-dir <folder>] [--force]
+# Run it after cf_runs.jl (for the least-cost run's wind), hydro.jl and hydro/ieso.jl; cf.sbatch runs cf_runs.jl and
+# then this script on a SLURM cluster.
 #
 # Inputs:
 # - --extraction: extract_tgw_sites.jl's out directory, with a folder per TGW experiment (cells.csv, tgw_<year>.arrow);
@@ -19,7 +19,8 @@
 # - the least-cost run's config/gen/ (each neighbor site takes the exponents of the NYISO zone of the nearest New
 #   York wind or utility PV unit) and its wind_<year>.csv; the shared hydro_<year>.csv (hydro.jl);
 # - every run's config/neighbors/renewable_config.csv and hydro_config.csv (build_runs.jl);
-# - --ieso-hydro: the IESO hydro terms ieso_hydro_parameters.csv and ieso_hydro_rest_cf.csv (workflow/hydro/ieso.jl);
+# - --ieso-hydro: the IESO hydro terms ieso_hydro_parameters.csv and ieso_hydro_rest_cf.csv, which
+#   workflow/hydro/ieso.jl derives from IESO's reports into <data root>/ieso;
 # - --alpha, --terms, --kc-mapping and --calibration-years, as in cf_runs.jl. The regions are ISONE, PJM_East,
 #   PJM_Rest and IESO, as in ACORN and GenXTools; the calibration terms are by balancing authority, so PJM_East's and
 #   PJM_Rest's sites take PJM's rows (TERMS_REGION).
@@ -92,8 +93,7 @@ function arguments(args)
             default = ALPHA
             help = "acorn-julia's wind-shear exponents"
         "--ieso-hydro"
-            default = joinpath(REPO, "data", "hydro")
-            help = "folder of the IESO hydro terms (workflow/hydro/ieso.jl)"
+            help = "folder of the IESO hydro terms (default: <data root>/ieso, written by workflow/hydro/ieso.jl)"
         "--region-cf-dir"
             help = "also write the regional capacity factors here"
         "--force"
@@ -195,7 +195,7 @@ function main(args)
                                     join(years, ", "))
     mkpath(out)
     alpha = read_alpha(a["alpha"])
-    ieso = read_ieso_hydro(a["ieso-hydro"])
+    ieso = read_ieso_hydro(something(a["ieso-hydro"], ieso_dir(a["data-root"])))
     terms = read_terms(a["terms"])
     mapping = read_kc_mapping(a["kc-mapping"], terms)
     calibration_years = parse_years(a["calibration-years"])

@@ -1,18 +1,19 @@
-# Ontario's (IESO's) hydro terms for cf_neighbors.jl, from IESO's hourly output and capability of each transmission-
-# connected generator (data/hydro/README.md gives the sources, the method and IESO's terms of use).
+# IESO's hydro terms for cf_neighbors.jl: downloads IESO's hourly output and capability of each transmission-connected
+# generator and derives the terms from them (data/hydro/README.md gives the sources, the method and IESO's terms of
+# use). Run it after hydro.jl, whose Niagara and St. Lawrence series the terms rescale, and again whenever those series
+# change.
 #
 # Usage, from the repository root:
-#   julia +1.12 --project=workflow workflow/hydro/ieso.jl --data-root <data root> --goc-years <folder> \
-#       --goc-months <folder> [--out data/hydro] [--rest-years 2010-2025] [--great-lakes-years 2010-2019] \
-#       [--capacity-years 2023-2025]
+#   julia +1.12 --project=workflow workflow/hydro/ieso.jl --data-root <data root> --downloads <folder> \
+#       [--out <data root>/ieso] [--years 2010-2025] [--great-lakes-years 2010-2019] [--capacity-years 2023-2025]
 #
-# Inputs:
-# - --goc-years: IESO's yearly workbooks of each generator's hourly output and capability, GOC-<year>.xlsx for
-#   2010-2018 and GOC-2019-Jan-April.xlsx, named as on IESO's data directory;
-# - --goc-months: IESO's monthly reports PUB_GenOutputCapabilityMonth_<yyyymm>.csv from May 2019 on, which also give
-#   each generator's fuel type (the workbooks do not);
-# - the historical climate's shared hydro_<year>.csv (hydro.jl) for the great-lakes years: New York's Niagara
-#   (hydro_00) and St. Lawrence (hydro_03) series.
+# Downloads into --downloads, skipping files already there, IESO's reports for --years:
+# - the yearly workbooks of each generator's hourly output and capability, GOC-<year>.xlsx for 2010-2018 and
+#   GOC-2019-Jan-April.xlsx, from YEAR_URL;
+# - the monthly reports PUB_GenOutputCapabilityMonth_<yyyymm>.csv from May 2019 on, which also give each generator's
+#   fuel type (the workbooks do not), from MONTH_URL.
+# It also reads the historical climate's shared hydro_<year>.csv (hydro.jl) for the great-lakes years: New York's
+# Niagara (hydro_00) and St. Lawrence (hydro_03) series. The great-lakes and capacity years must be among --years.
 #
 # IESO's hydro generators are those whose fuel type is HYDRO in the monthly reports, and SMOKY (Smoky Falls, reported
 # until 2015). Beck is BECK1, BECK2 and BECK2 PGS (Sir Adam Beck I and II and the pump-generating station's
@@ -21,17 +22,17 @@
 # A group's capacity in a year sums its generators with output that year, and its hourly capacity factor is its output
 # (negative values taken as 0) over that capacity. Hours without any hydro output are reporting gaps and are left out.
 # Over the capacity years, a generator's capacity is the median of its capacities in the years it had output, so that
-# one year's reporting error, such as BECK1's capability of 1,060-1,123 MW in March-June 2024, does not count.
+# one year's reporting error, such as BECK1's capability in March-June 2024, does not count.
 #
-# Writes to --out:
-# - ieso_hydro_rest_cf.csv: month, hour and cf, the rest's mean capacity factor over the rest years by month and hour
-#   of day, both 1-based and on IESO's clock: hour h is IESO's delivery hour h, which ends at h:00 Eastern Standard
-#   Time, in that clock's month;
+# Writes to --out, which cf_neighbors.jl reads (its --ieso-hydro):
+# - ieso_hydro_rest_cf.csv: month, hour and cf, the rest's mean capacity factor over --years by month and hour of day,
+#   both 1-based and on IESO's clock: hour h is IESO's delivery hour h, which ends at h:00 Eastern Standard Time, in
+#   that clock's month;
 # - ieso_hydro_parameters.csv: name, value and description: the Great Lakes share of capacity over the capacity years,
 #   Beck's and Saunders's capacities over those years, their mean capacity factors over the great-lakes years, New
 #   York's Niagara and St. Lawrence means over the same years, and the factors that rescale those series to Beck's and
-#   Saunders's means. The factors hold for the hydro_<year>.csv series they were computed from: rerun this script when
-#   hydro.jl's Niagara or St. Lawrence series change.
+#   Saunders's means.
+# The tables are derived from IESO's reports under IESO's Terms of Use, and are not to be committed or redistributed.
 
 using CSV
 using DataFrames
@@ -41,27 +42,28 @@ using Statistics
 using XLSX
 
 include(joinpath(@__DIR__, "..", "study.jl"))
+include(joinpath(@__DIR__, "..", "calibration", "common.jl"))      # fetch_once
 
 const BECK = ("BECK1", "BECK2", "BECK2 PGS")
 const SAUNDERS = ("SAUNDERS",)
 const EARLY_HYDRO = ("SMOKY",)          # hydro generators that left IESO's reports before May 2019
 const CAPACITY_QUANTILE = 0.99
+const YEAR_URL = "https://www.ieso.ca/-/media/Files/IESO/Power-Data/data-directory/"
+const MONTH_URL = "https://reports-public.ieso.ca/public/GenOutputCapabilityMonth/"
+const FIRST_YEAR = 2010                 # the first year of IESO's yearly workbooks
+const FIRST_MONTH = (2019, 5)           # the first monthly report; the 2019 workbook ends in April
 
 function arguments(args)
     s = add_common_args!(ArgParseSettings(; description="IESO's hydro terms for cf_neighbors.jl"))
     @add_arg_table! s begin
-        "--goc-years"
+        "--downloads"
             required = true
-            help = "folder of IESO's yearly workbooks GOC-<year>.xlsx (2010-2018) and GOC-2019-Jan-April.xlsx"
-        "--goc-months"
-            required = true
-            help = "folder of IESO's monthly reports PUB_GenOutputCapabilityMonth_<yyyymm>.csv (May 2019 on)"
+            help = "folder for IESO's reports (files already there are not downloaded again)"
         "--out"
-            default = joinpath(REPO, "data", "hydro")
-            help = "folder of the two tables written"
-        "--rest-years"
+            help = "folder of the two tables written (default: <data root>/ieso)"
+        "--years"
             default = "2010-2025"
-            help = "years over which the rest's climatology is taken"
+            help = "years of IESO's reports read, over which the rest's climatology is taken"
         "--great-lakes-years"
             default = "2010-2019"
             help = "years over which Beck's, Saunders's and New York's means are taken"
@@ -72,8 +74,30 @@ function arguments(args)
     return parse_args(args, s)
 end
 
-"""The monthly report of a year and month."""
-month_file(dir, y, m) = joinpath(dir, @sprintf("PUB_GenOutputCapabilityMonth_%04d%02d.csv", y, m))
+"""The file names of a year's workbook and of a month's report."""
+year_name(y) = y == 2019 ? "GOC-2019-Jan-April.xlsx" : "GOC-$y.xlsx"
+month_name(y, m) = @sprintf("PUB_GenOutputCapabilityMonth_%04d%02d.csv", y, m)
+
+"""
+    download_reports(dir, years)
+
+Download IESO's reports of `years` into `dir`, skipping those already there; returns the paths of the workbooks
+(years up to 2019) and of the monthly reports (from May 2019), in order.
+"""
+function download_reports(dir, years)
+    first(years) >= FIRST_YEAR || error("IESO's reports begin in $FIRST_YEAR, not $(first(years))")
+    is_zip(bytes) = length(bytes) >= 2 && bytes[1:2] == b"PK"
+    is_report(bytes) = occursin("Generator Output Capability Month Report", String(copy(bytes)))
+    function get(url, name, check)
+        path = fetch_once(url * name, joinpath(dir, name); check=check)
+        path === nothing && error("$(url * name) is not one of IESO's reports")
+        return path
+    end
+    workbooks = [get(YEAR_URL, year_name(y), is_zip) for y in years if y <= 2019]
+    months = [(y, m) for y in years for m in 1:12 if (y, m) >= FIRST_MONTH]
+    reports = [get(MONTH_URL, month_name(y, m), is_report) for (y, m) in months]
+    return workbooks, reports
+end
 
 """
     read_month(path)
@@ -145,16 +169,12 @@ function workbook_hydro(path, gens)
     return outerjoin(out, sheet_long(xf[cap][:], gens, :capability); on=[:date, :hour, :gen])
 end
 
-"""Every hydro generator's hourly output and capability in the given years."""
-function read_hydro(year_dir, month_dir, years)
-    months = [(y, m) for y in years for m in 1:12 if (y, m) >= (2019, 5)]
-    missing_files = [month_file(month_dir, y, m) for (y, m) in months if !isfile(month_file(month_dir, y, m))]
-    isempty(missing_files) || error("missing monthly reports, e.g. $(first(missing_files))")
-    parts = [month_hydro(month_file(month_dir, y, m)) for (y, m) in months]
+"""Every hydro generator's hourly output and capability in the given years, from their reports in `dir`."""
+function read_hydro(dir, years)
+    workbooks, reports = download_reports(dir, years)
+    parts = [month_hydro(path) for path in reports]
     gens = union(Set(String.(reduce(vcat, [p.gen for p in parts]; init=String[]))), EARLY_HYDRO)
-    for y in filter(<=(2019), years)
-        path = joinpath(year_dir, y == 2019 ? "GOC-2019-Jan-April.xlsx" : "GOC-$y.xlsx")
-        isfile(path) || error("$path does not exist")
+    for (y, path) in zip(filter(<=(2019), years), workbooks)
         w = workbook_hydro(path, gens)
         push!(parts, w[year.(w.date) .== y, :])
     end
@@ -174,11 +194,18 @@ end
 
 function main(args)
     a = arguments(args)
-    rest_years = parse_years(a["rest-years"])
+    years = parse_years(a["years"])
     gl_years = parse_years(a["great-lakes-years"])
     cap_years = parse_years(a["capacity-years"])
-    years = sort(union(rest_years, gl_years, cap_years))
-    d = read_hydro(a["goc-years"], a["goc-months"], years)
+    for (name, ys) in (("great-lakes", gl_years), ("capacity", cap_years))
+        issubset(ys, years) || error("the $name years $(years_string(ys)) are not all among --years $(a["years"])")
+    end
+    shared = series_dir(a["data-root"], "historical", "shared")
+    ny_files = [joinpath(shared, "hydro_$y.csv") for y in gl_years]
+    absent = filter(!isfile, ny_files)
+    isempty(absent) || error("no $(first(absent)): run workflow/hydro/hydro.jl --data-root $(a["data-root"]) first")
+    out = something(a["out"], ieso_dir(a["data-root"]))
+    d = read_hydro(a["downloads"], years)
     println("$(length(unique(d.gen))) hydro generators, $(nrow(d)) generator-hours, $(first(years))-$(last(years))")
 
     gen_year = combine(groupby(d, [:year, :gen, :group]), [:capability, :output] => capacity => :capacity,
@@ -212,9 +239,7 @@ function main(args)
 
     gl = hourly[in.(hourly.year, Ref(gl_years)), :]
     beck_mean, saunders_mean = mean(gl.beck_cf), mean(gl.saunders_cf)
-    shared = series_dir(a["data-root"], "historical", "shared")
-    ny = vcat([CSV.read(joinpath(shared, "hydro_$y.csv"), DataFrame; select=[:hydro_00, :hydro_03])
-               for y in gl_years]...)
+    ny = vcat([CSV.read(f, DataFrame; select=[:hydro_00, :hydro_03]) for f in ny_files]...)
     niagara_mean, stl_mean = mean(Float64.(ny.hydro_00)), mean(Float64.(ny.hydro_03))
     cy = gen_year[in.(gen_year.year, Ref(cap_years)), :]
     sort(unique(cy.year)) == cap_years || error("capacity years without data: $(setdiff(cap_years, cy.year))")
@@ -240,20 +265,21 @@ function main(args)
     push!(params, ("st_lawrence_factor", round(saunders_mean / stl_mean; digits=4),
                    "saunders_mean_cf / st_lawrence_mean_cf"))
 
-    rest = hourly[in.(hourly.year, Ref(rest_years)), :]
-    clim = combine(groupby(transform(rest, :date => ByRow(month) => :month), [:month, :hour]), :rest_cf => mean => :cf)
+    hourly.month = month.(hourly.date)
+    clim = combine(groupby(hourly, [:month, :hour]), :rest_cf => mean => :cf)
     sort!(clim, [:month, :hour])
     nrow(clim) == 288 || error("the rest's climatology has $(nrow(clim)) month-hours, not 288")
     clim.cf = round.(clim.cf; digits=4)
 
-    mkpath(a["out"])
-    CSV.write(joinpath(a["out"], "ieso_hydro_parameters.csv"), params)
-    CSV.write(joinpath(a["out"], "ieso_hydro_rest_cf.csv"), clim)
+    mkpath(out)
+    CSV.write(joinpath(out, "ieso_hydro_parameters.csv"), params)
+    CSV.write(joinpath(out, "ieso_hydro_rest_cf.csv"), clim)
     for r in eachrow(params)
         println("  $(r.name) = $(r.value)")
     end
-    @printf("rest climatology (%s): mean %.4f, range %.4f-%.4f\n", years_string(rest_years), mean(clim.cf),
+    @printf("rest climatology (%s): mean %.4f, range %.4f-%.4f\n", years_string(years), mean(clim.cf),
             minimum(clim.cf), maximum(clim.cf))
+    println("wrote $out")
 end
 
 main(ARGS)
