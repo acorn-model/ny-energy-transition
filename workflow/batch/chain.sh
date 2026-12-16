@@ -19,7 +19,8 @@
 # and every climate's tie limits wait for that job. If the historical climate is among the climates,
 # load_scaling.sbatch waits for its load series and its wind and solar series. The levels are set in the historical
 # climate's 2012 weather, so the other climates only read them: without EFS_DIR, load_scaling.json must already be in
-# the data root.
+# the data root. When study.toml sets [load] neighbor_ev_efs, build_load.sbatch reads EFS's profiles as well, and
+# EFS_DIR is then required. EFS_DIR goes only to the jobs that read it.
 #
 # Usage, from the repository root on the cluster, after build_runs.jl, with data/load/ filled by
 # workflow/load/get_load_inputs.sh and the workflow's environment instantiated and precompiled once:
@@ -172,6 +173,14 @@ if [[ -n "${EFS_DIR:-}" ]]; then
 elif [[ ! -f "$ROOT/load_scaling.json" ]]; then
     die "no $ROOT/load_scaling.json: give EFS_DIR, so that load_scaling.sbatch sets the levels"
 fi
+# With [load] neighbor_ev_efs, build_load.sbatch needs EFS_DIR too. sbatch passes this script's environment to every
+# job, so EFS_DIR is not exported, and the load jobs get it explicitly.
+LOAD_ENV=()
+if [[ "$(study_line load neighbor_ev_efs | sed 's/^[^=]*=[[:space:]]*//; s/[[:space:]#].*//')" == true ]]; then
+    [[ -n "${EFS_DIR:-}" ]] || die "study.toml's [load] neighbor_ev_efs needs EFS_DIR, the folder of EFS's profiles"
+    LOAD_ENV=(EFS_DIR="$EFS_DIR")
+fi
+export -n EFS_DIR
 HIST_EXP="$(study_value climates.historical experiments)"
 CAL_MISSING=0          # whether the extraction lacks a year of the wind calibration (cf_runs.jl's 2012-2019)
 for y in $(seq 2012 2019); do
@@ -237,8 +246,8 @@ for i in "${!LIST[@]}"; do
     submit "hydro.$c" env CLIMATE="$c" sbatch --parsable workflow/hydro/hydro.sbatch "$ROOT" "$GODEEEP" "$LIU"
     HYDRO[i]="$JOB"
     # shellcheck disable=SC2046
-    submit "load.$c" env CLIMATE="$c" sbatch --parsable $(KIND=afterany after "$LAST_LOAD") \
-        workflow/load/build_load.sbatch "$ROOT"
+    submit "load.$c" env CLIMATE="$c" ${LOAD_ENV[@]+"${LOAD_ENV[@]}"} sbatch --parsable \
+        $(KIND=afterany after "$LAST_LOAD") workflow/load/build_load.sbatch "$ROOT"
     LOAD[i]="$JOB"
     LAST_LOAD="$JOB"
     # Each climate's year groups start together: as many as the climate's share of CF_TASKS, or fewer. A task's time
