@@ -26,7 +26,8 @@ case = "Current_Policy_p3"
 #   new wind and solar at their CPAs; without it, GenXTools.build_run spreads them over each pool's buses in
 #   proportion to the wind and solar of ACORN's reference run. Only Current Policy with RNG has a CPA table, so the
 #   study builds every policy without one and places wind and solar the same way in each (decision of 2026-12-16).
-[policies.cp_rng]                       # Current Policy with RNG
+# Current Policy with RNG
+[policies.cp_rng]
 drive_folder = "inputs_p3"
 mga_table = "cp_rng/combined_capacity_multIter_p3.csv"
 least_cost = "Current_Policy_p3"
@@ -34,21 +35,24 @@ hydrogen_fuel_price = 29.26
 iterations = "1-30"
 # cpa_table = "cp_rng/CPA_downscaled_capacity_p3.csv"
 
-[policies.cp_hh]                        # Current Policy, HighHydrogen
+# Current Policy, HighHydrogen
+[policies.cp_hh]
 drive_folder = "inputs_p3_HighHydrogen_CurrentPolicy"
 mga_table = "cp_hh/combined_capacity_multIter_p3.csv"     # 201 solutions, iterations 1-100; the study takes 1-30
 least_cost = "cp_hh"
 hydrogen_fuel_price = 80.0
 iterations = "1-30"
 
-[policies.hh_nonuc_jk]                  # HighHydrogen, no new nuclear in zones J and K
+# HighHydrogen, no new nuclear in zones J and K
+[policies.hh_nonuc_jk]
 drive_folder = "inputs_p3_HighHydrogen_NoNewBuild_zone_J_K_Nuclear"
 mga_table = "hh_nonuc_jk/combined_capacity_multIter_p3.csv"
 least_cost = "hh_nonuc_jk"
 hydrogen_fuel_price = 80.0
 iterations = "1-30"
 
-[policies.capnuc_noh2_j]                # HighHydrogen, capped nuclear, no new hydrogen in zone J
+# HighHydrogen, capped nuclear, no new hydrogen in zone J
+[policies.capnuc_noh2_j]
 drive_folder = "inputs_p3_HighHydrogen_CapNuc_NoNewHydrogenBuild_zone_J"
 mga_table = "capnuc_noh2_j/combined_capacity_multIter_p3.csv"
 least_cost = "capnuc_noh2_j"
