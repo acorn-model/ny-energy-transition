@@ -125,6 +125,14 @@ growth = "efs"
 # join the turbines (GenXTools.merge_thermal). "units" keeps one unit per GenX technology and bus. For the least-cost
 # run, "type" gives 50 units in place of 98.
 thermal = "type"
+# storage: "bus" writes one storage unit per bus, with the bus's summed power and energy (GenXTools.merge_storage);
+# "units" keeps one per GenX technology and bus. For the least-cost run, "bus" gives 11 units in place of 28.
+storage = "bus"
+# renewables: "bus" sets ACORN's neighbor_renewables option, which builds each bus's wind, solar and hydro units as one
+# unit of each kind, with their summed capacity and capacity-weighted series; ACORN merges them, since the neighbors'
+# series serve every run of a climate. "units" builds one per GenX technology and bus. For the least-cost run, "bus"
+# gives 22 wind and solar units in place of 89 and 11 hydro units in place of 19.
+renewables = "bus"
 
 # Tie limits (workflow/ties/build_ties.jl), from the least-cost solution's flows, with the least-cost run's load,
 # hydro and distributed PV. Load is normalized by the median annual peak of New York's scaled load over peak_years
