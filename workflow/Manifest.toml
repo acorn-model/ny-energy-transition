@@ -665,8 +665,8 @@ version = "3.9.0"
 
 [[deps.GenXTools]]
 deps = ["ArgParse", "CSV", "DataFrames", "Dates", "JSON", "Printf"]
-git-tree-sha1 = "e53dd8b9d8ca2a6b480192ce9922b3280cf64ba2"
-repo-rev = "v0.3.0"
+git-tree-sha1 = "47cc6a8dcf23eda2f9b661ece79c408f36e2c7d0"
+repo-rev = "neighbor-growth"
 repo-url = "https://github.com/NY-Energy-Transition/genx-tools"
 uuid = "7bdde481-b8a8-467e-989a-339c42c52981"
 version = "0.3.0"
@@ -1241,8 +1241,8 @@ version = "0.9.62"
 
 [[deps.NYLoadModel]]
 deps = ["ArgParse", "Artifacts", "CSV", "DataFrames", "Dates", "Downloads", "JSON", "LazyArtifacts", "LinearAlgebra", "Lux", "Optimisers", "Parquet2", "Printf", "Random", "Statistics", "TimeZones", "URIs", "XLSX", "ZipArchives", "Zygote"]
-git-tree-sha1 = "e6fef0ec978c1789c922550124f889711b1ece85"
-repo-rev = "v0.2.0"
+git-tree-sha1 = "8d0c194ba18075cd00ed20c5c7c7f1ad052993a9"
+repo-rev = "neighbor-ev"
 repo-url = "https://github.com/NY-Energy-Transition/ny-load-model"
 uuid = "4da900ca-dbe3-49b8-9439-1d84cc7f998c"
 version = "0.2.0"

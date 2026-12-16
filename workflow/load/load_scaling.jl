@@ -19,7 +19,9 @@
 # - EFS's New York profiles for the scenario of [load.levels], <efs-dir>/efs_<electrification>_<technology>_ny.csv,
 #   which NYLoadModel.download_efs downloads from the data site of NLR (formerly NREL), data.nlr.gov, when the folder
 #   lacks them (about 315 MB zipped). When the site is down, a copy of the file that download_efs wrote on another
-#   machine can be put in --efs-dir.
+#   machine can be put in --efs-dir;
+# - with [neighbors] growth = "efs", EFS's profiles of New York and of the neighbor regions' states
+#   (GenXTools.EFS_STATES) for [neighbors]' scenario, in --efs-dir as well.
 #
 # Writes, in the data root:
 # - load_scaling.json: the levels;
@@ -28,8 +30,9 @@
 #   that output;
 # - load_scaling in the simulation.json of every run built so far;
 # - config/neighbors/monthly_factors.csv in every run that has config/neighbors/: the monthly load factors
-#   (GenXTools.monthly_factors), which depend on the levels. build_runs.jl writes them first, with the reference run's
-#   levels when load_scaling.json doesn't exist yet.
+#   (GenXTools.monthly_factors), which depend on the levels, New York's for every region or, with [neighbors] growth =
+#   "efs", each region's own. build_runs.jl writes them first, with the reference run's levels when load_scaling.json
+#   doesn't exist yet.
 # An existing load_scaling.json is used as it is, and only the runs' load_scaling and monthly load factors are set,
 # unless --force is given.
 
@@ -96,16 +99,7 @@ function levels(a, study, root, reference, pv)
     dpv = pv_output(root, climate, reference, y, pv)     # on the load's hours, not GenX's
     length(dpv) == length(full["base"]) ||
         error("the PV series has $(length(dpv)) hours and the load series $(length(full["base"]))")
-    el, tech = lv["efs_electrification"], lv["efs_technology"]
-    efs = try
-        NYLoadModel.download_efs(el, tech, a["efs-dir"])
-    catch e
-        e isa Union{InterruptException, ArgumentError} && rethrow()     # stopped, or a scenario EFS doesn't have
-        error("could not get EFS's $el/$tech profiles for New York ($(sprint(showerror, e))). " *
-              "NYLoadModel.download_efs downloads them from the data site of NLR (formerly NREL), data.nlr.gov, " *
-              "which may be down. A copy of efs_$(lowercase(el))_$(lowercase(tech))_ny.csv that " *
-              "NYLoadModel.download_efs wrote on another machine can be put in --efs-dir ($(a["efs-dir"])) instead")
-    end
+    efs = efs_files(lv["efs_electrification"], lv["efs_technology"], a["efs-dir"])
     growth = NYLoadModel.efs_growth(NYLoadModel.read_efs(efs), lv["efs_year"])
     r = NYLoadModel.target_levels(genx, full, growth)
     net = sum(r.levels[k] .* full[k] for k in NYLoadModel.LEVEL_KEYS) .- dpv
@@ -158,7 +152,8 @@ function main(args)
     for run in runs
         set_scaling!(joinpath(root, "runs", run, "simulation.json"), scaling)
     end
-    factors = GenXTools.monthly_factors(series_dir(root, nb["climate"], "shared"), scaling, factor_years)
+    growth = neighbor_growth(study, a["efs-dir"])
+    factors = GenXTools.monthly_factors(series_dir(root, nb["climate"], "shared"), scaling, factor_years; growth)
     with_neighbors = filter(r -> isdir(joinpath(root, "runs", r, "config", "neighbors")), runs)
     for run in with_neighbors
         GenXTools.write_table(joinpath(root, "runs", run, "config", "neighbors", "monthly_factors.csv"), factors)

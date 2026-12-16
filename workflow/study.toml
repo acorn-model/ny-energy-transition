@@ -65,6 +65,12 @@ ev_vehicles = 3_000_000
 # The neighbors' networks (<region>.network.json), in the order of neighbor_load_<year>.csv's columns. build_load.jl
 # splits PJM's load into PJM_East and PJM_Rest (--pjm-share), so the columns are ISONE, PJM_East, PJM_Rest and IESO.
 neighbor_regions = ["ISONE", "PJM", "IESO"]
+# The neighbors' networks hold no growth in EV charging. With neighbor_ev_efs, build_load.jl also writes
+# neighbor_ev_<year>.csv beside each neighbor_load_<year>.csv: each region's increase in EFS's light-duty-vehicle load
+# from 2018 to [neighbors]' EFS year, summed over its states (IESO, outside EFS, takes New York's increase per unit of
+# load), and build_runs.jl sets ACORN's neighbor_ev option, which adds it to the neighbors' load without the monthly
+# factors. build_load.jl then needs --efs-dir.
+neighbor_ev_efs = false
 # The release of ny-load-model that holds build_load.jl's inputs: the networks, PJM_East's share and the zone
 # temperatures. workflow/load/get_load_inputs.sh downloads them into data/load/, where build_load.jl reads them by
 # default, and checks them against workflow/load/<release>.sha256.
@@ -98,10 +104,16 @@ liu_window = 0.25
 # over these years of the climate's load series. bus_shares (relative to the repository) gives PJM_East's and
 # PJM_Rest's buses their shares of the regions' load and capacity, in proportion to their plants' net generation in
 # 2019 (workflow/runs/pjm_bus_shares.jl); ISONE's and IESO's buses keep their shares by tie rating.
+# growth sets how the neighbors' load grows from the networks' 2019 level. "ny" gives every region New York's monthly
+# factors. "efs" gives ISONE, PJM_East and PJM_Rest New York's growth in each of the base, res and com components,
+# scaled by the region's EFS growth in that component relative to New York's (GenXTools.monthly_factors); IESO, outside
+# EFS, keeps New York's factors. The EFS scenario is [load.levels]' unless efs_electrification, efs_technology or
+# efs_year are set here, and build_runs.jl then needs --efs-dir, as load_scaling.jl always does.
 [neighbors]
 climate = "historical"
 factor_years = "1982-2019"
 bus_shares = "data/neighbors/pjm_bus_shares.csv"
+growth = "ny"
 
 # Tie limits (workflow/ties/build_ties.jl), from the least-cost solution's flows, with the least-cost run's load,
 # hydro and distributed PV. Load is normalized by the median annual peak of New York's scaled load over peak_years
