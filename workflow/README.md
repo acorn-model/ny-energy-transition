@@ -159,7 +159,7 @@ successfully (`--dependency=afterok:<job id>`; for an array, such as `cf.sbatch`
 `ties/ties.sbatch` runs `build_ties.jl`, which reads the levels. For the timing and memory experiments,
 `batch/experiments.sbatch` then loads Gurobi's module, checks out ACORN's experiment-trace branch, precompiles its
 environment, writes the manifest and submits the 72 jobs with ACORN's `batch/slurm/submit.sh`. Each header gives its
-options. Overnight, after the series of steps 1 to 5:
+options. Overnight, after steps 1 to 5:
 ```
 CF=$(JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv KC_MAPPING=data/calibration/kc_mapping_tgw.csv \
     sbatch --parsable workflow/weather/cf.sbatch <root> <extraction> <sites.csv>)
@@ -174,14 +174,15 @@ can wait for the ties in the same way: ACORN's `submit.sh` takes `--dependency=a
 variables that the batch specification's header gives.
 
 `batch/chain.sh` submits the series of one or more climates in this way, from the extraction to the tie limits. For
-each climate it submits the extraction of the weather years missing from the extraction folder (none if it has them
-all), the hydro series (`hydro/hydro.sbatch`), the load (`load/build_load.sbatch`), the wind and solar series and the
-tie limits, and with `EFS_DIR` it sets the levels after the historical climate's series; its header gives the options.
-For the five climates of `study.toml`, with the historical climate's wind and solar series and tie limits written
-again, as after a change of the calibration:
+each climate it submits the extraction of the weather years missing from the extraction directory (none if it has
+them all), the hydro series (`hydro/hydro.sbatch`), the load series (`load/build_load.sbatch`), the wind and solar
+series and the tie limits. With `EFS_DIR` it also submits `load/load_scaling.sbatch`, which sets the levels after the
+historical climate's series. Its header gives the options. For example, for the five climates of `study.toml`, with
+the historical climate's wind and solar series and tie limits written again after a change in the calibration:
 ```
-DRY_RUN=1 JULIA="julia +1.12" FORCE_CLIMATES=historical GODEEEP=<GODEEEP v1.2.0 folder> LIU=<Liu et al. folder> \
-    EFS_DIR=<EFS dir> workflow/batch/chain.sh <root> <extraction> <site table> [<site table> ...]
+DRY_RUN=1 JULIA="julia +1.12" FORCE_CLIMATES=historical GODEEEP=<GODEEEP-hydro v1.2.0 directory> \
+    LIU=<Liu et al. directory> EFS_DIR=<EFS dir> \
+    workflow/batch/chain.sh <root> <extraction> <site table> [<site table> ...]
 ```
 `DRY_RUN=1` checks the inputs and prints the `sbatch` commands. Without it, the script submits them and prints the
 ids of the tie limit jobs, which a batch can wait for.

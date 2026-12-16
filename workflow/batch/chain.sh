@@ -1,37 +1,39 @@
 #!/bin/bash
 # Submit the series of one or more climates of study.toml as SLURM jobs, each of which starts only after the jobs
 # whose files it reads have ended successfully (--dependency=afterok). For each climate:
-# 1. extract_tgw_sites.sbatch, one task per weather year whose tgw_<year>.arrow is missing from the extraction folder,
-#    and none if every year is there. The climates' extractions run one after another (--dependency=singleton), with
-#    at most EXTRACT_THROTTLE tasks at once (default 8), to limit simultaneous reads of TGW's files.
+# 1. extract_tgw_sites.sbatch, one task per weather year whose tgw_<year>.arrow is missing from the extraction
+#    directory, and none if every year is there. The climates' extractions run one after another, with at most
+#    EXTRACT_THROTTLE tasks at once (default 8), to limit simultaneous reads of TGW's files.
 # 2. hydro.sbatch, the hydro series.
-# 3. build_load.sbatch, New York's and the neighbors' load. The climates' tasks run one after another, since each
-#    rewrites the data root's load_config/.
+# 3. build_load.sbatch, New York's and the neighbors' load series. The climates' tasks run one after another, since
+#    each rewrites the data root's load_config/.
 # 4. cf.sbatch, the wind and solar series, after 1 and 2 (cf_neighbors.jl reads the hydro series), calibrated with
 #    data/calibration/terms_tgw.csv and kc_mapping_tgw.csv (TERMS and KC_MAPPING give other files). The weather years
-#    are split into one task per year group, at most CF_TASKS tasks at once over all the climates (default 40), with
-#    a time limit that grows with the years per task.
-# 5. ties.sbatch, the tie limits, after 2, 3 and 4.
-# With EFS_DIR (load_scaling.jl's --efs-dir), load_scaling.sbatch sets the load levels, after the historical climate's
-# load and wind and solar series if it is among the climates, and every climate's tie limits wait for it. The levels
-# are fitted to the historical climate's 2012 weather, so the other climates need them only to exist: without
-# EFS_DIR, load_scaling.json must be in the data root.
+#    are split into groups, one task per group, with at most CF_TASKS tasks running at once over all the climates
+#    (default 40) and a time limit that grows with the years in a group.
+# 5. ties.sbatch, the tie limits, after 2, 3 and 4 and the historical climate's load series, whose peak normalizes
+#    every climate's limits.
+# With EFS_DIR (load_scaling.jl's --efs-dir), the script also submits load_scaling.sbatch, which sets the load levels,
+# and every climate's tie limits wait for that job. If the historical climate is among the climates,
+# load_scaling.sbatch waits for its load series and its wind and solar series. The levels are set in the historical
+# climate's 2012 weather, so the other climates only read them: without EFS_DIR, load_scaling.json must already be in
+# the data root.
 #
 # Usage, from the repository root on the cluster, after build_runs.jl, with data/load/ filled by
 # workflow/load/get_load_inputs.sh and the workflow's environment instantiated and precompiled once:
 #   julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
-#   GODEEEP=<GODEEEP folder> LIU=<Liu et al. folder> [TGW=<TGW directory>] [EFS_DIR=<EFS folder>] \
+#   GODEEEP=<GODEEEP directory> LIU=<Liu et al. directory> [TGW=<TGW directory>] [EFS_DIR=<EFS directory>] \
 #       workflow/batch/chain.sh <data root> <extraction directory> <site table> [<site table> ...]
 #   DRY_RUN=1 GODEEEP=... workflow/batch/chain.sh ...      check the inputs and print the sbatch commands only
-# The site tables are those of the extraction, and cf.sbatch's. GODEEEP and LIU are hydro.sbatch's folders, and
-# LIU_SCENARIOS its folder of Liu et al.'s scenario runs, which [hydro] future_large = "liu" needs. TGW is the TGW
-# directory, needed only when the extraction lacks a year.
-# CLIMATES lists the climates, separated by spaces or commas (default every climate of study.toml), and
-# FORCE_CLIMATES those whose wind and solar series and tie limits are written again (cf.sbatch's and ties.sbatch's
-# FORCE=1), such as historical after a change of the calibration; with EFS_DIR and historical among them, the levels
-# are set again as well, which refreshes the distributed PV output that load_scaling.csv reports. RUNS limits the
-# wind and solar series to some runs (cf.sbatch's RUNS), and JULIA gives the Julia command (default julia, e.g.
-# "julia +1.12" with juliaup).
+# The site tables go to both the extraction and cf.sbatch. GODEEEP and LIU are hydro.sbatch's <GODEEEP folder> and
+# <Liu et al. folder>, and LIU_SCENARIOS is the directory of Liu et al.'s scenario runs, which future climates need when
+# study.toml sets [hydro] future_large = "liu". TGW is the TGW directory, needed only when the extraction lacks a year.
+# CLIMATES lists the climates, separated by spaces or commas (default every climate of study.toml). FORCE_CLIMATES
+# lists those whose wind and solar series and tie limits are written again (cf.sbatch's and ties.sbatch's FORCE=1),
+# such as historical after a change in the calibration. With EFS_DIR and historical among them, the levels are set
+# again as well, which updates the distributed PV output that load_scaling.csv reports. RUNS limits the wind and solar
+# series to some runs (cf.sbatch's RUNS), and JULIA gives the Julia command (default julia, e.g. "julia +1.12" with
+# juliaup).
 #
 # Each job's log is in logs/. The script prints each job's id and, at the end, the tie limit jobs' ids joined by
 # colons, for a batch that waits for them (--dependency=afterok:<ids>).
@@ -85,7 +87,7 @@ ranges() {
          END { if (NR) printf "%s%s\n", a, (a == b ? "" : "-" b) }'
 }
 
-# --dependency=afterok:<ids> for the ids that are not empty, each once, or nothing.
+# --dependency=<kind>:<ids> for the ids that are not empty, each once, or nothing; kind is afterok unless KIND is set.
 after() {
     local ids=() i
     for i in "$@"; do
@@ -94,7 +96,7 @@ after() {
         fi
     done
     if [[ ${#ids[@]} -gt 0 ]]; then
-        (IFS=:; echo "--dependency=afterok:${ids[*]}")
+        (IFS=:; echo "--dependency=${KIND:-afterok}:${ids[*]}")
     fi
 }
 
@@ -105,7 +107,7 @@ submit() {
     shift
     local a line="$name:"
     for a in "$@"; do
-        if [[ "$a" =~ ^[A-Za-z0-9_./:=%,+@-]+$ || "$a" =~ ^--dependency=afterok:[^\ ]+$ ]]; then
+        if [[ "$a" =~ ^[A-Za-z0-9_./:=%,+@-]+$ || "$a" =~ ^--dependency=after[a-z]*:[^\ ]+$ ]]; then
             line+=" $a"
         else
             line+=" $(printf '%q' "$a")"
@@ -156,12 +158,12 @@ done
 for f in "$TERMS" "$KC_MAPPING"; do
     [[ -f "$f" ]] || die "no $f"
 done
-[[ -n "${GODEEEP:-}" && -n "${LIU:-}" ]] || die "GODEEEP and LIU must give hydro.sbatch's folders"
+[[ -n "${GODEEEP:-}" && -n "${LIU:-}" ]] || die "GODEEEP and LIU must give hydro.sbatch's directories"
 [[ -f "$GODEEEP/godeeep_hydro_plants.csv" && -f "$GODEEEP/hist_weekly.parquet" ]] ||
-    die "$GODEEEP lacks GODEEEP v1.2.0's godeeep_hydro_plants.csv or hist_weekly.parquet"
-[[ -d "$LIU" ]] || die "no folder $LIU"
+    die "$GODEEEP lacks GODEEEP-hydro v1.2.0's godeeep_hydro_plants.csv or hist_weekly.parquet"
+[[ -d "$LIU" ]] || die "no directory $LIU"
 if [[ -n "${EFS_DIR:-}" ]]; then
-    [[ -d "$EFS_DIR" ]] || die "no folder $EFS_DIR"
+    [[ -d "$EFS_DIR" ]] || die "no directory $EFS_DIR"
 elif [[ ! -f "$ROOT/load_scaling.json" ]]; then
     die "no $ROOT/load_scaling.json: give EFS_DIR, so that load_scaling.sbatch sets the levels"
 fi
@@ -189,7 +191,7 @@ for c in "${LIST[@]}"; do
     done
     if [[ -n "$missing" ]]; then
         [[ -n "${TGW:-}" ]] || die "$EXT/$e lacks years of $c: give TGW, the TGW directory, to extract them"
-        [[ -d "$TGW/$e/hourly" ]] || die "no folder $TGW/$e/hourly"
+        [[ -d "$TGW/$e/hourly" ]] || die "no directory $TGW/$e/hourly"
     fi
     if [[ $c != historical ]]; then
         [[ -f "$GODEEEP/${c%_*_*}_weekly.parquet" ]] || die "no $GODEEEP/${c%_*_*}_weekly.parquet for $c"
@@ -202,7 +204,7 @@ done
 if [[ "$(study_value hydro future_large)" == liu && -z "${LIU_SCENARIOS:-}" ]]; then
     for c in "${LIST[@]}"; do
         [[ $c == historical ]] ||
-            die "[hydro] future_large = \"liu\" needs LIU_SCENARIOS, the folder of Liu et al.'s scenario runs"
+            die "[hydro] future_large = \"liu\" needs LIU_SCENARIOS, the directory of Liu et al.'s scenario runs"
     done
 fi
 
@@ -210,6 +212,7 @@ fi
 N=${#LIST[@]}
 THROTTLE=$(( CF_TASKS / N > 0 ? CF_TASKS / N : 1 ))
 EXTRACT=() HYDRO=() LOAD=() CF=() TIES=()
+LAST_EXTRACT="" LAST_LOAD=""          # the climates' extractions and load builds run one after another
 for i in "${!LIST[@]}"; do
     c="${LIST[i]}" e="${EXPS[i]}" first="${FIRSTS[i]}" last="${LASTS[i]}"
     force=0
@@ -219,16 +222,22 @@ for i in "${!LIST[@]}"; do
     EXTRACT[i]=""
     if [[ -n "${MISSING[i]}" ]]; then
         array="$(printf '%s' "${MISSING[i]}" | ranges)%$EXTRACT_THROTTLE"
-        submit "extract.$c" env EXPERIMENT="$e" FIRST_YEAR="$first" sbatch --parsable --dependency=singleton \
-            --array="$array" workflow/weather/extract_tgw_sites.sbatch "$TGW" "$EXT" "${SITES[@]}"
+        # shellcheck disable=SC2046  # after prints one argument or none
+        submit "extract.$c" env EXPERIMENT="$e" FIRST_YEAR="$first" sbatch --parsable \
+            $(KIND=afterany after "$LAST_EXTRACT") --array="$array" workflow/weather/extract_tgw_sites.sbatch "$TGW" \
+            "$EXT" "${SITES[@]}"
         EXTRACT[i]="$JOB"
+        LAST_EXTRACT="$JOB"
     fi
     submit "hydro.$c" env CLIMATE="$c" sbatch --parsable workflow/hydro/hydro.sbatch "$ROOT" "$GODEEEP" "$LIU"
     HYDRO[i]="$JOB"
-    submit "load.$c" env CLIMATE="$c" sbatch --parsable --dependency=singleton workflow/load/build_load.sbatch "$ROOT"
+    # shellcheck disable=SC2046
+    submit "load.$c" env CLIMATE="$c" sbatch --parsable $(KIND=afterany after "$LAST_LOAD") \
+        workflow/load/build_load.sbatch "$ROOT"
     LOAD[i]="$JOB"
-    # One wave of tasks: as many year groups as the climate's share of CF_TASKS, or fewer. A task's time limit allows
-    # 12 minutes a year (about 5 for the study's 61 runs and the neighbors), and at least cf.sbatch's 2 hours.
+    LAST_LOAD="$JOB"
+    # Each climate's year groups start together: as many as the climate's share of CF_TASKS, or fewer. A task's time
+    # limit is 30 minutes plus 12 minutes a year, and at least cf.sbatch's 2 hours.
     per=$(( (last - first + THROTTLE) / THROTTLE ))
     tasks=$(( (last - first + per) / per ))
     minutes=$(( per * 12 + 30 > 120 ? per * 12 + 30 : 120 ))
