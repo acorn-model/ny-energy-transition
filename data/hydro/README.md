@@ -3,7 +3,8 @@
 `workflow/hydro/hydro.jl` writes the hourly capacity factors of ACORN's six New York hydro units from two hydropower
 data sets, for the historical climate and for TGW's future experiments. Their files are not in this repository; the
 script takes their paths as arguments. This folder holds one table the script reads, `tgw_great_lakes_warming.csv`
-(below).
+(below), and the two tables from which `workflow/weather/cf_neighbors.jl` makes the IESO hydro units' series (section
+"Ontario (IESO)").
 
 - Liu et al. (2025), Energy, https://doi.org/10.1016/j.energy.2025.137937: hourly output of the Robert Moses Niagara
   and Robert Moses - St. Lawrence plants. `hydro.jl` reads one file per plant and year from one folder (`--liu-dir`):
@@ -121,3 +122,78 @@ julia +1.12 --project=workflow workflow/hydro/warming.jl <T2_zones folder> data/
 
 Liu et al.'s temperature changes are relative to their historical weather (1952-2019) and TGW's to 1980-2019; the
 difference between the two baselines is not corrected for.
+
+## Ontario (IESO)
+
+`workflow/hydro/ieso.jl` writes two tables from IESO's hourly reports, and `cf_neighbors.jl` gives every IESO hydro
+unit the capacity factor
+
+```
+cf(t) = w GL(t) + (1 - w) R(month, hour)
+```
+
+where:
+
+- `w`, 0.380, is the share of Sir Adam Beck (I, II and the pump-generating station, 2,278 MW) and Saunders (992 MW)
+  in the hydro capacity of IESO's reports (8,605 MW), over 2023-2025. These two plants are on the Niagara and St.
+  Lawrence rivers, opposite New York's Niagara and St. Lawrence plants.
+- `GL(t)` is the weighted mean of New York's Niagara (`hydro_00`) and St. Lawrence (`hydro_03`) series, with Beck's
+  and Saunders's capacities as the weights, after each series is multiplied by a fixed factor and capped at 1. Each
+  factor makes its series' mean over 2010-2019 equal the observed mean capacity factor of the Ontario plant on the
+  same river over those years: 0.573 at Beck and 0.722 at Saunders. Because the factors are the same in every year,
+  the rescaled series keep the relative differences between years in New York's series, and the change in output that
+  `hydro.jl` gives a future climate, up to the cap. The cap never binds in the historical weather years, 1982-2019.
+- `R(month, hour)` is the mean capacity factor of the other hydro generators in IESO's reports over 2010-2025, by
+  month and hour of day. It is the same in every weather year and every climate: we assume that the rest of Ontario's
+  hydro varies only with the month and the hour of day. Its months and hours are on Eastern Standard Time: hour h is
+  IESO's delivery hour h, which ends at h:00 EST. `cf_neighbors.jl` stamps each hour with the UTC time at which it
+  begins; it moves the stamp back 5 hours and takes R at the delivery hour that begins then.
+
+`ieso.jl` writes two tables to this folder:
+
+- `ieso_hydro_parameters.csv` (name, value, description): `w` (`great_lakes_share`), Beck's, Saunders's and the total
+  hydro capacity, Beck's and Saunders's mean capacity factors, the means of New York's two series over 2010-2019, and
+  the two factors;
+- `ieso_hydro_rest_cf.csv` (month, hour, cf): R's 288 values.
+
+The IESO units keep GenX's capacity, 14,565 MW, which is 1.7 times the 8,605 MW in IESO's reports, so their output in
+weather years 2011-2013 adds up to 56-59 TWh a year, about 1.7 times the 32.6-35.3 TWh of hydro output that IESO
+reported for those years.
+
+### Sources and method
+
+IESO's Generator Output and Capability reports give the hourly output and capability of each transmission-connected
+generator of 20 MW or more; embedded generation is not reported. `ieso.jl` reads:
+
+- the yearly workbooks `GOC-<year>.xlsx` for 2010-2018 and `GOC-2019-Jan-April.xlsx`, from IESO's data directory
+  (https://www.ieso.ca/power-data/data-directory), at
+  `https://www.ieso.ca/-/media/Files/IESO/Power-Data/data-directory/GOC-<year>.xlsx`;
+- the monthly reports for May 2019 to December 2025, which also give each generator's fuel type, at
+  `https://reports-public.ieso.ca/public/GenOutputCapabilityMonth/PUB_GenOutputCapabilityMonth_<yyyymm>.csv`.
+
+The tables were made from files downloaded on 16 December 2026. The hydro generators are those whose fuel type is
+HYDRO in the monthly reports, and SMOKY (Smoky Falls, reported until 2015). A generator's capacity in a year is the
+99th percentile of its hourly capabilities above 0 MW. Over 2023-2025 it is the median of its yearly values, so
+BECK1's 2024 value does not count: its capability was 1,060-1,123 MW in March-June 2024, about twice the 559 MW of
+the other years, while its output never exceeded 542 MW in 2010-2025. The 26 hours with no hydro output at all are
+taken as reporting gaps and left out. The header of `ieso.jl` gives the details.
+
+To write the tables again:
+
+```
+julia +1.12 --project=workflow workflow/hydro/ieso.jl --data-root <data root> --goc-years <folder of the workbooks> \
+    --goc-months <folder of the monthly reports>
+```
+
+The factors depend on the Niagara and St. Lawrence series that `hydro.jl` wrote to the data root's
+`time_series/historical/shared/`. Run `ieso.jl` again whenever those series change.
+
+### Terms of use
+
+IESO's Terms of Use (https://www.ieso.ca/Terms-of-Use, last updated 25 July 2022) grant "a limited, non-exclusive,
+non-sublicensable, non-transferrable licence to use and reproduce the Content", provided that every reproduction
+includes the notice below. The two tables are derived from IESO's reports, so they are distributed under IESO's terms,
+with its notice, and are not covered by this repository's MIT license:
+
+> Copyright © 2004-2026 Independent Electricity System Operator, all rights reserved. This information is subject to
+> the Terms of Use set out in the IESO's website (www.ieso.ca).
