@@ -665,11 +665,11 @@ version = "3.9.0"
 
 [[deps.GenXTools]]
 deps = ["ArgParse", "CSV", "DataFrames", "Dates", "JSON", "Printf"]
-git-tree-sha1 = "22daa4c8e333bdf49c6fcc2199634ea5903f82bd"
-repo-rev = "neighbor-growth-genx"
+git-tree-sha1 = "6e2c1b2fcd7a7995ed2a7cbb111f205338ad4395"
+repo-rev = "v0.4.0"
 repo-url = "https://github.com/NY-Energy-Transition/genx-tools"
 uuid = "7bdde481-b8a8-467e-989a-339c42c52981"
-version = "0.3.0"
+version = "0.4.0"
 weakdeps = ["XLSX"]
 
     [deps.GenXTools.extensions]
@@ -1241,11 +1241,11 @@ version = "0.9.62"
 
 [[deps.NYLoadModel]]
 deps = ["ArgParse", "Artifacts", "CSV", "DataFrames", "Dates", "Downloads", "JSON", "LazyArtifacts", "LinearAlgebra", "Lux", "Optimisers", "Parquet2", "Printf", "Random", "Statistics", "TimeZones", "URIs", "XLSX", "ZipArchives", "Zygote"]
-git-tree-sha1 = "8d0c194ba18075cd00ed20c5c7c7f1ad052993a9"
-repo-rev = "neighbor-ev"
+git-tree-sha1 = "718e1815a73515050fd74faec33c887145e2323c"
+repo-rev = "v0.3.0"
 repo-url = "https://github.com/NY-Energy-Transition/ny-load-model"
 uuid = "4da900ca-dbe3-49b8-9439-1d84cc7f998c"
-version = "0.2.0"
+version = "0.3.0"
 
 [[deps.NaNMath]]
 deps = ["OpenLibm_jll"]
