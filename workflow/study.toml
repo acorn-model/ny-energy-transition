@@ -119,6 +119,11 @@ climate = "historical"
 factor_years = "1982-2019"
 bus_shares = "data/neighbors/pjm_bus_shares.csv"
 growth = "efs"
+# thermal: "fuel" writes one representative thermal unit per fuel at each of a region's buses, for an approximate merit
+# order and a smaller model; a bus's gas combined cycles, turbines and steam units become one gas unit, with their
+# summed capacity and their capacity-weighted heat rate (GenXTools.merge_thermal). "units" keeps one unit per GenX
+# technology and bus. For the least-cost run, "fuel" gives 39 units in place of 98.
+thermal = "fuel"
 
 # Tie limits (workflow/ties/build_ties.jl), from the least-cost solution's flows, with the least-cost run's load,
 # hydro and distributed PV. Load is normalized by the median annual peak of New York's scaled load over peak_years

@@ -665,8 +665,8 @@ version = "3.9.0"
 
 [[deps.GenXTools]]
 deps = ["ArgParse", "CSV", "DataFrames", "Dates", "JSON", "Printf"]
-git-tree-sha1 = "47cc6a8dcf23eda2f9b661ece79c408f36e2c7d0"
-repo-rev = "neighbor-growth"
+git-tree-sha1 = "233d98182446292f6f9bee117dc14b06b787d2d0"
+repo-rev = "neighbor-thermal-fuel"
 repo-url = "https://github.com/NY-Energy-Transition/genx-tools"
 uuid = "7bdde481-b8a8-467e-989a-339c42c52981"
 version = "0.3.0"
