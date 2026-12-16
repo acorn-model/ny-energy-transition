@@ -10,7 +10,7 @@ name = "battery"
 years = [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019]
 climates = ["historical"]
 solver = "site"
-series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}",
+series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties",
           "time_series/{climate}/ties/cp_rng"]
 
 [[runs]]

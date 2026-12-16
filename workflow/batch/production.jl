@@ -1,10 +1,10 @@
-# The batch specification of the production runs, for ACORN's batch/manifest.py: every run of every policy of
-# study.toml (or those of --runs) in every weather year of the climates of --climates. Each run reads the shared
-# series, its own wind and solar, its policy's tie limits (time_series/<climate>/ties/<policy>/, which a batch-wide
-# series list cannot name, so each run lists its folders) and the neighbors' series, with the neighbors as load and
-# generators (ACORN's neighbors = "nodes") and a 7-day overlap at each end of the year, as experiments.toml's base
-# variant. A specification has one list of years, so the climates of one specification must share their years: the
-# historical climate (1982-2019) in one, and TGW's 2020-2059 experiments (2022-2059) in another.
+# The batch specification of the production runs, for ACORN's batch/manifest.py: every run of every policy of study.toml
+# (or those of --runs) in every weather year of the climates of --climates. Each run reads the shared series, its own
+# wind and solar, the files of time_series/<climate>/ties/ itself, which serve every policy, its policy's tie limits
+# (ties/<policy>/, which a batch-wide series list cannot name, so each run lists its folders) and the neighbors' series,
+# with the neighbors as load and generators (ACORN's neighbors = "nodes") and a 7-day overlap at each end of the year,
+# as experiments.toml's base variant. A specification has one list of years, so the climates of one specification must
+# share their years: the historical climate (1982-2019) in one, and TGW's 2020-2059 experiments (2022-2059) in another.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/batch/production.jl --climates historical \
@@ -64,7 +64,7 @@ function main(args)
         println(io, "options = { neighbors = \"nodes\", overlap_days = 7 }")
         for run in runs
             policy, _ = split_run(run)
-            series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}",
+            series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties",
                       "time_series/{climate}/ties/$policy", "time_series/{climate}/neighbors"]
             println(io, "\n[[runs]]\nname = $(q(run))\nseries = [$(join(q.(series), ", "))]")
         end
