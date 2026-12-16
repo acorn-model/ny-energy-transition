@@ -11,7 +11,8 @@
 #   time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv (build_load.jl),
 #                                        hydro_<year>.csv (hydro.jl)
 #   time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv (cf_runs.jl)
-#   time_series/<climate>/ties/          tie_limits_<year>.csv (build_ties.jl)
+#   time_series/<climate>/ties/          tie_limits_<year>.csv (build_ties.jl), tie_schedule_<year>.csv
+#                                        (hq_schedule.jl)
 #   time_series/<climate>/ties_<name>/   the same, for each sensitivity of study.toml's [ties] (build_ties.jl)
 #   time_series/<climate>/neighbors/     neighbor_load_<year>.csv (build_load.jl) and
 #                                        neighbor_{wind,solar,hydro}_<year>.csv (cf_neighbors.jl)

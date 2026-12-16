@@ -1,0 +1,59 @@
+# The fitted model of Hydro-Québec's tie schedules, written by workflow/ties/fit_hq_schedule.py and read by
+# workflow/ties/hq_schedule.jl; data/ties/README.md describes the model and its sources. MW, deg C; hours
+# and months in Eastern prevailing time (America/New_York); positive into New York.
+lo_mw = -1000.0
+hi_mw = 1500.0
+tmin_c = -24.0
+cold_hinges_c = [10.0, 0.0, -10.0, -20.0]
+warm_hinges_c = [20.0]
+seasons = ["DJF", "MAM", "JJA", "SON"]   # Dec-Feb, Mar-May, Jun-Aug, Sep-Nov
+fit_through = "2026-12-16 15:00 UTC"
+
+# Zone D's annual net import (TWh) at each named level and the fitted shape it takes.
+[zone_d.levels]
+low = { twh = -5.0, shape = "recent_2023_2026" }
+central = { twh = 1.0, shape = "recent_2023_2026" }
+high = { twh = 9.9, shape = "surplus_2016_2022" }
+
+[zone_d.shapes.surplus_2016_2022]
+years = [2016, 2017, 2018, 2019, 2020, 2021, 2022]
+hours = 58707
+r2_hourly = 0.330
+r2_daily = 0.399
+# mean fitted level by year, MW, for reference (hq_schedule.jl solves its own)
+mean_level_mw = { "2016" = 1127.8, "2017" = 1132.0, "2018" = 1043.6, "2019" = 954.4, "2020" = 918.6, "2021" = 966.6, "2022" = 841.1 }
+# MW per deg C below each cold hinge and above each warm hinge
+cold = [19.608, -14.371, -54.301, -56.101]
+warm = [22.408]
+# January to December; January is 0
+month = [0.0, 85.01, -84.45, -130.73, -184.99, 187.82, 333.77, 441.71, 180.19, -78.15, -128.79, -58.54]
+diurnal_DJF = [0.0, -39.71, -67.69, -78.71, -76.21, -35.5, -51.51, -63.97, -11.0, 35.41, 62.02, 75.69, 91.72, 92.63, 84.94, 65.72, 42.74, 45.53, 62.23, 68.82, 69.96, 67.85, 59.01, 23.51]
+diurnal_MAM = [0.0, -42.22, -69.44, -73.7, -60.24, -6.42, 63.05, 96.81, 133.38, 163.59, 183.6, 174.76, 158.61, 144.41, 120.52, 110.36, 116.55, 149.58, 179.45, 215.89, 234.9, 195.12, 117.07, 54.43]
+diurnal_JJA = [0.0, -48.19, -85.9, -104.55, -106.72, -76.47, -58.88, -24.13, 15.42, 78.91, 109.7, 129.9, 137.79, 138.0, 134.13, 136.59, 139.72, 134.14, 145.55, 160.95, 196.22, 150.49, 98.79, 67.89]
+diurnal_SON = [0.0, -42.74, -64.35, -76.8, -56.06, -5.9, 58.2, 71.61, 101.13, 125.9, 133.79, 133.02, 134.44, 130.92, 126.25, 122.89, 136.74, 169.41, 181.5, 198.8, 186.29, 125.05, 75.1, 36.88]
+
+[zone_d.shapes.recent_2023_2026]
+years = [2023, 2024, 2025, 2026]
+hours = 32237
+r2_hourly = 0.607
+r2_daily = 0.696
+# mean fitted level by year, MW, for reference (hq_schedule.jl solves its own)
+mean_level_mw = { "2023" = 213.5, "2024" = -389.1, "2025" = -723.6, "2026" = -964.6 }
+# MW per deg C below each cold hinge and above each warm hinge
+cold = [-1.718, 56.01, -78.153, -439.636]
+warm = [80.877]
+# January to December; January is 0
+month = [0.0, -62.16, -160.95, -53.13, 98.84, 82.35, 115.56, -64.75, 115.32, -61.63, -91.48, -365.01]
+diurnal_DJF = [0.0, -44.1, -67.17, -84.99, -78.99, -22.72, 60.43, 103.26, 118.27, 110.78, 102.89, 84.93, 71.3, 72.78, 75.08, 119.74, 198.83, 335.97, 317.63, 245.01, 184.26, 97.58, 47.09, 26.21]
+diurnal_MAM = [0.0, -12.13, -24.8, -24.96, -38.61, -0.3, 91.16, 149.08, 93.15, 33.83, 18.27, -4.46, -21.56, -23.08, -22.03, -12.65, 7.72, 94.41, 168.69, 240.86, 227.14, 131.19, 46.3, -7.95]
+diurnal_JJA = [0.0, -17.4, -21.39, -32.08, -56.7, -74.68, -85.43, -73.1, -55.74, -37.0, -7.62, 25.47, 86.37, 132.87, 175.52, 229.73, 310.27, 418.54, 470.05, 438.42, 345.78, 199.35, 80.52, 4.61]
+diurnal_SON = [0.0, -12.74, -23.31, -24.0, -21.62, 17.83, 84.31, 115.58, 60.08, 51.66, 39.39, 24.7, 7.98, 13.66, 14.68, 55.02, 121.84, 201.49, 234.5, 189.8, 146.31, 95.11, 56.42, -12.46]
+
+[chpe]
+bid_quantity_mwh = 10402500.0
+cap_mw = 1250.0
+floor_share = 0.4
+winter_months = [11, 12, 1, 2, 3, 4]
+shape_from = "2026-08-01 to 2026-12-16"
+# mean flow by hour of the day, 0-23, over its mean
+diurnal = [0.4545, 0.3859, 0.3222, 0.3037, 0.3013, 0.4282, 0.835, 1.1744, 0.9443, 0.6453, 0.5995, 0.613, 0.6888, 0.7797, 0.9483, 1.2764, 1.6242, 2.0923, 2.417, 2.4274, 2.1211, 1.413, 0.7457, 0.4587]
