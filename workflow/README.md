@@ -100,14 +100,16 @@ and step 8 still needs New York's historical load for every year of `[ties] peak
 The policies share the Current Policy case's inputs (`[genx] case`): its demand, network, resources and fuel prices.
 Every policy's nuclear units, in New York and in the neighbors, take their costs from these resources and fuel prices.
 Step 2 sets each policy's hydrogen price (29.26 $/MMBtu for `cp_rng` and 80.00 for the others) as the fuel price of the
-hydrogen units of New York and of the neighbors. It places new wind and solar without the CPA table: GenXTools spreads
-each GenX zone's new wind and solar over the zone's buses in proportion to the wind or solar capacity at each bus in
-ACORN's reference run. A data root whose runs were built with the CPA table needs steps 3, 4 and 6 again after step 2,
-because `cp_rng`'s wind and solar sit at other buses. With a `cpa_table` in `study.toml`, step 2 places a policy's new
-wind and solar at their candidate project areas instead. Step 8 writes each policy's tie limits, from its own least-cost
-flows, to `ties/<policy>/` and `ties_htp975/<policy>/`. `hydro.jl` (step 5), `cf_neighbors.jl` (step 6),
-`load_scaling.jl` (step 7) and the calibration need one run's units and read `cp_rng/lc`, the least-cost run of
-`[runs] reference_policy`.
+hydrogen units of New York and of the neighbors. In `cp_rng` those units burn RNG, so its `hydrogen_fuel = "rng"` goes
+into each run's `simulation.json`, and ACORN (v0.5.0 or later) reports their stack CO2 as biogenic, in `co2_biogenic_t`
+rather than `co2_t`. An older ACORN ignores the key and counts that CO2 as 0. Step 2 places new wind and solar without
+the CPA table: GenXTools spreads each GenX zone's new wind and solar over the zone's buses in proportion to the wind or
+solar capacity at each bus in ACORN's reference run. A data root whose runs were built with the CPA table needs steps 3,
+4 and 6 again after step 2, because `cp_rng`'s wind and solar sit at other buses. With a `cpa_table` in `study.toml`,
+step 2 places a policy's new wind and solar at their candidate project areas instead. Step 8 writes each policy's tie
+limits, from its own least-cost flows, to `ties/<policy>/` and `ties_htp975/<policy>/`. `hydro.jl` (step 5),
+`cf_neighbors.jl` (step 6), `load_scaling.jl` (step 7) and the calibration need one run's units and read `cp_rng/lc`,
+the least-cost run of `[runs] reference_policy`.
 
 `batch/production.jl` writes a production batch specification: every run of every policy, each with its policy's tie
 limits, with the neighbors as load and generators, in the climates given by `--climates`. A specification has one list
