@@ -235,6 +235,7 @@ _comment = """\
     [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants); EV load held at test_run's 1983 series"""
 transmission_ratings = "static"
 tie_limits = "hourly"
+source_schedules = "fixed"          # Hydro-Québec's ties follow tie_schedule_<year>.csv ([hq] above)
 internal_interface_slack = false
 interface_penalty = 5000
 zonal_shedding = true
