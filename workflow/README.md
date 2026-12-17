@@ -97,6 +97,15 @@ Steps 2 and 7 need New York's load of `factor_years`, for the monthly load facto
 growth = "ny"` or `"efs"`. With `"genx"` (the study's setting), the factors need the neighbors' load of 2012 instead,
 and step 8 still needs New York's historical load for every year of `[ties] peak_years` (1982-2019).
 
+Step 2 adjusts Ontario (IESO) in three ways, set in `study.toml`'s `[neighbors]` (decisions of 2026-12-17). First,
+its growth to GenX's demand is added to its load as a constant MW in each month rather than scaling it
+(`additive_growth`): scaling gave Ontario peaks of 38.5-41.2 GW, against IESO's forecast of 30.8 GW for 2040, and
+adding gives 34.7-36.1 GW. Step 7, which rewrites `monthly_factors.csv`, keeps the added growth. Second, Ontario keeps
+the gas GenX retired (`restore_retired`). Third, combustion turbines are added until its capacity credit, counted as
+IESO counts it, meets IESO's requirement for 2040 (`[neighbors.firm.IESO]`): 2,380 MW in every run, burning gas, or
+hydrogen or renewable natural gas as a sensitivity. ACORN reads the added load from v0.6.0 on, and step 2 stops if
+`--acorn` holds an older version.
+
 The policies share the Current Policy case's inputs (`[genx] case`): its demand, network, resources and fuel prices.
 Every policy's nuclear units, in New York and in the neighbors, take their costs from these resources and fuel prices.
 Step 2 sets each policy's hydrogen price (29.26 $/MMBtu for `cp_rng` and 80.00 for the others) as the fuel price of the

@@ -260,13 +260,17 @@ table for "efs"; and for "genx", a GenXTools.GenXGrowth, whose factors scale eac
 the GenX case ([genx] case, under `genx_dir`) month by month. "genx" reads the neighbors' load in [load.levels]'
 climate and weather year (2012, the weather year of GenX's demand) from `root`,
 time_series/<climate>/neighbors/neighbor_load_<year>.csv, and is an error when [load] neighbor_ev_efs is true
-(`neighbor_ev_efs`).
+(`neighbor_ev_efs`). With "genx", the regions of [neighbors] additive_growth have their growth added to their load as
+a constant MW in each month rather than scaling it (GenXTools.genx_factors); additive_growth needs "genx".
 """
 function neighbor_growth(study, efs_dir; genx_dir, root)
     isdefined(GenXTools, :efs_growth) ||
         error("GenXTools $(pkgversion(GenXTools)) has no growth option for the neighbors' monthly factors " *
               "(GenXTools.efs_growth): update the workflow environment")
     growth = get(study["neighbors"], "growth", "ny")
+    additive = String.(get(study["neighbors"], "additive_growth", String[]))
+    isempty(additive) || growth == "genx" ||
+        error("study.toml's [neighbors] additive_growth needs growth = \"genx\", not $(repr(growth))")
     growth == "ny" && return nothing
     if growth == "genx"
         isdefined(GenXTools, :GenXGrowth) ||
@@ -279,7 +283,11 @@ function neighbor_growth(study, efs_dir; genx_dir, root)
         isfile(load) || error("no $load, the neighbors' load in the weather year of GenX's demand, for [neighbors] " *
                               "growth = \"genx\": run workflow/load/build_load.jl --data-root $root --climate " *
                               "$(lv["climate"]) --years $(lv["weather_year"]) first")
-        return GenXTools.GenXGrowth(joinpath(genx_dir, study["genx"]["case"]), load)
+        isempty(additive) || hasfield(GenXTools.GenXGrowth, :additive) ||
+            error("GenXTools $(pkgversion(GenXTools)) cannot add the neighbors' growth to their load ([neighbors] " *
+                  "additive_growth): update the workflow environment")
+        isempty(additive) && return GenXTools.GenXGrowth(joinpath(genx_dir, study["genx"]["case"]), load)
+        return GenXTools.GenXGrowth(joinpath(genx_dir, study["genx"]["case"]), load; additive)
     end
     growth == "efs" ||
         error("study.toml's [neighbors] growth is \"ny\", \"efs\" or \"genx\", not $(repr(growth))")
