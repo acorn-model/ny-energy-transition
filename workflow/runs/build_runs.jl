@@ -29,10 +29,9 @@
 # - simulation.json with study.toml's [options], fuel_price_file (fuel/<file>), neighbor_ev = true when [load]
 #   neighbor_ev_efs is true, neighbor_renewables = "bus" when [neighbors] renewables is "bus" (ACORN then builds one
 #   wind, one solar and one hydro unit per neighbor bus), hydrogen_fuel when the policy sets it (with "rng", ACORN
-#   v0.5.0 or later reports the stack CO2 of the hydrogen units of New York and of the neighbors in co2_biogenic_t
-#   rather than co2_t), and load_scaling from load_scaling.json. Before load_scaling.jl has written that file (it needs
-#   the runs' distributed PV series), the reference run's load_scaling is removed, so that ACORN stops on a run whose
-#   levels are not yet set;
+#   v0.5.0 or later reports the stack CO2 of New York's hydrogen units in co2_biogenic_t rather than co2_t), and
+#   load_scaling from load_scaling.json. Before load_scaling.jl has written that file (it needs the runs' distributed
+#   PV series), the reference run's load_scaling is removed, so that ACORN stops on a run whose levels are not yet set;
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and the monthly load factors.
 #   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISONE's and IESO's their tie-rating shares.

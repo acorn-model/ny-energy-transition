@@ -23,6 +23,10 @@ case = "Current_Policy_p3"
 # - hydrogen_fuel_price: the hydrogen units' fuel price in New York and in the neighbor regions, $/MMBtu, flat over the
 #   year: 29.26 for Current Policy with RNG, from the case's Fuels_data.csv, and 80.00 for the HighHydrogen cases: in
 #   each case's least-cost solution, the hydrogen plants' fuel cost divided by their fuel use;
+# - hydrogen_fuel (optional): the fuel of New York's hydrogen units in ACORN's CO2 outputs, "hydrogen" (the default:
+#   green hydrogen, with no CO2) or "rng" (renewable natural gas burned in the units, whose stack CO2 ACORN v0.5.0 or
+#   later reports as biogenic). No policy sets it: the study assumes green hydrogen, and "rng" is a sensitivity. Gray
+#   hydrogen's CO2, from making it out of natural gas, would be an upstream factor of ACORN's CO2 attribution instead;
 # - iterations: the MGA iterations of the Min and Max searches that become runs;
 # - cpa_table (optional): new wind and solar capacity by candidate project area (CPA). With it, build_runs.jl places
 #   new wind and solar at their CPAs; without it, GenXTools.build_run spreads them over each GenX zone's buses in
@@ -36,7 +40,7 @@ drive_folder = "inputs_p3"
 mga_table = "cp_rng/combined_capacity_multIter_p3.csv"
 least_cost = "Current_Policy_p3"
 hydrogen_fuel_price = 29.26
-hydrogen_fuel = "rng"         # the hydrogen units burn RNG, whose stack CO2 ACORN reports as biogenic
+# hydrogen_fuel = "rng"       # the sensitivity in which New York's hydrogen units burn RNG
 iterations = "1-30"
 # cpa_table = "cp_rng/CPA_downscaled_capacity_p3.csv"
 
