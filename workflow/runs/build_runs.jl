@@ -45,15 +45,26 @@
 #   2012 weather to the GenX case's demand month by month ("genx"). The "ny" and "efs" factors depend on the load
 #   levels: until load_scaling.jl has fitted them, the reference run's levels stand in. The "genx" factors do not
 #   depend on them. Each time load_scaling.jl runs, it rewrites the runs' monthly_factors.csv, so run it again after
-#   [neighbors] growth changes.
+#   [neighbors] growth changes. With growth "genx", the regions of [neighbors] additive_growth (IESO) have their
+#   growth added to their load as a constant MW in each month (monthly_factors.csv's add_mw) rather than scaling it.
+#   The regions of [neighbors] restore_retired (IESO) keep the capacity GenX retired, and each region of
+#   [neighbors.firm] (IESO) gets combustion turbines up to its capacity requirement (GenXTools.FirmCapacity), burning
+#   gas, hydrogen or rng; hydrogen turbines take the policy's hydrogen_fuel_price, as the other hydrogen units do.
+#   ACORN before v0.6.0 ignores add_mw and counts no fuel or CO2 for the rng turbines, so with additive_growth or rng
+#   turbines the script stops unless --acorn holds v0.6.0 or later.
 # It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to
 # <data root>/logs/<policy>/build_<run>.log.
-# A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if its
-# config/neighbors/loads.csv holds the bus shares that build_neighbors would write and its thermal_config.csv and
-# storage_config.csv have the units that [neighbors] thermal and storage choose. --force deletes runs/<policy>/<run>/
-# and builds it again, so a changed hydrogen_fuel_price or cpa_table needs --force. The load buses, the neighbors'
-# hydrogen price and the options are set every time. Run folders of the layout before the policy level
-# (runs/lc/, runs/min<i>/, runs/max<i>/) are left as they are, and the scripts no longer read them.
+# A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if, in its
+# config/neighbors/:
+# - build_settings.json records the [neighbors] settings that build_neighbors applies (growth, additive_growth,
+#   factor_years, thermal, storage, restore_retired and firm) as study.toml gives them;
+# - loads.csv holds the bus shares that build_neighbors would write;
+# - thermal_config.csv and storage_config.csv have each region's thermal and storage capacity and added turbines for
+#   the run's solution.
+# --force deletes runs/<policy>/<run>/ and builds it again, so a changed hydrogen_fuel_price or cpa_table needs
+# --force. The load buses, the neighbors' hydrogen price and the options are set every time. Run folders of the layout
+# before the policy level (runs/lc/, runs/min<i>/, runs/max<i>/) are left as they are, and the scripts no longer read
+# them.
 # A run built before PJM was split into PJM_East and PJM_Rest, whose config/grid/bus_config.csv has the zone PJM, is
 # an error: rebuild it with --force, from an ACORN checkout whose reference run has the two regions.
 
@@ -85,31 +96,83 @@ function arguments(args)
     return parse_args(args, s)
 end
 
-"""Whether a run's config/neighbors/ holds the bus shares (loads.csv) and the kind of thermal units
-(thermal_config.csv: one per technology and bus for "units", one per fuel and unit type at each bus for "type") and
-storage units (storage_config.csv: one per technology and bus for "units", one per bus for "bus") that build_neighbors
-would write now."""
-function current_neighbors(out, bus_shares, thermal, storage)
-    path = joinpath(out, "config", "neighbors", "loads.csv")
+"""The [neighbors] settings that build_neighbors applies to a run's config/neighbors/, as plain values that
+build_runs.jl records in each run's config/neighbors/build_settings.json: growth, additive_growth and factor_years for
+monthly_factors.csv, thermal and storage for the units, restore_retired, and each capacity requirement of `firm`
+(`neighbor_firm`)."""
+function neighbor_settings(nb, thermal, storage, restore_retired, firm)
+    requirement(f) = Dict(String(k) => getfield(f, k) for k in fieldnames(GenXTools.FirmCapacity))
+    return Dict("growth" => get(nb, "growth", "ny"),
+                "additive_growth" => sort(String.(get(nb, "additive_growth", String[]))),
+                "factor_years" => nb["factor_years"], "thermal" => thermal, "storage" => storage,
+                "restore_retired" => sort(restore_retired), "firm" => requirement.(firm))
+end
+
+"""Whether a run's config/neighbors/ is what build_neighbors would write now for the solution `sol`: its
+build_settings.json records `settings` (`neighbor_settings`), its loads.csv holds the bus shares that build_neighbors
+would write with `bus_shares`, and its thermal and storage units have the capacity that `restore_retired` and `firm`
+give (`current_capacity`)."""
+function current_neighbors(out, bus_shares, sol, restore_retired, firm, settings)
+    dir = joinpath(out, "config", "neighbors")
+    record = joinpath(dir, "build_settings.json")
+    isfile(record) && JSON.parsefile(record) == JSON.parse(JSON.json(settings)) || return false
+    path = joinpath(dir, "loads.csv")
     isfile(path) || return false
     have = CSV.read(path, DataFrame; types=Dict(:region => String))
     want = GenXTools.with_bus_shares(GenXTools.neighbor_shares(joinpath(out, "config", "grid")), bus_shares)
     (have.region == want.region && have.bus_id == want.bus_id && isapprox(have.share, want.share)) || return false
-    path = joinpath(out, "config", "neighbors", "thermal_config.csv")
-    isfile(path) || return false
-    units = CSV.read(path, DataFrame)
-    by_type = all(r -> r.Name == GenXTools.type_unit_name(r.region, r.FuelType, r.UnitType, r.bus_id), eachrow(units))
-    nrow(units) == 0 || by_type == (thermal == "type") || return false
-    path = joinpath(out, "config", "neighbors", "storage_config.csv")
-    isfile(path) || return false
-    units = CSV.read(path, DataFrame)
-    by_bus = all(r -> r.Name == GenXTools.storage_unit_name(r.region, r.bus_id), eachrow(units))
-    return nrow(units) == 0 || by_bus == (storage == "bus")
+    all(f -> isfile(joinpath(dir, f)), ("thermal_config.csv", "storage_config.csv")) || return false
+    units = CSV.read(joinpath(dir, "thermal_config.csv"), DataFrame)
+    stores = CSV.read(joinpath(dir, "storage_config.csv"), DataFrame)
+    added = nrow(units) == 0 ? Bool[] : occursin.("_added_", string.(units.Name))
+    return current_capacity(units, added, stores, sol, restore_retired, firm)
 end
 
-"""Set COST_1 of the hydrogen units in a run's config/neighbors/thermal_config.csv to their heat rate times `price`
-(\$/MMBtu), the policy's hydrogen price. GenXTools.build_neighbors prices them at the GenX case's hydrogen price, and
-the policies differ from the case in that price. The other columns are written back as they were read."""
+"""Whether, in each region, the thermal units `units` of a run's config/neighbors/ (of which `added` marks the
+turbines added for a capacity requirement) and its storage units `stores` have the capacity that build_neighbors
+would write now for the solution `sol`: GenX's, with the capacity GenX retired in the regions of `restore_retired`,
+and the turbines that `firm` adds. Totals agree within 0.01 MW or 1e-5 of the total, since the bus shares need only
+sum to 1 within 1e-6 (GenXTools.with_bus_shares)."""
+function current_capacity(units, added, stores, sol, restore_retired, firm)
+    portfolio = GenXTools.neighbor_portfolio(sol.path; case_id=sol.case_id, iteration=sol.iteration, mga=sol.mga,
+                                             restore_retired)
+    kind = GenXTools.neighbor_kind.(portfolio.technology)
+    is_thermal = in(values(GenXTools.NEIGHBOR_FUEL_LABEL))
+    total(x) = foldl(+, x; init=0.0)
+    column(df, c, rows) = nrow(df) == 0 ? Float64[] : df[rows, c]
+    same(x, y) = isapprox(x, y; atol=0.01, rtol=1e-5)
+    for (region, _) in GenXTools.NEIGHBOR_BUSES
+        here = nrow(units) == 0 ? Bool[] : units.region .== region
+        i = findfirst(f -> f.region == region, firm)
+        mw = i === nothing ? 0.0 : GenXTools.firm_additions(portfolio, firm[i])
+        same(total(column(units, :Pmax, added .& here)), mw) || return false
+        mine = portfolio.region .== region
+        same(total(column(units, :Pmax, .!added .& here)), total(portfolio.mw[mine .& is_thermal.(kind)])) ||
+            return false
+        stored = nrow(stores) == 0 ? Bool[] : stores.region .== region
+        same(total(column(stores, :EndCap, stored)), total(portfolio.mw[mine .& (kind .== "storage")])) || return false
+    end
+    return true
+end
+
+"""The capacity requirements of [neighbors.firm], a GenXTools.FirmCapacity for each region, sorted by region. The
+turbines added for a hydrogen requirement take each policy's hydrogen_fuel_price (`price_neighbor_hydrogen!`), so a
+hydrogen requirement must not set fuel_price."""
+function neighbor_firm(nb)
+    firm = GenXTools.FirmCapacity[GenXTools.FirmCapacity(region, d)
+                                  for (region, d) in sort(collect(get(nb, "firm", Dict{String,Any}())); by=first)]
+    for f in firm
+        f.fuel == "hydrogen" && f.fuel_price !== nothing &&
+            error("study.toml's [neighbors.firm.$(f.region)]: hydrogen turbines take each policy's " *
+                  "hydrogen_fuel_price, not fuel_price")
+    end
+    return firm
+end
+
+"""Set COST_1 of the hydrogen units in a run's config/neighbors/thermal_config.csv, the turbines added for a hydrogen
+capacity requirement included, to their heat rate times `price` (\$/MMBtu), the policy's hydrogen price.
+GenXTools.build_neighbors prices them at the GenX case's hydrogen price, and the policies differ from the case in that
+price. The other columns are written back as they were read."""
 function price_neighbor_hydrogen!(out, price)
     path = joinpath(out, "config", "neighbors", "thermal_config.csv")
     units = CSV.read(path, DataFrame; types=String, missingstring=nothing)
@@ -168,6 +231,9 @@ function main(args)
     isdefined(GenXTools, :nuclear_costs) ||
         error("GenXTools $(pkgversion(GenXTools)) cannot price nuclear units from the GenX case: update the workflow " *
               "environment")
+    isdefined(GenXTools, :FirmCapacity) ||
+        error("GenXTools $(pkgversion(GenXTools)) cannot restore the neighbors' retired capacity or meet their " *
+              "capacity requirements: update the workflow environment")
     runs = select_runs(study, a["runs"])
     policies = unique(first.(split_run.(runs)))
     check_genx(study, a["genx"]; policies)
@@ -185,6 +251,16 @@ function main(args)
     renewables in ("units", "bus") ||
         error("study.toml's [neighbors] renewables is \"units\" or \"bus\", not $(repr(renewables))")
     factor_years = parse_years(nb["factor_years"])
+    restore_retired = String.(get(nb, "restore_retired", String[]))
+    firm = neighbor_firm(nb)
+    settings = neighbor_settings(nb, thermal, storage, restore_retired, firm)
+    acorn_version = VersionNumber(TOML.parsefile(joinpath(a["acorn"], "Project.toml"))["version"])
+    needs = String[]
+    isempty(get(nb, "additive_growth", String[])) || push!(needs, "monthly_factors.csv's add_mw ([neighbors] " *
+                                                                    "additive_growth)")
+    any(f -> f.fuel == "rng", firm) && push!(needs, "the fuel and CO2 of rng turbines ([neighbors.firm])")
+    isempty(needs) || acorn_version >= v"0.6.0" ||
+        error("ACORN $acorn_version (--acorn) ignores $(join(needs, " and ")): use ACORN v0.6.0 or later")
     growth = neighbor_growth(study, a["efs-dir"]; genx_dir=a["genx"], root)
     growth isa GenXTools.GenXGrowth ||
         check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] " *
@@ -240,8 +316,10 @@ function main(args)
                joinpath(out, "config", "load", "load_$(c)_config.csv"); force=true)
         end
         sim = joinpath(out, "simulation.json")
-        neighbors = current_neighbors(out, bus_shares, thermal, storage)
+        neighbors = current_neighbors(out, bus_shares, sol, restore_retired, firm, settings)
         if a["force"] || !neighbors
+            record = joinpath(out, "config", "neighbors", "build_settings.json")
+            rm(record; force=true)          # written again once build_neighbors has finished
             # build_neighbors reads the levels for monthly_factors.csv from simulation.json
             set_options!(sim, study["options"], order, fuel, something(scaling, reference_scaling), neighbor_ev,
                          renewables, hydrogen_fuel)
@@ -249,9 +327,10 @@ function main(args)
                 redirect_stdout(io) do
                     GenXTools.build_neighbors(sol.path, out; mga=sol.mga, iteration=sol.iteration,
                                               case_id=sol.case_id, load_dir, years=factor_years, bus_shares,
-                                              genx_case, growth, thermal, storage)
+                                              genx_case, growth, thermal, storage, restore_retired, firm)
                 end
             end
+            write(record, JSON.json(settings; pretty=true))
         end
         price_neighbor_hydrogen!(out, hydrogen_price)
         set_options!(sim, study["options"], order, fuel, scaling, neighbor_ev, renewables, hydrogen_fuel)

@@ -200,6 +200,61 @@ storage = "bus"
 # series serve every run of a climate. "units" builds one per GenX technology and bus. For the least-cost run, "bus"
 # gives 22 wind and solar units in place of 89 and 11 hydro units in place of 19.
 renewables = "bus"
+# additive_growth: the regions whose growth to GenX's demand is added to their load as a constant MW in each month
+# (monthly_factors.csv's add_mw) rather than scaling it (GenXTools.genx_factors; needs growth = "genx" and ACORN v0.6.0
+# or later). Scaling IESO's network load by 1.45-1.85 gave Ontario peaks of 41.2 GW in 1994 weather and 38.5 GW in
+# 2012 weather, against IESO's own 2040 forecast of 30.8 GW at about the same energy (219.7 TWh; 2026 Annual Planning
+# Outlook, reference scenario, and its Figure 18). IESO's growth is largest overnight and smallest at midday.
+# With the growth added, the peak is 34.7 GW in 2012 weather and 36.1 GW in 1994 weather (decision of 2026-12-17).
+additive_growth = ["IESO"]
+# restore_retired: the regions that keep the capacity GenX retired (GenXTools.neighbor_portfolio). GenX's IESO zone can
+# retire gas but build nothing, so the least-cost solutions retire 2.6-4.2 GW of Ontario's gas, while IESO's 2040 plan
+# keeps 6.1 GW of existing gas under new contracts. Restored, every run has the same Ontario fleet (decision of
+# 2026-12-17).
+restore_retired = ["IESO"]
+
+# [neighbors.firm.<region>]: combustion turbines added to the region until its capacity credit meets requirement_mw in
+# every season, split over its buses like its load (GenXTools.FirmCapacity; decision of 2026-12-17). IESO's numbers
+# are from its 2026 Annual Planning Outlook (APO, March 2026) and the APO's data tables:
+# - requirement_mw: the total resource requirement of 2040 (35,261.6 MW in the APO's data tables), for a loss of load
+#   expectation of 0.1 days a year: a peak of about 30,825 MW plus a reserve margin of about 4,437 MW (APO Figure 18);
+# - credit: the capacity contribution factors of 2026 (APO Supply, Adequacy and Energy Outlook Module, Figure 2) for
+#   nuclear, gas (gas/oil, also for hydrogen burned in the same turbines), biomass (bioenergy), wind and solar; storage
+#   at half its power, as IESO counts 1.48 GW of effective capacity for its 2.96 GW of storage in 2040 (APO Figures 5
+#   to 7);
+# - credit_mw: hydro and imports at IESO's effective capacity for 2040 (APO Figures 6 to 8). GenX's IESO zone has
+#   14.6 GW of hydro, against the 9.3 GW of IESO's hydro that the effective capacity is based on.
+# IESO's demand response is left out, since GenX's IESO zone has none. With the restored fleet, IESO's credit is
+# 33,034 MW in summer and 34,097 MW in winter, so 2,380 MW of turbines are added in every run.
+# fuel: "gas" (the default), at ACORN's NG_A2E price: IESO's expansion planning excludes hydrogen-fired generation and
+# takes new gas as a candidate (APO Capacity Expansion Scenario and Outcomes Module). "hydrogen" (at each policy's
+# hydrogen_fuel_price, with no CO2) and "rng" (renewable natural gas, at fuel_price in $/MMBtu, such as cp_rng's
+# 29.26, with biogenic CO2) test how the turbines' fuel changes the CO2 that New York's imports carry.
+[neighbors.firm.IESO]
+requirement_mw = 35261.6
+fuel = "gas"
+[neighbors.firm.IESO.credit.summer]
+nuclear = 0.94
+gas = 0.936
+hydrogen = 0.936
+biomass = 0.978
+wind = 0.1326
+solar = 0.2367
+storage = 0.5
+[neighbors.firm.IESO.credit.winter]
+nuclear = 0.94
+gas = 0.936
+hydrogen = 0.936
+biomass = 0.978
+wind = 0.2749
+solar = 0.0
+storage = 0.5
+[neighbors.firm.IESO.credit_mw.summer]
+hydro = 6490
+imports = 302
+[neighbors.firm.IESO.credit_mw.winter]
+hydro = 7207
+imports = 59
 
 # Tie limits (workflow/ties/build_ties.jl), for each policy from its least-cost solution's flows, with its least-cost
 # run's load, hydro and distributed PV. Load is normalized by the median annual peak of New York's scaled load over
