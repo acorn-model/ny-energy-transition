@@ -36,6 +36,7 @@ drive_folder = "inputs_p3"
 mga_table = "cp_rng/combined_capacity_multIter_p3.csv"
 least_cost = "Current_Policy_p3"
 hydrogen_fuel_price = 29.26
+hydrogen_fuel = "rng"         # the hydrogen units burn RNG, whose stack CO2 ACORN reports as biogenic
 iterations = "1-30"
 # cpa_table = "cp_rng/CPA_downscaled_capacity_p3.csv"
 

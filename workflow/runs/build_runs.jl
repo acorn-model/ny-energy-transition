@@ -28,9 +28,11 @@
 #   load_config/;
 # - simulation.json with study.toml's [options], fuel_price_file (fuel/<file>), neighbor_ev = true when [load]
 #   neighbor_ev_efs is true, neighbor_renewables = "bus" when [neighbors] renewables is "bus" (ACORN then builds one
-#   wind, one solar and one hydro unit per neighbor bus), and load_scaling from load_scaling.json. Before
-#   load_scaling.jl has written that file (it needs the runs' distributed PV series), the reference run's load_scaling
-#   is removed, so that ACORN stops on a run whose levels are not yet set;
+#   wind, one solar and one hydro unit per neighbor bus), hydrogen_fuel when the policy sets it (with "rng", ACORN
+#   v0.5.0 or later reports the stack CO2 of the hydrogen units of New York and of the neighbors in co2_biogenic_t
+#   rather than co2_t), and load_scaling from load_scaling.json. Before load_scaling.jl has written that file (it needs
+#   the runs' distributed PV series), the reference run's load_scaling is removed, so that ACORN stops on a run whose
+#   levels are not yet set;
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and the monthly load factors.
 #   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISONE's and IESO's their tie-rating shares.
@@ -123,9 +125,10 @@ function price_neighbor_hydrogen!(out, price)
     return count(h2)
 end
 
-"""Set this study's options, neighbor_ev (removed when false), neighbor_renewables (removed when "units") and
-load_scaling (removed when `scaling` is `nothing`) in a run's simulation.json, keeping the order of its keys."""
-function set_options!(path, options, order, fuel, scaling, neighbor_ev::Bool, renewables)
+"""Set this study's options, neighbor_ev (removed when false), neighbor_renewables (removed when "units"),
+hydrogen_fuel (removed when `nothing`) and load_scaling (removed when `scaling` is `nothing`) in a run's
+simulation.json, keeping the order of its keys."""
+function set_options!(path, options, order, fuel, scaling, neighbor_ev::Bool, renewables, hydrogen_fuel)
     config = JSON.parsefile(path)
     config["_comment"] = options["_comment"]
     config["fuel_price_file"] = "fuel/$fuel"
@@ -134,6 +137,7 @@ function set_options!(path, options, order, fuel, scaling, neighbor_ev::Bool, re
     end
     neighbor_ev ? (config["neighbor_ev"] = true) : delete!(config, "neighbor_ev")
     renewables == "bus" ? (config["neighbor_renewables"] = "bus") : delete!(config, "neighbor_renewables")
+    hydrogen_fuel === nothing ? delete!(config, "hydrogen_fuel") : (config["hydrogen_fuel"] = hydrogen_fuel)
     if scaling === nothing
         delete!(config, "load_scaling")
     else
@@ -210,6 +214,9 @@ function main(args)
         policy, name = split_run(run)
         cpa = cpa_table(study, policy, a["genx"])
         hydrogen_price = Float64(policy_table(study, policy)["hydrogen_fuel_price"])
+        hydrogen_fuel = get(policy_table(study, policy), "hydrogen_fuel", nothing)
+        hydrogen_fuel in (nothing, "hydrogen", "rng") ||
+            error("policy $policy: hydrogen_fuel must be \"hydrogen\" or \"rng\", not $(repr(hydrogen_fuel))")
         out = joinpath(root, "runs", run)
         log = joinpath(root, "logs", policy, "build_$name.log")
         mkpath(dirname(log))
@@ -238,7 +245,7 @@ function main(args)
         if a["force"] || !neighbors
             # build_neighbors reads the levels for monthly_factors.csv from simulation.json
             set_options!(sim, study["options"], order, fuel, something(scaling, reference_scaling), neighbor_ev,
-                         renewables)
+                         renewables, hydrogen_fuel)
             open(log, "a") do io
                 redirect_stdout(io) do
                     GenXTools.build_neighbors(sol.path, out; mga=sol.mga, iteration=sol.iteration,
@@ -248,7 +255,7 @@ function main(args)
             end
         end
         price_neighbor_hydrogen!(out, hydrogen_price)
-        set_options!(sim, study["options"], order, fuel, scaling, neighbor_ev, renewables)
+        set_options!(sim, study["options"], order, fuel, scaling, neighbor_ev, renewables, hydrogen_fuel)
         println("$run: $(built && !a["force"] ? "kept" : "built") config/gen; " *
                 "$(neighbors && !a["force"] ? "kept" : "wrote") config/neighbors; set the options (log $log)")
     end
