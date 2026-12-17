@@ -665,11 +665,11 @@ version = "3.9.0"
 
 [[deps.GenXTools]]
 deps = ["ArgParse", "CSV", "DataFrames", "Dates", "JSON", "Printf"]
-git-tree-sha1 = "6e2c1b2fcd7a7995ed2a7cbb111f205338ad4395"
-repo-rev = "v0.4.0"
+git-tree-sha1 = "775678dae48f36ea57f6985a585dd37c824a7901"
+repo-rev = "v0.5.0"
 repo-url = "https://github.com/NY-Energy-Transition/genx-tools"
 uuid = "7bdde481-b8a8-467e-989a-339c42c52981"
-version = "0.4.0"
+version = "0.5.0"
 weakdeps = ["XLSX"]
 
     [deps.GenXTools.extensions]
