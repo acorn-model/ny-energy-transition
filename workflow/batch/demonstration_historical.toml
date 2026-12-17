@@ -1,0 +1,122 @@
+# The demonstration batch: ACORN's formulations compared on the least-cost portfolio of each policy of study.toml,
+# in three historical weather years. demonstration_future.toml runs the same runs and variants in two future climates.
+#
+# Formulations, each with thermal_formulation = "full_load_dispatch":
+# - neighbors = "sources" or "nodes": the neighboring regions as Sources that import and export up to the tie limits
+#   at fixed prices, or as load and generators;
+# - ny_output_floor = 0.6 or 1.0: every New York nuclear unit's floor as a fraction of its Pmax. At 1.0 the units
+#   produce their Pmax in every hour, as in ny-clcpa2050's MATLAB model.
+# Each formulation also runs with New York's load 5% lower and 5% higher (ny_load_multiplier = 0.95 and 1.05), which
+# gives the change in New York's CO2, and with "nodes" the neighbors', per MWh of change in New York's load. Every
+# job writes the duals (price_duals), for the shadow prices of the ties and interfaces. Variant names are
+# <neighbors>_floor<floor>[_load<x>].
+# Years: 1994, whose winter peak is the highest of the historical years with a year on each side; 2012, GenX's
+# weather year (study.toml's [load.levels]); and 2015, with its cold February.
+#
+# The jobs need ACORN v0.5.0 or later. An older checkout ignores ny_load_multiplier without an error and runs every
+# job at the built load. From v0.5.0, timing.json records the multiplier, so a job whose timing.json lacks it ran at
+# the built load.
+#
+# Before submitting, build the four runs' series for the historical climate with workflow/batch/chain.sh:
+#   CLIMATES=historical RUNS=cp_rng/lc,cp_hh/lc,hh_nonuc_jk/lc,capnuc_noh2_j/lc
+# The 7-day overlap reads the years before and after each year. Then expand and submit, from the repository root:
+#   python <ACORN checkout>/batch/manifest.py workflow/batch/demonstration_historical.toml --data-root <data root>
+#   DATA_ROOT=<data root> CODE_ROOT=<ACORN checkout> <ACORN checkout>/batch/slurm/submit.sh <site> \
+#       workflow/batch/demonstration_historical.csv [sbatch options]
+# Full-year jobs of the Current Policy least-cost run peaked at about 3 GB of memory in earlier timing tests; sbatch
+# options such as --exclude choose the node type.
+# 4 runs x 12 variants x 1 climate x 3 years = 144 jobs.
+
+name = "demonstration_historical"
+years = [1994, 2012, 2015]
+climates = ["historical"]
+solver = "site"
+options = { overlap_days = 7, thermal_formulation = "full_load_dispatch", price_duals = true }
+
+[[runs]]
+name = "cp_rng/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/cp_rng",
+    "time_series/{climate}/neighbors",
+]
+
+[[runs]]
+name = "cp_hh/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/cp_hh",
+    "time_series/{climate}/neighbors",
+]
+
+[[runs]]
+name = "hh_nonuc_jk/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/hh_nonuc_jk",
+    "time_series/{climate}/neighbors",
+]
+
+[[runs]]
+name = "capnuc_noh2_j/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/capnuc_noh2_j",
+    "time_series/{climate}/neighbors",
+]
+
+[[variants]]
+name = "sources_floor60"
+options = { neighbors = "sources", ny_output_floor = 0.6 }
+
+[[variants]]
+name = "sources_floor60_load095"
+options = { neighbors = "sources", ny_output_floor = 0.6, ny_load_multiplier = 0.95 }
+
+[[variants]]
+name = "sources_floor60_load105"
+options = { neighbors = "sources", ny_output_floor = 0.6, ny_load_multiplier = 1.05 }
+
+[[variants]]
+name = "sources_floor100"
+options = { neighbors = "sources", ny_output_floor = 1.0 }
+
+[[variants]]
+name = "sources_floor100_load095"
+options = { neighbors = "sources", ny_output_floor = 1.0, ny_load_multiplier = 0.95 }
+
+[[variants]]
+name = "sources_floor100_load105"
+options = { neighbors = "sources", ny_output_floor = 1.0, ny_load_multiplier = 1.05 }
+
+[[variants]]
+name = "nodes_floor60"
+options = { neighbors = "nodes", ny_output_floor = 0.6 }
+
+[[variants]]
+name = "nodes_floor60_load095"
+options = { neighbors = "nodes", ny_output_floor = 0.6, ny_load_multiplier = 0.95 }
+
+[[variants]]
+name = "nodes_floor60_load105"
+options = { neighbors = "nodes", ny_output_floor = 0.6, ny_load_multiplier = 1.05 }
+
+[[variants]]
+name = "nodes_floor100"
+options = { neighbors = "nodes", ny_output_floor = 1.0 }
+
+[[variants]]
+name = "nodes_floor100_load095"
+options = { neighbors = "nodes", ny_output_floor = 1.0, ny_load_multiplier = 0.95 }
+
+[[variants]]
+name = "nodes_floor100_load105"
+options = { neighbors = "nodes", ny_output_floor = 1.0, ny_load_multiplier = 1.05 }
