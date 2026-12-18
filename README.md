@@ -81,17 +81,15 @@ needs a license; HiGHS needs none.
    [workflow/README.md](workflow/README.md): load, runs, the TGW weather at the sites, hydro, wind and solar, load
    scaling, tie limits and Hydro-Québec's schedules. `workflow/batch/chain.sh` submits each climate's series as
    SLURM jobs.
-4. Write the production batch specifications and run them with ACORN.jl's batch tools, for example for the historical
-   climate (9,272 jobs: 61 runs of each of four policies in 38 weather years):
+4. Write the production batches and submit them with ACORN.jl's batch tools. `workflow/batch/production.sh` writes a
+   specification and manifest for each policy and climate (2,318 jobs each: 61 runs in 38 weather years) and a script
+   that submits them, running each policy's climates one after another and the policies side by side:
    ```
-   julia +1.12 --project=workflow workflow/batch/production.jl --climates historical \
-       workflow/batch/production_historical.toml
-   python sienna_ny/batch/manifest.py workflow/batch/production_historical.toml --data-root <data root>
-   DATA_ROOT=<data root> CODE_ROOT=<repository>/sienna_ny sienna_ny/batch/slurm/submit.sh <site> \
-       workflow/batch/production_historical.csv
+   DATA_ROOT=<data root> CODE_ROOT=<repository>/sienna_ny workflow/batch/production.sh <out dir> <site>
+   bash <out dir>/submit_production.sh
    ```
-   `<site>` is the name of a file in `sienna_ny/batch/sites/`. `workflow/batch/production.jl`'s header gives the
-   command for the four future climates.
+   `<site>` is the name of a file in `sienna_ny/batch/sites/`. `workflow/batch/production.jl`'s header lists the
+   production options and gives the commands for a single specification.
 
 [docs/study_design.md](docs/study_design.md) explains the choices the workflow makes for the study, such as Ontario's
 load growth and added turbines, the policies' hydrogen prices and the calibration of the wind and PV series.

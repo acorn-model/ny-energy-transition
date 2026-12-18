@@ -102,10 +102,11 @@ writes each policy's tie limits, from its own least-cost flows, to `ties/<policy
 and read `cp_rng/lc`, the least-cost run of `[runs] reference_policy`.
 
 `batch/production.jl` writes a production batch specification: every run of every policy, each with its policy's tie
-limits, with the neighbors as load and generators, in the climates given by `--climates`. A specification has one list
-of weather years, so the historical climate needs one specification and the four future climates, which share their
-years (2022-2059), another; the header gives the commands. The battery and experiment specifications below run
-`cp_rng`'s runs.
+limits, in the climates given by `--climates`, with the production options that its header lists. A specification has
+one list of weather years, so the historical climate needs one specification and the four future climates, which share
+their years (2022-2059), another; the header gives the commands. `batch/production.sh` writes one specification and
+manifest for each policy and climate instead, and a script that submits them. The battery and experiment
+specifications below run `cp_rng`'s runs.
 
 The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs from the data root with ACORN's
 `batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
