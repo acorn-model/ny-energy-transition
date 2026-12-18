@@ -1,0 +1,83 @@
+# The results-file test: whether a year's run spends its time outside the solver writing its results file to disk. It
+# reruns the 24 run-years of derating_historical's median case (thermal_derating = 0.5, the neighboring regions as
+# Sources and as nodes) with each job's scratch folder, which holds its results file, on the compute node's local disk.
+# The results cache (results_cache_mib) holds up to 128 MiB of written results (ACORN's default) or 1024 MiB
+# (PowerSimulations' default). memory_test_memory.toml runs the 128 MiB case with the scratch folder in memory. Both
+# specs use the batch name memory_test, so their results go under one batch folder. Variant names are
+# <neighbors>_<disk or memory>_c<cache MiB>.
+#
+# The jobs need an ACORN checkout with results_cache_mib (later than v0.6.0), and the temperature series that
+# derating_historical.toml needs. Expand both specs, from the repository root (manifest.py needs Python 3.11 or later):
+#   python <ACORN checkout>/batch/manifest.py workflow/batch/memory_test_disk.toml --data-root <data root>
+#   python <ACORN checkout>/batch/manifest.py workflow/batch/memory_test_memory.toml --data-root <data root>
+# Then submit both at once, so that both sets of jobs run under similar load; the in-memory jobs set SCRATCH to a file
+# system held in memory (/dev/shm on most Linux systems):
+#   DATA_ROOT=<data root> CODE_ROOT=<ACORN checkout> <ACORN checkout>/batch/slurm/submit.sh <site> \
+#       workflow/batch/memory_test_disk.csv [sbatch options]
+#   SCRATCH=/dev/shm DATA_ROOT=<data root> CODE_ROOT=<ACORN checkout> <ACORN checkout>/batch/slurm/submit.sh <site> \
+#       workflow/batch/memory_test_memory.csv [sbatch options]
+# With the scratch folder in memory, a job uses at most Julia's peak memory plus its scratch folder at its largest
+# (julia_peak_memory_gb and inputs_gb in job.json, staging_gb in timing.json).
+# 4 runs x 4 variants x 1 climate x 3 years = 48 jobs, and 24 in memory_test_memory.toml.
+
+name = "memory_test"
+years = [1994, 2012, 2015]
+climates = ["historical"]
+solver = "site"
+options = { overlap_days = 7, thermal_formulation = "full_load_dispatch", ny_output_floor = 0.6, price_duals = true, thermal_derating = 0.5 }
+
+[[runs]]
+name = "cp_rng/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/cp_rng",
+    "time_series/{climate}/neighbors",
+]
+
+[[runs]]
+name = "cp_hh/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/cp_hh",
+    "time_series/{climate}/neighbors",
+]
+
+[[runs]]
+name = "hh_nonuc_jk/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/hh_nonuc_jk",
+    "time_series/{climate}/neighbors",
+]
+
+[[runs]]
+name = "capnuc_noh2_j/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/capnuc_noh2_j",
+    "time_series/{climate}/neighbors",
+]
+
+[[variants]]
+name = "sources_disk_c128"
+options = { neighbors = "sources", results_cache_mib = 128 }
+
+[[variants]]
+name = "sources_disk_c1024"
+options = { neighbors = "sources", results_cache_mib = 1024 }
+
+[[variants]]
+name = "nodes_disk_c128"
+options = { neighbors = "nodes", results_cache_mib = 128 }
+
+[[variants]]
+name = "nodes_disk_c1024"
+options = { neighbors = "nodes", results_cache_mib = 1024 }
