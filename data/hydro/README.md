@@ -113,11 +113,11 @@ rcp85hotter_2060_2099 (6.17 C, above the warmest scenario's 5.64 C), `hydro.jl` 
 of the warmest (or coolest) scenario, warns, and sets `extrapolation` in `hydro_delta.csv`. The series then hold the
 warming at about the warmest scenario's, and probably understate the change in output.
 
-`tgw_great_lakes_warming.csv` gives each TGW future experiment's warming: the mean 2-m temperature of ny-load-model's
+`tgw_great_lakes_warming.csv` gives each TGW future experiment's warming: the mean 2-m temperature of NYLoadModel.jl's
 Ontario (`ON`), ATSI and ComEd (`COMED`) zones over the experiment, less their mean over historical_1980_2019, and
 the mean of the three (`warming_c`, degrees C). We assume the warming of these three zones is the warming over the
 Great Lakes basin, which none of the TGW extractions covers; the zones' population centers (Toronto, Cleveland and
-Chicago) lie on Lakes Ontario, Erie and Michigan. `workflow/hydro/warming.jl` wrote it from ny-load-model's
+Chicago) lie on Lakes Ontario, Erie and Michigan. `workflow/hydro/warming.jl` wrote it from NYLoadModel.jl's
 `T2_zones_<experiment>.parquet` files:
 
 ```

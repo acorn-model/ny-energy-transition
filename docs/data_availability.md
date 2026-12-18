@@ -25,7 +25,7 @@ yet been compared. The analysis dataset is deposited for that reason, along with
 | [ACORN.jl](https://github.com/NY-Energy-Transition/ACORN.jl) | the production-cost model | BSD-3-Clause | v0.6.0 |
 | [genx-tools](https://github.com/NY-Energy-Transition/genx-tools) (GenXTools) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.5.0 |
 | [RenewableCF.jl](https://github.com/NY-Energy-Transition/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.2.0 |
-| [ny-load-model](https://github.com/NY-Energy-Transition/ny-load-model) (NYLoadModel) | New York's and the neighbors' load from temperature | MIT | v0.3.0 |
+| [NYLoadModel.jl](https://github.com/NY-Energy-Transition/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.3.0 |
 | [ny-energy-transition](https://github.com/vsrikrish/ny-energy-transition) (this repository) | the study: workflow, study file, batch specifications, analysis | MIT | one release per paper |
 
 Zenodo issues a DOI for each GitHub release once its GitHub integration is turned on for a repository. The releases
@@ -48,11 +48,11 @@ Energy) and NYgrid.
 | GenX case `Current_Policy_p3` and the MGA tables (capacity, CPA) | the runs, tie limits, the load target | the GenX group | unknown; ask the GenX group | a deposit by the GenX group, cited |
 | TGW historical and 2020-2059 experiments | all weather | MSD-LIVE, [doi:10.57931/1885756](https://doi.org/10.57931/1885756) | to check | cited |
 | TGW at the study's sites and zones: the extractions (`tgw_<year>.arrow`) and zonal temperatures | capacity factors, load | derived from TGW | as TGW's | one shared deposit for all papers |
-| ny-load-model's trained networks | load | ny-load-model (not in its repository) | to set | the study's deposit |
-| NYISO hourly zonal load | training New York's load networks | NYISO | to check | cited; download commands in ny-load-model |
-| NREL ResStock and ComStock load profiles | training New York's load networks | NREL | to check | cited; download commands in ny-load-model |
-| NREL Electrification Futures Study (High electrification, Moderate technology, 2040) | the load levels (`load_scaling`) | NREL | to check | cited; download commands in ny-load-model |
-| ISO-NE and IESO hourly load; FERC Form 714 (PJM) | training the neighbors' load networks | ISO-NE, IESO, FERC | to check | cited; download commands in ny-load-model |
+| NYLoadModel.jl's trained networks | load | NYLoadModel.jl (not in its repository) | to set | the study's deposit |
+| NYISO hourly zonal load | training New York's load networks | NYISO | to check | cited; download commands in NYLoadModel.jl |
+| NREL ResStock and ComStock load profiles | training New York's load networks | NREL | to check | cited; download commands in NYLoadModel.jl |
+| NREL Electrification Futures Study (High electrification, Moderate technology, 2040) | the load levels (`load_scaling`) | NREL | to check | cited; download commands in NYLoadModel.jl |
+| ISO-NE and IESO hourly load; FERC Form 714 (PJM) | training the neighbors' load networks | ISO-NE, IESO, FERC | to check | cited; download commands in NYLoadModel.jl |
 | IESO's hourly output and capability by generator (Generator Output and Capability reports), 2010-2025 | Ontario's hydro (the tables in `<data root>/ieso/`) | IESO | IESO's Terms of Use: a non-sublicensable license to use and reproduce them | downloaded by `workflow/hydro/ieso.jl` (URLs in `data/hydro/README.md`), which derives the tables wherever it runs; the tables are not distributed |
 | Hourly Niagara and St. Lawrence output, Liu et al. (2025), [doi:10.1016/j.energy.2025.137937](https://doi.org/10.1016/j.energy.2025.137937) | hydro | the authors | to check | cited |
 | GODEEEP-hydro weekly plant output, Bracken et al. (2025), [doi:10.1038/s41597-025-05097-3](https://doi.org/10.1038/s41597-025-05097-3) | hydro | Zenodo, [doi:10.5281/zenodo.13776944](https://doi.org/10.5281/zenodo.13776944) (all versions) | CC0 1.0 | cited, with the version used |
@@ -103,6 +103,6 @@ step from GenX solutions to ACORN runs.
 6. Decide the analysis dataset's contents, including the totals a rerun is compared on (generation by type, imports
    and exports), and write the workflow step that produces it.
 7. Record the GODEEEP-hydro version used.
-8. Choose a license for ny-load-model's trained networks.
+8. Choose a license for NYLoadModel.jl's trained networks.
 9. Choose where raw results are kept, and for how long, from the project's data management plan.
    

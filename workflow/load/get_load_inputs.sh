@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download the inputs of build_load.jl from a release of ny-load-model into data/load/: New York's networks, the
+# Download the inputs of build_load.jl from a release of NYLoadModel.jl into data/load/: New York's networks, the
 # neighbors' networks with PJM_East's share of PJM's load, and New York's and the neighbors' zone temperatures for TGW's
 # experiments. study.toml's [load] inputs_release names the release, and workflow/load/<release>.sha256 holds the
 # SHA-256 sum of each of its tarballs.
@@ -24,7 +24,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 STUDY="${STUDY:-$ROOT/workflow/study.toml}"
-GITHUB_REPO="NY-Energy-Transition/ny-load-model"
+GITHUB_REPO="NY-Energy-Transition/NYLoadModel.jl"
 OUT="$ROOT/data/load"
 
 force=0

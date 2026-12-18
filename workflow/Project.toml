@@ -19,7 +19,7 @@ ZipArchives = "49080126-0e18-4c2a-b176-c102e4b3760c"
 
 [sources]
 GenXTools = {url = "https://github.com/NY-Energy-Transition/genx-tools", rev = "v0.5.0"}
-NYLoadModel = {url = "https://github.com/NY-Energy-Transition/ny-load-model", rev = "v0.3.0"}
+NYLoadModel = {url = "https://github.com/NY-Energy-Transition/NYLoadModel.jl", rev = "v0.3.0"}
 RenewableCF = {url = "https://github.com/NY-Energy-Transition/RenewableCF.jl", rev = "v0.2.0"}
 
 [compat]

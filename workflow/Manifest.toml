@@ -1243,7 +1243,7 @@ version = "0.9.62"
 deps = ["ArgParse", "Artifacts", "CSV", "DataFrames", "Dates", "Downloads", "JSON", "LazyArtifacts", "LinearAlgebra", "Lux", "Optimisers", "Parquet2", "Printf", "Random", "Statistics", "TimeZones", "URIs", "XLSX", "ZipArchives", "Zygote"]
 git-tree-sha1 = "718e1815a73515050fd74faec33c887145e2323c"
 repo-rev = "v0.3.0"
-repo-url = "https://github.com/NY-Energy-Transition/ny-load-model"
+repo-url = "https://github.com/NY-Energy-Transition/NYLoadModel.jl"
 uuid = "4da900ca-dbe3-49b8-9439-1d84cc7f998c"
 version = "0.3.0"
 

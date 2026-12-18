@@ -1,9 +1,9 @@
-# New York's hourly load for one climate's weather years, with ny-load-model's networks, and the neighbors' load.
+# New York's hourly load for one climate's weather years, with NYLoadModel.jl's networks, and the neighbors' load.
 #
 # Usage, from the repository root, after workflow/load/get_load_inputs.sh:
 #   julia +1.12 --project=workflow workflow/load/build_load.jl --data-root <data root> [--climate historical] \
 #       [--years 1982-2019] [--efs-dir <dir>] [--force]
-# The inputs are read from data/load/, where get_load_inputs.sh puts ny-load-model's release of study.toml's [load]
+# The inputs are read from data/load/, where get_load_inputs.sh puts NYLoadModel.jl's release of study.toml's [load]
 # inputs_release. These arguments point at other copies: --temperature-dir <folder of zonal_T2C_<experiment>.csv>,
 # --baseline-model, --resstock-model and --comstock-model <.network.json>, --region-model-dir <folder of
 # <region>.network.json>, --region-temperature-dir <folder of T2_zones_<experiment>.parquet> and --pjm-share
@@ -13,15 +13,15 @@
 # - zonal_T2C_<experiment>.csv (default folder data/load/temperatures/) for each TGW experiment of the climate
 #   (study.toml's [climates]): hourly 2 m temperature by NYISO zone, which acorn-julia averages from TGW;
 # - the baseline, ResStock and ComStock networks (default data/load/ny_networks/baseline.network.json,
-#   resstock_up01.network.json and comstock_up01_08.network.json; ny-load-model's README, "Getting Started", says how
+#   resstock_up01.network.json and comstock_up01_08.network.json; NYLoadModel.jl's README, "Getting Started", says how
 #   they are trained);
 # - the EV model's charging curves and zonal fleet, packaged with NYLoadModel (its src/data/ev_profiles.csv and
 #   ev_fleet.csv); the fleet is scaled to [load] ev_vehicles in study.toml;
 # - for the neighbors' load: <region>.network.json (default folder data/load/neighbor_networks/) for each of [load]
-#   neighbor_regions; T2_zones_<experiment>.parquet (default folder data/load/neighbor_temperatures/; ny-load-model's
-#   neighbor-temperature command writes it, with every zone of ny-load-model's neighbor_weights.csv, PJM_East's and
+#   neighbor_regions; T2_zones_<experiment>.parquet (default folder data/load/neighbor_temperatures/; NYLoadModel.jl's
+#   neighbor-temperature command writes it, with every zone of NYLoadModel.jl's neighbor_weights.csv, PJM_East's and
 #   PJM_Rest's among them); and pjm_share.json, PJM_East's share of PJM's load (default
-#   data/load/neighbor_networks/pjm_share.json; ny-load-model's pjm-share command writes it). The share splits the PJM
+#   data/load/neighbor_networks/pjm_share.json; NYLoadModel.jl's pjm-share command writes it). The share splits the PJM
 #   network's load into PJM_East and PJM_Rest, the regions of ACORN and GenXTools. It depends on temperature through a
 #   cooling term, which reads both regions' temperatures from T2_zones_<experiment>.parquet;
 # - with [load] neighbor_ev_efs, EFS's profiles of New York and of the neighbor regions' states (GenXTools.EFS_STATES)
@@ -56,7 +56,7 @@ const COMPONENTS = ("baseline", "resstock", "comstock", "ev")
 
 isdefined(NYLoadModel, :EVModel) ||
     error("this NYLoadModel has no EV model (NYLoadModel.EVModel): workflow/Project.toml must point at a version of " *
-          "ny-load-model that has it")
+          "NYLoadModel.jl that has it")
 
 function arguments(args)
     s = add_common_args!(ArgParseSettings(; description="New York's load series"))
@@ -143,13 +143,13 @@ function main(args)
     absent = absent_inputs(a, study, climate, todo, nb_todo, regions)
     isempty(absent) ||
         error("no $(join(absent, ", ")). workflow/load/get_load_inputs.sh downloads the networks and the zone " *
-              "temperatures into data/load/ from ny-load-model's release (study.toml's [load] inputs_release); give " *
+              "temperatures into data/load/ from NYLoadModel.jl's release (study.toml's [load] inputs_release); give " *
               "it the experiment if it is not one of study.toml's [climates]. --temperature-dir, --baseline-model, " *
               "--resstock-model, --comstock-model, --region-model-dir, --region-temperature-dir and --pjm-share " *
               "point at other copies")
     "PJM" in regions && !isempty(nb_todo) && !isdefined(NYLoadModel, :load_share) &&
         error("this NYLoadModel cannot split PJM (NYLoadModel.load_share): workflow/Project.toml must point at a " *
-              "version of ny-load-model that can")
+              "version of NYLoadModel.jl that can")
 
     if !isempty(todo)
         models = (baseline=NYLoadModel.load_model(a["baseline-model"]),

@@ -34,7 +34,7 @@ __pycache__/
 # GenX inputs copied from the lab's Drive by workflow/get_genx.sh (not ours to redistribute)
 data/genx/
 
-# The load model's networks and zone temperatures, from ny-load-model's release by workflow/load/get_load_inputs.sh
+# The load model's networks and zone temperatures, from NYLoadModel.jl's release by workflow/load/get_load_inputs.sh
 data/load/
 
 # Model output and the series workflow/build_run.sh makes (regenerated, not tracked)

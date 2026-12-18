@@ -5,7 +5,7 @@
 # The data root holds:
 #   runs/<run>/                          config/ and simulation.json (build_runs.jl)
 #   fuel/                                the fuel price file (build_runs.jl)
-#   load_config/                         ny-load-model's bus participation factors (build_load.jl)
+#   load_config/                         NYLoadModel.jl's bus participation factors (build_load.jl)
 #   load_scaling.json, load_scaling.csv  ACORN's load_scaling and how it was set (load_scaling.jl)
 #   logs/                                each run's build log (build_runs.jl)
 #   ieso/                                IESO's hydro terms, derived from IESO's reports (hydro/ieso.jl)
