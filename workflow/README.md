@@ -1,20 +1,21 @@
 # workflow
 
 Scripts that fetch the GenX files, build ACORN runs from them and run them. Run each from the repository root; the
-order and arguments are in the top-level `README.md` ("How to reproduce the experiment").
+step table below gives the order.
 
 - `get_genx.sh` copies the Current Policy case, and each policy's MGA tables and least-cost results, from shared
   Google Drive folders into `data/genx/`.
 - `load/get_load_inputs.sh` downloads the inputs of `load/build_load.jl` (ny-load-model's networks, PJM_East's share
   of PJM's load, and the zone temperatures of New York and its neighbors) into `data/load/`, from the release of
   ny-load-model that `study.toml`'s `[load] inputs_release` names.
-- `build_run.sh` builds a run under `runs/<run>/` from a GenX solution with genx-downscale and from one TGW
-  experiment's load series, which ny-load-model writes.
+- `build_run.sh` builds a run under `runs/<run>/` from a GenX solution with genx-downscale, the Python predecessor
+  of GenXTools, and from one TGW experiment's load series; it built `runs/genx_lc`. The study's runs come from the
+  Julia scripts below.
 - `run_local.sh` runs one weather year of a run on this machine.
 - `batch/` holds batch specifications for `sienna_ny/batch/manifest.py`, and `chain.sh`, which submits the series of
   one or more climates as SLURM jobs ("On a cluster" below).
-- `weather/extract_tgw_sites.jl` (with `extract_tgw_sites.sbatch` for Hopper) extracts TGW's hourly weather at the
-  grid cells nearest the wind and solar units of one or more site tables, such as a run's `config/gen/` files.
+- `weather/extract_tgw_sites.jl` (with `extract_tgw_sites.sbatch` for a SLURM cluster) extracts TGW's hourly weather at
+  the grid cells nearest the wind and solar units of one or more site tables, such as a run's `config/gen/` files.
 - `calibration/` holds the Julia scripts that write the EIA-860 site table, download the observed generation and fit
   the calibration of the wind and solar capacity factors (each header gives its arguments; `common.jl` holds the
   downloaders' shared helpers):
@@ -63,15 +64,9 @@ every script includes, gives the data root's folders:
 <data root>/time_series/<climate>/hydro_high/    the same, for its high-hydro sensitivity
 ```
 
-The scripts share one Julia environment, `Project.toml` in this folder, with GenXTools (genx-tools, the Julia version
-of genx-downscale), RenewableCF (wind and solar capacity factors from gridded weather) and NYLoadModel (ny-load-model's
-Julia package) added from their GitHub repositories at tagged versions. `load/build_load.jl` needs NYLoadModel's EV
-model (`NYLoadModel.EVModel`), which version 0.1.0, the one in `Project.toml`, does not have: the environment has to
-move to the first tag of ny-load-model that has it, and until then `load/build_load.jl` stops with an error. The
-split of PJM into PJM_East and PJM_Rest likewise needs a NYLoadModel with `load_share` (`load/build_load.jl
---pjm-share`) and a GenXTools with `with_bus_shares` and `hydrogen_costs` (`runs/build_runs.jl`); with older versions
-those scripts stop with an error, and `weather/cf_neighbors.jl` stops on runs whose `config/neighbors/` has units of
-the region PJM (runs built with an older GenXTools). Install the environment with Julia 1.12:
+The scripts share one Julia environment, `Project.toml` in this folder, with GenXTools (genx-tools), RenewableCF
+(wind and solar capacity factors from gridded weather) and NYLoadModel (ny-load-model) added from their GitHub
+repositories at tagged versions. Install it with Julia 1.12:
 ```
 julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
 ```
@@ -86,7 +81,7 @@ says what is skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/
 | 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and the neighbors' load (ISONE, PJM_East, PJM_Rest and IESO), from the networks and zone temperatures in `data/load/`; steps 2 and 7 need New York's historical load for every year of `study.toml`'s `[neighbors] factor_years` (1982-2019); `load/build_load.sbatch` runs it on a SLURM cluster |
 | 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then), with PJM_East's and PJM_Rest's buses given the shares of `data/neighbors/pjm_bus_shares.csv` (written by `runs/pjm_bus_shares.jl`); runs whose `config/grid/bus_config.csv` has the zone PJM need `--force` |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
-| 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites, for every experiment (on Hopper; a task per experiment and decade) |
+| 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites, for every experiment (on a SLURM cluster; a task per experiment and decade) |
 | 5 | `hydro/hydro.jl`, then `hydro/ieso.jl` | the hydro series, for the historical climate and TGW's future experiments (`data/hydro/README.md` gives the sources and the method), and `hydro/hydro.sbatch` runs `hydro.jl` on a SLURM cluster; then the IESO hydro terms in `ieso/`, from IESO's reports, which `ieso.jl` downloads, and from `hydro.jl`'s historical Niagara and St. Lawrence series; run `ieso.jl` again whenever those series change |
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
 | 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`): with `"genx"`, those at which each neighbor region's load in 2012 weather equals the GenX case's demand in each month, and with `"ny"` or `"efs"`, factors that depend on the levels; `load/load_scaling.sbatch` runs it on a SLURM cluster |
@@ -97,29 +92,14 @@ Steps 2 and 7 need New York's load of `factor_years`, for the monthly load facto
 growth = "ny"` or `"efs"`. With `"genx"` (the study's setting), the factors need the neighbors' load of 2012 instead,
 and step 8 still needs New York's historical load for every year of `[ties] peak_years` (1982-2019).
 
-Step 2 adjusts Ontario (IESO) in three ways, set in `study.toml`'s `[neighbors]` (decisions of 2026-12-17). First,
-its growth to GenX's demand is added to its load as a constant MW in each month rather than scaling it
-(`additive_growth`): scaling gave Ontario peaks of 38.5-41.2 GW, against IESO's forecast of 30.8 GW for 2040, and
-adding gives 34.7-36.1 GW. Step 7, which rewrites `monthly_factors.csv`, keeps the added growth. Second, Ontario keeps
-the gas GenX retired (`restore_retired`). Third, combustion turbines are added until its capacity credit, counted as
-IESO counts it, meets IESO's requirement for 2040 (`[neighbors.firm.IESO]`): 2,380 MW in every run, burning gas, or
-hydrogen or renewable natural gas as a sensitivity. ACORN reads the added load from v0.6.0 on, and step 2 stops if
-`--acorn` holds an older version.
-
-The policies share the Current Policy case's inputs (`[genx] case`): its demand, network, resources and fuel prices.
-Every policy's nuclear units, in New York and in the neighbors, take their costs from these resources and fuel prices.
-Step 2 sets each policy's hydrogen price (29.26 $/MMBtu for `cp_rng` and 80.00 for the others) as the fuel price of the
-hydrogen units of New York and of the neighbors. ACORN counts the hydrogen as green, with no CO2. A policy with
-`hydrogen_fuel = "rng"` in `study.toml` (none has it; it is a sensitivity) gets the key in each run's `simulation.json`,
-and ACORN (v0.5.0 or later) then counts New York's hydrogen units as burning RNG and reports their stack CO2 as
-biogenic, in `co2_biogenic_t` rather than `co2_t`. An older ACORN ignores the key. Step 2 places new wind and solar
-without the CPA table: GenXTools spreads each GenX zone's new wind and solar over the zone's buses in proportion to the
-wind or solar capacity at each bus in ACORN's reference run. A data root whose runs were built with the CPA table needs
-steps 3, 4 and 6 again after step 2, because `cp_rng`'s wind and solar sit at other buses. With a `cpa_table` in
-`study.toml`, step 2 places a policy's new wind and solar at their candidate project areas instead. Step 8 writes each
-policy's tie limits, from its own least-cost flows, to `ties/<policy>/` and `ties_htp975/<policy>/`. `hydro.jl` (step
-5), `cf_neighbors.jl` (step 6), `load_scaling.jl` (step 7) and the calibration need one run's units and read
-`cp_rng/lc`, the least-cost run of `[runs] reference_policy`.
+`docs/study_design.md` describes the study's choices that step 2 applies: Ontario's added growth, restored gas and
+added turbines, the policies' shared inputs and hydrogen prices, and the placement of new wind and solar without the
+CPA table. Step 2 needs `--acorn` to hold ACORN v0.6.0 or later, and stops otherwise. A data root whose runs were
+built with the CPA table needs steps 3, 4 and 6 again after step 2, because `cp_rng`'s wind and solar sit at other
+buses. Step 8
+writes each policy's tie limits, from its own least-cost flows, to `ties/<policy>/` and `ties_htp975/<policy>/`.
+`hydro.jl` (step 5), `cf_neighbors.jl` (step 6), `load_scaling.jl` (step 7) and the calibration need one run's units
+and read `cp_rng/lc`, the least-cost run of `[runs] reference_policy`.
 
 `batch/production.jl` writes a production batch specification: every run of every policy, each with its policy's tie
 limits, with the neighbors as load and generators, in the climates given by `--climates`. A specification has one list
@@ -134,17 +114,11 @@ production batch; each file's header gives the commands.
 `weather/ieso_hydro.jl` holds `cf_neighbors.jl`'s IESO hydro series, from the IESO terms in the data root's `ieso/`.
 
 `weather/tgw.jl` holds the helpers that `cf_runs.jl`, `cf_neighbors.jl` and `calibration/calibrate.jl` share: TGW's
-weather tables, hub-height wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md`
-gives their source), the hour means of TGW's weather for PV, and the calibration terms. Every PV series is computed
-from hour means of TGW's instantaneous weather, with the sun's position taken at the middle of the hour. Without
-calibration terms (`--terms`), the wind and PV series are RenewableCF's uncalibrated series. With
-`data/calibration/terms_tgw.csv` (`TERMS` in `cf.sbatch`), each wind series takes its region's speed scale (0.6
-epsilon + 0.2) and its own offset, found once over the 2012-2019 historical weather at its cell and held fixed for
-every climate and weather year. The terms' PV losses were fitted with the clear-sky index mapping, so the terms need
-it (`--kc-mapping data/calibration/kc_mapping_tgw.csv`, `KC_MAPPING` in `cf.sbatch`): each PV series takes GHI
-corrected by the mapping, a year at a time, and its region's fitted DC losses. For the wind offsets, the extraction must hold the historical
-experiment's 2012-2019 weather, whatever the climate. Series written with other terms, such as the earlier PV terms
-(an irradiance scale, then epsilon), need `--force`: both scripts skip a year whose files exist.
+weather tables, hub-height wind, the hour means of TGW's weather for PV, and the calibration terms
+(`docs/study_design.md`, "Wind and PV series"). Without `--terms` (`TERMS` in `cf.sbatch`), the wind and PV series
+are uncalibrated. The terms need the clear-sky index mapping (`--kc-mapping data/calibration/kc_mapping_tgw.csv`,
+`KC_MAPPING`), and, for the wind offsets, the extraction must hold the historical experiment's 2012-2019 weather,
+whatever the climate. Series written with other terms need `--force`: both scripts skip a year whose files exist.
 
 From the repository root, these commands run steps 1 to 9, with `<...>` standing for paths on the machine
 (`build_load.jl`'s header describes the load model's files; the extraction needs the workflow's environment
@@ -170,10 +144,10 @@ julia +1.12 --project=workflow workflow/ties/hq_schedule.jl --data-root <root> -
 
 ## On a cluster
 
-A new checkout on a cluster such as Hopper lacks four inputs of these steps, which it gets in this order:
+A new checkout on a cluster lacks four inputs of these steps, which it gets in this order:
 
 1. The GenX files in `data/genx/`. `get_genx.sh` needs rclone with read access to the GenX team's Google Drive
-   folders, which Hopper does not have, so copy the folder from a machine that has run `get_genx.sh`:
+   folders; on a cluster without that access, copy the folder from a machine that has run `get_genx.sh`:
    ```
    rsync -a data/genx/ <cluster>:<repository>/data/genx/
    ```
