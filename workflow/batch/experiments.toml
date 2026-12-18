@@ -32,7 +32,7 @@
 #   python <ACORN checkout>/batch/manifest.py workflow/batch/experiments.toml
 # and submit with
 #   DATA_ROOT=<data root> CODE_ROOT=<ACORN checkout> CONTAINER_RUNTIME=none MEM=16G TIME=12:00:00 THROTTLE=40 \
-#       <ACORN checkout>/batch/slurm/submit.sh hopper workflow/batch/experiments.csv
+#       <ACORN checkout>/batch/slurm/submit.sh <site> workflow/batch/experiments.csv
 # or let workflow/batch/experiments.sbatch check out the branch, expand and submit, as the fourth job of a chain that
 # starts with the wind and solar series (workflow/README.md, "On a cluster"):
 #   CF=$(JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv sbatch --parsable workflow/weather/cf.sbatch \
@@ -40,11 +40,11 @@
 #   LV=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$CF workflow/load/load_scaling.sbatch \
 #       <data root> <EFS dir>)
 #   TIES=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$LV workflow/ties/ties.sbatch <data root>)
-#   JULIA="julia +1.12" sbatch --dependency=afterok:$TIES workflow/batch/experiments.sbatch <data root> \
-#       <ACORN checkout>
-# At the site's default of 6 GB, 501 of the battery's 1,315 run-years were killed partway through the year. At 16 GB,
-# a 192 GB Xeon node holds 11 jobs, so THROTTLE = 40 uses about 4 nodes. Some battery run-years took 9 hours, hence
-# 12 hours.
+#   SITE=<site> JULIA="julia +1.12" sbatch --dependency=afterok:$TIES workflow/batch/experiments.sbatch \
+#       <data root> <ACORN checkout>
+# At 6 GB per job, the default of the site file these runs used, 501 of the battery's 1,315 run-years were killed
+# partway through the year. At 16 GB, a 192 GB Xeon node holds 11 jobs, so THROTTLE = 40 uses about 4 nodes. Some
+# battery run-years took 9 hours, hence 12 hours.
 name = "experiments"
 years = [1994, 2012, 2013, 2016]
 climates = ["historical"]

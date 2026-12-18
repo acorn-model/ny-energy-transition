@@ -1,5 +1,6 @@
 #!/bin/bash
-# New York's and the neighbors' load series of one climate (build_load.jl) as one SLURM task.
+# New York's and the neighbors' load series of one climate (build_load.jl), and the temperatures of ACORN's thermal
+# derating (temperature_series.jl), as one SLURM task.
 # Submit from the repository root, with the workflow's environment instantiated and data/load/ filled by
 # workflow/load/get_load_inputs.sh (on the login node, since compute nodes may not reach GitHub):
 #   mkdir -p logs
@@ -12,7 +13,7 @@
 # tasks of several climates should not run at once: --dependency=afterany:<job id>, as in the second example, starts
 # a task only after the one before it has ended.
 #
-# Writes the files that build_load.jl describes, in the data root.
+# Writes the files that build_load.jl and temperature_series.jl describe, in the data root.
 #SBATCH --job-name=build-load
 #SBATCH --partition=normal
 #SBATCH --nodes=1
@@ -43,3 +44,12 @@ fi
 
 echo "$CLIMATE, years ${YEARS:-of the climate}"
 ${JULIA:-julia} --project=workflow workflow/load/build_load.jl --data-root "$ROOT" "${ARGS[@]}"
+# The temperatures of ACORN's thermal derating, from the same zone temperatures (temperature_series.jl)
+TARGS=(--climate "$CLIMATE")
+if [[ -n "${YEARS:-}" ]]; then
+    TARGS+=(--years "$YEARS")
+fi
+if [[ "${FORCE:-0}" == 1 ]]; then
+    TARGS+=(--force)
+fi
+${JULIA:-julia} --project=workflow workflow/load/temperature_series.jl --data-root "$ROOT" "${TARGS[@]}"

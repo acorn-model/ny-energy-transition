@@ -20,8 +20,8 @@ which has no tie to New York, would have none.
 
 ## Method
 
-Vivek Srikrishnan decided on 2026-12-14 that PJM's buses take shares in proportion to generation rather than to their
-ties' ratings. `workflow/runs/pjm_bus_shares.jl` wrote the table:
+PJM's buses take shares in proportion to generation rather than to their ties' ratings.
+`workflow/runs/pjm_bus_shares.jl` wrote the table:
 
 1. A plant's generation is its net generation in 2019 summed over its rows of EIA-923's sheet Page 1 Generation and
    Fuel Data whose balancing authority code is PJM, over every fuel and prime mover. A negative sum counts as 0 (38
@@ -30,7 +30,7 @@ ties' ratings. `workflow/runs/pjm_bus_shares.jl` wrote the table:
    coordinates in EIA-860's 2019 plant workbook. The rule approximates the transmission zones that make up GenX's
    PJM_East zone with state lines and lines of latitude and longitude.
 3. Each plant then goes to the nearest bus of its region, by great-circle distance to the bus's coordinates in
-   `bus_config.csv` of ACORN's `test_run` (NY-Energy-Transition/ACORN.jl#43, in which the buses have the zones
+   `bus_config.csv` of ACORN's `test_run` (from ACORN v0.3.0 on, in which the buses have the zones
    PJM_East and PJM_Rest). A bus's share is its plants' generation over its region's.
 
 To write it again:

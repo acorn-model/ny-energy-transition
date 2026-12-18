@@ -101,8 +101,7 @@ checksums are in the repository's LFS pointer files. Liu et al. built the scenar
 from 46 CMIP6 models under four SSPs to 1952-2019 temperature and precipitation over the Great Lakes basin (section
 2.3), so they differ in precipitation change (-3% to +14%) as well as in temperature change. The repository gives
 only each scenario's temperature change, so `"liu"` matches TGW's experiments to the scenarios on temperature alone.
-We asked Scott Steinschneider in December 2026 for each scenario's precipitation change; with it, the match could
-use both.
+Each scenario's precipitation change has been requested; with it, the match could use both.
 
 The ratio for a year and quarter-month is a scenario run's energy divided by the historical run's, for the same
 historical year and quarter-month. `hydro.jl` uses the scenarios whose temperature change is within
@@ -113,11 +112,11 @@ rcp85hotter_2060_2099 (6.17 C, above the warmest scenario's 5.64 C), `hydro.jl` 
 of the warmest (or coolest) scenario, warns, and sets `extrapolation` in `hydro_delta.csv`. The series then hold the
 warming at about the warmest scenario's, and probably understate the change in output.
 
-`tgw_great_lakes_warming.csv` gives each TGW future experiment's warming: the mean 2-m temperature of ny-load-model's
+`tgw_great_lakes_warming.csv` gives each TGW future experiment's warming: the mean 2-m temperature of NYLoadModel.jl's
 Ontario (`ON`), ATSI and ComEd (`COMED`) zones over the experiment, less their mean over historical_1980_2019, and
 the mean of the three (`warming_c`, degrees C). We assume the warming of these three zones is the warming over the
 Great Lakes basin, which none of the TGW extractions covers; the zones' population centers (Toronto, Cleveland and
-Chicago) lie on Lakes Ontario, Erie and Michigan. `workflow/hydro/warming.jl` wrote it from ny-load-model's
+Chicago) lie on Lakes Ontario, Erie and Michigan. `workflow/hydro/warming.jl` wrote it from NYLoadModel.jl's
 `T2_zones_<experiment>.parquet` files:
 
 ```

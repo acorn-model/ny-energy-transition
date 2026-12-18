@@ -24,7 +24,7 @@
 #   ([genx]'s case) and the hydrogen units at the policy's hydrogen_fuel_price. New wind and solar are spread over
 #   each pool's buses in proportion to the reference run's wind and solar, or placed at their candidate project areas
 #   when the policy has a cpa_table. config/grid/, config/load/ and simulation.json start as the reference run's;
-# - config/load/load_{baseline,resstock,comstock}_config.csv: ny-load-model's bus participation factors, from
+# - config/load/load_{baseline,resstock,comstock}_config.csv: NYLoadModel.jl's bus participation factors, from
 #   load_config/;
 # - simulation.json with study.toml's [options], fuel_price_file (fuel/<file>), neighbor_ev = true when [load]
 #   neighbor_ev_efs is true, neighbor_renewables = "bus" when [neighbors] renewables is "bus" (ACORN then builds one
@@ -220,8 +220,8 @@ function main(args)
     "PJM_East" in values(GenXTools.NEIGHBOR_ZONES) ||
         error("GenXTools $(pkgversion(GenXTools)) sums PJM_East and PJM_Rest as PJM: update the workflow environment")
     all(f -> isdefined(GenXTools, f), (:with_bus_shares, :hydrogen_costs)) ||
-        error("GenXTools $(pkgversion(GenXTools)) lacks the bus shares and hydrogen costs of " *
-              "NY-Energy-Transition/genx-tools#22: update the workflow environment")
+        error("GenXTools $(pkgversion(GenXTools)) lacks the bus shares and hydrogen costs of GenXTools v0.3.0: " *
+              "update the workflow environment")
     isdefined(GenXTools, :type_unit_name) ||
         error("GenXTools $(pkgversion(GenXTools)) cannot merge the neighbors' thermal units by fuel and unit type: " *
               "update the workflow environment")

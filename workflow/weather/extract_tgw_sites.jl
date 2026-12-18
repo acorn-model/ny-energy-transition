@@ -14,7 +14,7 @@
 #
 # Each site gets the cell whose center is nearest by great-circle distance. The cell centers come from XLAT and XLONG
 # in the first file or, when the files lack them, from --grid: a table of 1-based indices and coordinates that CDO
-# prints, as for ny-load-model's neighbor weights,
+# prints, as for NYLoadModel.jl's neighbor weights,
 #   cdo -s -outputtab,xind,yind,lat,lon -seltimestep,1 -selname,T2 <TGW file> > tgw_grid.txt
 #
 # Writes to <out directory>/<experiment>/:
@@ -228,8 +228,8 @@ function cell_matrix(box, xi, yi, x0, y0, fill)
 end
 
 """Times (UTC) and each variable at the cells (x, y) as an (hours, cells) Float32 matrix, NaN where missing. The file is
-read whole into `bytes` (reused from file to file) and opened from memory: on Hopper's shared file system, one
-sequential read of a weekly file takes about 1.5 s, where reading the variables' chunks (an hour of 150 x 212 cells
+read whole into `bytes` (reused from file to file) and opened from memory: on the shared file system where it was timed,
+one sequential read of a weekly file takes about 1.5 s, where reading the variables' chunks (an hour of 150 x 212 cells
 each) one by one took about 26 s."""
 function read_file(path, xi, yi; bytes=UInt8[])
     x0, x1, y0, y1 = extrema(xi)..., extrema(yi)...

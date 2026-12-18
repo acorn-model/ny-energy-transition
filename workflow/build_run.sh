@@ -3,11 +3,11 @@
 #
 # Usage: workflow/build_run.sh <GenX case dir> <CPA table> <run> <load series dir> [year]
 #   workflow/build_run.sh data/genx/Current_Policy_p3 data/genx/cp_rng/CPA_downscaled_capacity_p3.csv genx_lc \
-#       <ny-load-model>/models/tgw/series/historical_1980_2019 1983
+#       <NYLoadModel.jl>/models/tgw/series/historical_1980_2019 1983
 #
-# <load series dir> is one TGW experiment's folder of load series, as ny-load-model's scripts/hopper/build_tgw.sbatch
-# writes it: load_baseline_<year>.csv, load_resstock_<year>.csv and load_comstock_<year>.csv. The bus participation
-# files are read from the folder's sibling config/.
+# <load series dir> is one TGW experiment's folder of load series, as the cluster script build_tgw.sbatch (at
+# NYLoadModel.jl's tag python-final) writes it: load_baseline_<year>.csv, load_resstock_<year>.csv and
+# load_comstock_<year>.csv. The bus participation files are read from the folder's sibling config/.
 #
 # Writes, for weather year <year> (default 1983):
 #   runs/<run>/config/, simulation.json   generators, storage and settings (genx_downscale.build), with config/load/
@@ -41,9 +41,9 @@ done
 cd "$ROOT"
 uv run python -m genx_downscale.build --genx "$GENX" --cpa "$CPA" --run "$SIENNA/runs/test_run" --out "$OUT" \
     --fuel-prices "$SIENNA/time_series/fuelPriceWeekly_2023.csv"
-# The load: ny-load-model's baseline, residential and commercial series and their bus participation replace
+# The load: NYLoadModel.jl's baseline, residential and commercial series and their bus participation replace
 # test_run's. genx_downscale.series links only the files the run's series folder lacks, so the links made here stay.
-# The EV load stays test_run's, since ny-load-model has no EV model yet.
+# The EV load stays test_run's: the loop below takes only the baseline, residential and commercial series and configs.
 mkdir -p "$OUT/time_series"
 for c in baseline resstock comstock; do
     cp "$LOAD_CONFIG/load_${c}_config.csv" "$OUT/config/load/"

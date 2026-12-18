@@ -14,11 +14,13 @@
 # 6. submits the manifest with ACORN's batch/slurm/submit.sh and prints the array's job id.
 # Submit from the repository root, after the production series of the experiments' years are built:
 #   mkdir -p logs
-#   sbatch --dependency=afterok:<ties.sbatch job id> workflow/batch/experiments.sbatch <data root> <ACORN checkout>
-#   ARRAY=0 sbatch workflow/batch/experiments.sbatch <data root> <ACORN checkout>     a test job: manifest row 0
-#   DRY_RUN=1 bash workflow/batch/experiments.sbatch <data root> <ACORN checkout>     steps 1-5, then print step 6
+#   SITE=<site> sbatch --dependency=afterok:<ties.sbatch job id> workflow/batch/experiments.sbatch <data root> \
+#       <ACORN checkout>
+#   SITE=<site> ARRAY=0 sbatch workflow/batch/experiments.sbatch <data root> <ACORN checkout>   a test job: row 0
+#   SITE=<site> DRY_RUN=1 bash workflow/batch/experiments.sbatch <data root> <ACORN checkout>   steps 1-5, prints step 6
+# SITE (required) names ACORN's site file, batch/sites/<site>.env.
 # ARRAY gives submit.sh's --array (manifest rows; default all 72 jobs). MEM (default 16G), TIME (default 12:00:00) and
-# THROTTLE (default 40) go to submit.sh, and SITE names its site file (default hopper). At 16 GB a 192 GB Xeon node
+# THROTTLE (default 40) go to submit.sh with SITE. At 16 GB a 192 GB Xeon node
 # holds 11 jobs, so THROTTLE=40 uses about four nodes. JULIA gives the Julia command (default julia, e.g. "julia +1.12"
 # with juliaup), which the jobs also use unless JULIA_CMD is set.
 #
@@ -36,7 +38,7 @@ set -euo pipefail
 USAGE="usage: sbatch workflow/batch/experiments.sbatch <data root> <ACORN checkout>"
 ROOT="${1:?$USAGE}"
 ACORN="${2:?$USAGE}"
-SITE="${SITE:-hopper}"
+SITE="${SITE:?set SITE to the name of an ACORN site file, batch/sites/<site>.env}"
 ACORN_URL="${ACORN_URL:-https://github.com/NY-Energy-Transition/ACORN.jl.git}"
 ACORN_REF="${ACORN_REF:-experiment-trace}"
 JULIA="${JULIA:-julia}"

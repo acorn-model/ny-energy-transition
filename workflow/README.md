@@ -5,9 +5,9 @@ step table below gives the order.
 
 - `get_genx.sh` copies the Current Policy case, and each policy's MGA tables and least-cost results, from shared
   Google Drive folders into `data/genx/`.
-- `load/get_load_inputs.sh` downloads the inputs of `load/build_load.jl` (ny-load-model's networks, PJM_East's share
+- `load/get_load_inputs.sh` downloads the inputs of `load/build_load.jl` (NYLoadModel.jl's networks, PJM_East's share
   of PJM's load, and the zone temperatures of New York and its neighbors) into `data/load/`, from the release of
-  ny-load-model that `study.toml`'s `[load] inputs_release` names.
+  NYLoadModel.jl that `study.toml`'s `[load] inputs_release` names.
 - `build_run.sh` builds a run under `runs/<run>/` from a GenX solution with genx-downscale, the Python predecessor
   of GenXTools, and from one TGW experiment's load series; it built `runs/genx_lc`. The study's runs come from the
   Julia scripts below.
@@ -65,7 +65,7 @@ every script includes, gives the data root's folders:
 ```
 
 The scripts share one Julia environment, `Project.toml` in this folder, with GenXTools (genx-tools), RenewableCF
-(wind and solar capacity factors from gridded weather) and NYLoadModel (ny-load-model) added from their GitHub
+(wind and solar capacity factors from gridded weather) and NYLoadModel added from their GitHub
 repositories at tagged versions. Install it with Julia 1.12:
 ```
 julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
@@ -78,7 +78,7 @@ says what is skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/
 
 | Step | Script | Writes |
 | --- | --- | --- |
-| 1 | `load/build_load.jl` | New York's load series (ny-load-model: baseline, residential, commercial and EV), the bus participation factors and the neighbors' load (ISONE, PJM_East, PJM_Rest and IESO), from the networks and zone temperatures in `data/load/`; steps 2 and 7 need New York's historical load for every year of `study.toml`'s `[neighbors] factor_years` (1982-2019); `load/build_load.sbatch` runs it on a SLURM cluster |
+| 1 | `load/build_load.jl` | New York's load series (NYLoadModel.jl: baseline, residential, commercial and EV), the bus participation factors and the neighbors' load (ISONE, PJM_East, PJM_Rest and IESO), from the networks and zone temperatures in `data/load/`; steps 2 and 7 need New York's historical load for every year of `study.toml`'s `[neighbors] factor_years` (1982-2019); then `load/temperature_series.jl`, the hourly temperatures of New York's zones and the neighbor regions for ACORN's thermal derating; `load/build_load.sbatch` runs both on a SLURM cluster |
 | 2 | `runs/build_runs.jl` | `runs/<run>/`: `config/gen/` (GenXTools), `config/load/`, `config/neighbors/` and `simulation.json` with `study.toml`'s options, without `load_scaling` until step 7 (the monthly load factors use the reference run's levels until then), with PJM_East's and PJM_Rest's buses given the shares of `data/neighbors/pjm_bus_shares.csv` (written by `runs/pjm_bus_shares.jl`); runs whose `config/grid/bus_config.csv` has the zone PJM need `--force` |
 | 3 | `weather/sites.jl` | one site table for TGW's extraction |
 | 4 | `weather/extract_tgw_sites.sbatch` | TGW's hourly weather at the sites, for every experiment (on a SLURM cluster; a task per experiment and decade) |
@@ -155,7 +155,7 @@ A new checkout on a cluster lacks four inputs of these steps, which it gets in t
    MGA tables and, for the HighHydrogen cases, its least-cost `results/`.
    `runs/build_runs.jl`, `weather/sites.jl`, `load/load_scaling.jl` and `ties/build_ties.jl` stop before any work
    when a GenX file they read is missing.
-2. The load model's inputs in `data/load/`. `workflow/load/get_load_inputs.sh` downloads them from ny-load-model's
+2. The load model's inputs in `data/load/`. `workflow/load/get_load_inputs.sh` downloads them from NYLoadModel.jl's
    release (about 435 MiB for the five experiments of `study.toml`'s climates) with curl, or with `gh` while the
    release is a draft, and checks each tarball's SHA-256 sum against `load/<release>.sha256`. It takes other
    experiments as arguments, or `all` for TGW's nine. `build_load.jl` reads `data/load/` by default and stops before
@@ -186,7 +186,8 @@ CF=$(JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv KC_MAPPING=data/ca
     sbatch --parsable workflow/weather/cf.sbatch <root> <extraction> <sites.csv>)
 LV=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$CF workflow/load/load_scaling.sbatch <root> <EFS dir>)
 TIES=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$LV workflow/ties/ties.sbatch <root>)
-JULIA="julia +1.12" sbatch --dependency=afterok:$TIES workflow/batch/experiments.sbatch <root> <ACORN checkout>
+SITE=<site> JULIA="julia +1.12" sbatch --dependency=afterok:$TIES workflow/batch/experiments.sbatch <root> \
+    <ACORN checkout>
 ```
 `FORCE=1` makes `cf.sbatch`, `load_scaling.sbatch` and `ties.sbatch` write their files again, which series written
 with other calibration terms need. With `experiments.sbatch`, `ARRAY=0` submits only the first job, as a test, and
