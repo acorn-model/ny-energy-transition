@@ -5,7 +5,7 @@ This page describes the choices that the workflow (`workflow/README.md`) makes f
 
 ## Ontario
 
-Step 2 adjusts Ontario (IESO) in three ways, set in `study.toml`'s `[neighbors]` (decisions of 2026-12-17). First,
+Step 2 adjusts Ontario (IESO) in three ways, set in `study.toml`'s `[neighbors]`. First,
 its growth to GenX's demand is added to its load as a constant MW in each month rather than scaling it
 (`additive_growth`): scaling gave Ontario peaks of 38.5-41.2 GW, against IESO's forecast of 30.8 GW for 2040, and
 adding gives 34.7-36.1 GW. Step 7, which rewrites `monthly_factors.csv`, keeps the added growth. Second, Ontario keeps

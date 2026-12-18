@@ -14,7 +14,7 @@
 case = "Current_Policy_p3"
 
 # The policies: GenX's portfolios of 2040 in four policy cases, of which the study takes the least-cost solution and MGA
-# iterations 1-30 of each of the Min and Max searches (decision of 2026-12-16). For each policy:
+# iterations 1-30 of each of the Min and Max searches. For each policy:
 # - drive_folder: the folder of its GenX output under workflow/get_genx.sh's MGA folder on Google Drive;
 # - mga_table: every solution's capacity, with the columns case id, Iter and MGA (Min, Max, or Results for the
 #   least-cost solution); every run takes its capacity from this table, the least-cost run included;
@@ -31,8 +31,7 @@ case = "Current_Policy_p3"
 # - cpa_table (optional): new wind and solar capacity by candidate project area (CPA). With it, build_runs.jl places
 #   new wind and solar at their CPAs; without it, GenXTools.build_run spreads them over each GenX zone's buses in
 #   proportion to the wind or solar capacity at each bus in ACORN's reference run. Only Current Policy with RNG has a
-#   CPA table, so the study builds every policy without one and places wind and solar the same way in each (decision
-#   of 2026-12-16).
+#   CPA table, so the study builds every policy without one and places wind and solar the same way in each.
 
 # Current Policy with RNG
 [policies.cp_rng]
@@ -90,7 +89,7 @@ reference_policy = "cp_rng"
 # the study starts in 1982, the first year of GODEEEP's weekly hydropower output.
 # The future climates are TGW's four 2020-2059 experiments, which repeat the weather of 1980-2019 with a warming
 # signal; their years 2022-2059 are the study's historical years 1982-2019 forty years on. The study does not use the
-# 2060-2099 experiments (decided 2026-12-13).
+# 2060-2099 experiments.
 [climates.historical]
 experiments = ["historical_1980_2019"]
 years = "1982-2019"
@@ -158,8 +157,7 @@ efs_year = 2040
 # or "liu", by Liu et al.'s (2025) climate-scenario runs whose temperature change is within liu_window (degrees C) of
 # the experiment's warming. GODEEEP is the default while the pipeline and the runs' run times are tested (December
 # 2026). Liu et al.'s scenarios change precipitation as well as temperature, and their files give only the temperature
-# change; with each scenario's precipitation change (requested from Scott Steinschneider, December 2026), the match
-# could use both.
+# change. Each scenario's precipitation change has been requested; with it, the match could use both.
 [hydro]
 future_large = "godeeep"
 liu_window = 0.25
@@ -177,7 +175,7 @@ liu_window = 0.25
 # each month (GenXTools.genx_factors); other weather years keep the networks' variation with temperature. New York's
 # levels are fitted to GenX's demand the same way, but over the year rather than by month; since GenX's demand is
 # gross of distributed PV, so are New York's load and the neighbors'.
-# The study uses "genx" (decision of 2026-12-16). With New York's factors, IESO's load in 2012 weather was 151.6 TWh,
+# The study uses "genx". With New York's factors, IESO's load in 2012 weather was 151.6 TWh,
 # against GenX's 219.0 TWh, so IESO's GenX portfolio, built for 219 TWh, had a large surplus and exported at its tie
 # limits. GenX's demand is 1.45-1.85 times IESO's network load, month by month, and 1.13-1.56 times the other
 # regions'.
@@ -205,16 +203,15 @@ renewables = "bus"
 # or later). Scaling IESO's network load by 1.45-1.85 gave Ontario peaks of 41.2 GW in 1994 weather and 38.5 GW in
 # 2012 weather, against IESO's own 2040 forecast of 30.8 GW at about the same energy (219.7 TWh; 2026 Annual Planning
 # Outlook, reference scenario, and its Figure 18). IESO's growth is largest overnight and smallest at midday.
-# With the growth added, the peak is 34.7 GW in 2012 weather and 36.1 GW in 1994 weather (decision of 2026-12-17).
+# With the growth added, the peak is 34.7 GW in 2012 weather and 36.1 GW in 1994 weather.
 additive_growth = ["IESO"]
 # restore_retired: the regions that keep the capacity GenX retired (GenXTools.neighbor_portfolio). GenX's IESO zone can
 # retire gas but build nothing, so the least-cost solutions retire 2.6-4.2 GW of Ontario's gas, while IESO's 2040 plan
-# keeps 6.1 GW of existing gas under new contracts. Restored, every run has the same Ontario fleet (decision of
-# 2026-12-17).
+# keeps 6.1 GW of existing gas under new contracts. Restored, every run has the same Ontario fleet.
 restore_retired = ["IESO"]
 
 # [neighbors.firm.<region>]: combustion turbines added to the region until its capacity credit meets requirement_mw in
-# every season, split over its buses like its load (GenXTools.FirmCapacity; decision of 2026-12-17). IESO's numbers
+# every season, split over its buses like its load (GenXTools.FirmCapacity). IESO's numbers
 # are from its 2026 Annual Planning Outlook (APO, March 2026) and the APO's data tables:
 # - requirement_mw: the total resource requirement of 2040 (35,261.6 MW in the APO's data tables), for a loss of load
 #   expectation of 0.1 days a year: a peak of about 30,825 MW plus a reserve margin of about 4,437 MW (APO Figure 18);

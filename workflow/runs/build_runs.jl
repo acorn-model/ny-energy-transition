@@ -220,8 +220,8 @@ function main(args)
     "PJM_East" in values(GenXTools.NEIGHBOR_ZONES) ||
         error("GenXTools $(pkgversion(GenXTools)) sums PJM_East and PJM_Rest as PJM: update the workflow environment")
     all(f -> isdefined(GenXTools, f), (:with_bus_shares, :hydrogen_costs)) ||
-        error("GenXTools $(pkgversion(GenXTools)) lacks the bus shares and hydrogen costs of " *
-              "NY-Energy-Transition/genx-tools#22: update the workflow environment")
+        error("GenXTools $(pkgversion(GenXTools)) lacks the bus shares and hydrogen costs of GenXTools v0.3.0: " *
+              "update the workflow environment")
     isdefined(GenXTools, :type_unit_name) ||
         error("GenXTools $(pkgversion(GenXTools)) cannot merge the neighbors' thermal units by fuel and unit type: " *
               "update the workflow environment")
