@@ -1,0 +1,85 @@
+# A test of thermal_derating: the demonstration's least-cost portfolio of each policy, in three historical weather years
+# (1994, 2012 and 2015), without derating and with each fleet's forced outages by temperature at the median (0.5) and
+# the 90th percentile (0.9). The median gives each fleet its expected capacity out at the hour's temperature; 0.9 is a
+# stress case, with the capacity out that is exceeded one time in ten at its temperatures in every hour. Each runs with
+# the neighboring regions as Sources and as nodes, every job with thermal_formulation = "full_load_dispatch", New York's
+# nuclear floor at 0.6 of Pmax and the duals (price_duals). Variant names are <neighbors>_<off, q50 or q90>.
+#
+# The jobs need an ACORN checkout with thermal_derating (later than v0.6.0), and the series temperature_<year>.csv in
+# time_series/<climate>/shared for each year and the years before and after it (the 7-day overlap). After the chain has
+# built the four runs' series (CLIMATES=historical), write the temperatures, from the repository root:
+#   julia +1.12 --project=workflow workflow/load/temperature_series.jl --data-root <data root> --climate <climate>
+# Then expand and submit:
+#   python <ACORN checkout>/batch/manifest.py workflow/batch/derating_historical.toml --data-root <data root>
+#   DATA_ROOT=<data root> CODE_ROOT=<ACORN checkout> <ACORN checkout>/batch/slurm/submit.sh <site> \
+#       workflow/batch/derating_historical.csv [sbatch options]
+# 4 runs x 6 variants x 1 climate x 3 years = 72 jobs.
+
+name = "derating_historical"
+years = [1994, 2012, 2015]
+climates = ["historical"]
+solver = "site"
+options = { overlap_days = 7, thermal_formulation = "full_load_dispatch", ny_output_floor = 0.6, price_duals = true }
+
+[[runs]]
+name = "cp_rng/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/cp_rng",
+    "time_series/{climate}/neighbors",
+]
+
+[[runs]]
+name = "cp_hh/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/cp_hh",
+    "time_series/{climate}/neighbors",
+]
+
+[[runs]]
+name = "hh_nonuc_jk/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/hh_nonuc_jk",
+    "time_series/{climate}/neighbors",
+]
+
+[[runs]]
+name = "capnuc_noh2_j/lc"
+series = [
+    "time_series/{climate}/shared",
+    "time_series/{climate}/runs/{run}",
+    "time_series/{climate}/ties",
+    "time_series/{climate}/ties/capnuc_noh2_j",
+    "time_series/{climate}/neighbors",
+]
+[[variants]]
+name = "sources_off"
+options = { neighbors = "sources" }
+
+[[variants]]
+name = "sources_q50"
+options = { neighbors = "sources", thermal_derating = 0.5 }
+
+[[variants]]
+name = "sources_q90"
+options = { neighbors = "sources", thermal_derating = 0.9 }
+
+[[variants]]
+name = "nodes_off"
+options = { neighbors = "nodes" }
+
+[[variants]]
+name = "nodes_q50"
+options = { neighbors = "nodes", thermal_derating = 0.5 }
+
+[[variants]]
+name = "nodes_q90"
+options = { neighbors = "nodes", thermal_derating = 0.9 }
