@@ -35,7 +35,7 @@ terms, and the actions left. The main inputs are:
 - Weather: Jones, A. D., Rastogi, D., Vahmani, P., Stansfield, A., Reed, K., Thurber, T., Ullrich, P., & Rice, J. S.
   (2022). IM3/HyperFACETS Thermodynamic Global Warming (TGW) Simulation Datasets [Data set]. Pacific Northwest
   National Laboratory. https://doi.org/10.57931/1885756
-- Load: NYLoadModel.jl's networks and zone temperatures, from its release `inputs-2026-12-15`, which
+- Load: NYLoadModel.jl's networks and zone temperatures, from its release `inputs-2026-12-18`, which
   `workflow/load/get_load_inputs.sh` downloads.
 - Hydro: Liu et al.'s Niagara and St. Lawrence series (https://doi.org/10.1016/j.energy.2025.137937) and GODEEEP-hydro
   (Bracken et al. 2025, https://doi.org/10.1038/s41597-025-05097-3); [data/hydro/README.md](data/hydro/README.md).
