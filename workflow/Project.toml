@@ -18,9 +18,9 @@ XLSX = "fdbf4ff8-1666-58a4-91e7-1b58723a45e0"
 ZipArchives = "49080126-0e18-4c2a-b176-c102e4b3760c"
 
 [sources]
-GenXTools = {url = "https://github.com/NY-Energy-Transition/genx-tools", rev = "v0.5.0"}
-NYLoadModel = {url = "https://github.com/NY-Energy-Transition/NYLoadModel.jl", rev = "v0.3.0"}
-RenewableCF = {url = "https://github.com/NY-Energy-Transition/RenewableCF.jl", rev = "v0.2.0"}
+GenXTools = {url = "https://github.com/acorn-model/genx-tools", rev = "v0.5.0"}
+NYLoadModel = {url = "https://github.com/acorn-model/NYLoadModel.jl", rev = "v0.3.0"}
+RenewableCF = {url = "https://github.com/acorn-model/RenewableCF.jl", rev = "v0.2.0"}
 
 [compat]
 ArgParse = "1.2"

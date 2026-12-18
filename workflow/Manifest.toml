@@ -667,7 +667,7 @@ version = "3.9.0"
 deps = ["ArgParse", "CSV", "DataFrames", "Dates", "JSON", "Printf"]
 git-tree-sha1 = "775678dae48f36ea57f6985a585dd37c824a7901"
 repo-rev = "v0.5.0"
-repo-url = "https://github.com/NY-Energy-Transition/genx-tools"
+repo-url = "https://github.com/acorn-model/genx-tools"
 uuid = "7bdde481-b8a8-467e-989a-339c42c52981"
 version = "0.5.0"
 weakdeps = ["XLSX"]
@@ -1243,7 +1243,7 @@ version = "0.9.62"
 deps = ["ArgParse", "Artifacts", "CSV", "DataFrames", "Dates", "Downloads", "JSON", "LazyArtifacts", "LinearAlgebra", "Lux", "Optimisers", "Parquet2", "Printf", "Random", "Statistics", "TimeZones", "URIs", "XLSX", "ZipArchives", "Zygote"]
 git-tree-sha1 = "718e1815a73515050fd74faec33c887145e2323c"
 repo-rev = "v0.3.0"
-repo-url = "https://github.com/NY-Energy-Transition/NYLoadModel.jl"
+repo-url = "https://github.com/acorn-model/NYLoadModel.jl"
 uuid = "4da900ca-dbe3-49b8-9439-1d84cc7f998c"
 version = "0.3.0"
 
@@ -1428,7 +1428,7 @@ version = "1.2.2"
 deps = ["CSV", "DataFrames", "Dates", "SolarPosition", "Statistics"]
 git-tree-sha1 = "f83eb9ed2c76a0f08f31731235228d33738b1a06"
 repo-rev = "v0.2.0"
-repo-url = "https://github.com/NY-Energy-Transition/RenewableCF.jl"
+repo-url = "https://github.com/acorn-model/RenewableCF.jl"
 uuid = "835a4650-c2b3-47d5-82c3-4bccdd276ff2"
 version = "0.2.0"
 

@@ -22,10 +22,10 @@ yet been compared. The analysis dataset is deposited for that reason, along with
 
 | Repository | Role | License | Release |
 | --- | --- | --- | --- |
-| [ACORN.jl](https://github.com/NY-Energy-Transition/ACORN.jl) | the production-cost model | BSD-3-Clause | v0.6.0 |
-| [genx-tools](https://github.com/NY-Energy-Transition/genx-tools) (GenXTools) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.5.0 |
-| [RenewableCF.jl](https://github.com/NY-Energy-Transition/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.2.0 |
-| [NYLoadModel.jl](https://github.com/NY-Energy-Transition/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.3.0 |
+| [ACORN.jl](https://github.com/acorn-model/ACORN.jl) | the production-cost model | BSD-3-Clause | v0.6.0 |
+| [genx-tools](https://github.com/acorn-model/genx-tools) (GenXTools) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.5.0 |
+| [RenewableCF.jl](https://github.com/acorn-model/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.2.0 |
+| [NYLoadModel.jl](https://github.com/acorn-model/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.3.0 |
 | [ny-energy-transition](https://github.com/vsrikrish/ny-energy-transition) (this repository) | the study: workflow, study file, batch specifications, analysis | MIT | one release per paper |
 
 Zenodo issues a DOI for each GitHub release once its GitHub integration is turned on for a repository. The releases
@@ -33,7 +33,7 @@ in the table were made before that, so they have no DOI yet; each repository nee
 is on.
 
 The workflow's Julia environment is pinned by `workflow/Manifest.toml`, and ACORN.jl's by its own `Manifest.toml`.
-Jobs on a cluster run in the batch image (`ghcr.io/ny-energy-transition/sienna_ny-batch`) or, without it, in ACORN.jl's
+Jobs on a cluster run in the batch image (`ghcr.io/acorn-model/sienna_ny-batch`) or, without it, in ACORN.jl's
 `Manifest.toml`. Two steps are not yet done: building the image from the released ACORN.jl commit, and recording its
 digest with each batch.
 

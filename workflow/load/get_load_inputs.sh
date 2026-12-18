@@ -24,7 +24,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 STUDY="${STUDY:-$ROOT/workflow/study.toml}"
-GITHUB_REPO="NY-Energy-Transition/NYLoadModel.jl"
+GITHUB_REPO="acorn-model/NYLoadModel.jl"
 OUT="$ROOT/data/load"
 
 force=0
