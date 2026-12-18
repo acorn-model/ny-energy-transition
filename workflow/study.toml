@@ -111,8 +111,8 @@ years = "2022-2059"
 experiments = ["rcp85hotter_2020_2059"]
 years = "2022-2059"
 
-# New York's load, from ny-load-model (workflow/load/build_load.jl). The ResStock and ComStock series are written at
-# full adoption (level 1), and ACORN's load_scaling sets their levels. The EV series comes from ny-load-model's EV
+# New York's load, from NYLoadModel.jl (workflow/load/build_load.jl). The ResStock and ComStock series are written at
+# full adoption (level 1), and ACORN's load_scaling sets their levels. The EV series comes from NYLoadModel.jl's EV
 # model: EVI-Pro Lite's charging curves at each weather year's zonal temperature, for ev_vehicles vehicles split over
 # zones as in acorn-julia's EV model (3,000,000 in all there), and load_scaling sets its level. The ev level is a
 # multiple of this fleet and can exceed 1, which stands for a larger electric fleet. At 3,000,000 vehicles the 2012
@@ -135,7 +135,7 @@ neighbor_regions = ["ISONE", "PJM", "IESO"]
 # neighbor_ev_efs is off in the study: [neighbors] growth = "genx" scales the neighbors' load to GenX's demand, which
 # already includes their EV charging. The scripts stop if both are set.
 neighbor_ev_efs = false
-# The release of ny-load-model that holds build_load.jl's inputs: the networks, PJM_East's share and the zone
+# The release of NYLoadModel.jl that holds build_load.jl's inputs: the networks, PJM_East's share and the zone
 # temperatures. workflow/load/get_load_inputs.sh downloads them into data/load/, where build_load.jl reads them by
 # default, and checks them against workflow/load/<release>.sha256.
 inputs_release = "inputs-2026-12-15"
@@ -288,7 +288,7 @@ site = [45.467, -73.75]
 # specification.
 [options]
 _comment = """\
-    GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from ny-load-model \
+    GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from NYLoadModel.jl \
     with TGW temperatures (ComStock 1+8); wind and solar from RenewableCF with TGW weather (uncalibrated); hydro from \
     Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; in future climates scaled by the ratio that \
     [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants); EV load held at test_run's 1983 series"""

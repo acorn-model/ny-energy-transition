@@ -14,7 +14,7 @@
 #
 # Each site gets the cell whose center is nearest by great-circle distance. The cell centers come from XLAT and XLONG
 # in the first file or, when the files lack them, from --grid: a table of 1-based indices and coordinates that CDO
-# prints, as for ny-load-model's neighbor weights,
+# prints, as for NYLoadModel.jl's neighbor weights,
 #   cdo -s -outputtab,xind,yind,lat,lon -seltimestep,1 -selname,T2 <TGW file> > tgw_grid.txt
 #
 # Writes to <out directory>/<experiment>/:
