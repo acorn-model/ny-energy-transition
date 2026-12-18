@@ -186,7 +186,8 @@ CF=$(JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv KC_MAPPING=data/ca
     sbatch --parsable workflow/weather/cf.sbatch <root> <extraction> <sites.csv>)
 LV=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$CF workflow/load/load_scaling.sbatch <root> <EFS dir>)
 TIES=$(JULIA="julia +1.12" sbatch --parsable --dependency=afterok:$LV workflow/ties/ties.sbatch <root>)
-JULIA="julia +1.12" sbatch --dependency=afterok:$TIES workflow/batch/experiments.sbatch <root> <ACORN checkout>
+SITE=<site> JULIA="julia +1.12" sbatch --dependency=afterok:$TIES workflow/batch/experiments.sbatch <root> \
+    <ACORN checkout>
 ```
 `FORCE=1` makes `cf.sbatch`, `load_scaling.sbatch` and `ties.sbatch` write their files again, which series written
 with other calibration terms need. With `experiments.sbatch`, `ARRAY=0` submits only the first job, as a test, and

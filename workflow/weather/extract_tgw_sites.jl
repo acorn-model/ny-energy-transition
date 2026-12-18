@@ -228,8 +228,8 @@ function cell_matrix(box, xi, yi, x0, y0, fill)
 end
 
 """Times (UTC) and each variable at the cells (x, y) as an (hours, cells) Float32 matrix, NaN where missing. The file is
-read whole into `bytes` (reused from file to file) and opened from memory: on Hopper's shared file system, one
-sequential read of a weekly file takes about 1.5 s, where reading the variables' chunks (an hour of 150 x 212 cells
+read whole into `bytes` (reused from file to file) and opened from memory: on the shared file system where it was timed,
+one sequential read of a weekly file takes about 1.5 s, where reading the variables' chunks (an hour of 150 x 212 cells
 each) one by one took about 26 s."""
 function read_file(path, xi, yi; bytes=UInt8[])
     x0, x1, y0, y1 = extrema(xi)..., extrema(yi)...

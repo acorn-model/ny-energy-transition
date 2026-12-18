@@ -4,7 +4,7 @@
 # and the decade i % 4 of its 40 years, so tasks 0-3 are historical_1980_2019 and tasks 4-35 the eight future
 # experiments in the order below. With FIRST_YEAR set, task i instead reads the year FIRST_YEAR + i of the experiment
 # EXPERIMENT (default historical_1980_2019); YEARS is then ignored.
-# Submit from the repository root on Hopper, with the workflow's environment instantiated and precompiled once, so
+# Submit from the repository root, with the workflow's environment instantiated and precompiled once, so
 # that the tasks do not compile it at the same time:
 #   julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 #   mkdir -p logs
@@ -23,8 +23,9 @@
 # extract_tgw_sites.jl). A task that stops (a time limit, a failed node) can be submitted again with the same array
 # index: years already written are skipped, and the year it was reading resumes from the first file it had not
 # finished.
-# Each task runs on one core (two SLURM CPUs on Hopper); at most four decade tasks run at once (%4), to limit
-# simultaneous reads of the shared TGW files. The FIRST_YEAR example above runs at most 20 one-year tasks at once.
+# Each task runs on one core (two SLURM CPUs where each core counts as two); at most four decade tasks run at once
+# (%4), to limit simultaneous reads of the shared TGW files. The FIRST_YEAR example above runs at most 20 one-year tasks
+# at once.
 #SBATCH --job-name=tgw-sites
 #SBATCH --partition=normal
 #SBATCH --array=0-35%4
@@ -35,7 +36,7 @@
 #SBATCH --time=08:00:00
 #SBATCH --output=logs/%x_%A_%a.out
 set -euo pipefail
-# Hopper's gcc 9.3 module puts an old libgfortran on LD_LIBRARY_PATH, which Julia's HDF5 library (under NCDatasets)
+# The cluster's gcc 9.3 module puts an old libgfortran on LD_LIBRARY_PATH, which Julia's HDF5 library (under NCDatasets)
 # cannot use ("GFORTRAN_10 not found"). Julia brings its own compiler libraries and needs nothing from it.
 unset LD_LIBRARY_PATH
 

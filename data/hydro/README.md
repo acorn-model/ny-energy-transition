@@ -101,8 +101,7 @@ checksums are in the repository's LFS pointer files. Liu et al. built the scenar
 from 46 CMIP6 models under four SSPs to 1952-2019 temperature and precipitation over the Great Lakes basin (section
 2.3), so they differ in precipitation change (-3% to +14%) as well as in temperature change. The repository gives
 only each scenario's temperature change, so `"liu"` matches TGW's experiments to the scenarios on temperature alone.
-We asked Scott Steinschneider in December 2026 for each scenario's precipitation change; with it, the match could
-use both.
+Each scenario's precipitation change has been requested; with it, the match could use both.
 
 The ratio for a year and quarter-month is a scenario run's energy divided by the historical run's, for the same
 historical year and quarter-month. `hydro.jl` uses the scenarios whose temperature change is within

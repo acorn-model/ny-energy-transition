@@ -56,12 +56,12 @@ Energy) and NYgrid.
 | IESO's hourly output and capability by generator (Generator Output and Capability reports), 2010-2025 | Ontario's hydro (the tables in `<data root>/ieso/`) | IESO | IESO's Terms of Use: a non-sublicensable license to use and reproduce them | downloaded by `workflow/hydro/ieso.jl` (URLs in `data/hydro/README.md`), which derives the tables wherever it runs; the tables are not distributed |
 | Hourly Niagara and St. Lawrence output, Liu et al. (2025), [doi:10.1016/j.energy.2025.137937](https://doi.org/10.1016/j.energy.2025.137937) | hydro | the authors | to check | cited |
 | GODEEEP-hydro weekly plant output, Bracken et al. (2025), [doi:10.1038/s41597-025-05097-3](https://doi.org/10.1038/s41597-025-05097-3) | hydro | Zenodo, [doi:10.5281/zenodo.13776944](https://doi.org/10.5281/zenodo.13776944) (all versions) | CC0 1.0 | cited, with the version used |
-| Shear exponents by month, hour and zone (`data/weather/alpha_2007_2013.csv`) | hub-height wind | [srikrishnan-lab/acorn-julia](https://github.com/srikrishnan-lab/acorn-julia) (GPL-3.0) | MIT, as released here (`data/weather/README.md`) | this repository |
+| Shear exponents by month, hour and zone (`data/weather/alpha_2007_2013.csv`) | hub-height wind | [acorn-julia](https://github.com/srikrishnan-lab/acorn-julia) (GPL-3.0) | MIT, as released here (`data/weather/README.md`) | this repository |
 | EIA-860, EIA-923, EIA-930 | calibrating the capacity factors | EIA | public domain (U.S. government) | the processed tables the fit used, in the study's deposit |
 | NYISO real-time fuel mix | calibration checks | NYISO | to check | the processed table, in the study's deposit |
-| `test_run`'s network configuration (`config/grid/`) and nuclear units | the network | nygrid2sienna, from NYgrid, modified in britols/sienna_ny | BSD-3-Clause; NYgrid MIT, by its README | ACORN.jl |
+| `test_run`'s network configuration (`config/grid/`) and nuclear units | the network | nygrid2sienna, from NYgrid, modified in sienna_ny | BSD-3-Clause; NYgrid MIT, by its README | ACORN.jl |
 | Weekly fuel prices (`fuelPriceWeekly_2023.csv`) | fuel costs | nygrid2sienna's `Data/fuelPriceWeekly_2019.csv`, with the natural gas and coal prices replaced by constants of unknown origin | BSD-3-Clause, except the constants (unknown) | ACORN.jl |
-| EV load (`load_ev_1983.csv`, used for every weather year) | load | britols/sienna_ny; origin unknown | unknown | ACORN.jl |
+| EV load (`load_ev_1983.csv`, used for every weather year) | load | sienna_ny; origin unknown | unknown | ACORN.jl |
 | Neighbor units' heat rates, costs and storage durations | ACORN's `neighbors = "nodes"` option | placeholders in GenXTools | MIT | GenXTools |
 
 The networks do not train on PJM's Data Miner: without PJM membership, its terms forbid redistributing data derived

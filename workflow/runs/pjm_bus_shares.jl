@@ -10,16 +10,15 @@
 #   2___Plant_Y<year>.xlsx gives each plant's state and coordinates.
 # - <EIA-923 zip folder>: holds f923_<year>.zip, as workflow/calibration/eia923.jl downloads it.
 # - <bus_config.csv>: an ACORN run's config/grid/bus_config.csv in which PJM's external buses have the zones PJM_East
-#   and PJM_Rest (ACORN's test_run from NY-Energy-Transition/ACORN.jl#43 on), for the buses' coordinates.
+#   and PJM_Rest (ACORN's test_run from ACORN v0.3.0 on), for the buses' coordinates.
 #
-# Vivek Srikrishnan decided on 2026-12-14 that PJM's buses take shares of its load and capacity in proportion to
-# generation rather than to their ties' ratings. A plant's generation is its net generation in <year> summed over its
-# rows of EIA-923's sheet Page 1 Generation and Fuel Data whose balancing authority code is PJM, over every fuel and
-# prime mover, and 0 if that sum is negative. Each plant goes to PJM_East or PJM_Rest by pjm_region (workflow/pjm.jl),
-# from its state and coordinates in EIA-860's plant workbook, and then to the nearest bus of that region by
-# great-circle distance to the bus's xcoord and ycoord. A bus's share is its plants' generation over its region's.
-# EIA's State-Fuel Level Increment rows (plant 99999) are left out; any other plant missing from EIA-860 or without
-# coordinates is an error.
+# PJM's buses take shares of its load and capacity in proportion to generation rather than to their ties' ratings. A
+# plant's generation is its net generation in <year> summed over its rows of EIA-923's sheet Page 1 Generation and Fuel
+# Data whose balancing authority code is PJM, over every fuel and prime mover, and 0 if that sum is negative. Each plant
+# goes to PJM_East or PJM_Rest by pjm_region (workflow/pjm.jl), from its state and coordinates in EIA-860's plant
+# workbook, and then to the nearest bus of that region by great-circle distance to the bus's xcoord and ycoord. A bus's
+# share is its plants' generation over its region's. EIA's State-Fuel Level Increment rows (plant 99999) are left out;
+# any other plant missing from EIA-860 or without coordinates is an error.
 #
 # Writes one row per bus: region, bus_id, share, plants (how many plants it takes) and net_generation_mwh (rounded to
 # the MWh). GenXTools reads region, bus_id and share.
@@ -115,7 +114,7 @@ function region_buses(path)
     for r in REGIONS
         rows = bus[coalesce.(bus.zone .== r, false), :]
         nrow(rows) > 0 || error("$path has no bus of zone $r: give a run whose PJM buses are split " *
-                                "(ACORN's test_run from NY-Energy-Transition/ACORN.jl#43 on)")
+                                "(ACORN's test_run from ACORN v0.3.0 on)")
         out[r] = [(Int(b.busIdx), Float64(b.ycoord), Float64(b.xcoord)) for b in eachrow(rows)]
     end
     return out
