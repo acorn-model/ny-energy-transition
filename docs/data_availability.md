@@ -22,10 +22,10 @@ yet been compared. The analysis dataset is deposited for that reason, along with
 
 | Repository | Role | License | Release |
 | --- | --- | --- | --- |
-| [ACORN.jl](https://github.com/NY-Energy-Transition/ACORN.jl) | the production-cost model | none yet; BSD-3-Clause proposed | v0.2.0 |
-| [genx-tools](https://github.com/NY-Energy-Transition/genx-tools) (GenXTools) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.2.0 |
-| [RenewableCF.jl](https://github.com/NY-Energy-Transition/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.1.1 |
-| [ny-load-model](https://github.com/NY-Energy-Transition/ny-load-model) (NYLoadModel) | New York's and the neighbors' load from temperature | MIT | v0.1.0 |
+| [ACORN.jl](https://github.com/NY-Energy-Transition/ACORN.jl) | the production-cost model | BSD-3-Clause | v0.6.0 |
+| [genx-tools](https://github.com/NY-Energy-Transition/genx-tools) (GenXTools) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.5.0 |
+| [RenewableCF.jl](https://github.com/NY-Energy-Transition/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.2.0 |
+| [ny-load-model](https://github.com/NY-Energy-Transition/ny-load-model) (NYLoadModel) | New York's and the neighbors' load from temperature | MIT | v0.3.0 |
 | [ny-energy-transition](https://github.com/vsrikrish/ny-energy-transition) (this repository) | the study: workflow, study file, batch specifications, analysis | MIT | one release per paper |
 
 Zenodo issues a DOI for each GitHub release once its GitHub integration is turned on for a repository. The releases
@@ -37,12 +37,9 @@ Jobs on a cluster run in the batch image (`ghcr.io/ny-energy-transition/sienna_n
 `Manifest.toml`. Two steps are not yet done: building the image from the released ACORN.jl commit, and recording its
 digest with each batch.
 
-ACORN.jl has no license yet. ACORN.jl's PRs [#32](https://github.com/NY-Energy-Transition/ACORN.jl/pull/32) and
-[#33](https://github.com/NY-Energy-Transition/ACORN.jl/pull/33) propose BSD-3-Clause, the license of Sienna and of
-nygrid2sienna, with the copyright line "Vivek Srikrishnan, C. Lindsay Anderson, Vivienne Liu and the ACORN.jl
-contributors". ACORN.jl is a fork of britols/sienna_ny, which started from nygrid2sienna's code and data (BSD-3-Clause,
-Alliance for Sustainable Energy). ACORN.jl #32 adds the notice that license requires. Before ACORN.jl #33 merges,
-britols/sienna_ny's author, Luan Brito, needs to agree to license their code and data under BSD-3-Clause.
+ACORN.jl is licensed under BSD-3-Clause, the license of Sienna and of nygrid2sienna. Its `THIRD_PARTY_NOTICES.md`
+carries the notice for the code and data that came from nygrid2sienna (BSD-3-Clause, Alliance for Sustainable
+Energy) and NYgrid.
 
 ## Inputs
 
@@ -97,15 +94,15 @@ step from GenX solutions to ACORN runs.
 
 ## Open actions
 
-1. Ask Luan Brito to agree to BSD-3-Clause for their code and data in ACORN.jl, then merge ACORN.jl's #32 and #33.
-2. Ask the GenX group to deposit the case and the MGA tables, and for their neighbor zones' `Generators_data`.
-3. Check the terms of TGW (for redistributing a subset), Liu et al.'s data, NYISO's load and fuel mix, ISO-NE's and
+1. Ask the GenX group to deposit the case and the MGA tables, and for their neighbor zones' `Generators_data`.
+2. Check the terms of TGW (for redistributing a subset), Liu et al.'s data, NYISO's load and fuel mix, ISO-NE's and
    IESO's load, FERC Form 714, and NREL's ResStock, ComStock and EFS data.
-4. Find the sources of ACORN.jl's EV load and of the natural gas and coal prices in its fuel price file.
-5. Turn on Zenodo's GitHub integration for the five repositories, then make a new release of each.
-6. Build the batch image from the released ACORN.jl commit, and record its digest with each batch.
-7. Decide the analysis dataset's contents, including the totals a rerun is compared on (generation by type, imports
+3. Find the sources of ACORN.jl's EV load and of the natural gas and coal prices in its fuel price file.
+4. Turn on Zenodo's GitHub integration for the five repositories, then make a new release of each.
+5. Build the batch image from the released ACORN.jl commit, and record its digest with each batch.
+6. Decide the analysis dataset's contents, including the totals a rerun is compared on (generation by type, imports
    and exports), and write the workflow step that produces it.
-8. Record the GODEEEP-hydro version used.
-9. Choose a license for ny-load-model's trained networks.
-10. Choose where raw results are kept, and for how long, from the project's data management plan.
+7. Record the GODEEEP-hydro version used.
+8. Choose a license for ny-load-model's trained networks.
+9. Choose where raw results are kept, and for how long, from the project's data management plan.
+   

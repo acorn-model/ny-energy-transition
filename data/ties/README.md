@@ -2,7 +2,7 @@
 
 `hq_schedule.toml` holds the fitted model of Hydro-Québec's two ties into New York; `workflow/ties/fit_hq_schedule.py`
 writes it. `workflow/ties/hq_schedule.jl` turns it into a fixed hourly schedule of both ties for each weather year
-(`tie_schedule_<year>.csv`), which ACORN does not read yet (December 2026). The ties are:
+(`tie_schedule_<year>.csv`), which ACORN reads with its option `source_schedules: "fixed"`. The ties are:
 
 - the ties into zone D at Châteauguay and Cedars (ACORN's `Source_HQ_D_48`), NYISO's interface "SCH - HQ - NY";
   below, "zone D" means these ties. By default they take the central level, a net import of 1.0 TWh a year, with the
