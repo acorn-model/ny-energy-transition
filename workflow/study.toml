@@ -21,12 +21,23 @@ case = "Current_Policy_p3"
 #   least-cost solution); every run takes its capacity from this table, the least-cost run included;
 # - least_cost: the folder whose results/ hold the least-cost solution; build_ties.jl sets the policy's tie limits
 #   from that solution's flows;
-# - hydrogen_fuel_price: the hydrogen units' fuel price in New York and in the neighbor regions, $/MMBtu, flat over the
-#   year: 29.26 for Current Policy with RNG, from the case's Fuels_data.csv, and 80.00 for the HighHydrogen cases: in
-#   each case's least-cost solution, the hydrogen plants' fuel cost divided by their fuel use;
-# - hydrogen_fuel (optional): the fuel of New York's hydrogen units in ACORN's CO2 outputs, "hydrogen" (the default:
-#   green hydrogen, with no CO2) or "rng" (renewable natural gas burned in the units, whose stack CO2 ACORN v0.5.0 or
-#   later reports as biogenic). No policy sets it: the study assumes green hydrogen, and "rng" is a sensitivity. Gray
+# - hydrogen_fuel_price: the fuel price of the hydrogen units (GenX's hydrogen combustion turbines and combined cycles,
+#   new or converted from gas plants) in New York and in the neighbor regions, $/MMBtu, flat over the year. Each
+#   policy's hydrogen units burn the fuel of the firm zero-emission resources in one of the scenarios of the State
+#   Energy Plan's pathways analysis (NYSERDA, 2025-2050 Net Zero Scenario Analysis, Technical Supplement, December 2026;
+#   Annex 2, "Scenario Details"). Current Policy with RNG takes renewable natural gas, the fuel of the analysis's Energy
+#   Transition scenarios (A and B), burned in combustion turbines and combined cycles: the units burn it at 29.26, the
+#   analysis's 2040 price (Annex 1, "Fuel Prices (Low Carbon Fuels)", 2024$/MMBtu), which is also the case's
+#   Fuels_data.csv price. The HighHydrogen policies take hydrogen, the fuel of its Current Policies scenario, burned in
+#   converted combustion turbines and combined cycles: the units burn it at 80.38, the analysis's 2040 price for
+#   hydrogen made in the state from its typical mix of upstate wind and solar (Annex 1, "Hydrogen Costs", "In-state -
+#   Appx.", 2024$/MMBtu; its low and high prices are 76.00 and 84.82), against about 80.00 in GenX's HighHydrogen cases
+#   (the least-cost solutions' hydrogen fuel cost divided by their fuel use). The other gas plants burn fossil gas
+#   ([fuel]): New York's in every policy except in cp_hh's production variant rng_gas (batch/production.jl), and the
+#   neighbors' in every policy;
+# - hydrogen_fuel (optional): the fuel of the hydrogen units in ACORN's CO2 outputs, "hydrogen" (the default: green
+#   hydrogen, with no CO2) or "rng" (renewable natural gas, whose stack CO2 ACORN reports as biogenic: New York's units'
+#   from v0.5.0, and the neighbors' with neighbors = "nodes" from v0.6.0). Current Policy with RNG sets "rng". Gray
 #   hydrogen's CO2, from making it out of natural gas, would be an upstream factor of ACORN's CO2 attribution instead;
 # - iterations: the MGA iterations of the Min and Max searches that become runs;
 # - cpa_table (optional): new wind and solar capacity by candidate project area (CPA). With it, build_runs.jl places
@@ -40,16 +51,16 @@ drive_folder = "inputs_p3"
 mga_table = "cp_rng/combined_capacity_multIter_p3.csv"
 least_cost = "Current_Policy_p3"
 hydrogen_fuel_price = 29.26
-# hydrogen_fuel = "rng"       # the sensitivity in which New York's hydrogen units burn RNG
+hydrogen_fuel = "rng"
 iterations = "1-30"
 # cpa_table = "cp_rng/CPA_downscaled_capacity_p3.csv"
 
-# Current Policy, HighHydrogen
+# Current Policy with HighHydrogen
 [policies.cp_hh]
 drive_folder = "inputs_p3_HighHydrogen_CurrentPolicy"
 mga_table = "cp_hh/combined_capacity_multIter_p3.csv"     # 201 solutions, iterations 1-100; the study takes 1-30
 least_cost = "cp_hh"
-hydrogen_fuel_price = 80.0
+hydrogen_fuel_price = 80.38
 iterations = "1-30"
 
 # HighHydrogen, no new nuclear in zones J and K
@@ -57,7 +68,7 @@ iterations = "1-30"
 drive_folder = "inputs_p3_HighHydrogen_NoNewBuild_zone_J_K_Nuclear"
 mga_table = "hh_nonuc_jk/combined_capacity_multIter_p3.csv"
 least_cost = "hh_nonuc_jk"
-hydrogen_fuel_price = 80.0
+hydrogen_fuel_price = 80.38
 iterations = "1-30"
 
 # HighHydrogen, capped nuclear, no new hydrogen in zone J
@@ -65,7 +76,7 @@ iterations = "1-30"
 drive_folder = "inputs_p3_HighHydrogen_CapNuc_NoNewHydrogenBuild_zone_J"
 mga_table = "capnuc_noh2_j/combined_capacity_multIter_p3.csv"
 least_cost = "capnuc_noh2_j"
-hydrogen_fuel_price = 80.0
+hydrogen_fuel_price = 80.38
 iterations = "1-30"
 
 # Files from an ACORN checkout, relative to it.
@@ -76,11 +87,11 @@ fuel_prices = "time_series/fuelPriceWeekly_2023.csv"      # weekly 2023 fuel pri
 # The fuel prices of every run (ACORN's fuel_price_file), which build_runs.jl writes to <data root>/fuel/<file>: the
 # columns of [acorn] fuel_prices, with New York's gas prices replaced by the GenX case's ([genx] case,
 # system/Fuels_data.csv), and with the case's columns that [neighbors.fuel_columns] names added. The case's prices are
-# hourly and ACORN's weekly, so each week takes the mean of its hours. New York's are the 2040 prices of the State
-# Energy Plan's pathways analysis (NYSERDA, Technical Supplement, Annex 1, December 2026, "Fuel Price Projection",
-# 2024$/MMBtu) times its monthly price shape: zones A-E average 3.57 $/MMBtu (4.12 in January), F-I 4.10 (6.63), J 4.24
-# (7.26) and K 4.39 (7.51). These yearly averages equal the flat prices of [acorn] fuel_prices. Oil keeps [acorn]
-# fuel_prices' 2023 prices, and so does New York's coal, which no 2040 portfolio burns.
+# hourly and ACORN's weekly, so each week takes the mean of its hours. New York's are the pathways analysis's 2040
+# prices (Annex 1, "Fuel Price Projection", 2024$/MMBtu) times its monthly price shape: zones A-E average 3.57 $/MMBtu
+# (4.12 in January), F-I 4.10 (6.63), J 4.24 (7.26) and K 4.39 (7.51). These yearly averages equal the flat prices of
+# [acorn] fuel_prices. Oil keeps [acorn] fuel_prices' 2023 prices, and so does New York's coal, which no 2040 portfolio
+# burns.
 [fuel]
 file = "fuelPriceWeekly_genx_2040.csv"
 # ny_columns: for each New York gas column of [acorn] fuel_prices, the GenX case's columns of the zones it covers,

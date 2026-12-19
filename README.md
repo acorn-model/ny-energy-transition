@@ -82,8 +82,9 @@ needs a license; HiGHS needs none.
    scaling, tie limits and Hydro-Québec's schedules. `workflow/batch/chain.sh` submits each climate's series as
    SLURM jobs.
 4. Write the production batches and submit them with ACORN.jl's batch tools. `workflow/batch/production.sh` writes a
-   specification and manifest for each policy and climate (2,318 jobs each: 61 runs in 38 weather years) and a script
-   that submits them, running each policy's climates one after another and the policies side by side:
+   specification and manifest for each policy and climate (2,318 jobs each: 61 runs in 38 weather years; 4,636 for
+   `cp_hh`, whose runs are repeated with New York's gas plants on renewable natural gas) and a script that submits them,
+   running each policy's climates one after another and the policies side by side:
    ```
    DATA_ROOT=<data root> CODE_ROOT=<repository>/sienna_ny workflow/batch/production.sh <out dir> <site>
    bash <out dir>/submit_production.sh
