@@ -665,11 +665,11 @@ version = "3.9.0"
 
 [[deps.GenXTools]]
 deps = ["ArgParse", "CSV", "DataFrames", "Dates", "JSON", "Printf"]
-git-tree-sha1 = "775678dae48f36ea57f6985a585dd37c824a7901"
-repo-rev = "v0.5.0"
+git-tree-sha1 = "c71ed85d0b06a34c7c8d3c64b24afe14bc84d70d"
+repo-rev = "v0.6.0"
 repo-url = "https://github.com/acorn-model/genx-tools"
 uuid = "7bdde481-b8a8-467e-989a-339c42c52981"
-version = "0.5.0"
+version = "0.6.0"
 weakdeps = ["XLSX"]
 
     [deps.GenXTools.extensions]
@@ -1240,12 +1240,12 @@ version = "0.9.62"
     cuDNN = "02a925ec-e4fe-4b08-9a7e-0d78e3d38ccd"
 
 [[deps.NYLoadModel]]
-deps = ["ArgParse", "Artifacts", "CSV", "DataFrames", "Dates", "Downloads", "JSON", "LazyArtifacts", "LinearAlgebra", "Lux", "Optimisers", "Parquet2", "Printf", "Random", "Statistics", "TimeZones", "URIs", "XLSX", "ZipArchives", "Zygote"]
-git-tree-sha1 = "718e1815a73515050fd74faec33c887145e2323c"
-repo-rev = "v0.3.0"
+deps = ["ArgParse", "Artifacts", "CSV", "DataFrames", "Dates", "Downloads", "JSON", "LazyArtifacts", "LinearAlgebra", "Lux", "Optimisers", "Parquet2", "Printf", "Random", "Statistics", "TimeZones", "URIs", "ZipArchives", "Zygote"]
+git-tree-sha1 = "5353b5f86fd132eface6f8df4a0d74d380c1e5aa"
+repo-rev = "v0.4.0"
 repo-url = "https://github.com/acorn-model/NYLoadModel.jl"
 uuid = "4da900ca-dbe3-49b8-9439-1d84cc7f998c"
-version = "0.3.0"
+version = "0.4.0"
 
 [[deps.NaNMath]]
 deps = ["OpenLibm_jll"]
