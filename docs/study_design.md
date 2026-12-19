@@ -27,6 +27,16 @@ without the CPA table: GenXTools spreads each GenX zone's new wind and solar ove
 wind or solar capacity at each bus in ACORN's reference run. With a `cpa_table` in
 `study.toml`, step 2 places a policy's new wind and solar at their candidate project areas instead.
 
+## Fuel prices
+
+Step 2 writes the runs' weekly fuel prices (`[fuel]`) from the GenX case's hourly prices. New York's gas prices are the
+2040 prices of the State Energy Plan's pathways analysis (NYSERDA, December 2026) with its monthly shape: the zones'
+yearly averages, 3.57 to 4.39 $/MMBtu, equal the flat prices of ACORN's weekly fuel price file, and their January prices
+are 4.12 to 7.51. The modeled neighbors' gas and coal units take the prices that GenX gives the resources of their
+regions (`[neighbors.fuel_columns]`). ISONE's and PJM_East's gas take the New England and PJM East hub prices, with
+their monthly shapes; the rest are flat: 2.20 $/MMBtu for PJM_East's coal, 4.72 and 2.10 for PJM_Rest's gas and coal,
+and 3.58 for IESO's gas. Without that table they would take New York's prices.
+
 ## Wind and PV series
 
 `weather/tgw.jl` holds the helpers that `cf_runs.jl`, `cf_neighbors.jl` and `calibration/calibrate.jl` share: TGW's
