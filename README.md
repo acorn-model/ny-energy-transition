@@ -1,7 +1,7 @@
 # ny-energy-transition
 
 Experiments that run New York's capacity-expansion portfolios from GenX through
-[ACORN](https://github.com/NY-Energy-Transition/ACORN.jl), an hourly production-cost model of the New York grid, in
+[ACORN](https://github.com/acorn-model/ACORN.jl), an hourly production-cost model of the New York grid, in
 historical and future weather.
 
 GenX chooses 2040 portfolios for New York by optimizing over 30 representative days. This repository builds an ACORN
@@ -51,10 +51,10 @@ None archived yet.
 
 | Model | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| ACORN.jl | v0.6.0, the submodule `sienna_ny/` | https://github.com/NY-Energy-Transition/ACORN.jl | -- |
-| GenXTools | v0.5.0 | https://github.com/NY-Energy-Transition/genx-tools | -- |
-| NYLoadModel | v0.3.0 | https://github.com/NY-Energy-Transition/NYLoadModel.jl | -- |
-| RenewableCF | v0.2.0 | https://github.com/NY-Energy-Transition/RenewableCF.jl | -- |
+| ACORN.jl | v0.6.0, the submodule `sienna_ny/` | https://github.com/acorn-model/ACORN.jl | -- |
+| GenXTools | v0.5.0 | https://github.com/acorn-model/genx-tools | -- |
+| NYLoadModel | v0.3.0 | https://github.com/acorn-model/NYLoadModel.jl | -- |
+| RenewableCF | v0.2.0 | https://github.com/acorn-model/RenewableCF.jl | -- |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |
 
 `workflow/Project.toml` pins GenXTools, NYLoadModel and RenewableCF. The ACORN.jl submodule's folder keeps the
