@@ -6,17 +6,17 @@
 #       [--genx data/genx] [--runs cp_rng/lc,cp_hh/min29,hh_nonuc_jk] [--efs-dir <dir>] [--force]
 # --runs takes runs (<policy>/<run>) and policies (all of a policy's runs).
 #
-# Inputs: under --genx, the GenX case of study.toml's [genx] and each policy's MGA table (and CPA table, when the
-# policy sets cpa_table); ACORN's reference run and fuel prices
-# ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and, with [neighbors] growth = "ny"
-# or "efs", New York's load series of every year of [neighbors]' factor_years (1982-2019), for the monthly load
-# factors; [neighbors]' bus_shares (data/neighbors/pjm_bus_shares.csv, from pjm_bus_shares.jl); when load_scaling.jl
-# has written it, load_scaling.json; with growth = "genx" (the study's setting), the neighbors' load series of
-# [load.levels]' climate and weather year (time_series/historical/neighbors/neighbor_load_2012.csv, from
+# Inputs: under --genx, the GenX case of study.toml's [genx] and each policy's MGA table (and CPA table, when the policy
+# sets cpa_table) and the case's hourly fuel prices (system/Fuels_data.csv, for [fuel]); ACORN's reference run and
+# weekly fuel prices ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and, with
+# [neighbors] growth = "ny" or "efs", New York's load series of every year of [neighbors]' factor_years (1982-2019), for
+# the monthly load factors; [neighbors]' bus_shares (data/neighbors/pjm_bus_shares.csv, from pjm_bus_shares.jl); when
+# load_scaling.jl has written it, load_scaling.json; with growth = "genx" (the study's setting), the neighbors' load
+# series of [load.levels]' climate and weather year (time_series/historical/neighbors/neighbor_load_2012.csv, from
 # build_load.jl); and with growth = "efs", EFS's profiles of New York and of the neighbor regions' states in --efs-dir
-# (downloaded when absent). The script stops before building any run if the GenX files, load_config/, or the series
-# that [neighbors] growth needs are missing: New York's of each factor year with "ny" or "efs", or the neighbors' of
-# 2012 with "genx".
+# (downloaded when absent). The script stops before building any run if the GenX files, load_config/, or the series that
+# [neighbors] growth needs are missing: New York's of each factor year with "ny" or "efs", or the neighbors' of 2012
+# with "genx".
 #
 # Writes, for each run, <data root>/runs/<policy>/<run>/:
 # - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses, from its rows
@@ -26,7 +26,7 @@
 #   when the policy has a cpa_table. config/grid/, config/load/ and simulation.json start as the reference run's;
 # - config/load/load_{baseline,resstock,comstock}_config.csv: NYLoadModel.jl's bus participation factors, from
 #   load_config/;
-# - simulation.json with study.toml's [options], fuel_price_file (fuel/<file>), neighbor_ev = true when [load]
+# - simulation.json with study.toml's [options], fuel_price_file (fuel/<[fuel] file>), neighbor_ev = true when [load]
 #   neighbor_ev_efs is true, neighbor_renewables = "bus" when [neighbors] renewables is "bus" (ACORN then builds one
 #   wind, one solar and one hydro unit per neighbor bus), hydrogen_fuel when the policy sets it (with "rng", ACORN
 #   v0.5.0 or later reports the stack CO2 of New York's hydrogen units in co2_biogenic_t rather than co2_t), and
@@ -51,13 +51,16 @@
 #   [neighbors.firm] (IESO) gets combustion turbines up to its capacity requirement (GenXTools.FirmCapacity), burning
 #   gas, hydrogen or rng; hydrogen turbines take the policy's hydrogen_fuel_price, as the other hydrogen units do.
 #   ACORN before v0.6.0 ignores add_mw and counts no fuel or CO2 for the rng turbines, so with additive_growth or rng
-#   turbines the script stops unless --acorn holds v0.6.0 or later.
-# It also copies the fuel price file to <data root>/fuel/ and writes each run's build log to
-# <data root>/logs/<policy>/build_<run>.log.
+#   turbines the script stops unless --acorn holds v0.6.0 or later. Each region's gas and coal units take the price
+#   column that [neighbors.fuel_columns] gives them, one of the GenX case's columns in [fuel]'s file.
+# It also writes [fuel]'s weekly fuel prices to <data root>/fuel/<[fuel] file> (write_fuel_prices) and each run's build
+# log to <data root>/logs/<policy>/build_<run>.log. ACORN does not read config/gen/'s COST_1; for New York's gas units
+# it holds their heat rate times their zone's mean gas price in [acorn] fuel_prices, which equals the zone's yearly mean
+# in the GenX case.
 # A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if, in its
 # config/neighbors/:
 # - build_settings.json records the [neighbors] settings that build_neighbors applies (growth, additive_growth,
-#   factor_years, thermal, storage, restore_retired and firm) as study.toml gives them;
+#   factor_years, thermal, storage, restore_retired, firm and fuel_columns) as study.toml gives them;
 # - loads.csv holds the bus shares that build_neighbors would write;
 # - thermal_config.csv and storage_config.csv have each region's thermal and storage capacity and added turbines for
 #   the run's solution.
@@ -98,14 +101,59 @@ end
 
 """The [neighbors] settings that build_neighbors applies to a run's config/neighbors/, as plain values that
 build_runs.jl records in each run's config/neighbors/build_settings.json: growth, additive_growth and factor_years for
-monthly_factors.csv, thermal and storage for the units, restore_retired, and each capacity requirement of `firm`
-(`neighbor_firm`)."""
+monthly_factors.csv, thermal and storage for the units, restore_retired, each capacity requirement of `firm`
+(`neighbor_firm`) and the fuel price columns of [neighbors.fuel_columns]."""
 function neighbor_settings(nb, thermal, storage, restore_retired, firm)
     requirement(f) = Dict(String(k) => getfield(f, k) for k in fieldnames(GenXTools.FirmCapacity))
     return Dict("growth" => get(nb, "growth", "ny"),
                 "additive_growth" => sort(String.(get(nb, "additive_growth", String[]))),
                 "factor_years" => nb["factor_years"], "thermal" => thermal, "storage" => storage,
-                "restore_retired" => sort(restore_retired), "firm" => requirement.(firm))
+                "restore_retired" => sort(restore_retired), "firm" => requirement.(firm),
+                "fuel_columns" => get(nb, "fuel_columns", Dict{String,Any}()))
+end
+
+"""
+    write_fuel_prices(out, base, case, ny_columns, neighbor_columns)
+
+Write the study's weekly fuel prices ([fuel]) to `out`, in the layout of ACORN's weekly fuel prices `base` ([acorn]
+fuel_prices): `base`'s columns, with each New York gas column of `ny_columns` ([fuel.ny_columns]) replaced by the
+weekly means of the GenX case's hourly prices (`case`'s system/Fuels_data.csv) in the first of the case's columns that
+it names, and each of the case's columns in `neighbor_columns` added under its own name. The case's columns that one of
+`base`'s columns stands for must have the same price in every hour. ACORN repeats each of `base`'s 53 rows for 168
+hours from 1 January and keeps 8,760 hours, so row w is the mean of the case's hours 168(w - 1) + 1 to 168w, and row 53
+that of its last 24 hours. Prices are rounded to 0.0001 \$/MMBtu, as in `base`. Returns the table.
+"""
+function write_fuel_prices(out, base, case, ny_columns, neighbor_columns)
+    weekly = CSV.read(base, DataFrame)
+    nrow(weekly) == 53 || error("$base has $(nrow(weekly)) rows, not ACORN's 53 weeks")
+    path = joinpath(case, "system", "Fuels_data.csv")
+    genx = CSV.read(path, DataFrame)
+    hourly = genx[genx.Time_Index .> 0, :]          # the first row, Time_Index 0, holds the CO2 factors
+    nrow(hourly) == 8760 || error("$path has $(nrow(hourly)) hours, not 8,760")
+    week = (0:8759) .÷ 168 .+ 1
+    function weekly_mean(c)
+        c in names(hourly) || error("$path has no column $c")
+        return [round(sum(hourly[week .== w, c]) / count(==(w), week); digits=4) for w in 1:53]
+    end
+    for (column, given) in ny_columns
+        column in names(weekly) || error("$base has no column $column ([fuel.ny_columns])")
+        cs = String.(given isa AbstractString ? [given] : given)
+        isempty(cs) && error("[fuel.ny_columns] $column names no column of the GenX case")
+        for c in cs
+            c in names(hourly) || error("$path has no column $c ([fuel.ny_columns] $column)")
+            hourly[!, c] == hourly[!, cs[1]] ||
+                error("the GenX case's $c and $(cs[1]) prices differ, so $column cannot stand for both")
+        end
+        weekly[!, column] = weekly_mean(cs[1])
+    end
+    for c in sort(unique(String.(neighbor_columns)))
+        c in names(weekly) && error("$base already has a column $c ([neighbors.fuel_columns])")
+        weekly[!, c] = weekly_mean(c)
+    end
+    mkpath(dirname(out))
+    CSV.write(out * ".tmp", weekly)
+    mv(out * ".tmp", out; force=true)
+    return weekly
 end
 
 """Whether a run's config/neighbors/ is what build_neighbors would write now for the solution `sol`: its
@@ -234,6 +282,9 @@ function main(args)
     isdefined(GenXTools, :FirmCapacity) ||
         error("GenXTools $(pkgversion(GenXTools)) cannot restore the neighbors' retired capacity or meet their " *
               "capacity requirements: update the workflow environment")
+    isdefined(GenXTools, :fuel_column) ||
+        error("GenXTools $(pkgversion(GenXTools)) cannot set the neighbors' fuel price columns: update the workflow " *
+              "environment")
     runs = select_runs(study, a["runs"])
     policies = unique(first.(split_run.(runs)))
     check_genx(study, a["genx"]; policies)
@@ -275,14 +326,16 @@ function main(args)
     scaling === nothing && println("no $scaling_path yet: the runs get load_scaling from workflow/load/load_scaling.jl")
     reference = joinpath(a["acorn"], study["acorn"]["reference_run"])
     reference_scaling = JSON.parsefile(joinpath(reference, "simulation.json"))["load_scaling"]
+    genx_case = joinpath(a["genx"], study["genx"]["case"])
     fuel_src = joinpath(a["acorn"], study["acorn"]["fuel_prices"])
-    fuel = basename(fuel_src)
-    mkpath(joinpath(root, "fuel"))
-    isfile(joinpath(root, "fuel", fuel)) || cp(fuel_src, joinpath(root, "fuel", fuel))
+    fuel = study["fuel"]["file"]
+    fuel_columns = get(nb, "fuel_columns", Dict{String,Any}())
+    write_fuel_prices(joinpath(root, "fuel", fuel), fuel_src, genx_case, study["fuel"]["ny_columns"],
+                      [c for (_, d) in fuel_columns for (_, c) in d])
+    println("wrote fuel/$fuel: [acorn] fuel_prices with the GenX case's gas and coal prices")
     order = table_keys(a["study"], "options")
     load_dir = series_dir(root, nb["climate"], "shared")
     bus_shares = joinpath(REPO, nb["bus_shares"])
-    genx_case = joinpath(a["genx"], study["genx"]["case"])
 
     for run in runs
         sol = solution(study, run, a["genx"])
@@ -327,7 +380,8 @@ function main(args)
                 redirect_stdout(io) do
                     GenXTools.build_neighbors(sol.path, out; mga=sol.mga, iteration=sol.iteration,
                                               case_id=sol.case_id, load_dir, years=factor_years, bus_shares,
-                                              genx_case, growth, thermal, storage, restore_retired, firm)
+                                              genx_case, growth, thermal, storage, restore_retired, firm,
+                                              fuel_columns)
                 end
             end
             write(record, JSON.json(settings; pretty=true))

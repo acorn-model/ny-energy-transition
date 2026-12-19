@@ -45,7 +45,7 @@ Energy) and NYgrid.
 
 | Input | Used for | Source | License or terms | Where it is available |
 | --- | --- | --- | --- | --- |
-| GenX case `Current_Policy_p3` and the MGA tables (capacity, CPA) | the runs, tie limits, the load target | the GenX group | unknown; ask the GenX group | a deposit by the GenX group, cited |
+| GenX case `Current_Policy_p3` and the MGA tables (capacity, CPA) | the runs, tie limits, the load target, the gas prices and the neighbors' coal prices | the GenX group; New York's gas prices and the New England and PJM East hub prices are those of the State Energy Plan's pathways analysis (NYSERDA, Technical Supplement, Annex 1, December 2026, "Fuel Price Projection") | unknown; ask the GenX group | a deposit by the GenX group, cited |
 | TGW historical and 2020-2059 experiments | all weather | MSD-LIVE, [doi:10.57931/1885756](https://doi.org/10.57931/1885756) | to check | cited |
 | TGW at the study's sites and zones: the extractions (`tgw_<year>.arrow`) and zonal temperatures | capacity factors, load | derived from TGW | as TGW's | one shared deposit for all papers |
 | NYLoadModel.jl's trained networks | load | NYLoadModel.jl (not in its repository) | to set | the study's deposit |
@@ -60,7 +60,7 @@ Energy) and NYgrid.
 | EIA-860, EIA-923, EIA-930 | calibrating the capacity factors | EIA | public domain (U.S. government) | the processed tables the fit used, in the study's deposit |
 | NYISO real-time fuel mix | calibration checks | NYISO | to check | the processed table, in the study's deposit |
 | `test_run`'s network configuration (`config/grid/`) and nuclear units | the network | nygrid2sienna, from NYgrid, modified in sienna_ny | BSD-3-Clause; NYgrid MIT, by its README | ACORN.jl |
-| Weekly fuel prices (`fuelPriceWeekly_2023.csv`) | fuel costs | nygrid2sienna's `Data/fuelPriceWeekly_2019.csv`, with the natural gas and coal prices replaced by constants of unknown origin | BSD-3-Clause, except the constants (unknown) | ACORN.jl |
+| Weekly fuel prices (`fuelPriceWeekly_2023.csv`) | the layout and oil prices of the runs' fuel prices | nygrid2sienna's `Data/fuelPriceWeekly_2019.csv`, with the natural gas and coal prices replaced by constants of unknown origin, which equal the GenX case's yearly means of New York's zone gas prices and its middle_atlantic coal price | BSD-3-Clause, except the constants (unknown) | ACORN.jl |
 | EV load (`load_ev_1983.csv`, used for every weather year) | load | sienna_ny; origin unknown | unknown | ACORN.jl |
 | Neighbor units' heat rates, costs and storage durations | ACORN's `neighbors = "nodes"` option | placeholders in GenXTools | MIT | GenXTools |
 
@@ -97,7 +97,7 @@ step from GenX solutions to ACORN runs.
 1. Ask the GenX group to deposit the case and the MGA tables, and for their neighbor zones' `Generators_data`.
 2. Check the terms of TGW (for redistributing a subset), Liu et al.'s data, NYISO's load and fuel mix, ISO-NE's and
    IESO's load, FERC Form 714, and NREL's ResStock, ComStock and EFS data.
-3. Find the sources of ACORN.jl's EV load and of the natural gas and coal prices in its fuel price file.
+3. Find the source of ACORN.jl's EV load.
 4. Turn on Zenodo's GitHub integration for the five repositories, then make a new release of each.
 5. Build the batch image from the released ACORN.jl commit, and record its digest with each batch.
 6. Decide the analysis dataset's contents, including the totals a rerun is compared on (generation by type, imports

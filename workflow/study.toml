@@ -7,9 +7,10 @@
 # and whose inputs every policy shares. The other policies' GenX cases differ from it in the hydrogen price and, for
 # hh_nonuc_jk and capnuc_noh2_j, in limits on new nuclear and hydrogen; their folders hold no inputs, only results and
 # MGA tables. The case's system/Demand_data.csv sets New York's load levels and the neighbors' growth. Its resources/
-# and system/Fuels_data.csv price the nuclear units and give the neighbors' hydrogen heat rates. build_ties.jl dates
-# each policy's GenX representative days by the calendar days of the case's Demand_data.csv, and reads from its
-# system/Network.csv which GenX lines cross New York's border and in which direction.
+# and system/Fuels_data.csv price the nuclear units, give the neighbors' hydrogen heat rates and give the gas and coal
+# prices of [fuel]. build_ties.jl dates each policy's GenX representative days by the calendar days of the case's
+# Demand_data.csv, and reads from its system/Network.csv which GenX lines cross New York's border and in which
+# direction.
 [genx]
 case = "Current_Policy_p3"
 
@@ -70,7 +71,25 @@ iterations = "1-30"
 # Files from an ACORN checkout, relative to it.
 [acorn]
 reference_run = "runs/test_run"                           # every run's starting grid, load buses and simulation.json
-fuel_prices = "time_series/fuelPriceWeekly_2023.csv"      # weekly 2023 fuel prices, copied to <data root>/fuel/
+fuel_prices = "time_series/fuelPriceWeekly_2023.csv"      # weekly 2023 fuel prices, the layout and oil prices of [fuel]
+
+# The fuel prices of every run (ACORN's fuel_price_file), which build_runs.jl writes to <data root>/fuel/<file>: the
+# columns of [acorn] fuel_prices, with New York's gas prices replaced by the GenX case's ([genx] case,
+# system/Fuels_data.csv), and with the case's columns that [neighbors.fuel_columns] names added. The case's prices are
+# hourly and ACORN's weekly, so each week takes the mean of its hours. New York's are the 2040 prices of the State
+# Energy Plan's pathways analysis (NYSERDA, Technical Supplement, Annex 1, December 2026, "Fuel Price Projection",
+# 2024$/MMBtu) times its monthly price shape: zones A-E average 3.57 $/MMBtu (4.12 in January), F-I 4.10 (6.63), J 4.24
+# (7.26) and K 4.39 (7.51). These yearly averages equal the flat prices of [acorn] fuel_prices. Oil keeps [acorn]
+# fuel_prices' 2023 prices, and so does New York's coal, which no 2040 portfolio burns.
+[fuel]
+file = "fuelPriceWeekly_genx_2040.csv"
+# ny_columns: for each New York gas column of [acorn] fuel_prices, the GenX case's columns of the zones it covers,
+# whose prices must be the same in every hour (build_runs.jl stops otherwise)
+[fuel.ny_columns]
+NG_A2E = ["ny_z_a_naturalgas", "ny_z_b_naturalgas", "ny_z_c_e_naturalgas", "ny_z_d_naturalgas"]
+NG_F2I = ["ny_z_f_naturalgas", "ny_z_g_i_naturalgas"]
+NG_J = ["ny_z_j_naturalgas"]
+NG_K = ["ny_z_k_naturalgas"]
 
 # The runs of each policy: the least-cost solution, and each of the policy's iterations of the MGA table's Min and Max
 # searches, named min<i> and max<i>. A run is named <policy>/<run> in the data root and in the scripts' --runs, such as
@@ -210,6 +229,20 @@ additive_growth = ["IESO"]
 # keeps 6.1 GW of existing gas under new contracts. Restored, every run has the same Ontario fleet.
 restore_retired = ["IESO"]
 
+# [neighbors.fuel_columns]: the column of [fuel]'s prices that each region's gas and coal units take, the GenX case's
+# fuel of the region's resources (resources/Thermal.csv), so that the neighbors pay GenX's prices (GenXTools v0.6.0 or
+# later). ISONE's and PJM_East's gas prices are the pathways analysis's New England (Iroquois Zone 2) and PJM East
+# (Transco Zone 6) prices, with their monthly shapes; PJM_Rest's and IESO's gas prices are the case's flat
+# east_south_central (4.72 $/MMBtu) and middle_atlantic (3.58) prices, and PJM_East's and PJM_Rest's coal prices its
+# flat middle_atlantic (2.20) and east_south_central (2.10) prices. The pathways analysis would instead give PJM_Rest
+# its PJM CMBA price (3.56, the case's unused pjm_rest_naturalgas) and IESO New York's zones A-E price. Without the
+# table, every region takes New York's prices (GenXTools.fuel_column).
+[neighbors.fuel_columns]
+ISONE = { gas = "neng_rest_naturalgas" }
+PJM_East = { gas = "pjm_east_naturalgas", coal = "middle_atlantic_coal" }
+PJM_Rest = { gas = "east_south_central_naturalgas", coal = "east_south_central_coal" }
+IESO = { gas = "middle_atlantic_naturalgas" }
+
 # [neighbors.firm.<region>]: combustion turbines added to the region until its capacity credit meets requirement_mw in
 # every season, split over its buses like its load (GenXTools.FirmCapacity). IESO's numbers
 # are from its 2026 Annual Planning Outlook (APO, March 2026) and the APO's data tables:
@@ -223,10 +256,11 @@ restore_retired = ["IESO"]
 #   14.6 GW of hydro, against the 9.3 GW of IESO's hydro that the effective capacity is based on.
 # IESO's demand response is left out, since GenX's IESO zone has none. With the restored fleet, IESO's credit is
 # 33,034 MW in summer and 34,097 MW in winter, so 2,380 MW of turbines are added in every run.
-# fuel: "gas" (the default), at ACORN's NG_A2E price: IESO's expansion planning excludes hydrogen-fired generation and
-# takes new gas as a candidate (APO Capacity Expansion Scenario and Outcomes Module). "hydrogen" (at each policy's
-# hydrogen_fuel_price, with no CO2) and "rng" (renewable natural gas, at fuel_price in $/MMBtu, such as cp_rng's
-# 29.26, with biogenic CO2) test how the turbines' fuel changes the CO2 that New York's imports carry.
+# fuel: "gas" (the default), at IESO's gas price ([neighbors.fuel_columns]): IESO's expansion planning excludes
+# hydrogen-fired generation and takes new gas as a candidate (APO Capacity Expansion Scenario and Outcomes Module).
+# "hydrogen" (at each policy's hydrogen_fuel_price, with no CO2) and "rng" (renewable natural gas, at fuel_price in
+# $/MMBtu, such as cp_rng's 29.26, with biogenic CO2) test how the turbines' fuel changes the CO2 that New York's
+# imports carry.
 [neighbors.firm.IESO]
 requirement_mw = 35261.6
 fuel = "gas"
