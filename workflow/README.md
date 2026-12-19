@@ -115,10 +115,11 @@ production batch; each file's header gives the commands.
 
 `weather/tgw.jl` holds the helpers that `cf_runs.jl`, `cf_neighbors.jl` and `calibration/calibrate.jl` share: TGW's
 weather tables, hub-height wind, the hour means of TGW's weather for PV, and the calibration terms
-(`docs/study_design.md`, "Wind and PV series"). Without `--terms` (`TERMS` in `cf.sbatch`), the wind and PV series
-are uncalibrated. The terms need the clear-sky index mapping (`--kc-mapping data/calibration/kc_mapping_tgw.csv`,
-`KC_MAPPING`), and, for the wind offsets, the extraction must hold the historical experiment's 2012-2019 weather,
-whatever the climate. Series written with other terms need `--force`: both scripts skip a year whose files exist.
+(`docs/study_design.md`, "Wind and PV series"). Without `--terms`, the wind and PV series are uncalibrated;
+`cf.sbatch` and `batch/chain.sh` pass the study's terms unless `TERMS` is set to nothing. The terms need the clear-sky
+index mapping (`--kc-mapping data/calibration/kc_mapping_tgw.csv`, `KC_MAPPING`), and, for the wind offsets, the
+extraction must hold the historical experiment's 2012-2019 weather, whatever the climate. Series written with other
+terms need `--force`: both scripts skip a year whose files exist.
 
 From the repository root, these commands run steps 1 to 9, with `<...>` standing for paths on the machine
 (`build_load.jl`'s header describes the load model's files; the extraction needs the workflow's environment

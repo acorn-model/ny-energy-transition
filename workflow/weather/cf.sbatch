@@ -14,8 +14,10 @@
 # up to LAST_YEAR (default 2019), so a future climate's years, 2022-2059, need FIRST_YEAR and LAST_YEAR as in the
 # third example; YEARS replaces them. CLIMATE selects the climate of study.toml (default historical),
 # RUNS some of its runs (cf_runs.jl's --runs; default all), NEIGHBOR_EXTRACTION another extraction for the neighbor
-# sites, TERMS a table of calibration terms (--terms), KC_MAPPING the clear-sky index mapping of TGW's GHI
-# (--kc-mapping, which TERMS needs), and JULIA the Julia command (default julia, e.g. "julia +1.12" with juliaup).
+# sites, TERMS a table of calibration terms (--terms; default the study's, data/calibration/terms_tgw.csv, and TERMS=
+# with nothing after it for uncalibrated series), KC_MAPPING the clear-sky index mapping of TGW's GHI (--kc-mapping,
+# which TERMS needs; default data/calibration/kc_mapping_tgw.csv), and JULIA the Julia command (default julia, e.g.
+# "julia +1.12" with juliaup).
 # FORCE=1 writes existing series again (both scripts' --force), which series written with other calibration terms
 # need. With TERMS that give a wind bias, such as data/calibration/terms_tgw.csv, each extraction must also hold the
 # historical experiment's 2012-2019 weather, whatever the climate: each task finds the wind series' offsets over those
@@ -57,6 +59,14 @@ if [[ -z "${YEARS:-}" ]]; then
     YEARS="$START-$END"
 fi
 CLIMATE="${CLIMATE:-historical}"
+# The study's calibration by default; TERMS set to nothing gives uncalibrated series, without the GHI mapping either
+TERMS="${TERMS-data/calibration/terms_tgw.csv}"
+if [[ -n "$TERMS" ]]; then
+    KC_MAPPING="${KC_MAPPING-data/calibration/kc_mapping_tgw.csv}"
+    for f in "$TERMS" "$KC_MAPPING"; do
+        [[ -f "$f" ]] || { echo "cf.sbatch: no $f (submit from the repository root)" >&2; exit 1; }
+    done
+fi
 TERMS_ARG=()
 if [[ -n "${TERMS:-}" ]]; then
     TERMS_ARG=(--terms "$TERMS")

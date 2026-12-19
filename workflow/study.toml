@@ -285,10 +285,11 @@ site = [45.467, -73.75]
 # specification.
 [options]
 _comment = """\
-    GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from NYLoadModel.jl \
-    with TGW temperatures (ComStock 1+8); wind and solar from RenewableCF with TGW weather (uncalibrated); hydro from \
-    Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; in future climates scaled by the ratio that \
-    [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants); EV load held at test_run's 1983 series"""
+    GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from \
+    NYLoadModel.jl with TGW temperatures (ComStock 1+8); wind and solar from RenewableCF with TGW weather, \
+    calibrated (data/calibration); hydro from Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; \
+    in future climates scaled by the ratio that [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants); \
+    EV load held at test_run's 1983 series"""
 transmission_ratings = "static"
 tie_limits = "hourly"
 source_schedules = "fixed"          # Hydro-Québec's ties follow tie_schedule_<year>.csv ([hq] above)
