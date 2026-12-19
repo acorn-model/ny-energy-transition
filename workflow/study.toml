@@ -137,7 +137,7 @@ neighbor_ev_efs = false
 # The release of NYLoadModel.jl that holds build_load.jl's inputs: the networks, PJM_East's share and the zone
 # temperatures. workflow/load/get_load_inputs.sh downloads them into data/load/, where build_load.jl reads them by
 # default, and checks them against workflow/load/<release>.sha256.
-inputs_release = "inputs-2026-12-18"
+inputs_release = "inputs-2026-12-18b"
 
 # load_scaling (workflow/load/load_scaling.jl): levels that make New York's annual load in weather year weather_year
 # equal the GenX case's annual New York demand, with the electrification split by end use as in an EFS scenario
