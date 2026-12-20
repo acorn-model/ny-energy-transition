@@ -18,9 +18,10 @@
 #   cdo -s -outputtab,xind,yind,lat,lon -seltimestep,1 -selname,T2 <TGW file> > tgw_grid.txt
 #
 # Writes to <out directory>/<experiment>/:
-# - cells.csv: one row per site: table (the path given), name, latitude, longitude, x and y (WRF's 1-based west_east and
-#   south_north indices), cell (x<x>_y<y>), cell_latitude, cell_longitude, cell_km (distance to the cell's center) and
-#   lu_index (the cell's land-use category, LU_INDEX, in the first file's first hour; empty if the files lack it).
+# - cells.csv: one row per site: table (the site table's file name), name, latitude, longitude, x and y (WRF's 1-based
+#   west_east and south_north indices), cell (x<x>_y<y>), cell_latitude, cell_longitude, cell_km (distance to the
+#   cell's center) and lu_index (the cell's land-use category, LU_INDEX, in the first file's first hour; empty if the
+#   files lack it).
 # - variables.csv: the units and description attributes of each extracted variable and of LU_INDEX, from the first
 #   file.
 # - attributes.csv: the first file's global attributes (name, value). In WRF output these record the physics options
@@ -112,7 +113,7 @@ function read_sites(paths)
         name = "Name" in names(t) ? "Name" : "name"
         missing_ = setdiff([name, "latitude", "longitude"], names(t))
         isempty(missing_) || error("$p lacks the columns $(sort(missing_))")
-        DataFrame(table=fill(String(p), nrow(t)), name=string.(t[!, name]), latitude=Float64.(t.latitude),
+        DataFrame(table=fill(basename(p), nrow(t)), name=string.(t[!, name]), latitude=Float64.(t.latitude),
                   longitude=Float64.(t.longitude))
     end
     return reduce(vcat, tables)

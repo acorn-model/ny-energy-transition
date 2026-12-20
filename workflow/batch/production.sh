@@ -5,7 +5,8 @@
 # specification into production_<policy>_<climate>.csv beside it. The script, <out dir>/submit_production.sh, gives
 # each manifest to ACORN's batch/slurm/submit.sh: a policy's climates run one after another, each starting when the one
 # before it has ended (--dependency=afterany), so that at most THROTTLE jobs of each policy run at once, and the
-# policies run side by side. Nothing is submitted until that script is run.
+# policies run side by side. Nothing is submitted until that script is run. The script finds the data root, the ACORN
+# checkout, the results root and the manifests relative to its own folder, so it stores no absolute path.
 #
 # Usage, from the repository root, once every climate's series are built (workflow/batch/chain.sh):
 #   DATA_ROOT=<data root> CODE_ROOT=<ACORN checkout> workflow/batch/production.sh <out dir> <site> [sbatch options]
@@ -59,6 +60,19 @@ CLIMATE_LIST=($(choose climates "${CLIMATES:-}"))
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 SCRIPT="$OUT/submit_production.sh"
+# The script below cds into the results root, so it must exist
+[[ -z "${RESULTS_ROOT:-}" || "$RESULTS_ROOT" == *://* ]] || mkdir -p "$RESULTS_ROOT"
+
+# The line of the script below that sets root $1 to $2: a folder relative to the script's folder, or a URL unchanged
+root() {
+    if [[ "$2" == *://* ]]; then
+        printf '%s=%q\n' "$1" "$2"
+    else
+        local rel
+        rel=$($PYTHON -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$2" "$OUT")
+        printf '%s=$(cd "$HERE"/%q && pwd)\n' "$1" "$rel"
+    fi
+}
 jobs=0
 for p in "${POLICY_LIST[@]}"; do
     for c in "${CLIMATE_LIST[@]}"; do
@@ -75,8 +89,11 @@ done
     echo "# beside this script, $jobs jobs. Each policy's climates run in the order below, each after the one before it"
     echo "# has ended; the policies run side by side, at most $THROTTLE jobs of each at once."
     echo "set -euo pipefail"
-    printf 'export DATA_ROOT=%q CODE_ROOT=%q THROTTLE=%q\n' "$DATA_ROOT" "$CODE_ROOT" "$THROTTLE"
-    [[ -z "${RESULTS_ROOT:-}" ]] || printf 'export RESULTS_ROOT=%q\n' "$RESULTS_ROOT"
+    echo 'HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"'
+    root DATA_ROOT "$DATA_ROOT"
+    root CODE_ROOT "$CODE_ROOT"
+    printf 'export DATA_ROOT CODE_ROOT THROTTLE=%q\n' "$THROTTLE"
+    [[ -z "${RESULTS_ROOT:-}" ]] || { root RESULTS_ROOT "$RESULTS_ROOT"; echo "export RESULTS_ROOT"; }
     printf 'SITE=%q\n' "$SITE"
     printf 'EXTRA=('
     printf ' %q' ${EXTRA[@]+"${EXTRA[@]}"}
@@ -94,7 +111,7 @@ EOF
     for p in "${POLICY_LIST[@]}"; do
         printf '\n# %s\nlast=""\n' "$p"
         for c in "${CLIMATE_LIST[@]}"; do
-            printf 'submit %q "$last"\n' "$OUT/production_${p}_${c}.csv"
+            printf 'submit "$HERE"/%q "$last"\n' "production_${p}_${c}.csv"
         done
     done
 } > "$SCRIPT"
