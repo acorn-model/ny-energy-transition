@@ -40,7 +40,8 @@ step table below gives the order.
 
 ## Building the study's runs and series in Julia
 
-The Julia scripts build every run of the study and its series in a data root, a folder outside the repository.
+The Julia scripts build every run of the study and its series in a data root, a folder such as `work/data` (git
+ignores `work/`).
 `study.toml` describes the study: the GenX solutions that become runs, the climates and their weather years, how the
 load is built and scaled, and the options of every run. The runs come from four policy cases (`[policies]`), each with
 its own MGA table: Current Policy with RNG (`cp_rng`); Current Policy with a high hydrogen price (`cp_hh`); and two
