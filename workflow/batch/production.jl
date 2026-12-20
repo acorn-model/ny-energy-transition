@@ -10,6 +10,13 @@
 # (PRODUCTION_OPTIONS), which replace study.toml's where both set one (thermal_formulation):
 # - neighbors = "nodes" and overlap_days = 7: the neighboring regions as load and generators, and a 7-day overlap at
 #   each end of the year, as in experiments.toml's base variant;
+# - neighbor_tie_caps = "static": the flows between New York and ISO-NE, PJM and IESO (Ontario) are limited by the
+#   border lines' ratings, the corridors' limits and the HVDC links' limits. The neighbors' own load and generators
+#   decide what they can send. ACORN's default, "hourly", would also cap each tie's imports in every hour at GenX's
+#   flow into New York on it, zero when GenX sends power out, in the representative day whose New York net load is
+#   closest (study.toml's tie_limits = "hourly", workflow/ties/build_ties.jl). That sets the cap on Ontario's imports
+#   to 0 MW in almost every hour, since GenX's least-cost solutions send power from New York to Ontario in nearly
+#   every hour. Hydro-Québec's ties keep their fixed schedules (study.toml's [hq]);
 # - thermal_formulation = "full_load_dispatch", with each New York nuclear unit's floor at 60% of its Pmax
 #   (ny_output_floor), as in the demonstration batches' 0.6 variants;
 # - tie_hurdle = 1.0: a cost of 1 $/MWh on each neighbor's net flow with New York. Without it, sending power between
@@ -52,8 +59,9 @@
 include(joinpath(@__DIR__, "..", "study.jl"))
 
 # The options of every production job, in the specification's order
-const PRODUCTION_OPTIONS = ["neighbors" => "nodes", "overlap_days" => 7, "thermal_formulation" => "full_load_dispatch",
-                            "ny_output_floor" => 0.6, "tie_hurdle" => 1.0, "price_duals" => true]
+const PRODUCTION_OPTIONS = ["neighbors" => "nodes", "overlap_days" => 7, "neighbor_tie_caps" => "static",
+                            "thermal_formulation" => "full_load_dispatch", "ny_output_floor" => 0.6,
+                            "tie_hurdle" => 1.0, "price_duals" => true]
 # Each policy's variants besides "base", which every policy's jobs run in, with their options in the specification's
 # order. rng_gas's price, 29.26, is cp_rng's hydrogen_fuel_price in study.toml, the price of renewable natural gas
 # there: change them together.
