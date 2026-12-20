@@ -16,7 +16,9 @@
 # or commas, choose some of study.toml's policies and climates (default all, in study.toml's order), and the climates
 # run in the order given. RESULTS_ROOT, if set, goes to the jobs as well. JULIA (default julia, e.g. "julia +1.12" with
 # juliaup) and PYTHON (default python3, 3.11 or later) give the commands; manifest.py runs JULIA too, with the ACORN
-# checkout as its project, for its check.
+# checkout as its project, for its check. PARALLEL (default 1) sets how many policy and climate pairs are written at
+# once. Each pair runs two Julia processes in turn, and the check, which loads ACORN, takes about 1 GB of memory, so
+# give a job that writes many pairs at once a CPU and 2 GB of memory for each pair.
 set -euo pipefail
 
 die() {
@@ -38,6 +40,8 @@ STUDY=workflow/study.toml
 JULIA="${JULIA:-julia}"
 PYTHON="${PYTHON:-python3}"
 THROTTLE="${THROTTLE:-70}"
+PARALLEL="${PARALLEL:-1}"
+[[ "$PARALLEL" =~ ^[1-9][0-9]*$ ]] || die "PARALLEL must be a positive whole number, not $PARALLEL"
 
 # The names of study.toml's [<table>.<name>] tables, in the file's order
 names() {
@@ -73,13 +77,30 @@ root() {
         printf '%s=$(cd "$HERE"/%q && pwd)\n' "$1" "$rel"
     fi
 }
+# Writes the specification and manifest of policy $1 in climate $2. Its output is printed once it has ended, so that
+# pairs written at once don't mix their lines.
+write_pair() {
+    local spec="$OUT/production_$1_$2.toml" log status=0
+    log="$(mktemp)"
+    { $JULIA --project=workflow workflow/batch/production.jl --runs "$1" --climates "$2" "$spec" &&
+        JULIA_CMD="$JULIA" $PYTHON "$CODE_ROOT/batch/manifest.py" "$spec" --data-root "$DATA_ROOT"; } > "$log" 2>&1 ||
+        status=$?
+    cat "$log"
+    rm -f "$log"
+    (( status == 0 )) || echo "production.sh: $1 in $2 failed (above)" >&2
+    return "$status"
+}
+export -f write_pair
+export JULIA PYTHON CODE_ROOT DATA_ROOT OUT
+for p in "${POLICY_LIST[@]}"; do
+    for c in "${CLIMATE_LIST[@]}"; do
+        echo "$p" "$c"
+    done
+done | xargs -n 2 -P "$PARALLEL" bash -c 'write_pair "$@"' _ || die "not every manifest was written (above)"
 jobs=0
 for p in "${POLICY_LIST[@]}"; do
     for c in "${CLIMATE_LIST[@]}"; do
-        spec="$OUT/production_${p}_${c}.toml"
-        $JULIA --project=workflow workflow/batch/production.jl --runs "$p" --climates "$c" "$spec"
-        JULIA_CMD="$JULIA" $PYTHON "$CODE_ROOT/batch/manifest.py" "$spec" --data-root "$DATA_ROOT"
-        jobs=$(( jobs + $(wc -l < "${spec%.toml}.csv") - 1 ))
+        jobs=$(( jobs + $(wc -l < "$OUT/production_${p}_${c}.csv") - 1 ))
     done
 done
 
