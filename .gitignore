@@ -41,3 +41,8 @@ data/load/
 runs/*/output/
 runs/*/time_series/
 workflow/batch/*.csv
+
+# The work folder: the data root, the inputs given to the workflow's scripts, production batches and results
+/work/
+# SLURM logs of the workflow's jobs, which write to logs/ in the folder they are submitted from
+/logs/

@@ -77,10 +77,11 @@ needs a license; HiGHS needs none.
    access to the GenX team's Google Drive folders, and `workflow/load/get_load_inputs.sh`. The other inputs (TGW,
    Liu et al.'s and GODEEEP-hydro's hydro series, IESO's reports and EFS's profiles) are arguments of the scripts in
    step 3; [docs/data_availability.md](docs/data_availability.md) says where each is available.
-3. Build the runs and their series in a data root outside the repository, with the nine steps of
+3. Build the runs and their series in a data root, with the nine steps of
    [workflow/README.md](workflow/README.md): load, runs, the TGW weather at the sites, hydro, wind and solar, load
    scaling, tie limits and Hydro-Québec's schedules. `workflow/batch/chain.sh` submits each climate's series as
-   SLURM jobs.
+   SLURM jobs. The data root, the other inputs, the batches and the results can all go in `work/`, which git ignores,
+   so that the study lives in one folder.
 4. Write the production batches and submit them with ACORN.jl's batch tools. `workflow/batch/production.sh` writes a
    specification and manifest for each policy and climate (2,318 jobs each: 61 runs in 38 weather years; 4,636 for
    `cp_hh`, whose runs are repeated with New York's gas plants on renewable natural gas) and a script that submits them,
