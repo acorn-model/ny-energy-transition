@@ -40,6 +40,9 @@ case = "Current_Policy_p3"
 #   from v0.5.0, and the neighbors' with neighbors = "nodes" from v0.6.0). Current Policy with RNG sets "rng". Gray
 #   hydrogen's CO2, from making it out of natural gas, would be an upstream factor of ACORN's CO2 attribution instead;
 # - iterations: the MGA iterations of the Min and Max searches that become runs;
+# - expansion_table: every solution's new transmission capacity, one row per GenX line and solution, keyed as in
+#   mga_table (combined_network_expansion_multIter_p3.csv); build_runs.jl sets each run's interface and interconnect
+#   limits from its solution ([transmission]);
 # - cpa_table (optional): new wind and solar capacity by candidate project area (CPA). With it, build_runs.jl places
 #   new wind and solar at their CPAs; without it, GenXTools.build_run spreads them over each GenX zone's buses in
 #   proportion to the wind or solar capacity at each bus in ACORN's reference run. Only Current Policy with RNG has a
@@ -49,6 +52,7 @@ case = "Current_Policy_p3"
 [policies.cp_rng]
 drive_folder = "inputs_p3"
 mga_table = "cp_rng/combined_capacity_multIter_p3.csv"
+expansion_table = "cp_rng/combined_network_expansion_multIter_p3.csv"
 least_cost = "Current_Policy_p3"
 hydrogen_fuel_price = 29.26
 hydrogen_fuel = "rng"
@@ -59,6 +63,7 @@ iterations = "1-30"
 [policies.cp_hh]
 drive_folder = "inputs_p3_HighHydrogen_CurrentPolicy"
 mga_table = "cp_hh/combined_capacity_multIter_p3.csv"     # 201 solutions, iterations 1-100; the study takes 1-30
+expansion_table = "cp_hh/combined_network_expansion_multIter_p3.csv"
 least_cost = "cp_hh"
 hydrogen_fuel_price = 80.38
 iterations = "1-30"
@@ -67,6 +72,7 @@ iterations = "1-30"
 [policies.hh_nonuc_jk]
 drive_folder = "inputs_p3_HighHydrogen_NoNewBuild_zone_J_K_Nuclear"
 mga_table = "hh_nonuc_jk/combined_capacity_multIter_p3.csv"
+expansion_table = "hh_nonuc_jk/combined_network_expansion_multIter_p3.csv"
 least_cost = "hh_nonuc_jk"
 hydrogen_fuel_price = 80.38
 iterations = "1-30"
@@ -75,9 +81,21 @@ iterations = "1-30"
 [policies.capnuc_noh2_j]
 drive_folder = "inputs_p3_HighHydrogen_CapNuc_NoNewHydrogenBuild_zone_J"
 mga_table = "capnuc_noh2_j/combined_capacity_multIter_p3.csv"
+expansion_table = "capnuc_noh2_j/combined_network_expansion_multIter_p3.csv"
 least_cost = "capnuc_noh2_j"
 hydrogen_fuel_price = 80.38
 iterations = "1-30"
+
+# The limits between New York's zones and on the interconnects (GenXTools.add_transmission). Each run's limits come from
+# its solution's rows in the policy's expansion_table and from the lines in system/Network.csv of the [genx] case.
+# interfaces = "add" takes nygrid2sienna's 2030 limits, with NYISO's 2030-2036 limits from B to A and from C to B, and
+# widens them by the solution's builds on GenX's lines between New York's zones. "genx" would instead set each interface
+# that GenX has lines for to GenX's existing plus new capacity, the same in both directions. GenX's capacities are
+# transfer capabilities between its zones, and most are below NYISO's limits on the same interfaces (460 MW from G-I to
+# K against 1,293 MW from I to K). Either way the interconnects' limits widen by the builds on GenX's lines to the
+# neighbors.
+[transmission]
+interfaces = "add"
 
 # Files from an ACORN checkout, relative to it.
 [acorn]
