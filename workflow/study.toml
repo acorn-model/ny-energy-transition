@@ -86,16 +86,20 @@ least_cost = "capnuc_noh2_j"
 hydrogen_fuel_price = 80.38
 iterations = "1-30"
 
-# The limits between New York's zones and on the interconnects (GenXTools.add_transmission). Each run's limits come from
-# its solution's rows in the policy's expansion_table and from the lines in system/Network.csv of the [genx] case.
-# interfaces = "add" takes nygrid2sienna's 2030 limits, with NYISO's 2030-2036 limits from B to A and from C to B, and
-# widens them by the solution's builds on GenX's lines between New York's zones. "genx" would instead set each interface
-# that GenX has lines for to GenX's existing plus new capacity, the same in both directions. GenX's capacities are
-# transfer capabilities between its zones, and most are below NYISO's limits on the same interfaces (460 MW from G-I to
-# K against 1,293 MW from I to K). Either way the interconnects' limits widen by the builds on GenX's lines to the
-# neighbors.
+# The limits between New York's zones and on the interconnects (GenXTools.add_transmission). interface_limits names
+# GenXTools' table of New York's interface limits: "rna2026", NYISO's limits for 2030 to 2034 from its 2026 Reliability
+# Needs Assessment (the reference run's), or "rna2020", those for 2024 to 2030 from its 2020 assessment. interfaces =
+# "table" keeps New York's interfaces at the table's limits, which include the transmission NYISO expects in service in
+# those years. "add" would widen them by the builds of the run's GenX solution on GenX's lines between New York's zones
+# (the solution's rows in the policy's expansion_table, on the lines in system/Network.csv of the [genx] case), which
+# may duplicate that transmission. "genx" would set each interface that GenX has lines for to GenX's existing plus new
+# capacity, the same in both directions; GenX's capacities are transfer capabilities between its zones, and most are
+# below NYISO's limits (460 MW from G-I to K against 2,700 MW from I to K). In every mode the interconnects' limits
+# widen by the builds on GenX's lines to the neighbors, and the interface between PJM_East and PJM_Rest takes GenX's
+# existing plus new capacity.
 [transmission]
-interfaces = "add"
+interfaces = "table"
+interface_limits = "rna2026"
 
 # Files from an ACORN checkout, relative to it.
 [acorn]
