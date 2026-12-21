@@ -6,17 +6,17 @@
 #       [--genx data/genx] [--runs cp_rng/lc,cp_hh/min29,hh_nonuc_jk] [--efs-dir <dir>] [--force]
 # --runs takes runs (<policy>/<run>) and policies (all of a policy's runs).
 #
-# Inputs: under --genx, the GenX case of study.toml's [genx] and each policy's MGA table (and CPA table, when the policy
-# sets cpa_table) and the case's hourly fuel prices (system/Fuels_data.csv, for [fuel]); ACORN's reference run and
-# weekly fuel prices ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/ and, with
-# [neighbors] growth = "ny" or "efs", New York's load series of every year of [neighbors]' factor_years (1982-2019), for
-# the monthly load factors; [neighbors]' bus_shares (data/neighbors/pjm_bus_shares.csv, from pjm_bus_shares.jl); when
-# load_scaling.jl has written it, load_scaling.json; with growth = "genx" (the study's setting), the neighbors' load
-# series of [load.levels]' climate and weather year (time_series/historical/neighbors/neighbor_load_2012.csv, from
-# build_load.jl); and with growth = "efs", EFS's profiles of New York and of the neighbor regions' states in --efs-dir
-# (downloaded when absent). The script stops before building any run if the GenX files, load_config/, or the series that
-# [neighbors] growth needs are missing: New York's of each factor year with "ny" or "efs", or the neighbors' of 2012
-# with "genx".
+# Inputs: under --genx, the GenX case of study.toml's [genx] and each policy's MGA table and expansion table (and CPA
+# table, when the policy sets cpa_table) and the case's hourly fuel prices (system/Fuels_data.csv, for [fuel]); ACORN's
+# reference run and weekly fuel prices ([acorn], relative to --acorn); from build_load.jl, the data root's load_config/
+# and, with [neighbors] growth = "ny" or "efs", New York's load series of every year of [neighbors]' factor_years
+# (1982-2019), for the monthly load factors; [neighbors]' bus_shares (data/neighbors/pjm_bus_shares.csv, from
+# pjm_bus_shares.jl); when load_scaling.jl has written it, load_scaling.json; with growth = "genx" (the study's
+# setting), the neighbors' load series of [load.levels]' climate and weather year
+# (time_series/historical/neighbors/neighbor_load_2012.csv, from build_load.jl); and with growth = "efs", EFS's profiles
+# of New York and of the neighbor regions' states in --efs-dir (downloaded when absent). The script stops before
+# building any run if the GenX files, load_config/, or the series that [neighbors] growth needs are missing: New York's
+# of each factor year with "ny" or "efs", or the neighbors' of 2012 with "genx".
 #
 # Writes, for each run, <data root>/runs/<policy>/<run>/:
 # - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses, from its rows
@@ -54,6 +54,14 @@
 #   ACORN before v0.6.0 ignores add_mw and counts no fuel or CO2 for the rng turbines, so with additive_growth or rng
 #   turbines the script stops unless --acorn holds v0.6.0 or later. Each region's gas and coal units take the price
 #   column that [neighbors.fuel_columns] gives them, one of the GenX case's columns in [fuel]'s file.
+# - config/grid/interfaceflow_limits.csv, external_interconnects.csv and transmission_expansion.csv from
+#   GenXTools.add_transmission, with the transmission that the run's GenX solution builds (the solution's rows of the
+#   policy's expansion_table, on the lines of [genx]'s case). With [transmission] interfaces = "genx", each interface
+#   that GenX has lines for takes GenX's existing plus new capacity, the same in both directions, and the others keep
+#   the reference run's limits; with "add", the builds widen nygrid2sienna's 2030 interface limits. Either way they
+#   widen the reference run's interconnect limits. The script writes these limits for every run each time it runs,
+#   whether it keeps or rebuilds config/gen; add_transmission starts from the same tables each time, so the builds are
+#   never added twice.
 # It also writes [fuel]'s weekly fuel prices to <data root>/fuel/<[fuel] file> (write_fuel_prices) and each run's build
 # log to <data root>/logs/<policy>/build_<run>.log. ACORN does not read config/gen/'s COST_1; for New York's gas units
 # it holds their heat rate times their zone's mean gas price in [acorn] fuel_prices, which equals the zone's yearly mean
@@ -286,6 +294,17 @@ function main(args)
     isdefined(GenXTools, :fuel_column) ||
         error("GenXTools $(pkgversion(GenXTools)) cannot set the neighbors' fuel price columns: update the workflow " *
               "environment")
+    isdefined(GenXTools, :INTERFACE_MODES) ||
+        error("GenXTools $(pkgversion(GenXTools)) cannot set the interfaces to GenX's limits: update the workflow " *
+              "environment")
+    interfaces = study["transmission"]["interfaces"]
+    interfaces in GenXTools.INTERFACE_MODES ||
+        error("study.toml's [transmission] interfaces must be one of " *
+              "$(join(repr.(GenXTools.INTERFACE_MODES), ", ")), not $(repr(interfaces))")
+    # "genx" keeps the reference run's limits on the interfaces GenX has no lines for. "add" widens GenXTools' default
+    # table, nygrid2sienna's 2030 limits: the reference run's 2040 table may already hold GenX's line from C&E to G-I.
+    interface_limits = interfaces == "genx" ? (; interface_limits=joinpath(reference, "config", "grid",
+                                                                           "interfaceflow_limits.csv")) : (;)
     runs = select_runs(study, a["runs"])
     policies = unique(first.(split_run.(runs)))
     check_genx(study, a["genx"]; policies)
@@ -389,8 +408,16 @@ function main(args)
         end
         price_neighbor_hydrogen!(out, hydrogen_price)
         set_options!(sim, study["options"], order, fuel, scaling, neighbor_ev, renewables, hydrogen_fuel)
+        open(log, "a") do io
+            redirect_stdout(io) do
+                GenXTools.add_transmission(joinpath(a["genx"], policy_table(study, policy)["expansion_table"]),
+                                           reference, out; network=genx_case, case_id=sol.case_id,
+                                           iteration=sol.iteration, mga=sol.mga, interfaces, interface_limits...)
+            end
+        end
         println("$run: $(built && !a["force"] ? "kept" : "built") config/gen; " *
-                "$(neighbors && !a["force"] ? "kept" : "wrote") config/neighbors; set the options (log $log)")
+                "$(neighbors && !a["force"] ? "kept" : "wrote") config/neighbors; set the options and the " *
+                "transmission limits (log $log)")
     end
 end
 

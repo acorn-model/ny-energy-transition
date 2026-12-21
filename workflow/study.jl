@@ -170,16 +170,17 @@ series_dir(root::AbstractString, climate::AbstractString, parts::AbstractString.
     joinpath(root, "time_series", climate, parts...)
 
 """
-    check_genx(study, genx_dir, parts=("case", "mga_table", "cpa_table"); policies=policy_names(study))
+    check_genx(study, genx_dir, parts=("case", "mga_table", "cpa_table", "expansion_table");
+               policies=policy_names(study))
 
 Stop with a message unless the GenX folder holds the entries of study.toml named in `parts`: "case", [genx]'s case
 folder, and for each policy of `policies`, "mga_table", its MGA table, "cpa_table", its CPA table (when it has one),
-and "least_cost", the results/ folder of its least-cost solution.
+"expansion_table", its table of new transmission, and "least_cost", the results/ folder of its least-cost solution.
 """
-function check_genx(study, genx_dir::AbstractString, parts=("case", "mga_table", "cpa_table");
+function check_genx(study, genx_dir::AbstractString, parts=("case", "mga_table", "cpa_table", "expansion_table");
                     policies=policy_names(study))
     paths = "case" in parts ? [joinpath(genx_dir, study["genx"]["case"])] : String[]
-    for policy in policies, part in ("mga_table", "cpa_table", "least_cost")
+    for policy in policies, part in ("mga_table", "cpa_table", "expansion_table", "least_cost")
         p = policy_table(study, policy)
         (part in parts && haskey(p, part)) || continue
         push!(paths, part == "least_cost" ? joinpath(genx_dir, p[part], "results") : joinpath(genx_dir, p[part]))

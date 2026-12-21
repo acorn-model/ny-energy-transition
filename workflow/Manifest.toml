@@ -665,11 +665,11 @@ version = "3.9.0"
 
 [[deps.GenXTools]]
 deps = ["ArgParse", "CSV", "DataFrames", "Dates", "JSON", "Printf"]
-git-tree-sha1 = "c71ed85d0b06a34c7c8d3c64b24afe14bc84d70d"
-repo-rev = "v0.6.0"
+git-tree-sha1 = "1c974d604bd8c70494d93b36c8492d18d6dc1b2c"
+repo-rev = "v0.7.0"
 repo-url = "https://github.com/acorn-model/genx-tools"
 uuid = "7bdde481-b8a8-467e-989a-339c42c52981"
-version = "0.6.0"
+version = "0.7.0"
 weakdeps = ["XLSX"]
 
     [deps.GenXTools.extensions]

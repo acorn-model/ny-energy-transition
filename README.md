@@ -51,9 +51,9 @@ None archived yet.
 
 | Model | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| ACORN.jl | v0.6.0, the submodule `sienna_ny/` | https://github.com/acorn-model/ACORN.jl | -- |
-| GenXTools | v0.5.0 | https://github.com/acorn-model/genx-tools | -- |
-| NYLoadModel | v0.3.0 | https://github.com/acorn-model/NYLoadModel.jl | -- |
+| ACORN.jl | v1.1.0, the submodule `sienna_ny/` | https://github.com/acorn-model/ACORN.jl | -- |
+| GenXTools | v0.7.0 | https://github.com/acorn-model/genx-tools | -- |
+| NYLoadModel | v0.4.0 | https://github.com/acorn-model/NYLoadModel.jl | -- |
 | RenewableCF | v0.2.0 | https://github.com/acorn-model/RenewableCF.jl | -- |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |
 
