@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copy the GenX files of the study from two shared Google Drive folders into data/genx/: the least-cost Current Policy
 # case (its results, settings and inputs) and, for each policy of study.toml's [policies], its MGA tables and its
-# least-cost results. genx-tools reads the capacity tables, the case's Network.csv and Demand_data.csv, and each
+# least-cost results. GenXTools reads the capacity tables, the case's Network.csv and Demand_data.csv, and each
 # policy's least-cost flow.csv and power_balance.csv. Three more inputs of the case are copied for the neighbor units
 # and for checks against the policies: resources/ (heat rates, costs and fuels of every zone's units, the neighbors'
 # included), system/Fuels_data.csv (hourly fuel prices by region) and policies/ (the CO2 cap, the capacity reserve

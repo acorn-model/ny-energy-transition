@@ -65,7 +65,7 @@ every script includes, gives the data root's folders:
 <data root>/time_series/<climate>/hydro_high/    the same, for its high-hydro sensitivity
 ```
 
-The scripts share one Julia environment, `Project.toml` in this folder, with GenXTools (genx-tools), RenewableCF
+The scripts share one Julia environment, `Project.toml` in this folder, with GenXTools, RenewableCF
 (wind and solar capacity factors from gridded weather) and NYLoadModel added from their GitHub
 repositories at tagged versions. Install it with Julia 1.12:
 ```
