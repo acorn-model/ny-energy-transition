@@ -1,6 +1,6 @@
 [submodule "genx-downscale"]
 	path = genx-downscale
-	url = https://github.com/acorn-model/genx-tools
+	url = https://github.com/acorn-model/GenXTools.jl
 [submodule "sienna_ny"]
 	path = sienna_ny
 	url = https://github.com/acorn-model/ACORN.jl
