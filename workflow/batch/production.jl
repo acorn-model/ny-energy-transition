@@ -19,6 +19,11 @@
 #   every hour. Hydro-Québec's ties keep their fixed schedules (study.toml's [hq]);
 # - thermal_formulation = "full_load_dispatch", with each New York nuclear unit's floor at 60% of its Pmax
 #   (ny_output_floor), as in the demonstration batches' 0.6 variants;
+# - thermal_derating = 0.5: in each hour, every thermal unit loses the average forced outage rate of its unit type at the
+#   temperature of its zone or region (Murphy, Lavin and Apt 2020, Table 5). It covers nuclear and hydrogen units and
+#   the neighbors' thermal units. 0.9 instead gives a stress case, the capacity out that each fleet exceeds one time in
+#   ten. ACORN reads the temperatures from temperature_<year>.csv, which workflow/load/build_load.sbatch writes with
+#   the load series;
 # - tie_hurdle = 1.0: a cost of 1 $/MWh on each neighbor's net flow with New York. Without it, sending power between
 #   New York and a neighbor that are both shedding load costs nothing, since the shedding penalties are equal. It needs
 #   ACORN v1.0.0 or later, and manifest.py's check stops on an older ACORN;
@@ -61,7 +66,7 @@ include(joinpath(@__DIR__, "..", "study.jl"))
 # The options of every production job, in the specification's order
 const PRODUCTION_OPTIONS = ["neighbors" => "nodes", "overlap_days" => 7, "neighbor_tie_caps" => "static",
                             "thermal_formulation" => "full_load_dispatch", "ny_output_floor" => 0.6,
-                            "tie_hurdle" => 1.0, "price_duals" => true]
+                            "thermal_derating" => 0.5, "tie_hurdle" => 1.0, "price_duals" => true]
 # Each policy's variants besides "base", which every policy's jobs run in, with their options in the specification's
 # order. rng_gas's price, 29.26, is cp_rng's hydrogen_fuel_price in study.toml, the price of renewable natural gas
 # there: change them together.
