@@ -1,11 +1,11 @@
-"""How strongly does daily NY demand rise with cold, in GenX's Demand_data and in a sienna_ny run? By GenX zone.
+"""How strongly does daily NY demand rise with cold, in GenX's Demand_data and in an ACORN run? By GenX zone.
 
 Usage: uv run python analysis/heating_compare.py <GenX case dir> <sienna run dir> <time-series dir> <weather year> <isd dir>
 
 Fits daily mean load (MW) = a + b HDD + c CDD + d weekend, with degree-days from the daily mean temperature (NY
 standard time, base 18 C) at one airport per NYISO zone (NOAA ISD-Lite), averaged over a GenX zone's NYISO zones.
 GenX's demand uses 2012 weather (EFS profiles); its 8,760 hours are tried with Feb 29 dropped and with Dec 31
-dropped, and the better fit is kept. The sienna_ny load is gross (baseline + ResStock + ComStock + EV, each scaled as
+dropped, and the better fit is kept. The ACORN load is gross (baseline + ResStock + ComStock + EV, each scaled as
 FULL_SIMULATION.jl scales it), in the weather year given, and each component is fitted on its own too.
 b is MW of daily mean load per degree-day of heating.
 """
@@ -79,7 +79,7 @@ for drop in ("2012-02-29", "2012-12-31"):
 _, gd, drop = best
 w = g.sum() / g.sum().sum()                     # GenX energy shares weight the NY temperature (same for both models)
 
-# sienna_ny, its weather year; series hour 0 = Jan 1 00:00 UTC of that year
+# ACORN, its weather year; series hour 0 = Jan 1 00:00 UTC of that year
 scaling = json.loads((run / "simulation.json").read_text())["load_scaling"]
 comp = {}
 for key, name in [("base", "baseline"), ("res", "resstock"), ("com", "comstock"), ("ev", "ev")]:

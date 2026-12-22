@@ -53,14 +53,13 @@ None archived yet.
 
 | Model | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| ACORN.jl | v1.2.0, the submodule `sienna_ny/` | https://github.com/acorn-model/ACORN.jl | -- |
+| ACORN.jl | v1.2.0, the submodule `ACORN.jl/` | https://github.com/acorn-model/ACORN.jl | -- |
 | GenXTools | v0.8.0 | https://github.com/acorn-model/GenXTools.jl | -- |
 | NYLoadModel | v0.4.0 | https://github.com/acorn-model/NYLoadModel.jl | -- |
 | RenewableCF | v0.2.0 | https://github.com/acorn-model/RenewableCF.jl | -- |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |
 
-`workflow/Project.toml` pins GenXTools, NYLoadModel and RenewableCF. The ACORN.jl submodule's folder keeps the
-repository's former name, `sienna_ny/`.
+`workflow/Project.toml` pins GenXTools, NYLoadModel and RenewableCF.
 
 ## Reproduce my experiment
 
@@ -73,7 +72,7 @@ needs a license; HiGHS needs none.
    git clone --recurse-submodules https://github.com/acorn-model/ny-energy-transition
    cd ny-energy-transition
    julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
-   julia +1.12 --project=sienna_ny -e 'using Pkg; Pkg.instantiate()'
+   julia +1.12 --project=ACORN.jl -e 'using Pkg; Pkg.instantiate()'
    ```
 2. Get the inputs: `RCLONE_REMOTE=<remote> workflow/get_genx.sh`, which needs [rclone](https://rclone.org) with read
    access to the GenX team's Google Drive folders, and `workflow/load/get_load_inputs.sh`. The other inputs (TGW,
@@ -89,10 +88,10 @@ needs a license; HiGHS needs none.
    `cp_hh`, whose runs are repeated with New York's gas plants on renewable natural gas) and a script that submits them,
    running each policy's climates one after another and the policies side by side:
    ```
-   DATA_ROOT=<data root> CODE_ROOT=<repository>/sienna_ny workflow/batch/production.sh <out dir> <site>
+   DATA_ROOT=<data root> CODE_ROOT=<repository>/ACORN.jl workflow/batch/production.sh <out dir> <site>
    bash <out dir>/submit_production.sh
    ```
-   `<site>` is the name of a file in `sienna_ny/batch/sites/`. `workflow/batch/production.jl`'s header lists the
+   `<site>` is the name of a file in `ACORN.jl/batch/sites/`. `workflow/batch/production.jl`'s header lists the
    production options and gives the commands for a single specification.
 
 [docs/study_design.md](docs/study_design.md) explains the choices the workflow makes for the study, such as Ontario's
@@ -113,9 +112,9 @@ warmed climates replay one weather sequence, so the catalog does not measure how
 
 | Path | Contents |
 | --- | --- |
-| `sienna_ny/` | submodule: ACORN.jl |
+| `ACORN.jl/` | submodule: the model |
 | `workflow/` | the Julia workflow that builds and runs the study ([workflow/README.md](workflow/README.md)) |
 | `data/` | small inputs tracked in git, each folder with a README: calibration, hydro, ties, the neighbors' bus shares and wind-shear exponents |
 | `docs/` | data availability and the study's design |
 | `analysis/`, `figures/` | analysis and figure scripts |
-| `runs/genx_lc/`, `genx-downscale/` | an earlier least-cost run, built by `workflow/build_run.sh` with genx-downscale (a submodule), the Python predecessor of GenXTools |
+| `runs/genx_lc/` | an earlier least-cost run, built with the Python predecessor of GenXTools |

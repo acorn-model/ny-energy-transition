@@ -8,11 +8,8 @@ step table below gives the order.
 - `load/get_load_inputs.sh` downloads the inputs of `load/build_load.jl` (NYLoadModel.jl's networks, PJM_East's share
   of PJM's load, and the zone temperatures of New York and its neighbors) into `data/load/`, from the release of
   NYLoadModel.jl that `study.toml`'s `[load] inputs_release` names.
-- `build_run.sh` builds a run under `runs/<run>/` from a GenX solution with genx-downscale, the Python predecessor
-  of GenXTools, and from one TGW experiment's load series; it built `runs/genx_lc`. The study's runs come from the
-  Julia scripts below.
-- `run_local.sh` runs one weather year of a run on this machine.
-- `batch/` holds batch specifications for `sienna_ny/batch/manifest.py`, and `chain.sh`, which submits the series of
+- `run_local.sh` runs one weather year of a run in `runs/`, such as `runs/genx_lc`, on this machine.
+- `batch/` holds batch specifications for `ACORN.jl/batch/manifest.py`, and `chain.sh`, which submits the series of
   one or more climates as SLURM jobs ("On a cluster" below).
 - `weather/extract_tgw_sites.jl` (with `extract_tgw_sites.sbatch` for a SLURM cluster) extracts TGW's hourly weather at
   the grid cells nearest the wind and solar units of one or more site tables, such as a run's `config/gen/` files.
