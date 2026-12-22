@@ -41,6 +41,16 @@ CHPE_CAP_MW = 1250.0
 FLOOR_SHARE = 0.4                              # minimum delivery, share of the Bid Quantity per capability period
 WINTER_MONTHS = [11, 12, 1, 2, 3, 4]
 CHPE_SHAPE_START = pd.Timestamp("2026-08-01", tz="UTC")
+# cold_ramp's settings: the days it is fitted to, the candidate starts, ends (deg C) and shares left, the bootstrap
+# samples, and the temperatures reported
+RAMP_YEARS = REGIMES["surplus_2016_2022"]
+RAMP_MONTHS = [12, 1, 2]
+RAMP_WARMEST = 5.0
+RAMP_START = np.arange(-18.0, -7.5, 0.5)
+RAMP_END = np.arange(-25.0, -14.5, 0.5)
+RAMP_LEFT = np.arange(0, 1.001, 0.02)
+RAMP_SAMPLES = 1000
+RAMP_REPORT = [-12.0, -15.0, -18.0, -21.0]
 INTERFACES = {"SCH - HQ - NY": "zone_d", "SCH - HQ_CHPE": "chpe"}
 TZ = "America/New_York"
 
@@ -179,6 +189,81 @@ def fit(df, years):
     return th, th_level, r2, r2d
 
 
+def ramp(t, start, end, left):
+    """The share still delivered on a day of mean temperature t: 1 from `start` up, `left` from `end` down, and linear
+    between them."""
+    return 1 - (1 - left) * np.clip((start - t) / (start - end), 0, 1)
+
+
+def ramp_sums(z, t, week):
+    """Every candidate ramp (start, end, share left), and each week's sums of g z and g^2 over its days, where g is the
+    ramp's share on the day: arrays of candidates by weeks."""
+    cand = np.array([(a, b, k) for a in RAMP_START for b in RAMP_END if b <= a - 1 for k in RAMP_LEFT])
+    member = (week[:, None] == np.unique(week)[None, :]).astype(float)
+    gz, gg = np.empty((len(cand), member.shape[1])), np.empty((len(cand), member.shape[1]))
+    for i in range(0, len(cand), 2000):
+        c = cand[i:i + 2000]
+        g = ramp(t[None, :], c[:, [0]], c[:, [1]], c[:, [2]])
+        gz[i:i + 2000], gg[i:i + 2000] = (g * z) @ member, (g * g) @ member
+    return cand, gz, gg
+
+
+def best_ramp(gz, gg, winter_of_week, counts):
+    """For each column of `counts` (how often each week is drawn), the index of the candidate closest to the daily flows
+    in least squares, and the sum of squares it explains. Given a ramp, each winter's best level is
+    sum(g z) / sum(g^2), which explains sum(g z)^2 / sum(g^2)."""
+    explained = 0
+    for w in np.unique(winter_of_week):
+        k = winter_of_week == w
+        den = gg[:, k] @ counts[k]
+        explained = explained + np.divide((gz[:, k] @ counts[k]) ** 2, den, out=np.zeros_like(den), where=den > 0)
+    return explained.argmax(0), explained.max(0)
+
+
+def cold_ramp(p):
+    """The TOML lines of the ramp that, times a level for each winter, is closest to zone D's daily mean flows in the
+    winters of RAMP_YEARS, with the 95% interval of its share at RAMP_REPORT from a bootstrap that resamples calendar
+    weeks, so that a cold spell's days stay together."""
+    d = p[p["year"].isin(RAMP_YEARS) & p["month"].isin(RAMP_MONTHS)].dropna(subset=["zone_d", "tday"])
+    d = d[~outage_mask(d["zone_d"])]
+    d = d.groupby("day").agg(z=("zone_d", "mean"), t=("tday", "first"), n=("zone_d", "size"), year=("year", "first"),
+                             month=("month", "first"))
+    d = d[(d["n"] >= 20) & (d["t"] < RAMP_WARMEST)]
+    z, t, winter = d["z"].values, d["t"].values, (d["year"] + (d["month"] == 12)).values
+    week = pd.to_datetime(d.index).to_period("W").start_time.values
+    cand, gz, gg = ramp_sums(z, t, week)
+    weeks, first = np.unique(week, return_index=True)
+    fitted, explained = best_ramp(gz, gg, winter[first], np.ones((len(weeks), 1)))
+    start, end, left = cand[fitted[0]]
+    within = sum(((z[winter == k] - z[winter == k].mean()) ** 2).sum() for k in np.unique(winter))
+    r2 = 1 - ((z ** 2).sum() - explained[0]) / within
+    rng = np.random.default_rng(0)
+    at, shares = np.array(RAMP_REPORT), []
+    for _ in range(RAMP_SAMPLES // 100):
+        counts = rng.multinomial(len(weeks), np.full(len(weeks), 1 / len(weeks)), size=100).T.astype(float)
+        c = cand[best_ramp(gz, gg, winter[first], counts)[0]]
+        shares.append(ramp(at[None, :], c[:, [0]], c[:, [1]], c[:, [2]]))
+    lo, hi = np.quantile(np.concatenate(shares), [0.025, 0.975], axis=0)
+    mild = z[(t > -15) & (t < 5)]
+    print(f"cold ramp: {(mild > 1000).mean():.0%} of the days between -15 and 5 deg C above 1,000 MW; "
+          f"{(t < -18).sum()} days below -18 deg C")
+    print(f"cold ramp: {len(d)} days, start {start:g}, end {end:g}, share left {left:.2f}, R2 within winters {r2:.2f}")
+    return ["", "# The share of CHPE's flow delivered on cold days with [hq] chpe = \"temperature\": 1 on days of mean",
+            "# temperature start_c or warmer in Montréal, share_left at end_c or colder, and linear between them.",
+            f"# Fitted to zone D's daily flows in December-February of {RAMP_YEARS[0]}-{RAMP_YEARS[-1]}.",
+            "[chpe.cold]",
+            f"start_c = {start:.1f}",
+            f"end_c = {end:.1f}",
+            f"share_left = {left:.2f}",
+            f"days = {len(d)}",
+            f"r2_within_winters = {r2:.2f}",
+            "# the share at these temperatures, with its 95% interval",
+            f"at_c = {toml_list(RAMP_REPORT, 1)}",
+            f"share = {toml_list(ramp(at, start, end, left), 2)}",
+            f"share_low = {toml_list(lo, 2)}",
+            f"share_high = {toml_list(hi, 2)}"]
+
+
 def toml_list(v, digits=3):
     return "[" + ", ".join(f"{round(float(x), digits)}" for x in v) + "]"
 
@@ -245,6 +330,7 @@ def main(nyiso_folder, isd_folder, ghcnh_folder, out):
               f'shape_from = "{c.index.min():%Y-%m-%d} to {c.index.max():%Y-%m-%d}"',
               "# mean flow by hour of the day, 0-23, over its mean",
               f"diurnal = {toml_list(shape.reindex(range(24)).values, 4)}"]
+    lines += cold_ramp(p)
     with open(out, "w") as f:
         f.write("\n".join(lines) + "\n")
     print("wrote", out)

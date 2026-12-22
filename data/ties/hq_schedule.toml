@@ -57,3 +57,18 @@ winter_months = [11, 12, 1, 2, 3, 4]
 shape_from = "2026-08-01 to 2026-12-16"
 # mean flow by hour of the day, 0-23, over its mean
 diurnal = [0.4545, 0.3859, 0.3222, 0.3037, 0.3013, 0.4282, 0.835, 1.1744, 0.9443, 0.6453, 0.5995, 0.613, 0.6888, 0.7797, 0.9483, 1.2764, 1.6242, 2.0923, 2.417, 2.4274, 2.1211, 1.413, 0.7457, 0.4587]
+
+# The share of CHPE's flow delivered on cold days with [hq] chpe = "temperature": 1 on days of mean
+# temperature start_c or warmer in Montréal, share_left at end_c or colder, and linear between them.
+# Fitted to zone D's daily flows in December-February of 2016-2022.
+[chpe.cold]
+start_c = -15.0
+end_c = -20.5
+share_left = 0.44
+days = 612
+r2_within_winters = 0.25
+# the share at these temperatures, with its 95% interval
+at_c = [-12.0, -15.0, -18.0, -21.0]
+share = [1.0, 1.0, 0.69, 0.44]
+share_low = [1.0, 0.82, 0.44, 0.3]
+share_high = [1.0, 1.0, 0.8, 0.58]

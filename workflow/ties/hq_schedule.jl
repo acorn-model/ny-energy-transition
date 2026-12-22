@@ -31,7 +31,9 @@
 # mean (winter is November-April, summer May-October, within each weather year) the Bid Quantity over 8,760 hours.
 # With "floor", summer's mean is floor_share of the Bid Quantity over the summer's hours; winter starts at the
 # contract's level and loses whole days, coldest first, until January-April and November-December each average
-# floor_share of the Bid Quantity over the winter's hours.
+# floor_share of the Bid Quantity over the winter's hours. With "temperature", each day of the contract's level is
+# multiplied by the share that Québec still delivers at the day's temperature ([chpe.cold] in the model: `cold_share`);
+# the energy withheld is not made up on other days.
 #
 # Writes <data root>/time_series/<climate>/ties/tie_schedule_<year>.csv: datetime (the year's 8,760 standard hours on
 # ACORN's 2019 calendar, UTC, as in tie_limits_<year>.csv), then Source_HQ_D_48 and Source_HQ_J_81 in MW, positive
@@ -210,7 +212,13 @@ function scaled_capped(s, target, cap)
     return min.((a + b) / 2 .* s, cap)
 end
 
-"""CHPE's flow (MW) at the local hours `loc`, under the contract's level or its floor (the script's header)."""
+"""The share of CHPE's flow delivered on a day of mean temperature `T` (deg C): 1 from `start_c` up, `share_left` from
+`end_c` down, and linear between them."""
+cold_share(cold, T) =
+    1 - (1 - cold["share_left"]) * clamp((cold["start_c"] - T) / (cold["start_c"] - cold["end_c"]), 0, 1)
+
+"""CHPE's flow (MW) at the local hours `loc`, under the contract's level, its floor or the contract's level scaled by
+temperature (the script's header)."""
 function chpe_series(c, loc, tday, mode)
     bq, cap, share = Float64(c["bid_quantity_mwh"]), Float64(c["cap_mw"]), Float64(c["floor_share"])
     shape = [Float64(c["diurnal"][hour(t) + 1]) for t in loc]
@@ -222,6 +230,7 @@ function chpe_series(c, loc, tday, mode)
         x[rows] = scaled_capped(shape[rows], target, cap)
     end
     mode == "contract" && return x
+    mode == "temperature" && return x .* cold_share.(Ref(c["cold"]), day_temperatures(loc, tday))
     rows_w = findall(winter)
     floor_w = share * bq / length(rows_w)
     period = [month(t) >= 11 ? year(t) : year(t) - 1 for t in loc]     # the winter capability period
@@ -271,7 +280,8 @@ function main(args)
     twh, shape_name = zone_d_level(params, hq)
     shape = params["zone_d"]["shapes"][shape_name]
     mode = hq["chpe"]
-    mode in ("contract", "floor") || error("study.toml's [hq] chpe is $mode: give contract or floor")
+    mode in ("contract", "floor", "temperature") ||
+        error("study.toml's [hq] chpe is $mode: give contract, floor or temperature")
     level_climate, level_years = hq["level_climate"], parse_years(hq["level_years"])
     if a["extraction"] === nothing
         tday_level = tday = table_temperatures(a["temperature"])

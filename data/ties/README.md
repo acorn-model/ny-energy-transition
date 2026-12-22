@@ -10,11 +10,11 @@ TGW's temperature bias at Montréal, which `hq_schedule.jl` subtracts. The ties 
   shape fitted to 2023-2026.
 - the Champlain Hudson Power Express (CHPE) into zone J (`Source_HQ_J_81`), NYISO's interface "SCH - HQ_CHPE". By
   default it delivers its contract's 10.4 TWh a year, with its diurnal shape of August to December 2026, capped at
-  1,250 MW.
+  1,250 MW, less cuts on days colder than -15 °C in Montréal.
 
 `study.toml`'s `[hq]` table sets the levels. Zone D can instead take its low or high level, or any annual net import
-in TWh (with the central level's shape), and CHPE its contract floor. Flows are in MW, positive into New York, so a
-negative zone D flow is an export to Québec.
+in TWh (with the central level's shape), and CHPE its contract's level without cuts or its floor. Flows are in MW,
+positive into New York, so a negative zone D flow is an export to Québec.
 
 ## Zone D
 
@@ -60,8 +60,8 @@ with more days below -20 °C imports less. The levels and their shapes are:
 The two estimates behind the central level are:
 
 1. Hydro-Québec sold 36.2 TWh outside Québec in 2021. If it sells the same in 2040, subtracting the firm exports it
-   has committed for 2040 (6.0 TWh to NB Power, 9.45 TWh through NECEC and 10.4 TWh through CHPE) leaves about
-   10 TWh. Zone D took 27% of the 2021 sales; at that share it would take about 3 TWh.
+   has committed for 2040 (6.0 TWh to NB Power, 9.45 TWh through the New England Clean Energy Connect, NECEC, and 10.4
+   TWh through CHPE) leaves about 10 TWh. Zone D took 27% of the 2021 sales; at that share it would take about 3 TWh.
 2. A regression of zone D's annual net flow on Québec's generation and the electricity available for use in Québec
    (Statistics Canada, 2005-2025; R² 0.86) gives -1.4 TWh for 2040. Its inputs are the 2016-2022 means, with
    generation and use each raised by 60 TWh (the new supply that Québec's integrated resource plan sets for 2040)
@@ -83,14 +83,56 @@ Energy Services (U.S.):
 - The Winter Capability Period runs from 1 November to 30 April (Article I), and the summer from 1 May to 31
   October.
 
-The cap is the line's rating: Hydro-Québec's Form 18-K describes "the 1,250-MW CHPE line". The diurnal shape is
-CHPE's mean flow by hour of the day from 1 August to 16 December 2026, divided by its mean. CHPE first flowed on 28
-April 2026, but from May to July it carried no flow in about 90% of hours; from August it ran most days. Flows peak
-at 18:00-19:00 and are lowest overnight. Under the contract level, the shape is scaled until summer (May-October)
-and winter (November-April) each average the Bid Quantity over 8,760 hours (1,187.5 MW), and capped at 1,250 MW, so
-CHPE runs at 1,250 MW except from midnight to 06:00. The floor option assumes that Hydro-Québec withholds CHPE's
-deliveries on the coldest days: it holds summer to 40% of the Bid Quantity and cuts whole winter days, coldest first,
-until winter's energy falls to 40% of the Bid Quantity as well.
+The cap is the line's rating: Hydro-Québec's Form 18-K describes "the 1,250-MW CHPE line". The diurnal shape is CHPE's
+mean flow by hour of the day from 1 August to 16 December 2026, divided by its mean. CHPE first flowed on 28 April
+2026, but from May to July it carried no flow in about 90% of hours; from August it ran most days. Flows peak at
+18:00-19:00 and are lowest overnight. Under the contract level, the shape is scaled until summer (May-October) and
+winter (November-April) each average the Bid Quantity over 8,760 hours (1,187.5 MW), and capped at 1,250 MW, so CHPE
+runs at 1,250 MW except from midnight to 06:00. The floor option assumes that Hydro-Québec withholds CHPE's deliveries
+on the coldest days: it holds summer to 40% of the Bid Quantity and cuts whole winter days, coldest first, until
+winter's energy falls to 40% of the Bid Quantity as well. The agreement averages the minimum over three periods of the
+same season, while the option applies it to each period separately.
+
+### Cuts on cold days
+
+With `chpe = "temperature"`, the default, each day's flow under the contract level is multiplied by the share that
+Québec still delivers at Montréal's mean temperature that day. The share is 1 at -15 °C and above, 0.44 at -20.5 °C
+and below, and linear between them. We assume that the energy withheld is not made up on other days.
+
+The share is fitted to zone D's flows, because CHPE has not yet been through a full winter. In 2016-2022 Québec had a
+surplus: from December to February, zone D imported more than 1,000 MW on 85% of the days between -15 and 5 °C. The
+fall on colder days shows how much less Québec sent when its own demand was high. The fit (`cold_ramp` in
+`fit_hq_schedule.py`) takes the 612 days of December to February of those years with a mean temperature below 5 °C and
+at least 20 hours of flow outside outages. It chooses the two temperatures, the share left and a level for each winter
+that minimize the squared error of the daily mean flows (R² 0.25 within winters). The intervals come from resampling
+calendar weeks 1,000 times:
+
+| Montréal's daily mean | Share delivered | 95% interval |
+| --- | --- | --- |
+| -12 °C | 1.00 | 1.00-1.00 |
+| -15 °C | 1.00 | 0.82-1.00 |
+| -18 °C | 0.69 | 0.44-0.80 |
+| -21 °C | 0.44 | 0.30-0.58 |
+
+Three other sources support cuts on cold days:
+
+- Québec's daily peak demand rises by about 480 MW for each degree colder, in a regression on Montréal's daily mean
+  temperature with a level for each winter (weekdays below -5 °C from December to February of 2019-2023; R² 0.77).
+- Hydro-Québec cut deliveries on the New England Clean Energy Connect (NECEC), a 1,200 MW line that opened on 16
+  January 2026, during that winter's cold: flows largely stopped on 24-26 January, and the lawsuits concern 12 days in
+  January and February.
+- In its capacity price formula, CHPE's agreement credits the line with 0 MW in winter, against 1,250 MW in summer.
+  Its minimum delivery is an average over three capability periods of the same season, so it sets no daily
+  requirement.
+
+The limits of the fit are:
+
+- Few days are very cold: 26 of the 612 were below -18 °C.
+- The flows were market sales, while CHPE's deliveries are under contract, so Hydro-Québec may cut CHPE less, or only on
+  colder days.
+- Québec's demand and supply in 2040 will differ from those of 2016-2022.
+
+CHPE's first full winter will allow a fit to its own flows.
 
 ## Temperature
 
@@ -156,6 +198,9 @@ All accessed in December 2026.
 | NYISO, external limits and flows (five-minute scheduled interchange by interface) | http://mis.nyiso.com/public/csv/ExternalLimitsFlows/ | January 2016 to 16 December 2026 |
 | NOAA, Integrated Surface Database (global hourly), Montréal-Trudeau airport, station 71627094792 | https://noaa-global-hourly-pds.s3.amazonaws.com/ | 2016-2024 for the fit; 1980-2019 for TGW's bias |
 | NOAA, Global Historical Climatology Network hourly (GHCNh), the same airport, CAN07025251 | https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-year/ | 2025-2026 |
+| Hydro-Québec, history of electricity demand in Québec (hourly) | https://www.hydroquebec.com/documents-data/open-data/history-electricity-demand-quebec/ | 2019-2023, the response of peak demand to temperature |
+| U.S. Energy Information Administration, Today in Energy, on NECEC | https://www.eia.gov/todayinenergy/detail.php?id=67105 | NECEC's stop of 24-26 January 2026 |
+| Canary Media, on the lawsuits over NECEC's cuts | https://www.canarymedia.com/articles/hydropower/massachusetts-utilities-hydro-quebec-sue-each-other | the 12 days in dispute |
 | CHPE's Tier 4 agreement (Agreement No. 177015), as Hydro-Québec filed it with the Canada Energy Regulator | https://docs2.cer-rec.gc.ca/ll-eng/llisapi.dll/fetch/2000/90464/90548/624963/4236464/4297002/C22582-3_annexe_A_reponse_1.2_a_HQUS-NYSERDA_Contract_-_A8J3C5.pdf?nodeid=4297670&vernum=-2 | CHPE's terms |
 | Gouvernement du Québec, integrated energy resource management plan 2026-2050 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/economie/publications-adm/politique/202607-Quebec-integrated-energy-resource-management-plan.pdf | 60 TWh of new supply by 2040 |
 | Hydro-Québec, Annual Report 2025 | https://pannes.hydroquebec.com/data/documents-donnees/pdf/hq-rapport-annuel-2025-anglais.pdf | sales outside Québec in 2021; low runoff |
