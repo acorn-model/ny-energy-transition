@@ -1,0 +1,63 @@
+# The weather-event catalog's definitions (analysis/weather_events/README.md gives the method). Every threshold is a
+# percentile of the historical climate's daily values, and the same threshold applies in every climate. A day runs from
+# midnight to midnight Eastern Standard Time. An event is an unbroken run of at least min_days days beyond the
+# threshold.
+
+# reference_run's capacity weights the wind and solar sites in the statewide and zonal capacity factors, and its net
+# load is paired with the weather events. It is the least-cost run of [runs] reference_policy in workflow/study.toml.
+reference_run = "cp_rng/lc"
+
+# counts.csv counts events and days in periods of this many weather years, starting with the first, because the RCP8.5
+# climates warm over 2020-2059. The last period can be shorter.
+period_years = 10
+
+# Fixed definitions: temperature and capacity factors, the same for every portfolio.
+# - Heat: at least two days whose daily mean temperature is above the 95th percentile of the warm season, 1 May to 30
+#   September (Anderson and Bell 2011, https://doi.org/10.1289/ehp.1002313).
+# - Cold: at least two days below the 5th percentile of the cold season, November to March. Barnett et al. (2012,
+#   https://doi.org/10.1016/j.envres.2011.12.010) take two or more days below the 1st to 5th percentiles. The season is
+#   this study's choice, to mirror the heat definition's.
+[fixed.cold_snap]
+variable = "temperature"
+below = 5
+months = [11, 12, 1, 2, 3]
+min_days = 2
+
+[fixed.heat_wave]
+variable = "temperature"
+above = 95
+months = [5, 6, 7, 8, 9]
+min_days = 2
+
+# - Wind and solar droughts: days below the 10th percentile of the whole year's daily capacity factors, in both at once
+#   for the compound drought (Bracken et al. 2025, https://doi.org/10.1029/2024EF005313; Bracken et al. 2024,
+#   https://doi.org/10.1016/j.renene.2023.119550, take the 10th percentile of each week of the year instead). A
+#   year-round threshold puts nearly all solar droughts in winter.
+[fixed.wind_drought]
+variable = "wind"
+below = 10
+min_days = 1
+
+[fixed.solar_drought]
+variable = "solar"
+below = 10
+min_days = 1
+
+[fixed.wind_solar_drought]
+both = ["wind_drought", "solar_drought"]
+min_days = 1
+
+# Need definition: the net load (load less available wind, solar and hydro) above a level in MW. The level is a
+# percentile of the portfolio's historical daily net load in the season, 90 as in Otero et al. (2022,
+# https://doi.org/10.1016/j.renene.2022.10.091), whose net load leaves out hydro and whose percentile is the whole
+# year's. The seasons are Otero et al.'s. A day has a high net load when wind, solar and hydro fall short of the day's
+# load less that level. The level is the same in every climate, but the output needed to stay under it changes with the
+# load.
+# statistic: "mean" for the day's energy, or "max" for its highest hour.
+[need]
+above = 90
+statistic = "mean"
+min_days = 1
+[need.seasons]
+winter = [10, 11, 12, 1, 2, 3]
+summer = [4, 5, 6, 7, 8, 9]

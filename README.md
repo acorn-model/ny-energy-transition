@@ -102,6 +102,11 @@ The paper's figures are not made yet. `analysis/` compares a run's load with Gen
 gives its usage; `uv sync` installs their Python environment), and `figures/calibration/plot_checks.jl` draws the
 calibration's checks.
 
+`analysis/weather_events/` builds a catalog of the weather that could stress the system (cold snaps, heat waves, wind
+and solar droughts and high net loads) and pairs each historical event with the same dates in the warmed climates. The
+warmed climates replay one weather sequence, so the catalog does not measure how often weather patterns occur. Its
+[README](analysis/weather_events/README.md) gives the definitions and the commands.
+
 ## Layout
 
 | Path | Contents |
