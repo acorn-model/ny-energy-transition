@@ -26,7 +26,7 @@ yet been compared. The analysis dataset is deposited for that reason, along with
 | [GenXTools](https://github.com/acorn-model/GenXTools.jl) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.8.0 |
 | [RenewableCF.jl](https://github.com/acorn-model/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.2.0 |
 | [NYLoadModel.jl](https://github.com/acorn-model/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.4.0 |
-| [ny-energy-transition](https://github.com/vsrikrish/ny-energy-transition) (this repository) | the study: workflow, study file, batch specifications, analysis | MIT | one release per paper |
+| [ny-energy-transition](https://github.com/acorn-model/ny-energy-transition) (this repository) | the study: workflow, study file, batch specifications, analysis | MIT | one release per paper |
 
 Zenodo issues a DOI for each GitHub release once its GitHub integration is turned on for a repository. The releases
 in the table were made before that, so they have no DOI yet; each repository needs a new release once the integration

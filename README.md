@@ -68,7 +68,7 @@ needs a license; HiGHS needs none.
 
 1. Clone with the submodules and install the two Julia environments:
    ```
-   git clone --recurse-submodules https://github.com/vsrikrish/ny-energy-transition
+   git clone --recurse-submodules https://github.com/acorn-model/ny-energy-transition
    cd ny-energy-transition
    julia +1.12 --project=workflow -e 'using Pkg; Pkg.instantiate()'
    julia +1.12 --project=sienna_ny -e 'using Pkg; Pkg.instantiate()'
