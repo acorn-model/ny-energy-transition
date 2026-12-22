@@ -11,8 +11,7 @@ its growth to GenX's demand is added to its load as a constant MW in each month 
 adding gives 34.7-36.1 GW. Step 7, which rewrites `monthly_factors.csv`, keeps the added growth. Second, Ontario keeps
 the gas GenX retired (`restore_retired`). Third, combustion turbines are added until its capacity credit, counted as
 IESO counts it, meets IESO's requirement for 2040 (`[neighbors.firm.IESO]`): 2,380 MW in every run, burning gas, or
-hydrogen or renewable natural gas as a sensitivity. ACORN reads the added load from v0.6.0 on, and step 2 stops if
-`--acorn` holds an older version.
+hydrogen or renewable natural gas as a sensitivity.
 
 ## The policies' inputs, hydrogen and new wind and solar
 

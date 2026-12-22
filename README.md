@@ -53,8 +53,8 @@ None archived yet.
 
 | Model | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| ACORN.jl | v1.2.0, the submodule `ACORN.jl/` | https://github.com/acorn-model/ACORN.jl | -- |
-| GenXTools | v0.8.0 | https://github.com/acorn-model/GenXTools.jl | -- |
+| ACORN.jl | v1.4.0, the submodule `ACORN.jl/` | https://github.com/acorn-model/ACORN.jl | -- |
+| GenXTools | v0.10.0 | https://github.com/acorn-model/GenXTools.jl | -- |
 | NYLoadModel | v0.4.0 | https://github.com/acorn-model/NYLoadModel.jl | -- |
 | RenewableCF | v0.2.0 | https://github.com/acorn-model/RenewableCF.jl | -- |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |

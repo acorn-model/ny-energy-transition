@@ -29,8 +29,8 @@
 # - simulation.json with study.toml's [options], fuel_price_file (fuel/<[fuel] file>), neighbor_ev = true when [load]
 #   neighbor_ev_efs is true, neighbor_renewables = "bus" when [neighbors] renewables is "bus" (ACORN then builds one
 #   wind, one solar and one hydro unit per neighbor bus), hydrogen_fuel when the policy sets it (with "rng", ACORN
-#   v0.5.0 or later reports the stack CO2 of New York's hydrogen units as biogenic, and v0.6.0 or later also the
-#   neighbors' with neighbors = "nodes", in co2_biogenic_t rather than co2_t), and load_scaling from load_scaling.json.
+#   reports the stack CO2 of New York's hydrogen units as biogenic, and with neighbors = "nodes" also the neighbors',
+#   in co2_biogenic_t rather than co2_t), and load_scaling from load_scaling.json.
 #   Before load_scaling.jl has written that file (it needs the runs' distributed PV series), the reference run's
 #   load_scaling is removed, so that ACORN stops on a run whose levels are not yet set;
 # - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
@@ -51,18 +51,16 @@
 #   The regions of [neighbors] restore_retired (IESO) keep the capacity GenX retired, and each region of
 #   [neighbors.firm] (IESO) gets combustion turbines up to its capacity requirement (GenXTools.FirmCapacity), burning
 #   gas, hydrogen or rng; hydrogen turbines take the policy's hydrogen_fuel_price, as the other hydrogen units do.
-#   ACORN before v0.6.0 ignores add_mw and counts no fuel or CO2 for the rng turbines, so with additive_growth or rng
-#   turbines the script stops unless --acorn holds v0.6.0 or later. Each region's gas and coal units take the price
-#   column that [neighbors.fuel_columns] gives them, one of the GenX case's columns in [fuel]'s file.
+#   Each region's gas and coal units take the price column that [neighbors.fuel_columns] gives them, one of the GenX
+#   case's columns in [fuel]'s file.
 # - config/grid/interfaceflow_limits.csv, interfaceflow_mapping.csv, external_interconnects.csv and
 #   transmission_expansion.csv from GenXTools.add_transmission, with the transmission that the run's GenX solution
-#   builds (the solution's rows of the policy's expansion_table, on the lines of [genx]'s case). The interface limits
-#   start from the GenXTools table that [transmission] interface_limits names. With interfaces = "table", New York's
-#   interfaces keep the table's limits; with "add", the builds widen them; with "genx", each interface that GenX has
-#   lines for takes GenX's existing plus new capacity, the same in both directions. In every mode the builds widen the
-#   reference run's interconnect limits. The script writes these limits for every run each time it runs, whether it
-#   keeps or rebuilds config/gen; add_transmission starts from the same tables each time, so the builds are never added
-#   twice.
+#   builds (the solution's rows of the policy's expansion_table, on the lines of [genx]'s case). New York's
+#   interfaces take the limits that [transmission] interface_limits names, and with add_genx_builds the builds widen
+#   them. In every case the builds widen the reference run's interconnect limits. The script writes these limits for
+#   every run each time it runs, whether it keeps or rebuilds config/gen; add_transmission starts from the same tables
+#   each time, so the builds are never added twice. simulation.json's interface_limits tells ACORN to use its own copy
+#   of the table, or interfaceflow_limits.csv where GenX sets or widens New York's limits.
 # It also writes [fuel]'s weekly fuel prices to <data root>/fuel/<[fuel] file> (write_fuel_prices) and each run's build
 # log to <data root>/logs/<policy>/build_<run>.log. ACORN does not read config/gen/'s COST_1; for New York's gas units
 # it holds their heat rate times their zone's mean gas price in [acorn] fuel_prices, which equals the zone's yearly mean
@@ -245,16 +243,18 @@ function price_neighbor_hydrogen!(out, price)
     return count(h2)
 end
 
-"""Set this study's options, neighbor_ev (removed when false), neighbor_renewables (removed when "units"),
-hydrogen_fuel (removed when `nothing`) and load_scaling (removed when `scaling` is `nothing`) in a run's
+"""Set this study's options, interface_limits, neighbor_ev (removed when false), neighbor_renewables (removed when
+"units"), hydrogen_fuel (removed when `nothing`) and load_scaling (removed when `scaling` is `nothing`) in a run's
 simulation.json, keeping the order of its keys."""
-function set_options!(path, options, order, fuel, scaling, neighbor_ev::Bool, renewables, hydrogen_fuel)
+function set_options!(path, options, order, fuel, scaling, neighbor_ev::Bool, renewables, hydrogen_fuel,
+                      interface_limits)
     config = JSON.parsefile(path)
     config["_comment"] = options["_comment"]
     config["fuel_price_file"] = "fuel/$fuel"
     for k in order
         k == "_comment" || (config[k] = options[k])
     end
+    config["interface_limits"] = interface_limits
     neighbor_ev ? (config["neighbor_ev"] = true) : delete!(config, "neighbor_ev")
     renewables == "bus" ? (config["neighbor_renewables"] = "bus") : delete!(config, "neighbor_renewables")
     hydrogen_fuel === nothing ? delete!(config, "hydrogen_fuel") : (config["hydrogen_fuel"] = hydrogen_fuel)
@@ -295,16 +295,18 @@ function main(args)
     isdefined(GenXTools, :fuel_column) ||
         error("GenXTools $(pkgversion(GenXTools)) cannot set the neighbors' fuel price columns: update the workflow " *
               "environment")
-    isdefined(GenXTools, :INTERFACE_TABLES) ||
-        error("GenXTools $(pkgversion(GenXTools)) has no named interface tables: update the workflow environment")
-    interfaces = study["transmission"]["interfaces"]
-    interfaces in GenXTools.INTERFACE_MODES ||
-        error("study.toml's [transmission] interfaces must be one of " *
-              "$(join(repr.(GenXTools.INTERFACE_MODES), ", ")), not $(repr(interfaces))")
+    isdefined(GenXTools, :acorn_interface_limits) ||
+        error("GenXTools $(pkgversion(GenXTools)) lacks the interface limit options of GenXTools v0.9.0: update the " *
+              "workflow environment")
     interface_limits = study["transmission"]["interface_limits"]
-    haskey(GenXTools.INTERFACE_TABLES, interface_limits) ||
+    interface_limits == "genx" || haskey(GenXTools.INTERFACE_TABLES, interface_limits) ||
         error("study.toml's [transmission] interface_limits must be one of " *
-              "$(join(repr.(sort(collect(keys(GenXTools.INTERFACE_TABLES)))), ", ")), not $(repr(interface_limits))")
+              "$(join(repr.([sort(collect(keys(GenXTools.INTERFACE_TABLES))); "genx"]), ", ")), not " *
+              "$(repr(interface_limits))")
+    add_genx_builds = study["transmission"]["add_genx_builds"]
+    add_genx_builds isa Bool ||
+        error("study.toml's [transmission] add_genx_builds must be true or false, not $(repr(add_genx_builds))")
+    acorn_limits = GenXTools.acorn_interface_limits(interface_limits, add_genx_builds)
     runs = select_runs(study, a["runs"])
     policies = unique(first.(split_run.(runs)))
     check_genx(study, a["genx"]; policies)
@@ -326,12 +328,9 @@ function main(args)
     firm = neighbor_firm(nb)
     settings = neighbor_settings(nb, thermal, storage, restore_retired, firm)
     acorn_version = VersionNumber(TOML.parsefile(joinpath(a["acorn"], "Project.toml"))["version"])
-    needs = String[]
-    isempty(get(nb, "additive_growth", String[])) || push!(needs, "monthly_factors.csv's add_mw ([neighbors] " *
-                                                                    "additive_growth)")
-    any(f -> f.fuel == "rng", firm) && push!(needs, "the fuel and CO2 of rng turbines ([neighbors.firm])")
-    isempty(needs) || acorn_version >= v"0.6.0" ||
-        error("ACORN $acorn_version (--acorn) ignores $(join(needs, " and ")): use ACORN v0.6.0 or later")
+    acorn_version >= v"1.4.0" ||
+        error("ACORN $acorn_version (--acorn) is too old for this study: batch/production.jl's " *
+              "cut_scheduled_exports needs ACORN v1.4.0 or later")
     growth = neighbor_growth(study, a["efs-dir"]; genx_dir=a["genx"], root)
     growth isa GenXTools.GenXGrowth ||
         check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] " *
@@ -395,7 +394,7 @@ function main(args)
             rm(record; force=true)          # written again once build_neighbors has finished
             # build_neighbors reads the levels for monthly_factors.csv from simulation.json
             set_options!(sim, study["options"], order, fuel, something(scaling, reference_scaling), neighbor_ev,
-                         renewables, hydrogen_fuel)
+                         renewables, hydrogen_fuel, acorn_limits)
             open(log, "a") do io
                 redirect_stdout(io) do
                     GenXTools.build_neighbors(sol.path, out; mga=sol.mga, iteration=sol.iteration,
@@ -407,12 +406,13 @@ function main(args)
             write(record, JSON.json(settings; pretty=true))
         end
         price_neighbor_hydrogen!(out, hydrogen_price)
-        set_options!(sim, study["options"], order, fuel, scaling, neighbor_ev, renewables, hydrogen_fuel)
+        set_options!(sim, study["options"], order, fuel, scaling, neighbor_ev, renewables, hydrogen_fuel, acorn_limits)
         open(log, "a") do io
             redirect_stdout(io) do
                 GenXTools.add_transmission(joinpath(a["genx"], policy_table(study, policy)["expansion_table"]),
                                            reference, out; network=genx_case, case_id=sol.case_id,
-                                           iteration=sol.iteration, mga=sol.mga, interfaces, interface_limits)
+                                           iteration=sol.iteration, mga=sol.mga, interface_limits,
+                                           add_genx_builds)
             end
         end
         println("$run: $(built && !a["force"] ? "kept" : "built") config/gen; " *

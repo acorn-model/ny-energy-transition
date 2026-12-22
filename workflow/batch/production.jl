@@ -1,22 +1,21 @@
 # The batch specification of the production runs, for ACORN's batch/manifest.py: the runs that --runs names, in every
-# weather year of the climates of --climates. Each run reads the shared series, its own wind and solar series, the
-# files, if any, in time_series/<climate>/ties/ itself, which every policy shares, its policy's tie limits in
-# ties/<policy>/ and the neighbors' series. A batch-wide series list cannot name a policy's folder, so each run lists
-# its own folders. A specification has one list of years, so the climates of one specification must share their years:
-# the historical climate (1982-2019) in one, and TGW's four 2020-2059 experiments, whose study years are 2022-2059, in
+# weather year of the climates of --climates. Each run lists the folders of its series: the shared series, its own wind
+# and solar series, time_series/<climate>/ties/ (Hydro-Québec's schedules, which every policy shares) and the neighbors'
+# series. It doesn't list its policy's hourly tie limits (ties/<policy>/), which only runs with neighbors = "sources"
+# need. A specification has one list of years, so the climates of one specification must share their years: the
+# historical climate (1982-2019) in one, and TGW's four 2020-2059 experiments, whose study years are 2022-2059, in
 # another.
 #
 # Every job runs with study.toml's [options], which build_runs.jl wrote into each run, and these ACORN options
-# (PRODUCTION_OPTIONS), which replace study.toml's where both set one (thermal_formulation):
+# (PRODUCTION_OPTIONS), which replace study.toml's where both set one (tie_limits and thermal_formulation):
 # - neighbors = "nodes" and overlap_days = 7: the neighboring regions as load and generators, and a 7-day overlap at
 #   each end of the year, as in experiments.toml's base variant;
-# - neighbor_tie_caps = "static": the flows between New York and ISO-NE, PJM and IESO (Ontario) are limited by the
-#   border lines' ratings, the corridors' limits and the HVDC links' limits. The neighbors' own load and generators
-#   decide what they can send. ACORN's default, "hourly", would also cap each tie's imports in every hour at GenX's
-#   flow into New York on it, zero when GenX sends power out, in the representative day whose New York net load is
-#   closest (study.toml's tie_limits = "hourly", workflow/ties/build_ties.jl). That sets the cap on Ontario's imports
-#   to 0 MW in almost every hour, since GenX's least-cost solutions send power from New York to Ontario in nearly
-#   every hour. Hydro-Québec's ties keep their fixed schedules (study.toml's [hq]);
+# - tie_limits = "rna2026": the flows between New York and ISO-NE, PJM and IESO (Ontario) stay within the limits of
+#   NYISO's 2026 Reliability Needs Assessment in every hour, as New York's interfaces do. The neighbors' own load and
+#   generators decide what they can send. Hydro-Québec's ties keep their fixed schedules (study.toml's [hq]);
+# - cut_scheduled_exports = true: the model can cut the scheduled exports to Hydro-Québec where a MWh cut saves more
+#   than half a MWh of shedding, in New York or in a neighbor region. It needs ACORN v1.4.0 or later, and manifest.py's
+#   check stops on an older ACORN;
 # - thermal_formulation = "full_load_dispatch", with each New York nuclear unit's floor at 60% of its Pmax
 #   (ny_output_floor), as in the demonstration batches' 0.6 variants;
 # - thermal_derating = 0.5: in each hour, every thermal unit loses the average forced outage rate of its unit type at the
@@ -25,14 +24,13 @@
 #   ten. ACORN reads the temperatures from temperature_<year>.csv, which workflow/load/build_load.sbatch writes with
 #   the load series;
 # - tie_hurdle = 1.0: a cost of 1 $/MWh on each neighbor's net flow with New York. Without it, sending power between
-#   New York and a neighbor that are both shedding load costs nothing, since the shedding penalties are equal. It needs
-#   ACORN v1.0.0 or later, and manifest.py's check stops on an older ACORN;
+#   New York and a neighbor that are both shedding load costs nothing, since the shedding penalties are equal;
 # - price_duals = true: zonal prices and the shadow prices of the lines and interfaces, about 21 MB more of results in
 #   each job.
 #
 # Each policy's jobs run in the variant "base", with the options above. cp_hh's jobs also run in the variant "rng_gas"
 # (PRODUCTION_VARIANTS), in which New York's gas plants burn renewable natural gas at 29.26 $/MMBtu, cp_rng's price, in
-# place of fossil gas, and ACORN counts their CO2 as biogenic (ny_gas_fuel and rng_fuel_price, ACORN v1.0.0 or later),
+# place of fossil gas, and ACORN counts their CO2 as biogenic (ny_gas_fuel and rng_fuel_price),
 # to show how much their fuel changes the dispatch. A specification's variants apply to all its runs, so production.jl
 # stops if --runs mixes cp_hh's runs with another policy's.
 #
@@ -64,7 +62,8 @@
 include(joinpath(@__DIR__, "..", "study.jl"))
 
 # The options of every production job, in the specification's order
-const PRODUCTION_OPTIONS = ["neighbors" => "nodes", "overlap_days" => 7, "neighbor_tie_caps" => "static",
+const PRODUCTION_OPTIONS = ["neighbors" => "nodes", "overlap_days" => 7, "tie_limits" => "rna2026",
+                            "cut_scheduled_exports" => true,
                             "thermal_formulation" => "full_load_dispatch", "ny_output_floor" => 0.6,
                             "thermal_derating" => 0.5, "tie_hurdle" => 1.0, "price_duals" => true]
 # Each policy's variants besides "base", which every policy's jobs run in, with their options in the specification's
@@ -118,9 +117,8 @@ function main(args)
         println(io, "solver = \"site\"")
         println(io, "options = { ", toml(PRODUCTION_OPTIONS), " }")
         for run in runs
-            policy, _ = split_run(run)
             series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties",
-                      "time_series/{climate}/ties/$policy", "time_series/{climate}/neighbors"]
+                      "time_series/{climate}/neighbors"]
             println(io, "\n[[runs]]\nname = $(q(run))\nseries = [$(join(q.(series), ", "))]")
         end
         isempty(variants) || println(io, "\n[[variants]]\nname = \"base\"")
