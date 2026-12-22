@@ -5,15 +5,13 @@
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/ties/hq_schedule.jl --data-root <data root> \
-#       (--extraction <extraction> | --temperature <daily table>) [--params data/ties/hq_schedule.toml] \
+#       [--temperature-dir <folder> | --temperature <daily table>] [--params data/ties/hq_schedule.toml] \
 #       [--climate historical] [--years 2012-2013] [--force]
 #
 # The temperature comes from one of:
-# - --extraction: extract_tgw_sites.jl's out directory, with a folder per TGW experiment. The script reads the 2 m
-#   temperature (T2) of the extracted cell nearest [hq] site (Montréal-Trudeau airport, which sites.jl adds to the
-#   site table) in the experiments of the climate and of [hq] level_climate, and stops if no cell is within 10 km. An
-#   extraction from a table without the site lacks its cell; extract_tgw_sites.jl can then extract it alone, from a
-#   one-row site table (name, latitude, longitude) into an out directory of its own, which --extraction then names.
+# - --temperature-dir (default data/load/montreal_temperatures/, where get_load_inputs.sh puts it): a folder with
+#   montreal_T2C_<experiment>.csv for each TGW experiment of the climate and of [hq] level_climate: TGW's hourly 2 m
+#   temperature at Montréal-Trudeau airport, corrected to ERA5, with columns time (UTC) and montreal_trudeau (deg C).
 # - --temperature: CSV tables with columns date and t2m_c, each day's mean temperature (deg C), such as one built from
 #   the airport's observations. Their days serve the weather years and the level years alike.
 # Each hour takes the mean temperature of its local day. Montréal and New York both keep Eastern time, and the model's
@@ -45,17 +43,18 @@ include(joinpath(@__DIR__, "..", "weather", "tgw.jl"))
 
 const PARAMS = joinpath(REPO, "data", "ties", "hq_schedule.toml")
 const COLUMNS = ("Source_HQ_D_48", "Source_HQ_J_81")
-const SITE_KM = 10.0
+const TEMPERATURES = joinpath(REPO, "data", "load", "montreal_temperatures")
 const ACORN_HOURS = DateTime(2019, 1, 1):Hour(1):DateTime(2019, 12, 31, 23)
 
 function arguments(args)
     s = add_common_args!(ArgParseSettings(; description="Hourly schedules of Hydro-Québec's ties into New York"))
     @add_arg_table! s begin
-        "--extraction"
-            help = "extract_tgw_sites.jl's out directory (a folder per TGW experiment)"
+        "--temperature-dir"
+            default = TEMPERATURES
+            help = "folder of montreal_T2C_<experiment>.csv, Montréal's hourly temperature"
         "--temperature"
             action = :append_arg
-            help = "CSV table of daily mean temperature (columns date and t2m_c), in place of --extraction " *
+            help = "CSV table of daily mean temperature (columns date and t2m_c), in place of --temperature-dir " *
                    "(repeatable)"
         "--params"
             default = PARAMS
@@ -97,36 +96,31 @@ covers(study, climate, year) = any(climate_table(study, climate)["experiments"])
 end
 
 """
-    tgw_temperatures(extraction, study, climate, years, site)
+    hourly_temperatures(dir, study, climate, years)
 
-Daily mean 2 m temperature (deg C) by Eastern day, Date => value, at the extracted cell nearest `site` (latitude,
-longitude), over the hours of `years` of the climate and of the year either side where its experiments have them.
+Montréal's daily mean temperature (deg C) by Eastern day, Date => value, from `dir`'s hourly files, over the hours of
+`years` of the climate and of the year either side where its experiments have them.
 """
-function tgw_temperatures(extraction, study, climate, years, site)
+function hourly_temperatures(dir, study, climate, years)
     sums = Dict{Date, Tuple{Float64, Int}}()
-    cell_of = Dict{String, String}()
-    for y in sort!(unique([years; years .- 1; years .+ 1]))
-        covers(study, climate, y) || continue
-        dir = joinpath(extraction, experiment(study, climate, y))
-        file = joinpath(dir, "tgw_$y.arrow")
-        if !isfile(file)
-            y in years && error("no $file")
-            continue
-        end
-        cell = get!(cell_of, dir) do
-            c, km = nearest_cell(read_cells(dir), site...)
-            km <= SITE_KM || error("the extraction in $dir has no cell within $SITE_KM km of study.toml's [hq] site " *
-                                   "(the nearest, $c, is $(round(km; digits=1)) km away): extract TGW's weather at " *
-                                   "the site, which sites.jl adds to the site table")
-            c
-        end
-        w = weather_tables(file; cells=[cell])[cell]
-        for (t, k) in zip(w.time, w.temperature)
-            isfinite(k) || continue
-            d = Date(eastern(t))
+    wanted = filter(y -> covers(study, climate, y), sort!(unique([years; years .- 1; years .+ 1])))
+    for e in unique(experiment(study, climate, y) for y in wanted)
+        file = joinpath(dir, "montreal_T2C_$e.csv")
+        isfile(file) || error("no $file: workflow/load/get_load_inputs.sh downloads it")
+        t = CSV.read(file, DataFrame; types=Dict(:time => DateTime, :montreal_trudeau => Float64),
+                     dateformat="yyyy-mm-dd HH:MM:SS")
+        ys = Set(y for y in wanted if experiment(study, climate, y) == e)
+        hours = Dict{Int, Int}()
+        for (time, c) in zip(t.time, t.montreal_trudeau)
+            year(time) in ys || continue
+            hours[year(time)] = get(hours, year(time), 0) + 1
+            d = Date(eastern(time))
             s, n = get(sums, d, (0.0, 0))
-            sums[d] = (s + k - 273.15, n + 1)
+            sums[d] = (s + c, n + 1)
         end
+        # an experiment's first year can lack its first hour
+        short = [y for y in ys if y in years && get(hours, y, 0) < 24 * daysinyear(y) - 1]
+        isempty(short) || error("$file does not cover all of $(join(sort(short), ", "))")
     end
     return Dict(d => s / n for (d, (s, n)) in sums)
 end
@@ -252,7 +246,6 @@ function main(args)
     out(y) = joinpath(series_dir(root, climate, "ties"), "tie_schedule_$y.csv")
     todo = a["force"] ? years : filter(y -> !isfile(out(y)), years)
     isempty(todo) && return println("$climate: every tie schedule file exists for $(years_string(years))")
-    (a["extraction"] === nothing) == isempty(a["temperature"]) && error("give --extraction or --temperature")
 
     hq = study["hq"]
     params = TOML.parsefile(a["params"])
@@ -261,14 +254,13 @@ function main(args)
     mode = hq["chpe"]
     mode in ("contract", "floor") || error("study.toml's [hq] chpe is $mode: give contract or floor")
     level_climate, level_years = hq["level_climate"], parse_years(hq["level_years"])
-    if a["extraction"] === nothing
-        tday_level = tday = table_temperatures(a["temperature"])
+    if isempty(a["temperature"])
+        temperatures(c, years) = hourly_temperatures(a["temperature-dir"], study, c, years)
+        tday_level = temperatures(level_climate, level_years)
+        tday = climate == level_climate ? merge(tday_level, temperatures(climate, setdiff(todo, level_years))) :
+               temperatures(climate, todo)
     else
-        site = Tuple(Float64.(hq["site"]))
-        tday_level = tgw_temperatures(a["extraction"], study, level_climate, level_years, site)
-        tday = climate == level_climate ? merge(tday_level, tgw_temperatures(a["extraction"], study, climate,
-                                                                             setdiff(todo, level_years), site)) :
-               tgw_temperatures(a["extraction"], study, climate, todo, site)
+        tday_level = tday = table_temperatures(a["temperature"])
     end
 
     lo, hi = Float64(params["lo_mw"]), Float64(params["hi_mw"])

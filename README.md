@@ -35,8 +35,10 @@ terms, and the actions left. The main inputs are:
 - Weather: Jones, A. D., Rastogi, D., Vahmani, P., Stansfield, A., Reed, K., Thurber, T., Ullrich, P., & Rice, J. S.
   (2022). IM3/HyperFACETS Thermodynamic Global Warming (TGW) Simulation Datasets [Data set]. Pacific Northwest
   National Laboratory. https://doi.org/10.57931/1885756
-- Load: NYLoadModel.jl's networks and zone temperatures, from its release `inputs-2026-12-18b`, which
-  `workflow/load/get_load_inputs.sh` downloads.
+- Load: NYLoadModel.jl's networks and zone temperatures, from its release `inputs-2026-12-22`, which
+  `workflow/load/get_load_inputs.sh` downloads. The networks were trained on ERA5's temperatures and the zone
+  temperatures are TGW's, corrected to ERA5: Copernicus Climate Change Service, ERA5 hourly data on single levels from
+  1940 to present, https://doi.org/10.24381/cds.adbb2d47.
 - Hydro: Liu et al.'s Niagara and St. Lawrence series (https://doi.org/10.1016/j.energy.2025.137937) and GODEEEP-hydro
   (Bracken et al. 2025, https://doi.org/10.1038/s41597-025-05097-3); [data/hydro/README.md](data/hydro/README.md).
 - Ties: [data/ties/README.md](data/ties/README.md) gives the data behind Hydro-Québec's schedules.
