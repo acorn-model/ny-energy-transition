@@ -187,9 +187,10 @@ neighbor_regions = ["ISONE", "PJM", "IESO"]
 # already includes their EV charging. The scripts stop if both are set.
 neighbor_ev_efs = false
 # The release of NYLoadModel.jl that holds build_load.jl's inputs: the networks, PJM_East's share and the zone
-# temperatures. workflow/load/get_load_inputs.sh downloads them into data/load/, where build_load.jl reads them by
-# default, and checks them against workflow/load/<release>.sha256.
-inputs_release = "inputs-2026-12-18b"
+# temperatures. The networks were trained on ERA5's temperatures, and the zone temperatures are TGW's, corrected to ERA5.
+# The release also holds Montréal's temperature, for ties/hq_schedule.jl. workflow/load/get_load_inputs.sh downloads
+# them into data/load/, where the scripts read them by default, and checks them against workflow/load/<release>.sha256.
+inputs_release = "inputs-2026-12-22"
 
 # load_scaling (workflow/load/load_scaling.jl): levels that make New York's annual load in weather year weather_year
 # equal the GenX case's annual New York demand, with the electrification split by end use as in an EFS scenario
@@ -338,8 +339,8 @@ Source_PJM_HTP_VFT_81 = 975.0
 # or a number of TWh, which takes the central level's shape. chpe is "contract" (CHPE's Bid Quantity, 10.4 TWh a
 # year) or "floor" (the contract's minimum delivery, 40% of the Bid Quantity in each six-month capability period, with
 # winter's cuts on the coldest days). Zone D's level is solved over the weather of level_years of level_climate, the
-# same for every climate. site is Montréal-Trudeau airport (latitude, longitude): the 2 m temperature of its TGW cell
-# drives the schedules, and sites.jl adds it to the extraction's site table.
+# same for every climate. site is Montréal-Trudeau airport (latitude, longitude), which sites.jl adds to the
+# extraction's site table. The schedules follow the 2 m temperature there, corrected to ERA5 (data/load/).
 [hq]
 zone_d = "central"
 chpe = "contract"
@@ -353,8 +354,8 @@ site = [45.467, -73.75]
 [options]
 _comment = """\
     GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from \
-    NYLoadModel.jl with TGW temperatures (ComStock 1+8); wind and solar from RenewableCF with TGW weather, \
-    calibrated (data/calibration); hydro from Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; \
+    NYLoadModel.jl with TGW temperatures corrected to ERA5 (ComStock 1+8); wind and solar from RenewableCF with TGW \
+    weather, calibrated (data/calibration); hydro from Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; \
     in future climates scaled by the ratio that [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants); \
     EV load held at test_run's 1983 series"""
 transmission_ratings = "static"

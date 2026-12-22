@@ -93,12 +93,24 @@ until winter's energy falls to 40% of the Bid Quantity as well.
 
 ## Temperature
 
-The schedules use Montréal's daily mean temperature. In the workflow it is TGW's 2 m temperature at the grid cell
-nearest Montréal-Trudeau airport (x 362, y 219 of the 424 by 299 grid, 2.6 km from the airport).
-`workflow/weather/sites.jl` adds the airport to the extraction's site table. The model was fitted to the airport's
-observations, and TGW's temperatures there had not been compared with them as of December 2026; a bias at the cold
-end would change how many days fall below -20 °C, where the response is steepest. `hq_schedule.jl --temperature`
-takes a table of daily means in place of the extraction, such as one built from the airport's observations.
+The schedules use Montréal's daily mean temperature. In the workflow it comes from TGW's hourly 2 m temperature at the
+grid cell nearest Montréal-Trudeau airport, corrected to ERA5 (`data/load/montreal_temperatures/`, which
+`workflow/load/get_load_inputs.sh` downloads). `hq_schedule.jl --temperature` takes a table of daily means instead, such
+as one built from the airport's observations.
+
+The model was fitted to the airport's observations. Without the correction, TGW is 4.4 °C colder there from December to
+February. The correction doesn't use the airport's observations, so they test it. The comparison uses the 12,146 days of
+1980-2019, in all months, with at least 20 hours of both records (34 years; the observations of 2000-2005 are missing).
+The mean number of days per winter (December to February) at or below each temperature is:
+
+| | -12 °C | -15 °C | -18 °C | -21 °C |
+| --- | --- | --- | --- | --- |
+| Observed | 23.0 | 12.5 | 6.1 | 2.2 |
+| TGW | 42.0 | 30.3 | 19.5 | 10.8 |
+| TGW, corrected | 23.1 | 13.6 | 6.8 | 2.6 |
+| ERA5 | 23.6 | 13.6 | 6.7 | 2.8 |
+
+The corrected winters are 0.2 °C colder than the observed ones on average.
 
 ## Refitting
 

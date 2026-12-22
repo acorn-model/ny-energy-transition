@@ -1,23 +1,24 @@
 #!/usr/bin/env bash
-# Download the inputs of build_load.jl from a release of NYLoadModel.jl into data/load/: New York's networks, the
-# neighbors' networks with PJM_East's share of PJM's load, and New York's and the neighbors' zone temperatures for TGW's
-# experiments. study.toml's [load] inputs_release names the release, and workflow/load/<release>.sha256 holds the
-# SHA-256 sum of each of its tarballs.
+# Download the load model's inputs from a release of NYLoadModel.jl into data/load/: New York's networks, the neighbors'
+# networks with PJM_East's share of PJM's load, and TGW's temperatures, corrected to ERA5, in New York's zones, the
+# neighbors' zones and Montréal. build_load.jl reads them, and ties/hq_schedule.jl reads Montréal's. study.toml's [load]
+# inputs_release names the release, and workflow/load/<release>.sha256 holds the SHA-256 sum of each of its tarballs.
 #
 # Usage, from the repository root:
 #   workflow/load/get_load_inputs.sh [--force] [<experiment> ... | all]
 #
-# The experiments are by default those of study.toml's [climates]; `all` takes every experiment of the release (TGW's
-# nine). Each tarball is downloaded with curl from the release's public address or, when that fails (a draft release
-# needs authentication), with `gh release download`; its SHA-256 sum is checked before it is unpacked. A tarball whose
-# files are in data/load/ from the same release is skipped; --force downloads it again. STUDY selects another study
-# file (default workflow/study.toml).
+# The experiments are by default those of study.toml's [climates]; `all` takes every experiment of the release. Each
+# tarball is downloaded with curl from the release's public address or, when that fails (a draft release needs
+# authentication), with `gh release download`; its SHA-256 sum is checked before it is unpacked. A tarball whose files
+# are in data/load/ from the same release is skipped; --force downloads it again. STUDY selects another study file
+# (default workflow/study.toml).
 #
 # Writes, in data/load/ (not tracked):
 #   ny_networks/            baseline.network.json, resstock_up01.network.json and comstock_up01_08.network.json
 #   neighbor_networks/      ISONE.network.json, PJM.network.json, IESO.network.json and pjm_share.json
 #   temperatures/           zonal_T2C_<experiment>.csv
 #   neighbor_temperatures/  T2_zones_<experiment>.parquet
+#   montreal_temperatures/  montreal_T2C_<experiment>.csv
 # each with the NOTICE.md of its tarballs (the sources of the files and their terms), and .release/<tarball>: the
 # release and the files of each tarball unpacked.
 set -euo pipefail
@@ -32,7 +33,7 @@ experiments=()
 for arg in "$@"; do
     case "$arg" in
         --force) force=1 ;;
-        -h|--help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         -*) echo "unknown option $arg" >&2; exit 1 ;;
         *) experiments+=("$arg") ;;
     esac
@@ -120,6 +121,7 @@ get neighbor_networks.tar.gz neighbor_networks
 for e in "${experiments[@]}"; do
     get "ny_temperature_$e.tar.gz" temperatures
     get "neighbor_temperature_$e.tar.gz" neighbor_temperatures
+    get "montreal_temperature_$e.tar.gz" montreal_temperatures
 done
 rmdir "$OUT/.download" 2>/dev/null || true
 echo "release $release in $OUT, for ${experiments[*]}"

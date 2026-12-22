@@ -87,7 +87,7 @@ says what is skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
 | 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`): with `"genx"`, those at which each neighbor region's load in 2012 weather equals the GenX case's demand in each month, and with `"ny"` or `"efs"`, factors that depend on the levels; `load/load_scaling.sbatch` runs it on a SLURM cluster |
 | 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity; `ties/ties.sbatch` runs it on a SLURM cluster |
-| 9 | `ties/hq_schedule.jl` | the hourly schedules of Hydro-Québec's ties into zone D and through CHPE, at the levels of `study.toml`'s `[hq]`, from the fitted model in `data/ties/hq_schedule.toml` and TGW's temperature at Montréal-Trudeau airport (`data/ties/README.md` gives the data and the method); it needs only the extraction of step 4 |
+| 9 | `ties/hq_schedule.jl` | the hourly schedules of Hydro-Québec's ties into zone D and through CHPE, at the levels of `study.toml`'s `[hq]`, from the fitted model in `data/ties/hq_schedule.toml` and Montréal's temperature, from `get_load_inputs.sh` (`data/ties/README.md` gives the data and the method) |
 
 Steps 2 and 7 need New York's load of `factor_years`, for the monthly load factors, only with `[neighbors]
 growth = "ny"` or `"efs"`. With `"genx"` (the study's setting), the factors need the neighbors' load of 2012 instead,
@@ -142,7 +142,7 @@ JULIA="julia +1.12" TERMS=data/calibration/terms_tgw.csv KC_MAPPING=data/calibra
     sbatch workflow/weather/cf.sbatch <root> <extraction> <sites.csv>
 julia +1.12 --project=workflow workflow/load/load_scaling.jl --data-root <root> --efs-dir <dir>
 julia +1.12 --project=workflow workflow/ties/build_ties.jl --data-root <root>
-julia +1.12 --project=workflow workflow/ties/hq_schedule.jl --data-root <root> --extraction <extraction>
+julia +1.12 --project=workflow workflow/ties/hq_schedule.jl --data-root <root>
 ```
 
 ## On a cluster
@@ -159,9 +159,9 @@ A new checkout on a cluster lacks four inputs of these steps, which it gets in t
    `runs/build_runs.jl`, `weather/sites.jl`, `load/load_scaling.jl` and `ties/build_ties.jl` stop before any work
    when a GenX file they read is missing.
 2. The load model's inputs in `data/load/`. `workflow/load/get_load_inputs.sh` downloads them from NYLoadModel.jl's
-   release (about 435 MiB for the five experiments of `study.toml`'s climates) with curl, or with `gh` while the
+   release (about 225 MiB for the five experiments of `study.toml`'s climates) with curl, or with `gh` while the
    release is a draft, and checks each tarball's SHA-256 sum against `load/<release>.sha256`. It takes other
-   experiments as arguments, or `all` for TGW's nine. `build_load.jl` reads `data/load/` by default and stops before
+   experiments as arguments, or `all` for the release's. `build_load.jl` reads `data/load/` by default and stops before
    building anything if an input of the years it builds is missing.
 3. New York's historical load for every year of `[ties] peak_years` and `[neighbors] factor_years` (both
    1982-2019). `build_ties.jl` needs them in step 8. With `[neighbors] growth = "ny"` or `"efs"`, `build_runs.jl` and
