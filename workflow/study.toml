@@ -338,8 +338,8 @@ Source_PJM_HTP_VFT_81 = 975.0
 # or a number of TWh, which takes the central level's shape. chpe is "contract" (CHPE's Bid Quantity, 10.4 TWh a
 # year) or "floor" (the contract's minimum delivery, 40% of the Bid Quantity in each six-month capability period, with
 # winter's cuts on the coldest days). Zone D's level is solved over the weather of level_years of level_climate, the
-# same for every climate. site is Montréal-Trudeau airport (latitude, longitude): the 2 m temperature of its TGW cell
-# drives the schedules, and sites.jl adds it to the extraction's site table.
+# same for every climate. site is Montréal-Trudeau airport (latitude, longitude): the 2 m temperature of its TGW cell,
+# less TGW's bias there, drives the schedules, and sites.jl adds it to the extraction's site table.
 [hq]
 zone_d = "central"
 chpe = "contract"

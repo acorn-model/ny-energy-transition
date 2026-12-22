@@ -14,8 +14,11 @@
 #   site table) in the experiments of the climate and of [hq] level_climate, and stops if no cell is within 10 km. An
 #   extraction from a table without the site lacks its cell; extract_tgw_sites.jl can then extract it alone, from a
 #   one-row site table (name, latitude, longitude) into an out directory of its own, which --extraction then names.
+#   From each day's mean the script subtracts TGW's bias in that month: its mean minus the airport's observed one in the
+#   historical climate (data/ties/montreal_bias.csv, by montreal_bias.py). Every climate takes the same bias.
 # - --temperature: CSV tables with columns date and t2m_c, each day's mean temperature (deg C), such as one built from
-#   the airport's observations. Their days serve the weather years and the level years alike.
+#   the airport's observations. Their days serve the weather years and the level years alike, and no bias is
+#   subtracted.
 # Each hour takes the mean temperature of its local day. Montréal and New York both keep Eastern time, and the model's
 # months, days and hours are in Eastern prevailing time (`eastern`), as NYISO's hours are.
 #
@@ -44,6 +47,7 @@ include(joinpath(@__DIR__, "..", "study.jl"))
 include(joinpath(@__DIR__, "..", "weather", "tgw.jl"))
 
 const PARAMS = joinpath(REPO, "data", "ties", "hq_schedule.toml")
+const BIAS = joinpath(REPO, "data", "ties", "montreal_bias.csv")
 const COLUMNS = ("Source_HQ_D_48", "Source_HQ_J_81")
 const SITE_KM = 10.0
 const ACORN_HOURS = DateTime(2019, 1, 1):Hour(1):DateTime(2019, 12, 31, 23)
@@ -96,13 +100,21 @@ covers(study, climate, year) = any(climate_table(study, climate)["experiments"])
     m !== nothing && parse(Int, m[1]) <= year <= parse(Int, m[2])
 end
 
+"""TGW's bias at the airport (deg C) by month, January to December."""
+function monthly_bias(path)
+    t = sort!(CSV.read(path, DataFrame), :month)
+    t.month == 1:12 || error("$path needs one row for each month")
+    return Float64.(t.bias_c)
+end
+
 """
-    tgw_temperatures(extraction, study, climate, years, site)
+    tgw_temperatures(extraction, study, climate, years, site, bias)
 
 Daily mean 2 m temperature (deg C) by Eastern day, Date => value, at the extracted cell nearest `site` (latitude,
-longitude), over the hours of `years` of the climate and of the year either side where its experiments have them.
+longitude), less the month's `bias`, over the hours of `years` of the climate and of the year either side where its
+experiments have them.
 """
-function tgw_temperatures(extraction, study, climate, years, site)
+function tgw_temperatures(extraction, study, climate, years, site, bias)
     sums = Dict{Date, Tuple{Float64, Int}}()
     cell_of = Dict{String, String}()
     for y in sort!(unique([years; years .- 1; years .+ 1]))
@@ -128,7 +140,7 @@ function tgw_temperatures(extraction, study, climate, years, site)
             sums[d] = (s + k - 273.15, n + 1)
         end
     end
-    return Dict(d => s / n for (d, (s, n)) in sums)
+    return Dict(d => s / n - bias[month(d)] for (d, (s, n)) in sums)
 end
 
 """Daily mean temperatures, Date => deg C, from CSV tables with columns date and t2m_c."""
@@ -264,11 +276,11 @@ function main(args)
     if a["extraction"] === nothing
         tday_level = tday = table_temperatures(a["temperature"])
     else
-        site = Tuple(Float64.(hq["site"]))
-        tday_level = tgw_temperatures(a["extraction"], study, level_climate, level_years, site)
-        tday = climate == level_climate ? merge(tday_level, tgw_temperatures(a["extraction"], study, climate,
-                                                                             setdiff(todo, level_years), site)) :
-               tgw_temperatures(a["extraction"], study, climate, todo, site)
+        site, bias = Tuple(Float64.(hq["site"])), monthly_bias(BIAS)
+        tgw(c, years) = tgw_temperatures(a["extraction"], study, c, years, site, bias)
+        tday_level = tgw(level_climate, level_years)
+        tday = climate == level_climate ? merge(tday_level, tgw(climate, setdiff(todo, level_years))) :
+               tgw(climate, todo)
     end
 
     lo, hi = Float64(params["lo_mw"]), Float64(params["hi_mw"])

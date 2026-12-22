@@ -88,18 +88,25 @@ def nearest_hour(t, v):
     return df.sort_values(["hour", "d"]).drop_duplicates("hour").set_index("hour")["v"]
 
 
-def read_temperature(isd_folder, ghcnh_folder):
-    """Hourly 2 m temperature (deg C, UTC): each observation goes to its nearest hour, the nearest one winning; ISD's
-    report types FM-15, SY-MT, FM-12 and SAO with quality codes 0, 1, 4 and 5 before 2025, GHCNh's from 2025 and
-    where ISD has none; gaps of up to 3 hours interpolated."""
+def read_isd(folder):
+    """Hourly 2 m temperature (deg C, UTC) from ISD's files of the airport: each observation goes to its nearest hour,
+    the nearest one winning; report types FM-15, SY-MT, FM-12 and SAO with quality codes 0, 1, 4 and 5."""
     isd = []
-    for f in sorted(glob.glob(f"{isd_folder}/71627094792_*.csv")):
+    for f in sorted(glob.glob(f"{folder}/71627094792_*.csv")):
         d = pd.read_csv(f, usecols=["DATE", "REPORT_TYPE", "TMP"], dtype=str)
         d = d[d["REPORT_TYPE"].str.strip().isin(["FM-15", "SY-MT", "FM-12", "SAO"])]
         tv = d["TMP"].str.split(",", expand=True)
         val = pd.to_numeric(tv[0], errors="coerce")
         ok = (val != 9999) & tv[1].str.strip().isin(["0", "1", "4", "5"])
         isd.append(nearest_hour(pd.to_datetime(d["DATE"], utc=True)[ok], val[ok] / 10.0))
+    isd = pd.concat(isd).sort_index()
+    return isd[~isd.index.duplicated()]
+
+
+def read_temperature(isd_folder, ghcnh_folder):
+    """Hourly 2 m temperature (deg C, UTC): ISD's before 2025, and from 2025 and where ISD has none, GHCNh's (quality
+    code 0, 1, 4, 5 or blank), also taken to the nearest hour; gaps of up to 3 hours interpolated."""
+    isd = read_isd(isd_folder)
     gh = []
     for f in sorted(glob.glob(f"{ghcnh_folder}/GHCNh_*.psv")):
         d = pd.read_csv(f, sep="|", usecols=["DATE", "temperature", "temperature_Quality_Code"],
@@ -108,9 +115,8 @@ def read_temperature(isd_folder, ghcnh_folder):
         ok = q.isna() | q.isin(["", "0", "1", "4", "5"])
         gh.append(nearest_hour(pd.to_datetime(d["DATE"], utc=True)[ok],
                                pd.to_numeric(d["temperature"], errors="coerce")[ok]))
-    isd = pd.concat(isd).sort_index()
     gh = pd.concat(gh).sort_index()
-    isd, gh = isd[~isd.index.duplicated()], gh[~gh.index.duplicated()]
+    gh = gh[~gh.index.duplicated()]
     t = isd[isd.index < pd.Timestamp("2025-01-01", tz="UTC")].combine_first(gh)
     full = pd.date_range(t.index.min(), t.index.max(), freq="h")
     return t.reindex(full).interpolate(limit=3, limit_area="inside")

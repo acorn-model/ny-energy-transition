@@ -2,7 +2,8 @@
 
 `hq_schedule.toml` holds the fitted model of Hydro-Québec's two ties into New York; `workflow/ties/fit_hq_schedule.py`
 writes it. `workflow/ties/hq_schedule.jl` turns it into a fixed hourly schedule of both ties for each weather year
-(`tie_schedule_<year>.csv`), which ACORN reads with its option `source_schedules: "fixed"`. The ties are:
+(`tie_schedule_<year>.csv`), which ACORN reads with its option `source_schedules: "fixed"`. `montreal_bias.csv` holds
+TGW's temperature bias at Montréal, which `hq_schedule.jl` subtracts. The ties are:
 
 - the ties into zone D at Châteauguay and Cedars (ACORN's `Source_HQ_D_48`), NYISO's interface "SCH - HQ - NY";
   below, "zone D" means these ties. By default they take the central level, a net import of 1.0 TWh a year, with the
@@ -95,10 +96,32 @@ until winter's energy falls to 40% of the Bid Quantity as well.
 
 The schedules use Montréal's daily mean temperature. In the workflow it is TGW's 2 m temperature at the grid cell
 nearest Montréal-Trudeau airport (x 362, y 219 of the 424 by 299 grid, 2.6 km from the airport).
-`workflow/weather/sites.jl` adds the airport to the extraction's site table. The model was fitted to the airport's
-observations, and TGW's temperatures there had not been compared with them as of December 2026; a bias at the cold
-end would change how many days fall below -20 °C, where the response is steepest. `hq_schedule.jl --temperature`
-takes a table of daily means in place of the extraction, such as one built from the airport's observations.
+`workflow/weather/sites.jl` adds the airport to the extraction's site table. `hq_schedule.jl --temperature` takes a
+table of daily means in place of the extraction, such as one built from the airport's observations, and subtracts no
+bias.
+
+The model was fitted to the airport's observations, and TGW is colder there in winter. `montreal_bias.csv` holds TGW's
+bias in each calendar month: its mean minus the observed one, over the 9,165 days of 1980-2019 with at least 20 hours
+of both (about 25 years' worth, from 34 years). `hq_schedule.jl` subtracts the month's bias from each of TGW's daily
+means, in every climate. This assumes the same bias in warmer climates, and leaves the warming between climates
+unchanged. The bias is largest in January, -4.8 °C, and within 0.4 °C of zero from May to August. In December-February
+it stays between -4.0 and -4.8 °C in each decade. The mean number of days from December to February at or below a
+temperature is:
+
+| | -12 °C | -15 °C | -18 °C | -21 °C |
+| --- | --- | --- | --- | --- |
+| Observed | 21.2 | 11.2 | 5.1 | 1.8 |
+| TGW | 40.3 | 28.8 | 18.1 | 9.7 |
+| TGW less the bias | 23.2 | 14.0 | 6.8 | 2.3 |
+
+The correction shifts the mean and not the spread, so too many cold days remain: 14.0 a winter at or below -15 °C,
+against 11.2 observed. `workflow/ties/montreal_bias.py` writes the file from TGW's extraction and ISD's files of the
+airport for 1980-2019 (downloaded as in "Refitting", with these years):
+
+```
+uv run --script workflow/ties/montreal_bias.py <extraction>/historical_1980_2019 <ISD folder> \
+    data/ties/montreal_bias.csv
+```
 
 ## Refitting
 
@@ -131,7 +154,7 @@ All accessed in December 2026.
 | Data | From | Used |
 | --- | --- | --- |
 | NYISO, external limits and flows (five-minute scheduled interchange by interface) | http://mis.nyiso.com/public/csv/ExternalLimitsFlows/ | January 2016 to 16 December 2026 |
-| NOAA, Integrated Surface Database (global hourly), Montréal-Trudeau airport, station 71627094792 | https://noaa-global-hourly-pds.s3.amazonaws.com/ | 2016-2024 |
+| NOAA, Integrated Surface Database (global hourly), Montréal-Trudeau airport, station 71627094792 | https://noaa-global-hourly-pds.s3.amazonaws.com/ | 2016-2024 for the fit; 1980-2019 for TGW's bias |
 | NOAA, Global Historical Climatology Network hourly (GHCNh), the same airport, CAN07025251 | https://www.ncei.noaa.gov/oa/global-historical-climatology-network/hourly/access/by-year/ | 2025-2026 |
 | CHPE's Tier 4 agreement (Agreement No. 177015), as Hydro-Québec filed it with the Canada Energy Regulator | https://docs2.cer-rec.gc.ca/ll-eng/llisapi.dll/fetch/2000/90464/90548/624963/4236464/4297002/C22582-3_annexe_A_reponse_1.2_a_HQUS-NYSERDA_Contract_-_A8J3C5.pdf?nodeid=4297670&vernum=-2 | CHPE's terms |
 | Gouvernement du Québec, integrated energy resource management plan 2026-2050 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/economie/publications-adm/politique/202607-Quebec-integrated-energy-resource-management-plan.pdf | 60 TWh of new supply by 2040 |
