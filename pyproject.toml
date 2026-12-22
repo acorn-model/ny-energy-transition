@@ -1,11 +1,10 @@
 [project]
 name = "ny-energy-transition"
 version = "0.1.0"
-description = "Experiments that run New York GenX capacity-expansion solutions through ACORN (sienna_ny)"
+description = "Experiments that run New York GenX capacity-expansion solutions through ACORN"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "genx-downscale",
     "matplotlib>=3.8",
     "numpy>=1.26",
     "openpyxl>=3.1",
@@ -14,6 +13,3 @@ dependencies = [
 
 [tool.uv]
 package = false
-
-[tool.uv.sources]
-genx-downscale = { path = "genx-downscale", editable = true }

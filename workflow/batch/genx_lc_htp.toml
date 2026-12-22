@@ -1,6 +1,6 @@
 # The HTP/VFT sensitivity on runs/genx_lc, 1983 only: GenX tie caps (HTP/VFT at 0) against HTP/VFT fixed at 975 MW.
-# From this repository's root, expand with:  python sienna_ny/batch/manifest.py workflow/batch/genx_lc_htp.toml
-# and run with DATA_ROOT set to this repository and CODE_ROOT to the sienna_ny submodule (sienna_ny/batch/README.md).
+# From this repository's root, expand with:  python ACORN.jl/batch/manifest.py workflow/batch/genx_lc_htp.toml
+# and run with DATA_ROOT set to this repository and CODE_ROOT to the ACORN.jl submodule (ACORN.jl/batch/README.md).
 name = "genx_lc_htp"
 years = [1983]
 climates = ["historical"]

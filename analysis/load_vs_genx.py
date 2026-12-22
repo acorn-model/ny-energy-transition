@@ -1,9 +1,9 @@
-"""Compare a sienna_ny run's NY load in one weather year with a GenX case's NY demand, by GenX zone.
+"""Compare an ACORN run's NY load in one weather year with a GenX case's NY demand, by GenX zone.
 
 Usage: uv run python analysis/load_vs_genx.py <run dir> <time-series dir> <year> <GenX case dir>
   e.g. uv run python analysis/load_vs_genx.py runs/genx_lc runs/genx_lc/time_series 1983 data/genx/Current_Policy_p3
 
-The sienna_ny load is built as FULL_SIMULATION.jl builds it: for each component (baseline, ResStock, ComStock, EV),
+The ACORN load is built as FULL_SIMULATION.jl builds it: for each component (baseline, ResStock, ComStock, EV),
 load_scaling x participation factor x zone series. Gross is that sum; net is gross minus distributed PV and small
 hydro (Pmax x capacity factor), which FULL_SIMULATION.jl subtracts from the bus loads. GenX's Demand_data.csv is
 compared with gross: the PowerGenome case sets dg_as_resource true, so distributed PV is a resource and the demand is
