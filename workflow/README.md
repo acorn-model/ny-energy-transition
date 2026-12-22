@@ -92,14 +92,14 @@ and step 8 still needs New York's historical load for every year of `[ties] peak
 
 `docs/study_design.md` describes the study's choices that step 2 applies: Ontario's added growth, restored gas and added
 turbines, the policies' shared inputs and hydrogen prices, the fuel prices, and the placement of new wind and solar
-without the CPA table. Step 2 needs `--acorn` to hold ACORN v0.6.0 or later, and stops otherwise. A data root whose runs
+without the CPA table. Step 2 needs `--acorn` to hold ACORN v1.4.0 or later, and stops otherwise. A data root whose runs
 were built with the CPA table needs steps 3, 4 and 6 again after step 2, because `cp_rng`'s wind and solar sit at other
 buses. Step 8 writes each policy's tie limits, from its own least-cost flows, to `ties/<policy>/` and
 `ties_htp975/<policy>/`. `hydro.jl` (step 5), `cf_neighbors.jl` (step 6), `load_scaling.jl` (step 7) and the calibration
 need one run's units and read `cp_rng/lc`, the least-cost run of `[runs] reference_policy`.
 
-`batch/production.jl` writes a production batch specification: the runs that `--runs` names, each with its policy's tie
-limits, in the climates given by `--climates`, with the production options that its header lists. A specification has
+`batch/production.jl` writes a production batch specification: the runs that `--runs` names, in the
+climates given by `--climates`, with the production options that its header lists. A specification has
 one list of weather years, so the historical climate needs one specification and the four future climates, which share
 their years (2022-2059), another. A specification's variants apply to all its runs, so `cp_hh`, whose runs are repeated
 with New York's gas plants on renewable natural gas, needs specifications of its own; the header gives the commands.

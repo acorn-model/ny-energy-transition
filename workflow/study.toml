@@ -36,13 +36,13 @@ case = "Current_Policy_p3"
 #   ([fuel]): New York's in every policy except in cp_hh's production variant rng_gas (batch/production.jl), and the
 #   neighbors' in every policy;
 # - hydrogen_fuel (optional): the fuel of the hydrogen units in ACORN's CO2 outputs, "hydrogen" (the default: green
-#   hydrogen, with no CO2) or "rng" (renewable natural gas, whose stack CO2 ACORN reports as biogenic: New York's units'
-#   from v0.5.0, and the neighbors' with neighbors = "nodes" from v0.6.0). Current Policy with RNG sets "rng". Gray
-#   hydrogen's CO2, from making it out of natural gas, would be an upstream factor of ACORN's CO2 attribution instead;
+#   hydrogen, with no CO2) or "rng" (renewable natural gas, whose stack CO2 ACORN reports as biogenic: New York's
+#   units', and the neighbors' with neighbors = "nodes"). Current Policy with RNG sets "rng". Gray hydrogen's CO2, from
+#   making it out of natural gas, would be an upstream factor of ACORN's CO2 attribution instead;
 # - iterations: the MGA iterations of the Min and Max searches that become runs;
 # - expansion_table: every solution's new transmission capacity, one row per GenX line and solution, keyed as in
-#   mga_table (combined_network_expansion_multIter_p3.csv); build_runs.jl sets each run's interface and interconnect
-#   limits from its solution ([transmission]);
+#   mga_table (combined_network_expansion_multIter_p3.csv); build_runs.jl adds its solution's builds to each run's
+#   interconnect limits and, with add_genx_builds, to New York's interface limits ([transmission]);
 # - cpa_table (optional): new wind and solar capacity by candidate project area (CPA). With it, build_runs.jl places
 #   new wind and solar at their CPAs; without it, GenXTools.build_run spreads them over each GenX zone's buses in
 #   proportion to the wind or solar capacity at each bus in ACORN's reference run. Only Current Policy with RNG has a
@@ -86,20 +86,21 @@ least_cost = "capnuc_noh2_j"
 hydrogen_fuel_price = 80.38
 iterations = "1-30"
 
-# The limits between New York's zones and on the interconnects (GenXTools.add_transmission). interface_limits names
-# GenXTools' table of New York's interface limits: "rna2026", NYISO's limits for 2030 to 2034 from its 2026 Reliability
-# Needs Assessment (the reference run's), or "rna2020", those for 2024 to 2030 from its 2020 assessment. interfaces =
-# "table" keeps New York's interfaces at the table's limits, which include the transmission NYISO expects in service in
-# those years. "add" would widen them by the builds of the run's GenX solution on GenX's lines between New York's zones
-# (the solution's rows in the policy's expansion_table, on the lines in system/Network.csv of the [genx] case), which
-# may duplicate that transmission. "genx" would set each interface that GenX has lines for to GenX's existing plus new
-# capacity, the same in both directions; GenX's capacities are transfer capabilities between its zones, and most are
-# below NYISO's limits (460 MW from G-I to K against 2,700 MW from I to K). In every mode the interconnects' limits
-# widen by the builds on GenX's lines to the neighbors, and the interface between PJM_East and PJM_Rest takes GenX's
-# existing plus new capacity.
+# The limits between New York's zones and on the interconnects (GenXTools.add_transmission). interface_limits names the
+# table of New York's interface limits: "rna2026", NYISO's limits for 2030 to 2034 from its 2026 Reliability Needs
+# Assessment (the reference run's), or "rna2020", those for 2024 to 2030 from its 2020 assessment. Both include the
+# transmission NYISO expects in service in those years. "genx" sets each interface that GenX has lines for to GenX's
+# existing plus new capacity, the same in both directions; GenX's capacities are transfer capabilities between its
+# zones, and most are below NYISO's limits (460 MW from G-I to K against 2,700 MW from I to K). add_genx_builds = true
+# widens NYISO's limits by the builds of the run's GenX solution on GenX's lines between New York's zones (the
+# solution's rows in the policy's expansion_table, on the lines in system/Network.csv of the [genx] case), which may
+# duplicate the transmission already in them; it can't be combined with "genx", whose limits include the builds. In
+# every case the limits of the interconnects in external_interconnects.csv, which neighbors = "sources" uses, widen by
+# the builds on GenX's lines to the neighbors, and the interface between PJM_East and PJM_Rest takes GenX's existing
+# plus new capacity.
 [transmission]
-interfaces = "table"
 interface_limits = "rna2026"
+add_genx_builds = false
 
 # Files from an ACORN checkout, relative to it.
 [acorn]
@@ -252,11 +253,11 @@ storage = "bus"
 # gives 22 wind and solar units in place of 89 and 11 hydro units in place of 19.
 renewables = "bus"
 # additive_growth: the regions whose growth to GenX's demand is added to their load as a constant MW in each month
-# (monthly_factors.csv's add_mw) rather than scaling it (GenXTools.genx_factors; needs growth = "genx" and ACORN v0.6.0
-# or later). Scaling IESO's network load by 1.45-1.85 gave Ontario peaks of 41.2 GW in 1994 weather and 38.5 GW in
-# 2012 weather, against IESO's own 2040 forecast of 30.8 GW at about the same energy (219.7 TWh; 2026 Annual Planning
-# Outlook, reference scenario, and its Figure 18). IESO's growth is largest overnight and smallest at midday.
-# With the growth added, the peak is 34.7 GW in 2012 weather and 36.1 GW in 1994 weather.
+# (monthly_factors.csv's add_mw) rather than scaling it (GenXTools.genx_factors; needs growth = "genx"). Scaling IESO's
+# network load by 1.45-1.85 gave Ontario peaks of 41.2 GW in 1994 weather and 38.5 GW in 2012 weather, against IESO's
+# own 2040 forecast of 30.8 GW at about the same energy (219.7 TWh; 2026 Annual Planning Outlook, reference scenario,
+# and its Figure 18). IESO's growth is largest overnight and smallest at midday. With the growth added, the peak is 34.7
+# GW in 2012 weather and 36.1 GW in 1994 weather.
 additive_growth = ["IESO"]
 # restore_retired: the regions that keep the capacity GenX retired (GenXTools.neighbor_portfolio). GenX's IESO zone can
 # retire gas but build nothing, so the least-cost solutions retire 2.6-4.2 GW of Ontario's gas, while IESO's 2040 plan
@@ -264,13 +265,13 @@ additive_growth = ["IESO"]
 restore_retired = ["IESO"]
 
 # [neighbors.fuel_columns]: the column of [fuel]'s prices that each region's gas and coal units take, the GenX case's
-# fuel of the region's resources (resources/Thermal.csv), so that the neighbors pay GenX's prices (GenXTools v0.6.0 or
-# later). ISONE's and PJM_East's gas prices are the pathways analysis's New England (Iroquois Zone 2) and PJM East
-# (Transco Zone 6) prices, with their monthly shapes; PJM_Rest's and IESO's gas prices are the case's flat
-# east_south_central (4.72 $/MMBtu) and middle_atlantic (3.58) prices, and PJM_East's and PJM_Rest's coal prices its
-# flat middle_atlantic (2.20) and east_south_central (2.10) prices. The pathways analysis would instead give PJM_Rest
-# its PJM CMBA price (3.56, the case's unused pjm_rest_naturalgas) and IESO New York's zones A-E price. Without the
-# table, every region takes New York's prices (GenXTools.fuel_column).
+# fuel of the region's resources (resources/Thermal.csv), so that the neighbors pay GenX's prices. ISONE's and
+# PJM_East's gas prices are the pathways analysis's New England (Iroquois Zone 2) and PJM East (Transco Zone 6) prices,
+# with their monthly shapes; PJM_Rest's and IESO's gas prices are the case's flat east_south_central (4.72 $/MMBtu) and
+# middle_atlantic (3.58) prices, and PJM_East's and PJM_Rest's coal prices its flat middle_atlantic (2.20) and
+# east_south_central (2.10) prices. The pathways analysis would instead give PJM_Rest its PJM CMBA price (3.56, the
+# case's unused pjm_rest_naturalgas) and IESO New York's zones A-E price. Without the table, every region takes New
+# York's prices (GenXTools.fuel_column).
 [neighbors.fuel_columns]
 ISONE = { gas = "neng_rest_naturalgas" }
 PJM_East = { gas = "pjm_east_naturalgas", coal = "middle_atlantic_coal" }
@@ -350,9 +351,9 @@ level_climate = "historical"
 level_years = "1982-2019"
 site = [45.467, -73.75]
 
-# Options set in every run's simulation.json, besides fuel_price_file (fuel/<the fuel price file>) and load_scaling,
-# in this order after the reference run's own keys. ACORN's README describes each. The solver is left to the batch
-# specification.
+# Options set in every run's simulation.json, besides fuel_price_file (fuel/<the fuel price file>), interface_limits
+# ([transmission]) and load_scaling, in this order after the reference run's own keys. ACORN's README describes each.
+# The solver is left to the batch specification.
 [options]
 _comment = """\
     GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from \
@@ -361,7 +362,7 @@ _comment = """\
     in future climates scaled by the ratio that [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants); \
     EV load held at test_run's 1983 series"""
 transmission_ratings = "static"
-tie_limits = "hourly"
+tie_limits = "tie_limits_{year}.csv"     # GenX's hourly flows (build_ties.jl), for neighbors = "sources"
 source_schedules = "fixed"          # Hydro-Québec's ties follow tie_schedule_<year>.csv ([hq] above)
 internal_interface_slack = false
 interface_penalty = 5000

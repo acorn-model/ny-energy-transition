@@ -22,8 +22,8 @@ yet been compared. The analysis dataset is deposited for that reason, along with
 
 | Repository | Role | License | Release |
 | --- | --- | --- | --- |
-| [ACORN.jl](https://github.com/acorn-model/ACORN.jl) | the production-cost model | BSD-3-Clause | v1.2.0 |
-| [GenXTools](https://github.com/acorn-model/GenXTools.jl) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.8.0 |
+| [ACORN.jl](https://github.com/acorn-model/ACORN.jl) | the production-cost model | BSD-3-Clause | v1.4.0 |
+| [GenXTools](https://github.com/acorn-model/GenXTools.jl) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.10.0 |
 | [RenewableCF.jl](https://github.com/acorn-model/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.2.0 |
 | [NYLoadModel.jl](https://github.com/acorn-model/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.4.0 |
 | [ny-energy-transition](https://github.com/acorn-model/ny-energy-transition) (this repository) | the study: workflow, study file, batch specifications, analysis | MIT | one release per paper |
