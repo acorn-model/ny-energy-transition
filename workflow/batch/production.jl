@@ -14,8 +14,7 @@
 #   NYISO's 2026 Reliability Needs Assessment in every hour, as New York's interfaces do. The neighbors' own load and
 #   generators decide what they can send. Hydro-Québec's ties keep their fixed schedules (study.toml's [hq]);
 # - cut_scheduled_exports = true: the model can cut the scheduled exports to Hydro-Québec where a MWh cut saves more
-#   than half a MWh of shedding, in New York or in a neighbor region. It needs ACORN v1.4.0 or later, and manifest.py's
-#   check stops on an older ACORN;
+#   than half a MWh of shedding, in New York or in a neighbor region;
 # - thermal_formulation = "full_load_dispatch", with each New York nuclear unit's floor at 60% of its Pmax
 #   (ny_output_floor), as in the demonstration batches' 0.6 variants;
 # - thermal_derating = 0.5: in each hour, every thermal unit loses the average forced outage rate of its unit type at the
@@ -23,6 +22,10 @@
 #   the neighbors' thermal units. 0.9 instead gives a stress case, the capacity out that each fleet exceeds one time in
 #   ten. ACORN reads the temperatures from temperature_<year>.csv, which workflow/load/build_load.sbatch writes with
 #   the load series;
+# - thermal_ratings = "temperature": each thermal unit's capacity also follows its zone's or region's temperature, along
+#   the line through its winter and summer ratings, and stays at the winter rating in colder hours. The outage rates
+#   above apply to what is left. GenXTools writes the ratings (workflow/ratings/ derives them from EIA-860 and ERA5). It
+#   needs ACORN v1.5.0 or later, and manifest.py's check stops on an older ACORN;
 # - tie_hurdle = 1.0: a cost of 1 $/MWh on each neighbor's net flow with New York. Without it, sending power between
 #   New York and a neighbor that are both shedding load costs nothing, since the shedding penalties are equal;
 # - price_duals = true: zonal prices and the shadow prices of the lines and interfaces, about 21 MB more of results in
@@ -65,7 +68,8 @@ include(joinpath(@__DIR__, "..", "study.jl"))
 const PRODUCTION_OPTIONS = ["neighbors" => "nodes", "overlap_days" => 7, "tie_limits" => "rna2026",
                             "cut_scheduled_exports" => true,
                             "thermal_formulation" => "full_load_dispatch", "ny_output_floor" => 0.6,
-                            "thermal_derating" => 0.5, "tie_hurdle" => 1.0, "price_duals" => true]
+                            "thermal_derating" => 0.5, "thermal_ratings" => "temperature", "tie_hurdle" => 1.0,
+                            "price_duals" => true]
 # Each policy's variants besides "base", which every policy's jobs run in, with their options in the specification's
 # order. rng_gas's price, 29.26, is cp_rng's hydrogen_fuel_price in study.toml, the price of renewable natural gas
 # there: change them together.

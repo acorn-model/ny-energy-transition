@@ -328,9 +328,9 @@ function main(args)
     firm = neighbor_firm(nb)
     settings = neighbor_settings(nb, thermal, storage, restore_retired, firm)
     acorn_version = VersionNumber(TOML.parsefile(joinpath(a["acorn"], "Project.toml"))["version"])
-    acorn_version >= v"1.4.0" ||
+    acorn_version >= v"1.5.0" ||
         error("ACORN $acorn_version (--acorn) is too old for this study: batch/production.jl's " *
-              "cut_scheduled_exports needs ACORN v1.4.0 or later")
+              "thermal_ratings needs ACORN v1.5.0 or later")
     growth = neighbor_growth(study, a["efs-dir"]; genx_dir=a["genx"], root)
     growth isa GenXTools.GenXGrowth ||
         check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] " *
