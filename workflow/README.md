@@ -34,6 +34,12 @@ step table below gives the order.
     stations, and `kc_loso.jl` fits the clear-sky index mapping without one station site at a time and compares it
     with the left-out stations;
     `figures/calibration/plot_pv_methods.jl` draws `pv_methods.jl`'s figure.
+- `ratings/` holds the two scripts behind GenXTools' tables of thermal units' ratings, which ACORN's option
+  `thermal_ratings` uses. They need rerunning only if the data or the method changes:
+  - `seasonal_ratings.jl` sums the summer and winter capacity of the existing thermal generators by region and type,
+    from EIA-860.
+  - `rating_temperatures.jl` averages ERA5's temperature at the hours of the summer and winter peaks, by New York zone
+    and neighbor region, with the peaks from EIA-930 and IESO.
 
 ## Building the study's runs and series in Julia
 
