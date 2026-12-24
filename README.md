@@ -53,10 +53,10 @@ None archived yet.
 
 | Model | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| ACORN.jl | v1.5.0, the submodule `ACORN.jl/` | https://github.com/acorn-model/ACORN.jl | -- |
-| GenXTools | v0.11.0 | https://github.com/acorn-model/GenXTools.jl | -- |
-| NYLoadModel | v0.4.0 | https://github.com/acorn-model/NYLoadModel.jl | -- |
-| RenewableCF | v0.2.0 | https://github.com/acorn-model/RenewableCF.jl | -- |
+| ACORN.jl | v1.5.0, the submodule `ACORN.jl/` | https://github.com/acorn-model/ACORN.jl | https://doi.org/10.5281/zenodo.25616535 |
+| GenXTools | v0.11.0 | https://github.com/acorn-model/GenXTools.jl | https://doi.org/10.5281/zenodo.25616529 |
+| NYLoadModel | v0.4.0 | https://github.com/acorn-model/NYLoadModel.jl | https://doi.org/10.5281/zenodo.25616531 |
+| RenewableCF | v0.2.0 | https://github.com/acorn-model/RenewableCF.jl | https://doi.org/10.5281/zenodo.25616503 |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |
 
 `workflow/Project.toml` pins GenXTools, NYLoadModel and RenewableCF.
