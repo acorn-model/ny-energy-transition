@@ -20,17 +20,15 @@ yet been compared. The analysis dataset is deposited for that reason, along with
 
 ## Code
 
-| Repository | Role | License | Release |
-| --- | --- | --- | --- |
-| [ACORN.jl](https://github.com/acorn-model/ACORN.jl) | the production-cost model | BSD-3-Clause | v1.5.0 |
-| [GenXTools](https://github.com/acorn-model/GenXTools.jl) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.11.0 |
-| [RenewableCF.jl](https://github.com/acorn-model/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.2.0 |
-| [NYLoadModel.jl](https://github.com/acorn-model/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.4.0 |
-| [ny-energy-transition](https://github.com/acorn-model/ny-energy-transition) (this repository) | the study: workflow, study file, batch specifications, analysis | MIT | one release per paper |
+| Repository | Role | License | Release | DOI |
+| --- | --- | --- | --- | --- |
+| [ACORN.jl](https://github.com/acorn-model/ACORN.jl) | the production-cost model | BSD-3-Clause | v1.5.0 | [10.5281/zenodo.25616535](https://doi.org/10.5281/zenodo.25616535) |
+| [GenXTools](https://github.com/acorn-model/GenXTools.jl) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.11.0 | [10.5281/zenodo.25616529](https://doi.org/10.5281/zenodo.25616529) |
+| [RenewableCF.jl](https://github.com/acorn-model/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.2.0 | [10.5281/zenodo.25616503](https://doi.org/10.5281/zenodo.25616503) |
+| [NYLoadModel.jl](https://github.com/acorn-model/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.4.0 | [10.5281/zenodo.25616531](https://doi.org/10.5281/zenodo.25616531) |
+| [ny-energy-transition](https://github.com/acorn-model/ny-energy-transition) (this repository) | the study: workflow, study file, batch specifications, analysis | MIT | one release per paper | with each release |
 
-Zenodo issues a DOI for each GitHub release once its GitHub integration is turned on for a repository. The releases
-in the table were made before that, so they have no DOI yet; each repository needs a new release once the integration
-is on.
+Zenodo archives each GitHub release of these repositories and gives it a DOI.
 
 The workflow's Julia environment is pinned by `workflow/Manifest.toml`, and ACORN.jl's by its own `Manifest.toml`.
 Jobs on a cluster run in the batch image (`ghcr.io/acorn-model/sienna_ny-batch`) or, without it, in ACORN.jl's
@@ -98,11 +96,10 @@ step from GenX solutions to ACORN runs.
 2. Check the terms of TGW (for redistributing a subset), Liu et al.'s data, NYISO's load and fuel mix, ISO-NE's and
    IESO's load, FERC Form 714, and NREL's ResStock, ComStock and EFS data.
 3. Find the source of ACORN.jl's EV load.
-4. Turn on Zenodo's GitHub integration for the five repositories, then make a new release of each.
-5. Build the batch image from the released ACORN.jl commit, and record its digest with each batch.
-6. Decide the analysis dataset's contents, including the totals a rerun is compared on (generation by type, imports
+4. Build the batch image from the released ACORN.jl commit, and record its digest with each batch.
+5. Decide the analysis dataset's contents, including the totals a rerun is compared on (generation by type, imports
    and exports), and write the workflow step that produces it.
-7. Record the GODEEEP-hydro version used.
-8. Choose a license for NYLoadModel.jl's trained networks.
-9. Choose where raw results are kept, and for how long, from the project's data management plan.
+6. Record the GODEEEP-hydro version used.
+7. Choose a license for NYLoadModel.jl's trained networks.
+8. Choose where raw results are kept, and for how long, from the project's data management plan.
    
