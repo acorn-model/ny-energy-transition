@@ -26,6 +26,7 @@ yet been compared. The analysis dataset is deposited for that reason, along with
 | [GenXTools](https://github.com/acorn-model/GenXTools.jl) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.11.0 | [10.5281/zenodo.25616529](https://doi.org/10.5281/zenodo.25616529) |
 | [RenewableCF.jl](https://github.com/acorn-model/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.2.0 | [10.5281/zenodo.25616503](https://doi.org/10.5281/zenodo.25616503) |
 | [NYLoadModel.jl](https://github.com/acorn-model/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.4.0 | [10.5281/zenodo.25616531](https://doi.org/10.5281/zenodo.25616531) |
+| [temperature-correction](https://github.com/acorn-model/temperature-correction) | corrects TGW's temperatures to ERA5, before the workflow starts | MIT | v1.0.0 | [10.5281/zenodo.25616985](https://doi.org/10.5281/zenodo.25616985) |
 | [ny-energy-transition](https://github.com/acorn-model/ny-energy-transition) (this repository) | the study: workflow, study file, batch specifications, analysis | MIT | one release per paper | with each release |
 
 Zenodo archives each GitHub release of these repositories and gives it a DOI.
@@ -46,6 +47,7 @@ Energy) and NYgrid.
 | GenX case `Current_Policy_p3` and the MGA tables (capacity, CPA) | the runs, tie limits, the load target, the gas prices and the neighbors' coal prices | the GenX group; New York's gas prices and the New England and PJM East hub prices are those of the State Energy Plan's pathways analysis (NYSERDA, Technical Supplement, Annex 1, December 2026, "Fuel Price Projection") | unknown; ask the GenX group | a deposit by the GenX group, cited |
 | TGW historical and 2020-2059 experiments | all weather | MSD-LIVE, [doi:10.57931/1885756](https://doi.org/10.57931/1885756) | to check | cited |
 | TGW at the study's sites and zones: the extractions (`tgw_<year>.arrow`) and zonal temperatures | capacity factors, load | derived from TGW | as TGW's | one shared deposit for all papers |
+| ERA5 temperatures in the study's 41 zones, 1979 to June 2026 | correcting TGW's temperatures and training the load networks | derived from ERA5, [doi:10.24381/cds.adbb2d47](https://doi.org/10.24381/cds.adbb2d47) | CC BY 4.0 | [doi:10.5281/zenodo.25615925](https://doi.org/10.5281/zenodo.25615925) |
 | NYLoadModel.jl's trained networks | load | NYLoadModel.jl (not in its repository) | to set | the study's deposit |
 | NYISO hourly zonal load | training New York's load networks | NYISO | to check | cited; download commands in NYLoadModel.jl |
 | NREL ResStock and ComStock load profiles | training New York's load networks | NREL | to check | cited; download commands in NYLoadModel.jl |
