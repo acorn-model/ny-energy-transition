@@ -37,8 +37,9 @@ terms, and the actions left. The main inputs are:
   National Laboratory. https://doi.org/10.57931/1885756
 - Load: NYLoadModel.jl's networks and zone temperatures, from its release `inputs-2026-12-22`, which
   `workflow/load/get_load_inputs.sh` downloads. The networks were trained on ERA5's temperatures and the zone
-  temperatures are TGW's, corrected to ERA5: Copernicus Climate Change Service, ERA5 hourly data on single levels from
-  1940 to present, https://doi.org/10.24381/cds.adbb2d47.
+  temperatures are TGW's, corrected to ERA5 with the scripts of temperature-correction. ERA5 in the study's zones is at
+  https://doi.org/10.5281/zenodo.25615925. It comes from Copernicus Climate Change Service, ERA5 hourly data on single
+  levels from 1940 to present, https://doi.org/10.24381/cds.adbb2d47.
 - Hydro: Liu et al.'s Niagara and St. Lawrence series (https://doi.org/10.1016/j.energy.2025.137937) and GODEEEP-hydro
   (Bracken et al. 2025, https://doi.org/10.1038/s41597-025-05097-3); [data/hydro/README.md](data/hydro/README.md).
 - Ties: [data/ties/README.md](data/ties/README.md) gives the data behind Hydro-Québec's schedules.
@@ -57,9 +58,11 @@ None archived yet.
 | GenXTools | v0.11.0 | https://github.com/acorn-model/GenXTools.jl | https://doi.org/10.5281/zenodo.25616529 |
 | NYLoadModel | v0.4.0 | https://github.com/acorn-model/NYLoadModel.jl | https://doi.org/10.5281/zenodo.25616531 |
 | RenewableCF | v0.2.0 | https://github.com/acorn-model/RenewableCF.jl | https://doi.org/10.5281/zenodo.25616503 |
+| temperature-correction | v1.0.0 | https://github.com/acorn-model/temperature-correction | https://doi.org/10.5281/zenodo.25616985 |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |
 
-`workflow/Project.toml` pins GenXTools, NYLoadModel and RenewableCF.
+`workflow/Project.toml` pins GenXTools, NYLoadModel and RenewableCF. The workflow doesn't run temperature-correction: the
+temperatures it downloads are already corrected.
 
 ## Reproduce my experiment
 
