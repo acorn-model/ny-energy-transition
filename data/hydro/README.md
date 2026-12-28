@@ -159,8 +159,10 @@ The two tables are:
   the two factors;
 - `ieso_hydro_rest_cf.csv` (month, hour, cf): R's 288 values.
 
-The IESO units keep GenX's capacity, 14,565 MW, which is larger than the hydro capacity in IESO's reports, so their
-output exceeds the hydro output in IESO's reports by about the ratio of the two capacities.
+The IESO units have the capacity that `study.toml`'s `[neighbors.fleet.IESO]` gives, 11,308 MW: 9,308 MW of existing
+hydro and 2,000 MW of the new hydro in the reference scenario of IESO's 2026 Annual Planning Outlook. That is larger
+than the hydro capacity in IESO's reports, so their output exceeds the hydro output in IESO's reports by about the ratio
+of the two capacities.
 
 ### Sources and method
 
