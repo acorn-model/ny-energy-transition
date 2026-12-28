@@ -1,11 +1,13 @@
-# Hourly schedules of Hydro-Québec's two ties into New York for one climate's weather years: zone D's ties at
-# Châteauguay and Cedars (ACORN's Source_HQ_D_48) and CHPE into zone J (Source_HQ_J_81). They come from the model in
-# data/ties/hq_schedule.toml (fitted by fit_hq_schedule.py; data/ties/README.md gives the data and the method), the
-# settings in study.toml's [hq] and Montréal's daily mean temperature.
+# Hourly schedules of Hydro-Québec's trades with New York and New England for one climate's weather years: zone D's ties
+# at Châteauguay and Cedars (ACORN's Source_HQ_D_48), CHPE into zone J (Source_HQ_J_81), New England's lines in service
+# before 2026 (Phase II and Highgate, Source_HQ_NE_<bus>) and the New England Clean Energy Connect (NECEC,
+# Source_HQ_NECEC_<bus>). They come from the models in data/ties/ (hq_schedule.toml, new_england_schedule.toml and
+# hq_water.toml; data/ties/README.md gives the data and the methods), study.toml's [hq] and Montréal's daily mean
+# temperature.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/ties/hq_schedule.jl --data-root <data root> \
-#       [--temperature-dir <folder> | --temperature <daily table>] [--params data/ties/hq_schedule.toml] \
+#       [--temperature-dir <folder> | --temperature <daily table>] [--params data/ties] \
 #       [--climate historical] [--years 2012-2013] [--force]
 #
 # The temperature comes from one of:
@@ -14,13 +16,17 @@
 #   temperature at Montréal-Trudeau airport, corrected to ERA5, with columns time (UTC) and montreal_trudeau (deg C).
 # - --temperature: CSV tables with columns date and t2m_c, each day's mean temperature (deg C), such as one built from
 #   the airport's observations. Their days serve the weather years and the level years alike.
-# Each hour takes the mean temperature of its local day. Montréal and New York both keep Eastern time, and the model's
-# months, days and hours are in Eastern prevailing time (`eastern`), as NYISO's hours are.
+# Each hour takes the mean temperature of its local day. Montréal keeps Eastern time, as New York and New England do,
+# and the models' months, days and hours are in Eastern prevailing time (`eastern`).
 #
-# Zone D: clamp(L + s, lo_mw, hi_mw), where s is the shape of the [hq] zone_d level (its month, its hour of the day in
-# its season and its day's temperature response). The level L is solved once, by bisection, so that the mean over the
-# standard hours of [hq] level_years of level_climate equals the level's energy over 8,760 hours. It is then held for
-# every weather year and climate, so each year's net import depends on its weather.
+# Zone D and New England's older lines: clamp(L + s, lo, hi), where s is the market's shape (its month, its hour of the
+# day in its season and its day's temperature response). The level L is solved by bisection so that the mean over the
+# standard hours of [hq] level_years of level_climate equals an annual energy over 8,760 hours. With [hq] zone_d or
+# new_england = "water", each weather year has its own energy: the market's level at normal water plus its share of the
+# year's release anomaly, which the rule of hq_water.toml gives from Québec's inflow since 1943 (`release_anomaly`). A
+# historical weather year takes its own water, and a year of a warmed climate the water of the historical year whose
+# weather it repeats (`water_deviation`). An energy beyond the limits puts every hour at the limit. With a constant
+# level, L is the same for every weather year and climate. In both cases a year's net flow also depends on its weather.
 #
 # CHPE: its diurnal shape times a factor, capped at cap_mw. With [hq] chpe = "contract", the factor makes each season's
 # mean (winter is November-April, summer May-October, within each weather year) the Bid Quantity over 8,760 hours.
@@ -30,9 +36,12 @@
 # multiplied by the share that Québec still delivers at the day's temperature ([chpe.cold] in the model: `cold_share`);
 # the energy withheld is not made up on other days.
 #
+# NECEC: its contract's energy, the same in every hour, with CHPE's cuts on cold days when [hq] necec = "temperature".
+#
 # Writes <data root>/time_series/<climate>/ties/tie_schedule_<year>.csv: datetime (the year's 8,760 standard hours on
-# ACORN's 2019 calendar, UTC, as in tie_limits_<year>.csv), then Source_HQ_D_48 and Source_HQ_J_81 in MW, positive
-# into New York. A year whose file exists is skipped, unless --force is given.
+# ACORN's 2019 calendar, UTC, as in tie_limits_<year>.csv), then each Source's column in MW, positive into the United
+# States. With [hq] new_england = "none", the file has no columns for New England. A year whose file exists is skipped,
+# unless --force is given; a file with other columns than the settings call for is an error without --force.
 
 using CSV
 using DataFrames
@@ -42,14 +51,16 @@ using TOML
 
 include(joinpath(@__DIR__, "..", "study.jl"))
 include(joinpath(@__DIR__, "..", "weather", "tgw.jl"))
+include(joinpath(@__DIR__, "hq_water.jl"))
 
-const PARAMS = joinpath(REPO, "data", "ties", "hq_schedule.toml")
-const COLUMNS = ("Source_HQ_D_48", "Source_HQ_J_81")
+const PARAMS = joinpath(REPO, "data", "ties")
+const FIRST_WEATHER_YEAR = 1980        # TGW's experiments of 40 years repeat the weather from this year on
 const TEMPERATURES = joinpath(REPO, "data", "load", "montreal_temperatures")
 const ACORN_HOURS = DateTime(2019, 1, 1):Hour(1):DateTime(2019, 12, 31, 23)
 
 function arguments(args)
-    s = add_common_args!(ArgParseSettings(; description="Hourly schedules of Hydro-Québec's ties into New York"))
+    s = add_common_args!(ArgParseSettings(; description="Hourly schedules of Hydro-Québec's trades with New York " *
+                                                      "and New England"))
     @add_arg_table! s begin
         "--temperature-dir"
             default = TEMPERATURES
@@ -60,7 +71,7 @@ function arguments(args)
                    "(repeatable)"
         "--params"
             default = PARAMS
-            help = "the fitted model"
+            help = "folder of hq_schedule.toml, new_england_schedule.toml, hq_water.toml and quebec_water.csv"
         "--climate"
             default = "historical"
         "--years"
@@ -141,14 +152,53 @@ function table_temperatures(paths)
     return out
 end
 
-"""The annual energy (TWh) and the shape's name of study.toml's [hq] zone_d: a level of the model, or a number of
-TWh, which takes the central level's shape."""
+"""The annual energy (TWh) and the shape's name of study.toml's [hq] zone_d: "water", a level of the model, or a
+number of TWh. The energy is `nothing` with "water", which takes the central level's shape, as a number does."""
 function zone_d_level(params, hq)
     levels = params["zone_d"]["levels"]
     z = hq["zone_d"]
+    z == "water" && return nothing, levels["central"]["shape"]
     z isa Real && return Float64(z), levels["central"]["shape"]
     haskey(levels, z) && return Float64(levels[z]["twh"]), levels[z]["shape"]
-    error("study.toml's [hq] zone_d is $z: give one of $(join(sort(collect(keys(levels))), ", ")) or a number of TWh")
+    error("study.toml's [hq] zone_d is $z: give water, one of $(join(sort(collect(keys(levels))), ", ")) or a " *
+          "number of TWh")
+end
+
+"""The annual energy (TWh) of New England's older lines in study.toml's [hq] new_england: `nothing` with "water", or
+a number."""
+function new_england_level(hq)
+    z = hq["new_england"]
+    z == "water" && return nothing
+    z isa Real && return Float64(z)
+    error("study.toml's [hq] new_england is $z: give water, none or a number of TWh")
+end
+
+"""
+    years_after(study, climate, y)
+
+The years between the weather year `y` and the historical year whose weather it repeats: TGW's warmed experiments repeat
+the weather of 1980-2019, so it is 40 for an experiment of 2020-2059 and 0 for the historical one.
+"""
+function years_after(study, climate, y)
+    e = experiment(study, climate, y)
+    m = match(r"_(\d{4})_\d{4}$", e)
+    m === nothing && error("experiment $e doesn't end in its first and last years")
+    return parse(Int, m[1]) - FIRST_WEATHER_YEAR
+end
+
+"""The deviation of Québec's inflow from its mean (TWh) in year `y` of `climate`: that of the historical year `after`
+years earlier in `record` (quebec_water.csv), whatever the climate."""
+water_deviation(record, climate, y, after) = record[y - after]
+
+"""The energy that Hydro-Québec releases beyond a normal year's (TWh) in the weather year `y` of `climate`: the release
+rule `rule` (hq_water.toml), simulated from the first year of `record`."""
+function release_anomaly(record, rule, study, climate, y)
+    after = years_after(study, climate, y)
+    haskey(record, y - after) || error("quebec_water.csv has no year $(y - after)")
+    years = (minimum(keys(record)) + after):y
+    release, _ = simulate_release([water_deviation(record, climate, t, after) for t in years], rule["inflow"],
+                                  rule["storage"])
+    return last(release)
 end
 
 season(m) = m in (12, 1, 2) ? 1 : m <= 5 ? 2 : m <= 8 ? 3 : 4
@@ -160,9 +210,9 @@ function day_temperatures(loc, tday)
     return [tday[Date(t)] for t in loc]
 end
 
-"""Zone D's shape (MW, without the level) at the local hours `loc`, from the shape's terms `s` and daily
-temperatures `tday`."""
-function zone_d_shape(params, s, loc, tday)
+"""A market's shape (MW, without the level) at the local hours `loc`, from the shape's terms `s`, the model's hinges
+and seasons `params`, and daily temperatures `tday`."""
+function flow_shape(params, s, loc, tday)
     tmin = params["tmin_c"]
     cold = collect(zip(params["cold_hinges_c"], s["cold"]))
     warm = collect(zip(params["warm_hinges_c"], s["warm"]))
@@ -172,9 +222,11 @@ function zone_d_shape(params, s, loc, tday)
             for (t, T) in zip(loc, day_temperatures(loc, tday))]
 end
 
-"""The level at which the mean of clamp(level + shape, lo, hi) is `target`, by bisection."""
+"""The level at which the mean of clamp(level + shape, lo, hi) is `target`, by bisection. A target at or beyond a
+limit gives an infinite level, which puts every hour at that limit in any weather."""
 function solve_level(shape, target, lo, hi)
-    lo < target < hi || error("zone D's level of $(round(target; digits=1)) MW is outside its limits, $lo to $hi MW")
+    target <= lo && return -Inf
+    target >= hi && return Inf
     a, b = lo - maximum(shape), hi - minimum(shape)
     while b - a > 1e-6
         m = (a + b) / 2
@@ -230,14 +282,23 @@ function chpe_series(c, loc, tday, mode)
     return x
 end
 
+"""NECEC's flow (MW) at the local hours `loc`: its contract's energy over 8,760 hours, less CHPE's cuts on cold days
+(`cold`) with `mode` "temperature"."""
+function necec_series(energy_twh, cold, loc, tday, mode)
+    mw = energy_twh * 1e6 / 8760
+    mode == "contract" && return fill(mw, length(loc))
+    return mw .* cold_share.(Ref(cold), day_temperatures(loc, tday))
+end
+
+"""Write `columns` (name => MW in each hour of ACORN_HOURS) to `path`."""
 function write_schedule(path, columns)
     mkpath(dirname(path))
     tmp = path * ".tmp"
     open(tmp, "w") do io
-        println(io, join(["datetime"; collect(COLUMNS)], ","))
+        println(io, join(["datetime"; first.(columns)], ","))
         for (i, t) in enumerate(ACORN_HOURS)
             print(io, Dates.format(t, dateformat"yyyy-mm-dd HH:MM:SS"))
-            for c in columns
+            for (_, c) in columns
                 v = round(c[i]; digits=2)
                 @printf(io, ",%.2f", v == 0 ? 0.0 : v)
             end
@@ -247,22 +308,47 @@ function write_schedule(path, columns)
     mv(tmp, path; force=true)
 end
 
+"""The Sources that the schedules hold with study.toml's [hq], in the order of their columns."""
+function schedule_sources(hq)
+    sources = ["Source_HQ_D_48", "Source_HQ_J_81"]
+    hq["new_england"] == "none" ||
+        append!(sources, ["Source_$(name)_$(hq["new_england_bus"])" for name in ("HQ_NE", "HQ_NECEC")])
+    return sources
+end
+
+"""A market whose level this script solves: its table in hq_water.toml's [levels], the model of its shape and its
+shape's terms, its limits (MW), and its constant annual energy (TWh), or `nothing` when it follows the water."""
+struct Market
+    name::String
+    model::Dict{String, Any}
+    shape::Dict{String, Any}
+    lo::Float64
+    hi::Float64
+    twh::Union{Nothing, Float64}
+end
+
 function main(args)
     a = arguments(args)
     study = read_study(a["study"])
     root, climate = a["data-root"], a["climate"]
     years = climate_years(study, climate, a["years"])
+    hq = study["hq"]
+    sources = schedule_sources(hq)
     out(y) = joinpath(series_dir(root, climate, "ties"), "tie_schedule_$y.csv")
+    header = join(["datetime"; sources], ",")
+    other = a["force"] ? Int[] : filter(y -> isfile(out(y)) && readline(out(y)) != header, years)
+    isempty(other) || error("$climate's tie schedules of $(years_string(other)) don't have the columns $header, " *
+                            "which study.toml's [hq] calls for: write them again with --force")
     todo = a["force"] ? years : filter(y -> !isfile(out(y)), years)
     isempty(todo) && return println("$climate: every tie schedule file exists for $(years_string(years))")
 
-    hq = study["hq"]
-    params = TOML.parsefile(a["params"])
-    twh, shape_name = zone_d_level(params, hq)
-    shape = params["zone_d"]["shapes"][shape_name]
-    mode = hq["chpe"]
+    model(name) = TOML.parsefile(joinpath(a["params"], name))
+    params, water = model("hq_schedule.toml"), model("hq_water.toml")
+    record = read_water(joinpath(a["params"], "quebec_water.csv"))
+    mode, necec = hq["chpe"], hq["necec"]
     mode in ("contract", "floor", "temperature") ||
         error("study.toml's [hq] chpe is $mode: give contract, floor or temperature")
+    necec in ("contract", "temperature") || error("study.toml's [hq] necec is $necec: give contract or temperature")
     level_climate, level_years = hq["level_climate"], parse_years(hq["level_years"])
     if isempty(a["temperature"])
         temperatures(c, years) = hourly_temperatures(a["temperature-dir"], study, c, years)
@@ -272,19 +358,43 @@ function main(args)
     else
         tday_level = tday = table_temperatures(a["temperature"])
     end
+    level_hours = reduce(vcat, eastern.(standard_hours(y)) for y in level_years)
 
-    lo, hi = Float64(params["lo_mw"]), Float64(params["hi_mw"])
-    s = reduce(vcat, zone_d_shape(params, shape, eastern.(standard_hours(y)), tday_level) for y in level_years)
-    level = solve_level(s, twh * 1e6 / 8760, lo, hi)
-    @printf("zone D: [hq] zone_d = %s, %.2f TWh a year with shape %s; level %.1f MW, solved over %s %s\n",
-            repr(hq["zone_d"]), twh, shape_name, level, level_climate, years_string(level_years))
-    println("CHPE: $mode")
+    # the flow of market `m`, as a function of the weather year and its local hours
+    function market_flow(m)
+        level_shape = flow_shape(m.model, m.shape, level_hours, tday_level)
+        level(twh) = solve_level(level_shape, twh * 1e6 / 8760, m.lo, m.hi)
+        fixed = m.twh === nothing ? nothing : level(m.twh)
+        l = water["levels"][m.name]
+        println("$(m.name): ", m.twh === nothing ? "$(l["normal_twh"]) TWh a year at normal water, plus " *
+                "$(l["share"]) of the year's release anomaly" : "$(m.twh) TWh a year")
+        return function (y, loc)
+            anomaly = release_anomaly(record, water["rule"], study, climate, y)
+            L = fixed === nothing ? level(l["normal_twh"] + l["share"] * anomaly) : fixed
+            return clamp.(L .+ flow_shape(m.model, m.shape, loc, tday), m.lo, m.hi)
+        end
+    end
+    println("levels solved over $level_climate $(years_string(level_years))")
+    # each Source's flow (MW, positive into the United States) as a function of the weather year and its local hours, in
+    # the order of `sources`
+    twh, shape = zone_d_level(params, hq)
+    flows = Function[market_flow(Market("new_york", params, params["zone_d"]["shapes"][shape], params["lo_mw"],
+                                        params["hi_mw"], twh)),
+                     (y, loc) -> chpe_series(params["chpe"], loc, tday, mode)]
+    if hq["new_england"] != "none"
+        ne = model("new_england_schedule.toml")
+        push!(flows, market_flow(Market("new_england", ne, ne["shapes"][hq["new_england_shape"]], ne["fit_lo_mw"],
+                                        hq["new_england_limit_mw"], new_england_level(hq))))
+        push!(flows, (y, loc) -> necec_series(hq["necec_twh"], params["chpe"]["cold"], loc, tday, necec))
+    end
+    length(flows) == length(sources) || error("$(length(sources)) Sources but $(length(flows)) flows")
     for y in todo
         loc = eastern.(standard_hours(y))
-        zone_d = clamp.(level .+ zone_d_shape(params, shape, loc, tday), lo, hi)
-        chpe = chpe_series(params["chpe"], loc, tday, mode)
-        write_schedule(out(y), (zone_d, chpe))
-        @printf("%d: zone D %.2f TWh, CHPE %.2f TWh\n", y, sum(zone_d) / 1e6, sum(chpe) / 1e6)
+        columns = [s => f(y, loc) for (s, f) in zip(sources, flows)]
+        write_schedule(out(y), columns)
+        println("$y: ", join([@sprintf("%s %.2f TWh", s, sum(c) / 1e6) for (s, c) in columns], ", "),
+                @sprintf("; the water's release anomaly %.1f TWh",
+                         release_anomaly(record, water["rule"], study, climate, y)))
         flush(stdout)
     end
 end

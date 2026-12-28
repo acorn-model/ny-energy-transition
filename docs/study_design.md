@@ -50,6 +50,23 @@ GenXTools spreads each GenX zone's new wind and solar over the zone's buses in p
 at each bus in ACORN's reference run. With a `cpa_table` in `study.toml`, step 2 places a policy's new wind and solar at
 their candidate project areas instead.
 
+## Hydro-Québec's exports
+
+Hydro-Québec's trades with New York and New England follow fixed hourly schedules (`[hq]`;
+[data/ties/README.md](../data/ties/README.md) gives the data, the fits and their errors).
+
+- **Wet and dry years.** Exports on the older ties follow Québec's water. A rule fitted to 2007-2024 turns each year's
+  inflow and stored energy into a release above or below normal, and New York takes 47% of the difference and New
+  England 30%. A year of a warmed climate takes the water of the historical year whose weather it repeats. The schedules
+  leave out any effect of warming on runoff.
+- **Normal years.** In a year of normal water, zone D exports 4.7 TWh to Québec and New England's older lines import
+  3.7 TWh. Both levels assume that the two contracts below displace other sales in the same shares.
+- **Contracts.** CHPE delivers 10.4 TWh a year to New York City and the New England Clean Energy Connect 9.45 TWh to New
+  England. Both lose energy on days colder than -15 °C in Montréal and neither is cut in dry years.
+- **New England.** GenX has a line from Québec to New England, with 1,826 MW existing and 1,200 MW new in every
+  portfolio, and the schedules hold ACORN's flows on both. The two ties end at Southington, the 345 kV bus with most of
+  New England's modeled load.
+
 ## Fuel prices
 
 Step 2 writes the runs' weekly fuel prices (`[fuel]`) from the GenX case's hourly prices. New York's gas prices are the

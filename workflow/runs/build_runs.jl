@@ -67,6 +67,10 @@
 #   every run each time it runs, whether it keeps or rebuilds config/gen; add_transmission starts from the same tables
 #   each time, so the builds are never added twice. simulation.json's interface_limits tells ACORN to use its own copy
 #   of the table, or interfaceflow_limits.csv where GenX sets or widens New York's limits.
+#   With [hq] new_england, external_interconnects.csv also gets New England's trades with Hydro-Québec, which
+#   GenXTools' line map leaves out (add_new_england!): HQ_NE, the lines in service before 2026, at the GenX line's
+#   existing capacity, and HQ_NECEC at the capacity that the run's solution adds to it, both at [hq] new_england_bus.
+#   ACORN's runs with neighbors = "nodes" hold them to the schedules of ties/hq_schedule.jl.
 # It also writes [fuel]'s weekly fuel prices to <data root>/fuel/<[fuel] file> (write_fuel_prices) and each run's build
 # log to <data root>/logs/<policy>/build_<run>.log. ACORN does not read config/gen/'s COST_1; for New York's gas units
 # it holds their heat rate times their zone's mean gas price in [acorn] fuel_prices, which equals the zone's yearly mean
@@ -94,6 +98,8 @@ using NYLoadModel
 using Statistics
 
 include(joinpath(@__DIR__, "..", "study.jl"))
+
+const GENX_NEW_ENGLAND_LINE = "HQ_to_NENG_Rest"          # GenX's line from Hydro-Québec to New England
 
 function arguments(args)
     s = add_common_args!(ArgParseSettings(; description="ACORN run folders for the study's GenX solutions"))
@@ -317,6 +323,48 @@ function price_neighbor_hydrogen!(out, price)
     return count(h2)
 end
 
+"""
+    add_new_england!(out, genx_case, hq)
+
+Add New England's trades with Hydro-Québec to a run's config/grid/external_interconnects.csv, with `hq`, study.toml's
+[hq]: HQ_NE, whose limits are the existing capacity of GenX's line from Québec to New England, and HQ_NECEC, whose
+limits are the capacity that the solution adds to the line (transmission_expansion.csv), left out when it adds none.
+GenXTools.add_transmission writes both tables anew each time, without these rows. Returns the rows' limits, name => MW.
+"""
+function add_new_england!(out, genx_case, hq)
+    hq["new_england"] == "none" && return Pair{String, Float64}[]
+    grid, bus = joinpath(out, "config", "grid"), Int(hq["new_england_bus"])
+    buses = CSV.read(joinpath(grid, "bus_config.csv"), DataFrame; select=[:busIdx, :zone])
+    any((buses.busIdx .== bus) .& isequal.(buses.zone, "ISONE")) ||
+        error("study.toml's [hq] new_england_bus is $bus, which is not a bus of ISONE in $grid")
+    lines = GenXTools.genx_lines(genx_case)
+    i = findfirst(==(GENX_NEW_ENGLAND_LINE), lines.path)
+    i === nothing && error("the GenX case has no line $GENX_NEW_ENGLAND_LINE")
+
+    expansion = joinpath(grid, "transmission_expansion.csv")
+    report = GenXTools.read_table(expansion)
+    row = findfirst(isequal(GENX_NEW_ENGLAND_LINE), report.genx_line)
+    added = row === nothing ? 0.0 : Float64(report.new_mw[row])
+    limits = ["HQ_NE" => lines.existing_mw[i]]
+    if added > 0
+        push!(limits, "HQ_NECEC" => added)
+        report.table = convert(Vector{Any}, report.table)
+        report.target = convert(Vector{Any}, report.target)
+        report.note = convert(Vector{Any}, report.note)
+        report.table[row], report.target[row], report.change_mw[row] = "interconnect", "Source_HQ_NECEC_$bus", added
+        report.note[row] = "New England Clean Energy Connect, added by build_runs.jl"
+        GenXTools.write_table(expansion, report; float_format="%.1f")
+    end
+    path = joinpath(grid, "external_interconnects.csv")
+    ext = GenXTools.read_table(path)
+    for (name, mw) in limits
+        push!(ext, (; name, bus_id=bus, interface="HQ", if_min_mw=-mw, if_max_mw=mw, border_branches=missing);
+              promote=true)
+    end
+    GenXTools.write_table(path, ext)
+    return limits
+end
+
 """Set this study's options, interface_limits, neighbor_ev (removed when false), neighbor_renewables (removed when
 "units"), hydrogen_fuel (removed when `nothing`) and load_scaling (removed when `scaling` is `nothing`) in a run's
 simulation.json, keeping the order of its keys."""
@@ -489,6 +537,9 @@ function main(args)
                                            reference, out; network=genx_case, case_id=sol.case_id,
                                            iteration=sol.iteration, mga=sol.mga, interface_limits,
                                            add_genx_builds)
+                limits = add_new_england!(out, genx_case, study["hq"])
+                isempty(limits) || println("Hydro-Québec to New England: ",
+                                           join(["$name $mw MW" for (name, mw) in limits], ", "))
             end
         end
         println("$run: $(built && !a["force"] ? "kept" : "built") config/gen; " *
