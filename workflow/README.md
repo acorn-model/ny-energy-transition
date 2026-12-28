@@ -117,11 +117,11 @@ The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs
 `batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
 production batch; each file's header gives the commands.
 
-With `[hq] zone_d`, `new_england` and `ontario` at `"water"`, step 9 sets each weather year's exports from Québec's water
-of that year, down to `zone_d_lowest_twh` for zone D. Step 2 adds New England's two ties with Québec and Ontario's one
-to every run. Runs with `neighbors = "sources"` need `new_england = "none"` and `ontario = "none"` in both steps, because
-they have no load there to take that power. Step 9 stops if a schedule on disk has other ties than the settings call
-for; `--force` writes it again.
+With `[hq] zone_d`, `new_england` and `ontario` at `"water"`, step 9 sets each weather year's exports from Québec's
+water of that year, down to `zone_d_lowest_twh` for zone D. Step 2 adds New England's two ties with Québec and Ontario's
+one to every run. Runs with `neighbors = "sources"` need `new_england = "none"` and `ontario = "none"` in both steps,
+because they have no load there to take that power. Step 9 stops if a schedule on disk has other ties than the settings
+call for, and otherwise skips the schedules it finds. After any change to `[hq]`, `--force` writes them again.
 
 `weather/ieso_hydro.jl` holds `cf_neighbors.jl`'s IESO hydro series, from the IESO terms in the data root's `ieso/`.
 

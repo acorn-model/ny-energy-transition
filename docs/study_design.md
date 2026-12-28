@@ -70,9 +70,9 @@ Hydro-Québec's trades with New York, New England and Ontario follow fixed hourl
   New England's modeled load.
 - **Ontario.** The trade follows Québec's water, and Ontario takes 38% of the release above or below normal. In a year
   of normal water, Ontario exports 1.4 TWh to Québec. Unlike the levels of zone D and New England, this one isn't
-  lowered for the two contracts, because Ontario's trade changed little in their first months. The schedule stays
-  within the 1,930 MW of GenX's line and enters Ontario near Niagara, where it sends the least power through New York's
-  zone D.
+  lowered for the two contracts: Ontario's full share would put a normal year close to its lowest flow since 2018. The
+  schedule stays within the 1,930 MW of GenX's line and enters Ontario near Niagara, where it sends the least power
+  through New York's zone D.
 
 ## Fuel prices
 

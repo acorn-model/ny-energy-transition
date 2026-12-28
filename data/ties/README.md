@@ -1,8 +1,8 @@
 # data/ties
 
-Hydro-Québec trades with New York and New England on four ties and with Ontario on a fifth. ACORN, the study's hourly
-model of New York's grid, follows a fixed hourly schedule of each (`tie_schedule_<year>.csv`, read with its option
-`source_schedules: "fixed"`). This folder holds the data and the fitted models behind the schedules.
+The study models Hydro-Québec's trade with New York and New England as four ties, and with Ontario as a fifth. ACORN,
+the study's hourly model of New York's grid, follows a fixed hourly schedule of each (`tie_schedule_<year>.csv`, read
+with its option `source_schedules: "fixed"`). This folder holds the data and the fitted models behind the schedules.
 `workflow/ties/hq_schedule.jl` writes them for each weather year, with the settings of `study.toml`'s `[hq]`. Flows are
 in MW and positive out of Québec, so a negative flow is an export to Québec.
 
@@ -60,7 +60,8 @@ repeats: 2022 takes that of 1982. The schedules leave out any effect of warming 
 
 Over 2016-2025, each region's yearly net flow from Québec follows Québec's generation less its use. The slope is the
 region's share of a change in Québec's surplus: 0.47 for New York (standard error 0.03, R² 0.97) and 0.30 for New
-England (0.02, R² 0.96). The rest is trade with Québec's other neighbors.
+England (0.02, R² 0.96). Ontario's share is 0.38 (below). The three add up to more than 1, because trade with Labrador
+and New Brunswick moves the other way.
 
 ### Levels at normal water
 
@@ -269,7 +270,8 @@ later in every month. There are two shapes:
 | `recent_2023_2026` | 2023 to 27 December 2026 | 34,848 | 0.54 | 0.62 |
 
 The default is `recent_2023_2026`. Fitted without 2026, the recent shape predicts that year's daily flows better than
-the older one: its errors are 324 MW against 365 MW in January and February, and 409 MW against 452 MW over the year.
+the older one: given each period's mean flow, its root-mean-square errors are 324 MW against 365 MW in January and
+February, and 409 MW against 452 MW over the year.
 
 ### The level
 
@@ -277,29 +279,30 @@ Ontario's level at normal water is its mean flow in 2018-2022, 3.9 TWh, less its
 (13.9 TWh, standard error 2.4). The share is the slope of its yearly flow on Québec's generation less its use in
 2018-2025: 0.38 (standard error 0.04, R² 0.95). The level is then -1.4 TWh a year (standard error 1.1 TWh).
 
-Nothing is deducted for CHPE and NECEC. This differs from the rule for zone D and New England's older lines, whose
-levels fall by their shares of the two contracts.
+Nothing is deducted for CHPE and NECEC, unlike for zone D and New England's older lines, whose levels fall by their
+shares of the two contracts. Ontario's full share would put a year of normal water close to its lowest flow since 2018.
 
-The contracts' first months give the only evidence on this choice. From March to October 2026 they delivered about 7.4
-TWh, and Québec's generation less its use was 3.2 TWh higher than in the same months of 2025. Ontario's share of that
-increase alone would have raised its flow by 1.2 TWh. With its share of the contracts deducted as well, the flow would
-have fallen by 1.6 TWh. It fell by less than half a TWh, which lies between the two, so the contracts may displace some
-of Québec's sales to Ontario, but less than Ontario's full share. The evidence is weak: eight months of one dry year.
+The contracts' first months are the only direct evidence on this choice. From March to October 2026 they delivered about
+7.4 TWh, and Québec's generation less its use was 3.2 TWh higher than in the same months of 2025. Ontario's share of
+that increase alone would have raised its flow by 1.2 TWh. With its share of the contracts deducted as well, the flow
+would have fallen by 1.6 TWh. It fell by less than half a TWh, which lies between the two, so the contracts may displace
+some of Québec's sales to Ontario, but less than Ontario's full share. The evidence is weak: eight months of one dry
+year.
 
-The full share would lower Ontario's level by 7.6 TWh, to -9.0 TWh in a year of normal water. That is close to its
-lowest net flow over any 12 months since 2018. In the driest years, the level would be about -17 TWh, or nearly 1,930 MW
-of exports in every hour, far more than any year on record.
+The full share would lower Ontario's level by 7.6 TWh, to -9.0 TWh in a year of normal water. In the driest years, the
+level would be about -17 TWh, or nearly 1,930 MW of exports in every hour, far more than any year on record.
 
 In 1982-2019 the schedules range from -9.2 TWh (1989) to 5.4 TWh (1983), and with the weather of `rcp45hotter` from -8.6
 to 5.9 TWh. The recorded years, 2018-2026, range from about -9 to 5 TWh. Predicted from the water and storage alone, the
-flows of 2023-2025 have a root-mean-square error of 2.2 TWh, and each prediction is lower than the flow.
+flows of 2023-2025 have a root-mean-square error of 2.2 TWh, and each prediction is lower than the flow. This isn't an
+independent test, because the share's fit includes these years.
 
 ### The bus
 
 ACORN models Ontario with three buses: 100, near Cornwall, and 102 and 103, near Niagara. Most of Québec's lines land in
 eastern Ontario, but bus 100 has its own line to New York's zone D, limited to 300 MW. Power that enters Ontario at one
-bus and serves load at the others flows partly through New York. With 1,930 MW entering, and Ontario's supply reduced
-in the shares of its load at each bus, the flows into New York (MW) are:
+bus and serves load at the others flows partly through New York. If 1,930 MW enters at one bus and displaces Ontario's
+supply at each bus in proportion to its load, the flows into New York (MW) are:
 
 | Bus | 100 to 48 (limit 300 MW) | 102 to 54 | 103 to 54 |
 | --- | --- | --- | --- |
@@ -321,8 +324,6 @@ Like New England's ties, Ontario's needs `neighbors = "nodes"`; runs with `neigh
 - The real trade follows Ontario's price within the day and the month, and a fixed schedule cannot. In a cold spell,
   Ontario exports to Québec even when its own supply is tight. ACORN cuts the export only to avoid shedding load, in
   Ontario, New York or another region (`cut_scheduled_exports`).
-- The shares of New York, New England and Ontario come to more than 1. Québec's trade with its other neighbors,
-  Labrador and New Brunswick, moves the other way.
 
 ## CHPE
 
