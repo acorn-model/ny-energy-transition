@@ -90,7 +90,7 @@ says what is skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/
 | 6 | `weather/cf_runs.jl`, `weather/cf_neighbors.jl` | the runs' wind and solar series, and the neighbors' wind, solar and hydro series; `weather/cf.sbatch` runs both on a SLURM cluster |
 | 7 | `load/load_scaling.jl` | `load_scaling.json` (levels at which New York's annual load in 2012 weather equals the GenX case's New York demand, both gross of distributed PV), `load_scaling` in every run's `simulation.json`, and the monthly load factors (`config/neighbors/monthly_factors.csv`): with `"genx"`, those at which each neighbor region's load in 2012 weather equals the GenX case's demand in each month, and with `"ny"` or `"efs"`, factors that depend on the levels; `load/load_scaling.sbatch` runs it on a SLURM cluster |
 | 8 | `ties/build_ties.jl` | the tie limits, and those of the HTP/VFT sensitivity; `ties/ties.sbatch` runs it on a SLURM cluster |
-| 9 | `ties/hq_schedule.jl` | the hourly schedules of Hydro-Québec's trades with New York (zone D and CHPE) and New England, at the levels of `study.toml`'s `[hq]`, from the fitted models in `data/ties/` and Montréal's temperature, from `get_load_inputs.sh` (`data/ties/README.md` gives the data and the methods) |
+| 9 | `ties/hq_schedule.jl` | the hourly schedules of Hydro-Québec's trades with New York (zone D and CHPE), New England and Ontario, at the levels of `study.toml`'s `[hq]`, from the fitted models in `data/ties/` and Montréal's temperature, from `get_load_inputs.sh` (`data/ties/README.md` gives the data and the methods) |
 
 Steps 2 and 7 need New York's load of `factor_years`, for the monthly load factors, only with `[neighbors]
 growth = "ny"` or `"efs"`. With `"genx"` (the study's setting), the factors need the neighbors' load of 2012 instead.
@@ -117,10 +117,11 @@ The batch specifications `batch/battery_{0,a,b,nodes}.toml` run the study's runs
 `batch/manifest.py`, and `batch/experiments.toml` runs the timing and memory experiments that come before the
 production batch; each file's header gives the commands.
 
-With `[hq] zone_d` and `new_england` at `"water"`, step 9 sets each weather year's exports from Québec's water of that
-year, down to `zone_d_lowest_twh` for zone D. Step 2 adds New England's two ties with Québec to every run. Runs with
-`neighbors = "sources"` need `new_england = "none"` in both steps, because they have no load in New England to take that
-power. Step 9 stops if a schedule on disk has other ties than the settings call for; `--force` writes it again.
+With `[hq] zone_d`, `new_england` and `ontario` at `"water"`, step 9 sets each weather year's exports from Québec's
+water of that year, down to `zone_d_lowest_twh` for zone D. Step 2 adds New England's two ties with Québec and Ontario's
+one to every run. Runs with `neighbors = "sources"` need `new_england = "none"` and `ontario = "none"` in both steps,
+because they have no load there to take that power. Step 9 stops if a schedule on disk has other ties than the settings
+call for, and otherwise skips the schedules it finds. After any change to `[hq]`, `--force` writes them again.
 
 `weather/ieso_hydro.jl` holds `cf_neighbors.jl`'s IESO hydro series, from the IESO terms in the data root's `ieso/`.
 

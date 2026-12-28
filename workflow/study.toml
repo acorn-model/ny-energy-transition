@@ -360,7 +360,8 @@ Source_PJM_HTP_VFT_81 = 975.0
 # Hydro-Québec's trades with New York and New England follow fixed hourly schedules (workflow/ties/hq_schedule.jl;
 # data/ties/README.md gives the data and the methods). There are four: zone D's ties at Châteauguay and Cedars
 # (Source_HQ_D_48), CHPE into zone J (Source_HQ_J_81), New England's lines in service before 2026 (Source_HQ_NE_35) and
-# the New England Clean Energy Connect, a 1,200 MW line opened in 2026 (NECEC, Source_HQ_NECEC_35).
+# the New England Clean Energy Connect, a 1,200 MW line opened in 2026 (NECEC, Source_HQ_NECEC_35). A fifth holds
+# Québec's trade with Ontario (Source_HQ_ON_103).
 # - zone_d: zone D's annual net import. "water" gives each weather year its own, from Québec's inflow and storage, about
 #   -4.7 TWh in a year of normal water. "low" (-5.0 TWh), "central" (+1.0 TWh), "high" (+9.9 TWh) or a number of TWh
 #   (with the central level's shape) holds one level for every year.
@@ -377,6 +378,11 @@ Source_PJM_HTP_VFT_81 = 975.0
 # - new_england_limit_mw: the older lines' import limit, their capacity in the GenX case.
 # - necec: "temperature" (necec_twh a year at a constant flow, less CHPE's cuts on cold days) or "contract" (no cuts).
 # - new_england_bus: the ACORN bus where New England's two lines end, Southington (345 kV).
+# - ontario: Ontario's annual net import. "water" follows Québec's water as zone D does, with about -1.4 TWh in a year
+#   of normal water; this level isn't lowered for the two contracts. A number of TWh holds one level. "none" leaves the
+#   trade out, as runs with neighbors = "sources" need, since they have no load in Ontario.
+# - ontario_shape: the trade's shape, one of ontario_schedule.toml's [shapes].
+# - ontario_bus: the ACORN bus where the trade enters Ontario, chosen to put the least on Ontario's line to zone D.
 # The levels are solved over the weather of level_years of level_climate. site is Montréal-Trudeau airport (latitude,
 # longitude), which sites.jl adds to the extraction's site table. The schedules follow the 2 m temperature there,
 # corrected to ERA5 (data/load/).
@@ -390,6 +396,9 @@ new_england_limit_mw = 1826.0
 necec = "temperature"
 necec_twh = 9.45
 new_england_bus = 35
+ontario = "water"
+ontario_shape = "recent_2023_2026"
+ontario_bus = 103
 level_climate = "historical"
 level_years = "1982-2019"
 site = [45.467, -73.75]

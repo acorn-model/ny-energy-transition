@@ -3,7 +3,7 @@
 # before 2026 (Phase II and Highgate, Source_HQ_NE_<bus>) and the New England Clean Energy Connect (NECEC,
 # Source_HQ_NECEC_<bus>). They come from the models in data/ties/ (hq_schedule.toml, new_england_schedule.toml and
 # hq_water.toml; data/ties/README.md gives the data and the methods), study.toml's [hq] and Montréal's daily mean
-# temperature.
+# temperature. Québec's trade with Ontario (Source_HQ_ON_<bus>, ontario_schedule.toml) follows in the same way.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/ties/hq_schedule.jl --data-root <data root> \
@@ -29,6 +29,7 @@
 # still varies from hour to hour in the driest years. An energy beyond the limits puts every hour at the limit. With a
 # constant level, L is the same for every weather year and climate. In both cases a year's net flow also depends on its
 # weather.
+# Ontario's flow has the same form, with [hq] ontario and the level and share of ontario_schedule.toml.
 #
 # CHPE: its diurnal shape times a factor, capped at cap_mw. With [hq] chpe = "contract", the factor makes each season's
 # mean (winter is November-April, summer May-October, within each weather year) the Bid Quantity over 8,760 hours.
@@ -41,9 +42,9 @@
 # NECEC: its contract's energy, the same in every hour, with CHPE's cuts on cold days when [hq] necec = "temperature".
 #
 # Writes <data root>/time_series/<climate>/ties/tie_schedule_<year>.csv: datetime (the year's 8,760 standard hours on
-# ACORN's 2019 calendar, UTC, as in tie_limits_<year>.csv), then each Source's column in MW, positive into the United
-# States. With [hq] new_england = "none", the file has no columns for New England. A year whose file exists is skipped,
-# unless --force is given; a file with other columns than the settings call for is an error without --force.
+# ACORN's 2019 calendar, UTC, as in tie_limits_<year>.csv), then each Source's column in MW, positive out of Québec.
+# With [hq] new_england or ontario = "none", the file has no columns for that region. A year whose file exists is
+# skipped, unless --force is given; a file with other columns than the settings call for is an error without --force.
 
 using CSV
 using DataFrames
@@ -73,7 +74,8 @@ function arguments(args)
                    "(repeatable)"
         "--params"
             default = PARAMS
-            help = "folder of hq_schedule.toml, new_england_schedule.toml, hq_water.toml and quebec_water.csv"
+            help = "folder of hq_schedule.toml, new_england_schedule.toml, ontario_schedule.toml, hq_water.toml " *
+                   "and quebec_water.csv"
         "--climate"
             default = "historical"
         "--years"
@@ -166,13 +168,13 @@ function zone_d_level(params, hq)
           "number of TWh")
 end
 
-"""The annual energy (TWh) of New England's older lines in study.toml's [hq] new_england: `nothing` with "water", or
-a number."""
-function new_england_level(hq)
-    z = hq["new_england"]
+"""The annual energy (TWh) in study.toml's [hq] `key` ("new_england", for its older lines, or "ontario"): `nothing`
+with "water", or a number."""
+function region_level(hq, key)
+    z = hq[key]
     z == "water" && return nothing
     z isa Real && return Float64(z)
-    error("study.toml's [hq] new_england is $z: give water, none or a number of TWh")
+    error("study.toml's [hq] $key is $z: give water, none or a number of TWh")
 end
 
 """
@@ -315,12 +317,13 @@ function schedule_sources(hq)
     sources = ["Source_HQ_D_48", "Source_HQ_J_81"]
     hq["new_england"] == "none" ||
         append!(sources, ["Source_$(name)_$(hq["new_england_bus"])" for name in ("HQ_NE", "HQ_NECEC")])
+    hq["ontario"] == "none" || push!(sources, "Source_HQ_ON_$(hq["ontario_bus"])")
     return sources
 end
 
-"""A market whose level this script solves: its table in hq_water.toml's [levels], the model of its shape and its
-shape's terms, its limits (MW), its constant annual energy (TWh), or `nothing` when it follows the water, and the
-lowest annual energy (TWh) that the water can give it."""
+"""A market whose level this script solves: the name of its level at normal water (from hq_water.toml's [levels] or
+ontario_schedule.toml's [level]), the model of its shape and its shape's terms, its limits (MW), its constant annual
+energy (TWh), or `nothing` when it follows the water, and the lowest annual energy (TWh) that the water can give it."""
 struct Market
     name::String
     model::Dict{String, Any}
@@ -379,8 +382,8 @@ function main(args)
         end
     end
     println("levels solved over $level_climate $(years_string(level_years))")
-    # each Source's flow (MW, positive into the United States) as a function of the weather year and its local hours, in
-    # the order of `sources`
+    # each Source's flow (MW, positive out of Québec) as a function of the weather year and its local hours, in the
+    # order of `sources`
     twh, shape = zone_d_level(params, hq)
     flows = Function[market_flow(Market("new_york", params, params["zone_d"]["shapes"][shape], params["lo_mw"],
                                         params["hi_mw"], twh, hq["zone_d_lowest_twh"])),
@@ -388,8 +391,14 @@ function main(args)
     if hq["new_england"] != "none"
         ne = model("new_england_schedule.toml")
         push!(flows, market_flow(Market("new_england", ne, ne["shapes"][hq["new_england_shape"]], ne["fit_lo_mw"],
-                                        hq["new_england_limit_mw"], new_england_level(hq), -Inf)))
+                                        hq["new_england_limit_mw"], region_level(hq, "new_england"), -Inf)))
         push!(flows, (y, loc) -> necec_series(hq["necec_twh"], params["chpe"]["cold"], loc, tday, necec))
+    end
+    if hq["ontario"] != "none"
+        on = model("ontario_schedule.toml")
+        water["levels"]["ontario"] = on["level"]
+        push!(flows, market_flow(Market("ontario", on, on["shapes"][hq["ontario_shape"]], on["lo_mw"], on["hi_mw"],
+                                        region_level(hq, "ontario"), -Inf)))
     end
     length(flows) == length(sources) || error("$(length(sources)) Sources but $(length(flows)) flows")
     for y in todo
