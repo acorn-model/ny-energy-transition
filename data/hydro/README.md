@@ -1,10 +1,13 @@
 # data/hydro
 
-`workflow/hydro/hydro.jl` writes the hourly capacity factors of ACORN's six New York hydro units from two hydropower
-data sets, for the historical climate and for TGW's future experiments. Their files are not in this repository; the
-script takes their paths as arguments. This folder holds one table the script reads, `tgw_great_lakes_warming.csv`
-(below). The section "Ontario (IESO)" describes the IESO hydro units' series, which
-`workflow/weather/cf_neighbors.jl` makes from two tables that `workflow/hydro/ieso.jl` derives from IESO's reports.
+`workflow/hydro/hydro.jl` writes the hourly capacity factors of ACORN's six New York hydro units, and of the hydro in
+New England and PJM, from two hydropower data sets. It does so for the historical climate and for TGW's future
+experiments. The data sets' files are not in this repository; the script takes their paths as arguments. This folder
+holds one table the script reads, `tgw_great_lakes_warming.csv` (below).
+
+The section "New England and PJM" describes those regions' series. The section "Ontario (IESO)" describes the IESO hydro
+units' series, which `workflow/weather/cf_neighbors.jl` makes from two tables that `workflow/hydro/ieso.jl` derives from
+IESO's reports.
 
 - Liu et al. (2025), Energy, https://doi.org/10.1016/j.energy.2025.137937: hourly output of the Robert Moses Niagara
   and Robert Moses - St. Lawrence plants. `hydro.jl` reads one file per plant and year from one folder (`--liu-dir`):
@@ -22,8 +25,8 @@ script takes their paths as arguments. This folder holds one table the script re
   US hydropower plants, 1982-2019, and projections for TGW's four future scenarios, 2021-2099. The study uses version
   1.2.0, https://doi.org/10.5281/zenodo.17873037 (CC0 1.0; the record holds one zip file, and the concept DOI
   https://doi.org/10.5281/zenodo.13776944 resolves to the latest version). `hydro.jl` reads two of its tables:
-  - `--godeeep-plants`: `godeeep_hydro_plants.csv`, one row per plant, with the columns eia_id, plant (its name), state
-    and nameplate_capacity (MW);
+  - `--godeeep-plants`: `godeeep_hydro_plants.csv`, one row per plant, with the columns eia_id, plant (its name), state,
+    lat, lon, ba (its balancing authority) and nameplate_capacity (MW);
   - `--godeeep-weekly`: `hist_weekly.parquet` for the historical climate, or a future scenario's
     `<scenario>_weekly.parquet`, with one row per plant and week and the columns datetime (the week's first day),
     eia_id, plant (its name), p_avg (the week's mean output, MW) and scenario. A CSV file with these columns, gzipped
@@ -39,13 +42,35 @@ script takes their paths as arguments. This folder holds one table the script re
   series is 12.0 MW at Rochester 5 (19.1 MW from acorn-julia's files), 3.9 MW at Neversink (6.0 MW), 10.3 MW at Bennetts
   Bridge (9.7 MW) and 26.0 MW at Spier Falls (25.5 MW).
 
-  The whole tables or only their New York rows will do: `hydro.jl` keeps the plants whose state is NY and looks up,
-  by the weekly table's plant name, the four other units that the least-cost run's `config/gen/hydro_config.csv`
-  names (from ACORN's `test_run`: Rochester 5, Bennetts Bridge, Spier Falls and Neversink).
+  For New York, `hydro.jl` keeps the plants whose state is NY and looks up, by the weekly table's plant name, the four
+  other units that the least-cost run's `config/gen/hydro_config.csv` names (from ACORN's `test_run`: Rochester 5,
+  Bennetts Bridge, Spier Falls and Neversink).
 
   GODEEEP counts weeks from January 1, so the last week of a year has only one day (two in a leap year), and most plants
-  run at their maximum in it. `hydro.jl` leaves that week out, both for the small units and for the ratios at Niagara
-  and St. Lawrence (below): its days take the output of the week before.
+  run at their maximum in it. `hydro.jl` leaves that week out for every series and for the ratios at Niagara and
+  St. Lawrence (below): its days take the output of the week before.
+
+## New England and PJM
+
+`hydro_regions_<year>.csv` holds one capacity factor for each of ISONE, PJM_East and PJM_Rest: GODEEEP's weekly output
+of the region's plants, summed, divided by their summed nameplate capacity. `cf_neighbors.jl` gives it to every hydro
+unit of the region. The units' capacity is GenX's.
+
+A region's plants are those that GODEEEP's plant table assigns to ISO-NE or PJM. PJM's go to PJM_East or PJM_Rest by
+state and coordinates (`workflow/pjm.jl`).
+
+| Region | GODEEEP plants | Their capacity (MW) | GenX's capacity (MW) | Mean capacity factor, 1982-2019 |
+|---|---|---|---|---|
+| ISONE | 170 | 1,707 | 1,465 | 0.41 |
+| PJM_East | 3 | 546 | 574 | 0.38 |
+| PJM_Rest | 76 | 2,762 | 2,505 | 0.30 |
+
+Conowingo is 531 MW of PJM_East's capacity.
+
+EIA's hourly data (Form EIA-930) count pumped storage with hydro and typically leave out plants on the distribution
+system, so they are only a rough check. In 2019 they have 8.0 TWh in ISO-NE and 16.5 TWh in PJM, against 6.5 TWh and
+10.4 TWh from GODEEEP's plants. In both data sets, the month with the lowest output in 2019 is August or September in
+New England and September or October in PJM.
 
 ## Future climates
 
@@ -54,9 +79,9 @@ weather year y is TGW's historical weather of year 1980 + (y - <first year of th
 warming, since each TGW future experiment repeats 1980-2019 (Jones et al. 2023, Scientific Data,
 https://doi.org/10.1038/s41597-023-02485-5). Year 2040 of rcp45cooler_2020_2059 is the weather of 2000, for example.
 
-- The four small units: GODEEEP's projections for the experiment's scenario (Bracken et al. 2025, above), in year y
-  itself, since GODEEEP runs on TGW's weather. `--godeeep-weekly` is then that scenario's weekly file
-  (`rcp45cooler_weekly.parquet`, ...); the plant table is the same.
+- The four small units, and the hydro in New England and PJM: GODEEEP's projections for the experiment's scenario
+  (Bracken et al. 2025, above), in year y itself, since GODEEEP runs on TGW's weather. `--godeeep-weekly` is then that
+  scenario's weekly file (`rcp45cooler_weekly.parquet`, ...); the plant table is the same.
 - Niagara and St. Lawrence: the historical year's hourly output from Liu et al. (above), with each quarter-month's
   output multiplied by a ratio. `study.toml`'s `[hydro] future_large` chooses the ratio's source: GODEEEP's change at
   the two plants (`"godeeep"`, the default) or Liu et al.'s climate scenarios (`"liu"`). The study uses GODEEEP because

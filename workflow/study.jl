@@ -10,7 +10,7 @@
 #   logs/                                each run's build log (build_runs.jl)
 #   ieso/                                IESO's hydro terms, derived from IESO's reports (hydro/ieso.jl)
 #   time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv (build_load.jl),
-#                                        hydro_<year>.csv (hydro.jl)
+#                                        hydro_<year>.csv, hydro_regions_<year>.csv (hydro.jl)
 #   time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv (cf_runs.jl)
 #   time_series/<climate>/ties/          tie_limits_<year>.csv (build_ties.jl), tie_schedule_<year>.csv
 #                                        (hq_schedule.jl)
