@@ -122,6 +122,10 @@ any 12 months since July 2015, reached in the 12 months to 1 August 2026: EIA's 
 NYISO's schedule for CHPE. In 16 of the 38 weather years, the rule gives larger exports than this, and zone D takes the
 -6.6 TWh level. No other tie carries the difference.
 
+This limit is an assumption from the record, not a physical limit. In the rule, 2025 was as dry as 1989 and 1991, the
+driest of the weather years, but CHPE had barely started. With CHPE in full service, zone D may export up to the 8.8 TWh
+that its limits allow, 250 MW more on average.
+
 New England's older lines have no lowest level. In the driest year, they send Québec 2.4 TWh.
 
 ### Limits of the method
