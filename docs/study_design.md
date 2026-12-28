@@ -112,6 +112,27 @@ same in every hour.
 **PV.** Every PV series is computed from hour means of TGW's instantaneous weather, with the sun's position taken at the
 middle of the hour, and is stamped at the start of its hour, as ACORN's load is.
 
+**The time of TGW's sunlight.** WRF doesn't compute sunlight at every time step. In most weeks, TGW's runs did so every
+12 minutes, for the sun at the middle of the interval that follows, and kept the value until the next computation ([WRF
+4.2.1's radiation driver](https://github.com/wrf-model/WRF/blob/v4.2.1/phys/module_radiation_driver.F)). TGW's hourly
+values are the values held at each hour.
+
+Most weeks ran with an adaptive time step. There, each hour falls at a different place in the interval, so its sunlight
+is for a sun a few minutes earlier or later, and the differences average out. The weeks with a fixed time step are the
+problem: every hour falls at the same place, so the sunlight is off by the same number of minutes in all of them. In the
+historical climate these weeks are July 1987 to July 1999, whose sunlight is for the sun 5 minutes earlier, February to
+December 2002 (1 minute earlier) and seven single weeks. The other climates have spells of up to 13 weeks.
+
+A few minutes matter for PV that follows the sun, because GridWeather splits the sunlight into its direct and diffuse
+parts by the sun's height. In the fixed-step months of 1987 and 1999, at 14 of the extracted cells, a clear day's
+utility PV output was centered about 20 minutes after solar noon, against about 1 minute in the other months.
+
+`weather/tgw.jl` (`sunlight_at_stamp`) therefore multiplies each value of these weeks by the ratio of the cosines of the
+sun's zenith angle at the stamp and at the time whose sun WRF used, as WRF's own interpolation does in its simplest
+form. After that, the same PV output is centered about 3 minutes after solar noon, and its yearly energy is within 0.3%
+of what it was. `weather/tgw_radiation.jl` measures each week's difference from the line between night and day in TGW's
+sunlight and writes it to `data/weather/tgw_radiation.csv`.
+
 **Calibration.** With `data/calibration/terms_tgw.csv` (`--terms`; `TERMS` in `cf.sbatch`), the wind speed at hub height
 is multiplied by a factor that is the same in every hour, climate and weather year. Each region's onshore wind has one
 factor, and all offshore wind shares another. The terms' PV losses were fitted with the clear-sky index mapping, so the

@@ -1,5 +1,10 @@
 # data/weather
 
+- `offshore_sites.csv`: the place whose weather each neighboring region's offshore wind takes.
+- `tgw_radiation.csv`: when TGW's runs computed sunlight, by week.
+
+## Offshore sites
+
 `offshore_sites.csv` gives, for each neighboring region with offshore wind, the place whose TGW weather its offshore
 units take (columns `region`, `latitude` and `longitude`, in degrees). `workflow/weather/cf_neighbors.jl` uses the
 extracted TGW cell nearest that place, and stops if the cell is more than 5 km away. IESO has no offshore wind. New
@@ -11,7 +16,7 @@ York's own offshore units take the cell nearest their coordinates, in the New Yo
 | PJM_East | the New York Bight, in the cell of New York's own offshore units | 40.337 N, 73.280 W |
 | PJM_Rest | off the coast of Maryland | 38.117 N, 75.148 W |
 
-## Choice of the places
+### Choice of the places
 
 Few of the TGW cells extracted for this study are over the ocean, and none are in the lease areas off New Jersey,
 Maryland or Massachusetts. ISONE takes the cell of Block Island's wind farm, whose generation the offshore factor is
@@ -41,3 +46,23 @@ together: in ERA5, the daily mean winds at their two points have a correlation o
 
 ERA5 is Copernicus Climate Change Service's hourly data on single levels (https://doi.org/10.24381/cds.adbb2d47), read
 through Open-Meteo, and the buoy's record comes from NOAA's National Data Buoy Center (station 44025).
+
+## When TGW's sunlight was computed
+
+TGW's WRF runs computed sunlight at intervals and kept each value until the next time. `tgw_radiation.csv` has one row
+for each run of weeks with the same settings, for all nine experiments:
+
+| Column | Meaning |
+| --- | --- |
+| `experiment` | the experiment's folder |
+| `first_hour`, `last_hour` | the hours covered, UTC |
+| `time_step` | `adaptive` or `fixed` |
+| `radiation_minutes` | the minutes between two computations of sunlight (WRF's `RADT`) |
+| `sun_shift` | with a fixed time step, the minutes from each hour to the time whose sun its sunlight is for, negative if earlier; blank with an adaptive one, where it differs from hour to hour |
+| `weeks` | the number of weekly files |
+
+`workflow/weather/tgw_radiation.jl` writes the table from TGW's weekly files (Jones et al., 2022,
+https://doi.org/10.57931/1885756). It finds `sun_shift` from the line between night and day in TGW's sunlight at 12:00
+UTC, on the first and last day of each week with a fixed time step. All 938 such weeks have the same shift on both days.
+`workflow/weather/tgw.jl` uses the table to correct the sunlight of these weeks; `docs/study_design.md` ("Wind and PV
+series") explains why.
