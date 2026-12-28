@@ -59,14 +59,26 @@ https://doi.org/10.1038/s41597-023-02485-5). Year 2040 of rcp45cooler_2020_2059 
   (`rcp45cooler_weekly.parquet`, ...); the plant table is the same.
 - Niagara and St. Lawrence: the historical year's hourly output from Liu et al. (above), with each quarter-month's
   output multiplied by a ratio. `study.toml`'s `[hydro] future_large` chooses the ratio's source: GODEEEP's change at
-  the two plants (`"godeeep"`, the default) or Liu et al.'s climate scenarios (`"liu"`). Either way the ratio is
+  the two plants (`"godeeep"`, the default) or Liu et al.'s climate scenarios (`"liu"`). The study uses GODEEEP because
+  it is driven by TGW's own weather, as the study's load, wind and solar are. Either way the ratio is
   constant within each quarter-month, so each quarter-month's energy is the historical year's times the ratio. Liu et
   al.'s output is constant within each quarter-month too, so the scaled output is, and `hydro_periods_<year>.csv` is
   the historical year's. `hydro_delta.csv`, in each folder of series, gives the method, its source and each plant's
   energy ratio for each experiment. `hydro.jl` stops if `shared/` holds series written by the other method, unless
   `--force` is given.
 
-GODEEEP is the default while the pipeline and the runs' run times are tested (December 2026).
+### Cap on the output of Niagara and St. Lawrence
+
+A multiplied output can exceed what the plant can produce. `hydro.jl` therefore caps it at the plant's highest output in
+Liu et al.'s files of 1980-2019, 2,392 MW at Niagara and 1,008 MW at St. Lawrence. For this it needs both plants' files
+for all of those years, whichever years it writes.
+
+At Niagara this looks like the plant's own limit, since its five highest years all peak between 2,385 and 2,392 MW. At
+St. Lawrence, using the highest output on record as the limit is an assumption.
+
+Without the cap, the highest output over 2022-2059 would be 2,887-3,437 MW at Niagara and 1,234-1,269 MW at St.
+Lawrence in the four scenarios, with GODEEEP's ratios. The cap limits 4-7% of the quarter-months and lowers each
+plant's energy by less than 1%. The ratios in `hydro_delta.csv` are before the cap.
 
 ### GODEEEP's change (`future_large = "godeeep"`)
 
@@ -105,7 +117,6 @@ checksums are in the repository's LFS pointer files. Liu et al. built the scenar
 from 46 CMIP6 models under four SSPs to 1952-2019 temperature and precipitation over the Great Lakes basin (section
 2.3), so they differ in precipitation change (-3% to +14%) as well as in temperature change. The repository gives
 only each scenario's temperature change, so `"liu"` matches TGW's experiments to the scenarios on temperature alone.
-Each scenario's precipitation change has been requested; with it, the match could use both.
 
 The ratio for a year and quarter-month is a scenario run's energy divided by the historical run's, for the same
 historical year and quarter-month. `hydro.jl` uses the scenarios whose temperature change is within
@@ -149,7 +160,7 @@ where:
   factor makes its series' mean over 2010-2019 equal the observed mean capacity factor of the Ontario plant on the
   same river over those years. Because the factors are the same in every year, the rescaled series keep the relative
   differences between years in New York's series, and the change in output that `hydro.jl` gives a future climate,
-  up to the cap. The cap never binds in the historical weather years, 1982-2019.
+  up to the cap. The cap at 1 never binds in the historical weather years, 1982-2019.
 - `R(month, hour)` is the mean capacity factor of the other hydro generators in IESO's reports over 2010-2025, by
   month and hour of day. It is the same in every weather year and every climate: we assume that the rest of Ontario's
   hydro varies only with the month and the hour of day. Its months and hours are on Eastern Standard Time: hour h is

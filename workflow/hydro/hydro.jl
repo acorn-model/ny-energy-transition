@@ -38,7 +38,8 @@
 # the experiment's warming (each TGW future experiment repeats 1980-2019). For it:
 # - the GODEEEP units take GODEEEP's projection for the experiment's scenario (rcp45cooler, ...) in year y itself;
 # - the two Liu units take year h's hourly output, with each quarter-month's output multiplied by a ratio that is
-#   constant within the quarter-month (a delta method), so the output stays constant within each quarter-month:
+#   constant within the quarter-month (a delta method), so the output stays constant within each quarter-month. The
+#   output is capped at the plant's highest output in Liu et al.'s files of 1980-2019. The ratio is one of:
 #   - "godeeep": GODEEEP's energy at the plant in the quarter-month's calendar month of year y (the scenario's file),
 #     divided by its energy in the same month of year h (the historical file), with each week's mean output spread
 #     over the week's days. The ratio is monthly because GODEEEP's weekly output at Niagara is 0 MW in some weeks,
@@ -52,7 +53,7 @@
 #     al.'s scenarios change precipitation as well as temperature, but their files give only the temperature change,
 #     so the match is on temperature alone.
 # Each folder's hydro_delta.csv gives, for each experiment, the method, its source (GODEEEP's scenario or Liu et al.'s
-# scenario numbers) and the two plants' energy ratio over the years named in its ratio_years column.
+# scenario numbers) and the two plants' energy ratio, before the cap, over the years named in its ratio_years column.
 #
 # Years whose file exists are skipped, unless --force is given. hydro.jl stops if shared/ holds series written by the
 # other method, unless --force is given.
@@ -77,6 +78,7 @@ const GODEEEP_HIST = "hist"                             # version 1.2.0's name o
 const METHODS = ("godeeep", "liu")                      # study.toml's [hydro] future_large
 const TGW_FIRST_YEAR = 1980                             # the first year of TGW's historical experiment
 const RANK_YEARS = 1980:2019                            # the years over which hydro_low and hydro_high are chosen
+const CAP_YEARS = 1980:2019                             # years of Liu et al.'s files: their highest output is the cap
 const UTC_SHIFT = 5                                     # local hour ending 01:00 is 05:00-06:00 UTC
 const LIU_VARIANTS = ("median" => "shared", "low" => "hydro_low", "high" => "hydro_high")
 
@@ -259,6 +261,10 @@ function matched_scenarios(dT::Dict{Int, Float64}, warming, window)
     return near(warming > hi ? hi : lo), true
 end
 
+"""The highest hourly output (MW) of a large plant in Liu et al.'s files of `years`: the cap in a future climate."""
+highest_output(dir, plant, years) =
+    maximum(y -> maximum(CSV.read(joinpath(dir, "$(LIU[plant])_$y.csv"), DataFrame).HydroPower), years)
+
 """The ratio of each scenario's energy to the historical run's over `years`, both plants together."""
 function scenario_energy_ratio(runs, ks, years)
     num, den = zeros(length(ks)), 0.0
@@ -330,7 +336,8 @@ function main(args)
     # For a future climate: each experiment's delta for Niagara and St. Lawrence, by output folder.
     folders = method == "liu" ? last.(LIU_VARIANTS) : ("shared",)
     deltas = Dict{Tuple{String, String, String}, Function}()       # (experiment, plant, folder) => delta
-    applied = Dict(p => [0.0, 0.0] for p in keys(LIU))              # shared/'s scaled and historical energy
+    applied = Dict(p => zeros(3) for p in keys(LIU))     # energy: shared/'s series, before the cap, historical years
+    highest = Dict{String, Float64}()                               # plant => the cap, MW
     if future
         experiments = climate_table(study, climate)["experiments"]
         for e in experiments
@@ -339,6 +346,9 @@ function main(args)
                       "$(join(found, ", ")))")
         end
         check_method(root, climate, method, a["force"])
+        for p in keys(LIU)
+            highest[p] = highest_output(a["liu-dir"], p, CAP_YEARS)
+        end
         wdict = Dict{String, Float64}()
         if isfile(a["warming"])
             warming = CSV.read(a["warming"], DataFrame; types=Dict(:experiment => String))
@@ -444,8 +454,9 @@ function main(args)
                         d = deltas[(e, u.plant, folder)]
                         # the last row (1 January of the next year) is in the year's quarter-month 48
                         scaled = mw .* [d(h, qi) for qi in q]
-                        folder == "shared" && (applied[u.plant] .+= (sum(scaled), sum(mw)))
-                        mw = scaled
+                        capped = min.(scaled, highest[u.plant])
+                        folder == "shared" && (applied[u.plant] .+= sum.((capped, scaled, mw)))
+                        mw = capped
                     end
                     push!(cols, circshift(mw, UTC_SHIFT) ./ u.Pmax)
                     push!(periods, u.Name => circshift(q, UTC_SHIFT))
@@ -464,7 +475,8 @@ function main(args)
                 "($(join(string.(folders, "/"), ", "))); mean capacity factor by unit over them (shared/): " *
                 join(["$n $(round(mean(means[!, n]); digits=3))" for n in units.Name], ", "))
         future && println("hydro: energy of shared/'s series over these years relative to the historical years': " *
-                          join(["$p $(round(v[1] / v[2]; digits=4))" for (p, v) in sort(collect(applied))], ", "))
+                          join(["$p $(round(v[1] / v[3]; digits=4)) ($(round(v[2] / v[3]; digits=4)) before the cap " *
+                                "at $(round(Int, highest[p])) MW)" for (p, v) in sort(collect(applied))], ", "))
     end
 end
 

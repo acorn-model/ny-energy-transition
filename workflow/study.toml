@@ -208,9 +208,9 @@ efs_year = 2040
 # Hydro (workflow/hydro/hydro.jl; data/hydro/README.md gives the sources). future_large chooses how Niagara's and St.
 # Lawrence's output changes in a future climate: "godeeep", by GODEEEP-hydro v1.2.0's monthly change at each plant,
 # or "liu", by Liu et al.'s (2025) climate-scenario runs whose temperature change is within liu_window (degrees C) of
-# the experiment's warming. GODEEEP is the default while the pipeline and the runs' run times are tested (December
-# 2026). Liu et al.'s scenarios change precipitation as well as temperature, and their files give only the temperature
-# change. Each scenario's precipitation change has been requested; with it, the match could use both.
+# the experiment's warming. The study uses GODEEEP: it is driven by TGW's own weather, as the study's load, wind and
+# solar are. Liu et al.'s scenarios change precipitation as well as temperature, but their files give only the
+# temperature change, so they can only be matched to TGW on temperature.
 [hydro]
 future_large = "godeeep"
 liu_window = 0.25
