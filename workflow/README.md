@@ -102,8 +102,8 @@ policies' shared inputs and hydrogen prices, the fuel prices, and the placement 
 table. Step 2 needs `--acorn` to hold ACORN v1.5.0 or later, and stops otherwise. A data root whose runs
 were built with the CPA table needs steps 3, 4 and 6 again after step 2, because `cp_rng`'s wind and solar sit at other
 buses. Step 8 writes each policy's tie limits, from its own least-cost flows, to `ties/<policy>/` and
-`ties_htp975/<policy>/`. `hydro.jl` (step 5), `cf_neighbors.jl` (step 6), `load_scaling.jl` (step 7) and the calibration
-need one run's units and read `cp_rng/lc`, the least-cost run of `[runs] reference_policy`.
+`ties_htp975/<policy>/`. `hydro.jl` (step 5), `cf_neighbors.jl` (step 6) and `load_scaling.jl` (step 7) need one run's
+units and read `cp_rng/lc`, the least-cost run of `[runs] reference_policy`.
 
 `batch/production.jl` writes a production batch specification: the runs that `--runs` names, in the
 climates given by `--climates`, with the production options that its header lists. A specification has
@@ -123,9 +123,9 @@ production batch; each file's header gives the commands.
 weather tables, hub-height wind, the hour means of TGW's weather for PV, and the calibration terms
 (`docs/study_design.md`, "Wind and PV series"). Without `--terms`, the wind and PV series are uncalibrated;
 `cf.sbatch` and `batch/chain.sh` pass the study's terms unless `TERMS` is set to nothing. The terms need the clear-sky
-index mapping (`--kc-mapping data/calibration/kc_mapping_tgw.csv`, `KC_MAPPING`), and, for the wind offsets, the
-extraction must hold the historical experiment's 2012-2019 weather, whatever the climate. Series written with other
-terms need `--force`: both scripts skip a year whose files exist.
+index mapping (`--kc-mapping data/calibration/kc_mapping_tgw.csv`, `KC_MAPPING`). `cf_runs.jl` and
+`cf_neighbors.jl` skip a year whose files exist; `--force` writes it again after a change in the terms or the wind
+model.
 
 From the repository root, these commands run steps 1 to 9, with `<...>` standing for paths on the machine
 (`build_load.jl`'s header describes the load model's files; the extraction needs the workflow's environment
@@ -223,9 +223,8 @@ IESO's reports: run it first, once the historical climate's hydro series exist, 
 `data/calibration/terms_tgw.csv` and `data/calibration/kc_mapping_tgw.csv` hold the calibration terms and the
 clear-sky index mapping that `calibration/calibrate.jl` fitted; refitting them is needed only if the method or the
 data change. The calibration needs TGW's 2012-2019 historical weather at the EIA-860 sites, which an extraction of
-`sites.jl`'s table includes, and `cp_rng/lc`'s `config/gen/` from step 2 (for the NYISO zones of the wind-shear
-exponents). From the repository root, with `<...>` standing for paths on the machine and
-each download in a folder of its own:
+`sites.jl`'s table includes. From the repository root, with `<...>` standing for paths on the machine and each download
+in a folder of its own:
 ```
 julia +1.12 --project=workflow workflow/calibration/eia860_sites.jl <EIA-860 2019 release, unzipped> \
     data/calibration/eia860_sites_2019.csv
@@ -234,7 +233,7 @@ julia +1.12 --project=workflow workflow/calibration/eia923.jl <EIA-923 folder> \
 julia +1.12 --project=workflow workflow/calibration/eia930.jl <EIA-930 folder> <eia930.csv>
 julia +1.12 --project=workflow workflow/calibration/nyiso_fuel_mix.jl <NYISO folder> <fuel_mix.csv>
 julia +1.12 --project=workflow workflow/calibration/uscrn.jl <USCRN folder>
-julia +1.12 --project=workflow workflow/calibration/calibrate.jl --data-root <root> --extraction <extraction> \
+julia +1.12 --project=workflow workflow/calibration/calibrate.jl --extraction <extraction> \
     --eia923 <eia923.csv> --nyiso <fuel_mix.csv> --eia930 <eia930.csv> --uscrn <USCRN folder>
 julia +1.12 --project=figures/calibration -e 'using Pkg; Pkg.instantiate()'
 julia +1.12 --project=figures/calibration figures/calibration/plot_checks.jl data/calibration/checks \

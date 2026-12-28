@@ -1,13 +1,13 @@
 # Helpers for TGW weather extracted at grid cells by extract_tgw_sites.jl, shared by cf_runs.jl, cf_neighbors.jl and
 # calibration/calibrate.jl (each includes study.jl first, then this file): an extraction's weather tables, the 8,760
-# hours of a year without 29 February (RenewableCF.standard_hours), the weather of several years at once, hub-height
-# wind from acorn-julia's profile, the PV weather (hour means, with GHI corrected by the clear-sky index mapping), the
-# nearest extracted cell and NYISO zone of a site, calibration terms and the capacity factors.
+# hours of a year without 29 February (RenewableCF.standard_hours), the weather of several years at once, the wind
+# model, the PV weather (hour means, with GHI corrected by the clear-sky index mapping), the nearest extracted cell of a
+# site, calibration terms and the capacity factors.
 #
-# Hub-height wind (acorn-julia's profile): the 100 m wind is TGW's 10 m wind times 10^alpha, with alpha by month, UTC
-# hour and NYISO zone from data/weather/alpha_2007_2013.csv (data/weather/README.md gives its source); zones H and I
-# take G's exponents. RenewableCF's power law with exponent 1/7 then estimates each turbine's hub-height wind from the
-# 100 m wind.
+# Hub-height wind: a power law whose exponent is found each hour from TGW's own wind at two heights, 10 m (U10 and V10)
+# and the lowest model level (WSPD): RenewableCF's TwoHeightPowerLaw. The exponent therefore follows the weather of each
+# hour, over land and sea and in every climate (docs/study_design.md). The runs' wind units have hubs at 100 m
+# (HUB_HEIGHT).
 #
 # PV weather: TGW's values are instantaneous at its UTC stamps, and a PV series is computed from hour means, the mean of
 # the values at the two ends of the hour ending at each stamp (GHI, temperature and wind speed), with the sun's position
@@ -18,21 +18,16 @@
 #
 # Calibration terms (optional): a CSV table with columns region (NYIS for New York, or ISONE, PJM or IESO), kind
 # (onshore_wind, offshore_wind, utility_pv or distributed_pv) and any of:
-# - epsilon (wind only): the bias, the observed over the uncalibrated generation. Each wind site of the row's region and
-#   kind gets RenewableCF.calibrate_wind's terms (Staffell and Pfenninger, 2016; data/calibration/README.md gives the
-#   reference): speed_scale 0.6 epsilon + 0.2 and its own speed_offset, found once over the historical weather of the
-#   calibration years (all hours, 29 February included) and then held fixed for every weather year and climate
-#   (calibrate_sites).
 # - one or both of RenewableCF's site-table columns speed_scale and speed_offset, which each wind site of the row's
-#   region and kind takes as they are, except that calibrate_wind's terms replace them where the row has epsilon.
+#   region and kind takes as they are. calibrate.jl fits speed_scale alone.
 # - losses (PV only): the DC losses of each PV site of the row's region and kind (RenewableCF's site-table column),
 #   fitted to the weather corrected by the clear-sky index mapping. Terms therefore need the mapping (read_kc_mapping).
-# Other columns are ignored, such as eq6_speed_scale, fit_years, plants and source in the table calibrate.jl writes
+# Other columns are ignored, such as bias, fit_years, plants and source in the table calibrate.jl writes
 # (data/calibration/terms_tgw.csv). Wind sites without a row keep RenewableCF's defaults, which leave the capacity
 # factors uncalibrated. Every PV site needs losses: with terms, a PV site whose region and kind have no row, or blank
-# losses, is an error (site_table_for). A PV row with an epsilon is an error too: that was the PV calibration until 15
-# December 2026, which multiplied the series by epsilon. The regions are balancing authorities: cf_neighbors.jl gives
-# PJM_East's and PJM_Rest's sites PJM's rows.
+# losses, is an error (site_table_for). A table with an epsilon column, from an earlier calibrate.jl, is an error too:
+# its wind series would be uncalibrated. The regions are balancing authorities: cf_neighbors.jl gives PJM_East's and
+# PJM_Rest's sites PJM's rows.
 
 using Arrow
 using CSV
@@ -41,33 +36,15 @@ using Dates
 using RenewableCF
 using Statistics
 
-const ALPHA = joinpath(REPO, "data", "weather", "alpha_2007_2013.csv")
 const CALIBRATION_COLUMNS = ("speed_scale", "speed_offset")
-const BIAS_COLUMN = "epsilon"
 const LOSSES_COLUMN = "losses"
 const PV_COLUMNS = [:ghi, :temperature, :wind_speed]
 const PV_SUN_OFFSET = Minute(-30)           # PV weather is hour means stamped at the end of the hour
 const TERMS_REGIONS = ("NYIS", "ISONE", "PJM", "IESO")    # the terms' regions, balancing authorities
-const WIND_PROFILE = PowerLaw()             # RenewableCF's 1/7 power law from the 100 m wind to hub height
-const PROFILE_HEIGHT = 100
-const WIND_COLUMNS = [:wind_speed, :temperature, :pressure, :specific_humidity]
-
-"""acorn-julia's wind-shear exponents, (month, UTC hour, zone) => alpha, from a table with those columns."""
-function read_alpha(path::AbstractString=ALPHA)
-    a = CSV.read(path, DataFrame; types=Dict(:zone => String))
-    return Dict((r.month, r.hour, r.zone) => Float64(r.alpha) for r in eachrow(a))
-end
-
-"""The zone whose exponents a NYISO zone takes (H and I have none of their own)."""
-alpha_zone(zone::AbstractString) = zone in ("H", "I") ? "G" : String(zone)
-
-"""A copy of the weather table `w` whose wind_speed is the 100 m wind of acorn-julia's profile in `zone`."""
-function acorn_weather(w::AbstractDataFrame, zone::AbstractString, alpha::AbstractDict)
-    z = alpha_zone(zone)
-    out = copy(w)
-    out.wind_speed = [u * 10^alpha[(month(t), hour(t), z)] for (u, t) in zip(w.wind_speed, w.time)]
-    return out
-end
+const LOWEST_LEVEL = 25.0                   # m, TGW's lowest model level: the middle of a 50 m layer (DZBOT)
+const WIND_MODEL = (profile=TwoHeightPowerLaw(), wind_height=10, upper_height=LOWEST_LEVEL)
+const HUB_HEIGHT = 100.0                    # m, of the runs' wind units
+const WIND_COLUMNS = [:wind_speed, :wind_speed_upper, :temperature, :pressure, :specific_humidity]
 
 """
     pv_weather(w, latitude, longitude, mapping)
@@ -107,17 +84,18 @@ end
     weather_tables(path; cells = nothing)
 
 The weather tables of one tgw_<year>.arrow, by cell, in RenewableCF's columns: time, wind_speed (the 10 m wind's
-speed from U10 and V10), temperature (T2), pressure (PSFC), specific_humidity (from the mixing ratio Q2) and ghi
-(SWDOWN). With `cells`, only those cells.
+speed from U10 and V10), wind_speed_upper (the lowest model level's, WSPD), temperature (T2), pressure (PSFC),
+specific_humidity (from the mixing ratio Q2) and ghi (SWDOWN). With `cells`, only those cells.
 """
 function weather_tables(path::AbstractString; cells=nothing)
     a = Arrow.Table(path)
     rows = cells === nothing ? (1:length(a.cell)) : findall(in(Set(String.(cells))), a.cell)
-    t = DataFrame([c => getproperty(a, c)[rows] for c in (:time, :cell, :U10, :V10, :T2, :PSFC, :Q2, :SWDOWN)])
+    t = DataFrame([c => getproperty(a, c)[rows] for c in (:time, :cell, :U10, :V10, :WSPD, :T2, :PSFC, :Q2, :SWDOWN)])
     t.cell = String.(t.cell)
     out = Dict{String, DataFrame}()
     for g in groupby(t, :cell)
         out[g.cell[1]] = DataFrame(time=DateTime.(g.time), wind_speed=Float64.(hypot.(g.U10, g.V10)),
+                                   wind_speed_upper=Float64.(g.WSPD),
                                    temperature=Float64.(g.T2), pressure=Float64.(g.PSFC),
                                    specific_humidity=Float64.(g.Q2 ./ (1 .+ g.Q2)), ghi=Float64.(g.SWDOWN))
     end
@@ -167,8 +145,8 @@ calendar_hours(year::Integer) = collect(DateTime(year, 1, 1):Hour(1):DateTime(ye
 
 The weather tables of `cells` over every hour of `years` (calendar_hours, so 29 February is kept), from
 <dir_of(year)>/tgw_<year>.arrow, with hours the extraction lacks filled as fill_hours fills them, and with only time
-and `columns` if given. Calibration uses these: the fits need whole calendar years, and calibrate_wind's offsets are
-found once over the whole record. Returns the tables by cell and the most hours filled in one cell and year.
+and `columns` if given. Calibration uses these: the fits need whole calendar years. Returns the tables by cell and the
+most hours filled in one cell and year.
 """
 function record_weather(dir_of, years, cells; columns=nothing)
     parts = Dict(String(c) => DataFrame[] for c in cells)
@@ -197,20 +175,13 @@ function nearest_cell(cells::AbstractDataFrame, lat::Real, lon::Real)
     return cells.cell[k], d[k]
 end
 
-"""
-    nearest_zone(ny, lat, lon)
-
-The NYISO zone of the unit in `ny` (a table with zone, latitude and longitude, such as a run's New York wind and
-utility PV units) nearest the point, by great-circle distance.
-"""
-nearest_zone(ny::AbstractDataFrame, lat::Real, lon::Real) =
-    ny.zone[argmin(haversine_km.(lat, lon, ny.latitude, ny.longitude))]
-
 """Calibration terms from a CSV file (tgw.jl's header describes it), or `nothing` for none."""
 function read_terms(path)
     path === nothing && return nothing
     t = CSV.read(path, DataFrame; types=Dict(:region => String, :kind => String))
-    used = (CALIBRATION_COLUMNS..., BIAS_COLUMN, LOSSES_COLUMN)
+    "epsilon" in names(t) && error("$path has an epsilon column, from an earlier version of calibrate.jl; its " *
+                                   "wind terms are now speed_scale, and its PV terms losses")
+    used = (CALIBRATION_COLUMNS..., LOSSES_COLUMN)
     isempty(intersect(names(t), used)) && error("$path has none of the columns $(join(used, ", "))")
     nrow(unique(t, [:region, :kind])) == nrow(t) || error("$path repeats a region and kind")
     unknown = setdiff(unique(t.region), TERMS_REGIONS)
@@ -218,13 +189,6 @@ function read_terms(path)
                               "authorities $(join(TERMS_REGIONS, ", "))")
     pv = in.(t.kind, Ref(RenewableCF.PV_KINDS))
     label(rows) = join(t.region[rows] .* " " .* t.kind[rows], ", ")
-    if BIAS_COLUMN in names(t)
-        bad = [!ismissing(r.epsilon) && !(r.epsilon > 0) for r in eachrow(t)]
-        any(bad) && error("$path: epsilon must be positive")
-        old = pv .& .!ismissing.(t.epsilon)
-        any(old) && error("$path: PV epsilon for $(label(old)); PV is now calibrated by the clear-sky index mapping " *
-                          "and DC losses (column losses), which calibrate.jl fits")
-    end
     if LOSSES_COLUMN in names(t)
         bad = [!ismissing(x) && !(0 <= x < 1) for x in t.losses]
         any(bad) && error("$path: losses must be in [0, 1)")
@@ -235,55 +199,16 @@ function read_terms(path)
 end
 
 """
-    site_bias(regions, kinds, terms)
-
-Each wind site's bias epsilon from `terms`, by its region and kind, or `missing` for a PV site, a site without a row,
-or terms without an epsilon column.
-"""
-function site_bias(regions, kinds, terms)
-    out = Vector{Union{Missing, Float64}}(missing, length(kinds))
-    (terms === nothing || !(BIAS_COLUMN in names(terms))) && return out
-    rows = Dict((r.region, r.kind) => r[BIAS_COLUMN] for r in eachrow(terms))
-    for (i, (r, k)) in enumerate(zip(regions, kinds))
-        k in RenewableCF.WIND_KINDS && (out[i] = get(rows, (r, k), missing))
-    end
-    return out
-end
-
-"""
-    calibrate_sites(sites, regions, terms, cell_of, zone_of, alpha, dir_of, years)
-
-A copy of RenewableCF's site table `sites` in which each wind site whose region (`regions`, one per site) and kind have
-an epsilon in `terms` gets RenewableCF.calibrate_wind's speed_scale and speed_offset for that bias. Each site's offset
-is found over every hour of `years` of the weather at its cell (`cell_of[name]`), from
-<dir_of(year)>/tgw_<year>.arrow (the historical climate's extraction), with the 100 m wind of acorn-julia's profile in
-its zone (`zone_of[name]`), as tgw_capacity_factors computes it. Other sites are copied unchanged.
-"""
-function calibrate_sites(sites, regions, terms, cell_of, zone_of, alpha, dir_of, years)
-    bias = site_bias(regions, sites.kind, terms)
-    wind = findall(!ismissing, bias)
-    isempty(wind) && return copy(sites)
-    cells = unique(cell_of[n] for n in sites.name[wind])
-    record, _ = record_weather(dir_of, years, cells; columns=WIND_COLUMNS)
-    out = copy(sites)
-    for i in wind
-        n = out.name[i]
-        w = Dict(n => acorn_weather(record[cell_of[n]], zone_of[n], alpha))
-        out[i:i, :] = calibrate_wind(out[i:i, :], w, bias[i]; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT)
-    end
-    return out
-end
-
-"""
     site_table_for(site_names, kinds, latitudes, longitudes, regions, terms)
 
-RenewableCF's site table for the given sites, with each wind site's calibration columns (speed_scale, speed_offset)
-and each PV site's losses from `terms` (by region and kind), or RenewableCF's defaults where `terms` is `nothing` or
-has no row for a wind site. calibrate_sites applies a wind row's epsilon. With `terms`, a PV site without losses (no
-row for its region and kind, or a blank value) is an error.
+RenewableCF's site table for the given sites, with wind hubs at HUB_HEIGHT, each wind site's calibration columns
+(speed_scale, speed_offset) and each PV site's losses from `terms` (by region and kind), or RenewableCF's defaults
+where `terms` is `nothing` or has no row for a wind site. With `terms`, a PV site without losses (no row for its
+region and kind, or a blank value) is an error.
 """
 function site_table_for(site_names, kinds, latitudes, longitudes, regions, terms)
-    sites = DataFrame(name=site_names, kind=kinds, latitude=latitudes, longitude=longitudes)
+    sites = DataFrame(name=site_names, kind=kinds, latitude=latitudes, longitude=longitudes,
+                      hub_height=[k in RenewableCF.WIND_KINDS ? HUB_HEIGHT : missing for k in kinds])
     if terms !== nothing
         rows = Dict((r.region, r.kind) => r for r in eachrow(terms))
         for c in intersect(names(terms), CALIBRATION_COLUMNS)
@@ -303,25 +228,22 @@ function site_table_for(site_names, kinds, latitudes, longitudes, regions, terms
 end
 
 """
-    tgw_capacity_factors(sites, weather, cell_of, zone_of, alpha, mapping)
+    tgw_capacity_factors(sites, weather, cell_of, mapping)
 
 Capacity factors of RenewableCF's site table `sites`, each site taking the weather of its cell (`cell_of[name]`): for
-wind sites, with the 100 m wind of acorn-julia's profile in its zone (`zone_of[name]`); for PV sites, pv_weather's
-hour means, with GHI corrected by `mapping` unless it is `nothing`, and the sun at the middle of the hour. Every value
-is stamped at the start of its hour (start_of_hour). `weather` holds one weather year.
+wind sites, the wind at hub height by WIND_MODEL; for PV sites, pv_weather's hour means, with GHI corrected by
+`mapping` unless it is `nothing`, and the sun at the middle of the hour, stamped at the start of the hour
+(start_of_hour). `weather` holds one weather year.
 """
-function tgw_capacity_factors(sites, weather, cell_of, zone_of, alpha, mapping)
+function tgw_capacity_factors(sites, weather, cell_of, mapping)
     w = Dict{String, DataFrame}()
     pv = Dict{String, DataFrame}()          # by cell: a cell's PV sites share its PV weather
     for s in eachrow(sites)
         c = cell_of[s.name]
-        w[s.name] = if s.kind in RenewableCF.WIND_KINDS
-            acorn_weather(weather[c], zone_of[s.name], alpha)
-        else
-            get!(() -> pv_weather(weather[c], s.latitude, s.longitude, mapping), pv, c)
-        end
+        w[s.name] = s.kind in RenewableCF.WIND_KINDS ? weather[c] :
+                    get!(() -> pv_weather(weather[c], s.latitude, s.longitude, mapping), pv, c)
     end
-    cf = capacity_factors(sites, w; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT, sun_offset=PV_SUN_OFFSET)
+    cf = capacity_factors(sites, w; WIND_MODEL..., sun_offset=PV_SUN_OFFSET)
     return start_of_hour(cf, sites.name[in.(sites.kind, Ref(RenewableCF.PV_KINDS))])
 end
 

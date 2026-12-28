@@ -5,8 +5,8 @@
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/weather/cf_neighbors.jl --data-root <data root> --extraction <folder> \
 #       --sites <site table> [--sites <site table> ...] [--eia860 data/calibration/eia860_sites_2019.csv] \
-#       [--climate historical] [--years 2012-2013] [--terms <CSV> --kc-mapping <CSV>] [--calibration-years 2012-2019] \
-#       [--alpha <CSV>] [--ieso-hydro <data root>/ieso] [--region-cf-dir <folder>] [--force]
+#       [--climate historical] [--years 2012-2013] [--terms <CSV> --kc-mapping <CSV>] \
+#       [--ieso-hydro <data root>/ieso] [--region-cf-dir <folder>] [--force]
 # Run it after cf_runs.jl (for the least-cost run's wind), hydro.jl and hydro/ieso.jl; cf.sbatch runs cf_runs.jl and
 # then this script on a SLURM cluster.
 #
@@ -16,14 +16,13 @@
 #   generators of ISO-NE and PJM (eia860_ISNE, eia860_PJM; name is the generator's Name in --eia860) and the grid
 #   around southern Ontario (ontario_grid);
 # - --eia860: each generator's kind, capacity, state and coordinates (eia860_sites.jl);
-# - cp_rng/lc's config/gen/ (each neighbor site takes the exponents of the NYISO zone of the nearest New
-#   York wind or utility PV unit) and its wind_<year>.csv; the shared hydro_<year>.csv (hydro.jl);
+# - cp_rng/lc's wind_<year>.csv; the shared hydro_<year>.csv (hydro.jl);
 # - every run's config/neighbors/renewable_config.csv and hydro_config.csv (build_runs.jl);
 # - --ieso-hydro: the IESO hydro terms ieso_hydro_parameters.csv and ieso_hydro_rest_cf.csv, which
 #   workflow/hydro/ieso.jl derives from IESO's reports into <data root>/ieso;
-# - --alpha, --terms, --kc-mapping and --calibration-years, as in cf_runs.jl. The regions are ISONE, PJM_East,
-#   PJM_Rest and IESO, as in ACORN and GenXTools; the calibration terms are by balancing authority, so PJM_East's and
-#   PJM_Rest's sites take PJM's rows (TERMS_REGION).
+# - --terms and --kc-mapping, as in cf_runs.jl. The regions are ISONE, PJM_East, PJM_Rest and IESO, as in ACORN and
+#   GenXTools; the calibration terms are by balancing authority, so PJM_East's and PJM_Rest's sites take PJM's rows
+#   (TERMS_REGION).
 #
 # Each region's capacity factor of a technology: ISO-NE's, PJM_East's and PJM_Rest's onshore wind is the weighted mean
 # over the sites of their EIA-860 onshore wind generators, and their utility and distributed PV the weighted mean over
@@ -86,12 +85,6 @@ function arguments(args)
             help = "calibration terms by region and kind (default: none)"
         "--kc-mapping"
             help = "clear-sky index mapping of TGW's GHI (needed with --terms)"
-        "--calibration-years"
-            default = "2012-2019"
-            help = "historical weather years over which the wind series' offsets are found, for terms with epsilon"
-        "--alpha"
-            default = ALPHA
-            help = "acorn-julia's wind-shear exponents"
         "--ieso-hydro"
             help = "folder of the IESO hydro terms (default: <data root>/ieso, written by workflow/hydro/ieso.jl)"
         "--region-cf-dir"
@@ -108,14 +101,13 @@ region_of(g, ba) =
     ba == "PJM" ? pjm_region(g.state, g.latitude, g.longitude) : only(r for (r, b) in REGIONS_860 if b == ba)
 
 """
-    site_groups(nb, eia, ny)
+    site_groups(nb, eia)
 
-The sites of each region and technology, keyed (region, technology): a table of cell, zone (the NYISO zone of the
-nearest New York unit in `ny`) and weight (the capacity of the EIA-860 generator that names the site, the first at
-its coordinates, or 1 on the Ontario grid). A group without a site is an error, since its capacity factors would be 0.
+The sites of each region and technology, keyed (region, technology): a table of cell and weight (the capacity of the
+EIA-860 generator that names the site, the first at its coordinates, or 1 on the Ontario grid). A group without a site
+is an error, since its capacity factors would be 0.
 """
-function site_groups(nb, eia, ny)
-    zone(lat, lon) = nearest_zone(ny, lat, lon)
+function site_groups(nb, eia)
     eia_idx = Dict(r.Name => r for r in eachrow(eia))
     groups = Dict{Tuple{String, String}, DataFrame}()
     for (region, ba) in REGIONS_860
@@ -123,13 +115,13 @@ function site_groups(nb, eia, ny)
         rows = rows[[region_of(eia_idx[n], ba) == region for n in rows.name], :]
         for (tech, kind) in TECHNOLOGIES
             sel = rows[[eia_idx[n].kind == kind for n in rows.name], :]
-            groups[(region, tech)] = DataFrame(cell=sel.cell, zone=zone.(sel.latitude, sel.longitude),
+            groups[(region, tech)] = DataFrame(cell=sel.cell,
                                                weight=[Float64(eia_idx[n].capacity_mw) for n in sel.name])
         end
     end
     on = nb[nb.source .== "ontario_grid", :]
     for (tech, _) in TECHNOLOGIES
-        groups[("IESO", tech)] = DataFrame(cell=on.cell, zone=zone.(on.latitude, on.longitude), weight=ones(nrow(on)))
+        groups[("IESO", tech)] = DataFrame(cell=on.cell, weight=ones(nrow(on)))
     end
     empty = [group_name(g) for (g, d) in groups if nrow(d) == 0]
     isempty(empty) || error("no sites for $(join(sort(empty), ", ")) in the site tables")
@@ -139,8 +131,8 @@ end
 """A group's column in region_cf: "<region>_<technology>"."""
 group_name((region, tech)) = "$(region)_$tech"
 
-"""The series key of each site of a group: cell|technology|zone|terms region (TERMS_REGION)."""
-group_keys((region, tech), d) = string.(d.cell, "|", tech, "|", d.zone, "|", TERMS_REGION[region])
+"""The series key of each site of a group: cell|technology|terms region (TERMS_REGION)."""
+group_keys((region, tech), d) = string.(d.cell, "|", tech, "|", TERMS_REGION[region])
 
 """The column names of a series file other than datetime, or `nothing` if it does not exist."""
 series_columns(path) = isfile(path) ? split(readline(path), ",")[2:end] : nothing
@@ -194,19 +186,13 @@ function main(args)
     isempty(todo) && return println("$climate: every neighbor series file exists, with a column for each unit, for " *
                                     join(years, ", "))
     mkpath(out)
-    alpha = read_alpha(a["alpha"])
     ieso = read_ieso_hydro(something(a["ieso-hydro"], ieso_dir(a["data-root"])))
     terms = read_terms(a["terms"])
     mapping = read_kc_mapping(a["kc-mapping"], terms)
-    calibration_years = parse_years(a["calibration-years"])
-    history(y) = joinpath(a["extraction"], experiment(study, "historical", y))
     nb = vcat([CSV.read(p, DataFrame; types=Dict(:Name => String, :name => String, :source => String))
                for p in a["sites"]]...; cols=:union)
     nb = nb[in.(nb.source, Ref(("eia860_ISNE", "eia860_PJM", "ontario_grid"))), :]
     eia = CSV.read(a["eia860"], DataFrame; types=Dict(:Name => String, :kind => String))
-    gen = joinpath(root, "runs", lc, "config", "gen")
-    ny = vcat([CSV.read(joinpath(gen, f), DataFrame; select=[:zone, :latitude, :longitude], types=Dict(:zone => String))
-               for f in ("wind_config.csv", "solar_upv_config.csv")]...)
 
     setup = Dict{String, Any}()                  # by experiment: the groups and the site table
     for y in todo
@@ -220,7 +206,7 @@ function main(args)
             isempty(absent) || error("$(length(absent)) neighbor sites are not in $(joinpath(dir, "cells.csv")), " *
                                      "e.g. $(first(absent))")
             sites_nb = transform(nb, :Name => ByRow(n -> site_cell[n]) => :cell)
-            groups = site_groups(sites_nb, eia, ny)
+            groups = site_groups(sites_nb, eia)
             for (g, d) in groups
                 println("$(group_name(g)): $(nrow(d)) sites in $(length(unique(d.cell))) cells, " *
                         "weight $(round(sum(d.weight)))")
@@ -230,17 +216,14 @@ function main(args)
             cpos = read_cells(dir)
             pos = Dict(c.cell => (c.cell_latitude, c.cell_longitude) for c in eachrow(cpos))
             sites = site_table_for(keys_, [String(p[2]) for p in parts], [pos[p[1]][1] for p in parts],
-                                   [pos[p[1]][2] for p in parts], [String(p[4]) for p in parts], terms)
+                                   [pos[p[1]][2] for p in parts], [String(p[3]) for p in parts], terms)
             cell_of = Dict(k => String(p[1]) for (k, p) in zip(keys_, parts))
-            zone_of = Dict(k => String(p[3]) for (k, p) in zip(keys_, parts))
-            sites = calibrate_sites(sites, [String(p[4]) for p in parts], terms, cell_of, zone_of, alpha, history,
-                                    calibration_years)
-            setup[exp] = (groups=groups, sites=sites, cell_of=cell_of, zone_of=zone_of)
-            println("$exp: $(nrow(sites)) series (cell, technology, zone and region)")
+            setup[exp] = (groups=groups, sites=sites, cell_of=cell_of)
+            println("$exp: $(nrow(sites)) series (cell, technology and region)")
         end
         s = setup[exp]
         weather, _ = year_weather(dir, y)
-        cf = tgw_capacity_factors(s.sites, weather, s.cell_of, s.zone_of, alpha, mapping)
+        cf = tgw_capacity_factors(s.sites, weather, s.cell_of, mapping)
         region_cf = DataFrame(time=cf.time)
         for (g, d) in s.groups
             w = combine(groupby(DataFrame(col=group_keys(g, d), weight=d.weight), :col), :weight => sum => :weight)

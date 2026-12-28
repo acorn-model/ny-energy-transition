@@ -186,14 +186,6 @@ if [[ "$(study_line load neighbor_ev_efs | sed 's/^[^=]*=[[:space:]]*//; s/[[:sp
     LOAD_ENV=(EFS_DIR="$EFS_DIR")
 fi
 export -n EFS_DIR
-HIST_EXP="$(study_value climates.historical experiments)"
-CAL_MISSING=0          # whether the extraction lacks a year of the wind calibration (cf_runs.jl's 2012-2019)
-for y in $(seq 2012 2019); do
-    [[ -f "$EXT/$HIST_EXP/tgw_$y.arrow" ]] || CAL_MISSING=1
-done
-if [[ $CAL_MISSING == 1 ]] && ! contains historical "${LIST[@]}"; then
-    die "$EXT/$HIST_EXP lacks a year of 2012-2019, which every climate's wind series need: add historical to CLIMATES"
-fi
 
 EXPS=() FIRSTS=() LASTS=() MISSING=()
 for c in "${LIST[@]}"; do
@@ -261,9 +253,6 @@ for i in "${!LIST[@]}"; do
     tasks=$(( (last - first + per) / per ))
     minutes=$(( per * 12 + 30 > 120 ? per * 12 + 30 : 120 ))
     deps=("${EXTRACT[i]}" "${HYDRO[i]}")
-    if [[ $CAL_MISSING == 1 ]]; then
-        deps+=("${EXTRACT[0]}")             # historical's extraction, which holds the calibration years
-    fi
     # shellcheck disable=SC2046  # after prints one argument or none
     submit "cf.$c" env CLIMATE="$c" FIRST_YEAR="$first" LAST_YEAR="$last" YEARS_PER_TASK="$per" TERMS="$TERMS" \
         KC_MAPPING="$KC_MAPPING" FORCE="$force" sbatch --parsable --array="0-$((tasks - 1))%$THROTTLE" \

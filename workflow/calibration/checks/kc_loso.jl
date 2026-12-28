@@ -2,10 +2,10 @@
 # not run this script.
 #
 # Usage, from the repository root:
-#   julia +1.12 --project=workflow workflow/calibration/checks/kc_loso.jl --data-root <data root> \
+#   julia +1.12 --project=workflow workflow/calibration/checks/kc_loso.jl \
 #       --extraction <folder> --eia923 <CSV> --nyiso <CSV> --eia930 <CSV> --uscrn <folder> --out <folder>
 #
-# Inputs: calibrate.jl's arguments and defaults (--fit-years 2012-2018, --stations and so on; --alpha, --terms,
+# Inputs: calibrate.jl's arguments and defaults (--fit-years 2012-2018, --stations and so on; --terms,
 # --kc-mapping and --checks are accepted and ignored). It reads calibrate.jl without its final main(ARGS) to share its
 # functions.
 #
@@ -40,11 +40,8 @@ function main_loso(args)
     study = read_study(a["study"])
     fit_years = parse_years(a["fit-years"])
     dir_of(y) = joinpath(a["extraction"], experiment(study, "historical", y))
-    cells = read_cells(dir_of(first(parse_years(a["calibration-years"]))))
-    gen = joinpath(a["data-root"], "runs", reference_lc(study), "config", "gen")
-    ny = vcat([CSV.read(joinpath(gen, f), DataFrame; select=[:zone, :latitude, :longitude], types=Dict(:zone => String))
-               for f in ("wind_config.csv", "solar_upv_config.csv")]...)
-    _, psites = pv_sites(generators(a["eia860"], cells, ny))
+    cells = read_cells(dir_of(first(parse_years(a["fit-years"]))))
+    _, psites = pv_sites(generators(a["eia860"], cells))
     stations = CSV.read(a["stations"], DataFrame; types=Dict(:station => String, :site => String, :region => String))
     obs, info = station_kc(stations, a["uscrn"], fit_years, cells)
     ref_kc = cell_kc(cells[in.(cells.cell, Ref(Set(psites.cell))), :], dir_of, fit_years)
