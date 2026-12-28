@@ -31,7 +31,8 @@
 #   its start. It is not capped at 1: Liu et al.'s St. Lawrence output exceeds the 838 MW of hydro_config.csv in some
 #   quarter-months, and ACORN raises the unit's Pmax to its largest quarter-month mean;
 # - the other units: GODEEEP's weekly mean output of the New York plant named in hydro_config.csv divided by its
-#   nameplate capacity, at most 1, constant within each GODEEEP week.
+#   nameplate capacity, at most 1, constant within each GODEEEP week. GODEEEP gives the year's last day (the last two in
+#   a leap year) as a separate week; hydro.jl leaves it out and uses the output of the week before.
 #
 # A future climate's year y is TGW's historical weather of year h = 1980 + (y - <first year of its experiment>), with
 # the experiment's warming (each TGW future experiment repeats 1980-2019). For it:
@@ -71,6 +72,7 @@ const LIU = Dict("Robert Moses Niagara" => "RMN", "Robert Moses - St. Lawrence" 
 const LIU_SCENARIO_COLUMN = Dict("Robert Moses Niagara" => "nypaNiagaraEnergy",
                                  "Robert Moses - St. Lawrence" => "nypaMosesSaundersEnergy")
 const HISTORICAL = "historical"
+const SHORT_WEEK = 365                                  # day of the year on which GODEEEP's 53rd week starts
 const GODEEEP_HIST = "hist"                             # version 1.2.0's name of its historical scenario
 const METHODS = ("godeeep", "liu")                      # study.toml's [hydro] future_large
 const TGW_FIRST_YEAR = 1980                             # the first year of TGW's historical experiment
@@ -162,7 +164,9 @@ end
 
 """
 GODEEEP's weekly output of each New York plant, by plant name (columns start, the week's first day; mw, its mean output;
-and cf, mw over the nameplate capacity, from 0 to 1), and the file's scenarios.
+and cf, mw over the nameplate capacity, from 0 to 1), and the file's scenarios. GODEEEP counts weeks from 1 January, so
+the 53rd week of a year has only one or two days, in which most plants run at their maximum. That week is left out, and
+its days take the output of the week before (week_index).
 """
 function godeeep_weeks(weekly_path, plants_path)
     plants = CSV.read(plants_path, DataFrame; types=Dict(:plant => String, :state => String))
@@ -170,7 +174,7 @@ function godeeep_weeks(weekly_path, plants_path)
     cap = Dict(zip(plants.eia_id, Float64.(plants.nameplate_capacity)))
     w = read_godeeep_weekly(weekly_path)
     scenarios = sort(unique(String.(w.scenario)))
-    w = w[haskey.(Ref(cap), w.eia_id), :]
+    w = w[haskey.(Ref(cap), w.eia_id) .& (dayofyear.(w.datetime) .< SHORT_WEEK), :]
     w.start = w.datetime
     w.mw = Float64.(w.p_avg)
     w.cf = clamp.(w.mw ./ [cap[i] for i in w.eia_id], 0, 1)
@@ -182,7 +186,7 @@ end
 function week_index(x, plant, days)
     k = searchsortedlast.(Ref(x.start), days)
     any(==(0), k) && error("$plant: GODEEEP starts after $(first(days))")
-    last(x.start) < last(days) - Day(7) && error("$plant: GODEEEP ends before $(last(days) - Day(7))")
+    last(x.start) < last(days) - Day(8) && error("$plant: GODEEEP ends before $(last(days) - Day(8))")
     return k
 end
 

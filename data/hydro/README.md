@@ -43,6 +43,10 @@ script takes their paths as arguments. This folder holds one table the script re
   by the weekly table's plant name, the four other units that the least-cost run's `config/gen/hydro_config.csv`
   names (from ACORN's `test_run`: Rochester 5, Bennetts Bridge, Spier Falls and Neversink).
 
+  GODEEEP counts weeks from January 1, so the last week of a year has only one day (two in a leap year), and most plants
+  run at their maximum in it. `hydro.jl` leaves that week out, both for the small units and for the ratios at Niagara
+  and St. Lawrence (below): its days take the output of the week before.
+
 ## Future climates
 
 For a future climate (`--climate`, a key of `study.toml`'s `[climates]`, such as `rcp45cooler_2020_2059`), the
@@ -70,15 +74,15 @@ The ratio for a quarter-month of year y is GODEEEP's energy at the plant in the 
 year y, from the scenario's weekly file, divided by its energy in the same month of the historical year, from
 `hist_weekly.parquet` (`--godeeep-hist`). Each week's mean output is spread over the week's days. GODEEEP's future
 years follow its historical years as TGW pairs them: the weekly correlation between year y and year y - 40, over
-2022-2059, is 0.74-0.81 at Niagara and 0.54-0.62 at St. Lawrence in the four scenarios, against 0.20-0.37 for
-offsets of 38, 39, 41 and 42 years.
+2022-2059, is 0.73-0.80 at Niagara and 0.53-0.61 at St. Lawrence in the four scenarios, well above the correlation
+for offsets of 38, 39, 41 and 42 years.
 
 The ratio is monthly. GODEEEP's weekly output at Niagara runs from 0 MW to its 2,429 MW nameplate capacity (1% of
 the historical weeks are below 170 MW), so weekly and quarter-month ratios are zero or infinite in some periods.
 Monthly ratios are finite and keep GODEEEP's seasonal change: averaged over 2022-2059, Niagara's ratio is about 1
 from January to June and 0.78-0.97 from July to December. They still vary from year to year: over 2022-2059,
-Niagara's monthly ratios run from 0.08 to 1.74 (below 0.5 in 3 of 456 months in rcp45cooler and 13 in rcp85hotter,
-in months when GODEEEP's Niagara output nears 0 MW) and St. Lawrence's from 0.70 to 1.51. GODEEEP's monthly files,
+Niagara's monthly ratios run from 0.08 to 1.74 (below 0.5 in 3 of 456 months in rcp45cooler and 14 in rcp85hotter,
+in months when GODEEEP's Niagara output nears 0 MW) and St. Lawrence's from 0.69 to 1.51. GODEEEP's monthly files,
 which come from separate monthly regressions, vary as much (Niagara's ratios reach 3.9), so they give no steadier
 ratio, and the weekly files keep the large plants on the small units' source. Over 2022-2059, across the four
 scenarios, GODEEEP's energy is 0.95-0.98 of its 1982-2019 energy at Niagara and 1.00-1.01 at St. Lawrence.
