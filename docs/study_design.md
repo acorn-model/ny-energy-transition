@@ -5,13 +5,32 @@ This page describes the choices that the workflow (`workflow/README.md`) makes f
 
 ## Ontario
 
-Step 2 adjusts Ontario (IESO) in three ways, set in `study.toml`'s `[neighbors]`. First,
-its growth to GenX's demand is added to its load as a constant MW in each month rather than scaling it
-(`additive_growth`): scaling gave Ontario peaks of 38.5-41.2 GW, against IESO's forecast of 30.8 GW for 2040, and
-adding gives 34.7-36.1 GW. Step 7, which rewrites `monthly_factors.csv`, keeps the added growth. Second, Ontario keeps
-the gas GenX retired (`restore_retired`). Third, combustion turbines are added until its capacity credit, counted as
-IESO counts it, meets IESO's requirement for 2040 (`[neighbors.firm.IESO]`): 2,380 MW in every run, burning gas, or
-hydrogen or renewable natural gas as a sensitivity.
+Step 2 adjusts Ontario (IESO) in four ways, set in `study.toml`'s `[neighbors]`:
+
+- **Demand growth.** Ontario's growth to GenX's demand is added to its load as a constant MW in each month rather than
+  scaling it (`additive_growth`). Scaling gave Ontario peaks of 38.5-41.2 GW, against IESO's forecast of 30.8 GW for
+  2040, and adding gives 34.7-36.1 GW. Step 7, which rewrites `monthly_factors.csv`, keeps the added growth.
+- **Hydro, wind, solar and nuclear.** Ontario takes its 2040 capacities from the reference scenario in IESO's 2026
+  Annual Planning Outlook in place of GenX's (`[neighbors.fleet.IESO]`; the table below). GenX takes these four as
+  given: they are the same in every solution. GenX's 14.6 GW of hydro is above every published projection we found:
+  IESO's three scenarios reach 10.3 to 11.5 GW by 2050. IESO publishes the scenario's capacities for 2050 but not for
+  2040, so the 2040 values are estimates; `study.toml` explains each one.
+- **Retired gas.** Ontario keeps the gas that GenX retired (`restore_retired`).
+- **Added turbines.** Combustion turbines are added until Ontario's capacity credit, counted as IESO counts it, meets a
+  requirement (`[neighbors.firm.IESO]`): the median annual peak of its modeled load, 35.1 GW, plus IESO's reserve
+  margin for 2040, 14.4%, or 40.1 GW in all. That adds 4,122 MW in every run. The turbines burn gas, or hydrogen or
+  renewable natural gas as a sensitivity.
+
+| Ontario in 2040 (MW) | GenX | the study |
+|---|---:|---:|
+| hydro | 14,565 | 11,308 |
+| onshore wind | 14,333 | 12,742 |
+| solar | 6,129 | 19,026 |
+| nuclear | 13,204 | 14,325 |
+
+Ontario's storage, gas and biomass stay GenX's, apart from the restored gas and the added turbines. With the study's
+hourly capacity factors, hydro, wind and solar give Ontario about as much energy with either fleet: 105 TWh a year with
+this one and 104 TWh with GenX's, over 1982-2019 weather.
 
 ## The policies' inputs, hydrogen and new wind and solar
 

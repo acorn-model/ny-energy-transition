@@ -93,12 +93,13 @@ says what is skipped. Before step 1, `get_genx.sh` fills `data/genx/` and `load/
 | 9 | `ties/hq_schedule.jl` | the hourly schedules of Hydro-Québec's ties into zone D and through CHPE, at the levels of `study.toml`'s `[hq]`, from the fitted model in `data/ties/hq_schedule.toml` and Montréal's temperature, from `get_load_inputs.sh` (`data/ties/README.md` gives the data and the method) |
 
 Steps 2 and 7 need New York's load of `factor_years`, for the monthly load factors, only with `[neighbors]
-growth = "ny"` or `"efs"`. With `"genx"` (the study's setting), the factors need the neighbors' load of 2012 instead,
-and step 8 still needs New York's historical load for every year of `[ties] peak_years` (1982-2019).
+growth = "ny"` or `"efs"`. With `"genx"` (the study's setting), the factors need the neighbors' load of 2012 instead.
+Step 2 also needs the neighbors' historical load for every year of `factor_years`, for Ontario's peak
+(`[neighbors.firm.IESO] reserve_margin`), and step 8 needs New York's for every year of `[ties] peak_years` (1982-2019).
 
-`docs/study_design.md` describes the study's choices that step 2 applies: Ontario's added growth, restored gas and added
-turbines, the policies' shared inputs and hydrogen prices, the fuel prices, and the placement of new wind and solar
-without the CPA table. Step 2 needs `--acorn` to hold ACORN v1.5.0 or later, and stops otherwise. A data root whose runs
+`docs/study_design.md` describes the study's choices that step 2 applies: Ontario's demand growth and fleet, the
+policies' shared inputs and hydrogen prices, the fuel prices, and the placement of new wind and solar without the CPA
+table. Step 2 needs `--acorn` to hold ACORN v1.5.0 or later, and stops otherwise. A data root whose runs
 were built with the CPA table needs steps 3, 4 and 6 again after step 2, because `cp_rng`'s wind and solar sit at other
 buses. Step 8 writes each policy's tie limits, from its own least-cost flows, to `ties/<policy>/` and
 `ties_htp975/<policy>/`. `hydro.jl` (step 5), `cf_neighbors.jl` (step 6), `load_scaling.jl` (step 7) and the calibration

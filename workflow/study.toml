@@ -278,26 +278,49 @@ PJM_East = { gas = "pjm_east_naturalgas", coal = "middle_atlantic_coal" }
 PJM_Rest = { gas = "east_south_central_naturalgas", coal = "east_south_central_coal" }
 IESO = { gas = "middle_atlantic_naturalgas" }
 
-# [neighbors.firm.<region>]: combustion turbines added to the region until its capacity credit meets requirement_mw in
+# [neighbors.fleet.<region>]: capacities (MW) that replace GenX's, by GenX's name for the technology in the region.
+# GenX takes Ontario's hydro, wind, solar and nuclear as given: they are the same in every solution. Its hydro, 14.6 GW,
+# is above every published projection found, so Ontario takes the fleet of the reference scenario of IESO's 2026 Annual
+# Planning Outlook (APO, Capacity Expansion Scenario and Outcomes Module and its data tables). IESO gives the
+# scenario's capacities for 2050 and its energy for every year, so those of 2040 are estimated from the two:
+# - hydro: the 9,308 MW that the scenario starts from plus 2,000 MW, most of the 2,136 MW that it adds by 2050. Its
+#   hydro energy is about the same in 2035 as in 2045 (44.5 and 43.4 TWh), so most of the new hydro is there by 2035;
+# - wind and solar: 2050's 13,127 and 19,600 MW times 72.9/75.1, the ratio of the scenario's wind, solar and other
+#   non-hydro renewable energy in 2040 to that in 2050 (TWh);
+# - nuclear: the 13,556 MW of existing and committed units in 2040 (APO Figure 5) plus the capacity that gives the
+#   scenario's other 6.0 TWh in 2040 (111.8 TWh, against 105.8 from existing and committed units in APO Figure 21) at
+#   those units' capacity factor, 0.891.
+# With the study's hourly capacity factors, hydro, wind and solar give 105 TWh a year in 1982-2019 weather, against
+# 104 TWh with GenX's capacities. IESO's storage, gas and biomass stay GenX's.
+[neighbors.fleet.IESO]
+conventional_hydroelectric_1 = 11308
+onshore_wind_turbine_1 = 12742
+solar_photovoltaic_1 = 19026
+Nuclear_1 = 14325
+
+# [neighbors.firm.<region>]: combustion turbines added to the region until its capacity credit meets its requirement in
 # every season, split over its buses like its load (GenXTools.FirmCapacity). IESO's numbers
 # are from its 2026 Annual Planning Outlook (APO, March 2026) and the APO's data tables:
-# - requirement_mw: the total resource requirement of 2040 (35,261.6 MW in the APO's data tables), for a loss of load
-#   expectation of 0.1 days a year: a peak of about 30,825 MW plus a reserve margin of about 4,437 MW (APO Figure 18);
+# - reserve_margin: the APO's margin for 2040 over its peak (4,436.6 MW over 30,825 MW, Figure 18), for a loss of load
+#   expectation of 0.1 days a year. build_runs.jl applies it to the median annual peak of IESO's modeled load over
+#   factor_years, 35.1 GW, and not to the APO's peak: the modeled load follows GenX's demand, which is higher in
+#   winter than the APO's. (requirement_mw, in place of reserve_margin, gives a requirement in MW.)
 # - credit: the capacity contribution factors of 2026 (APO Supply, Adequacy and Energy Outlook Module, Figure 2) for
 #   nuclear, gas (gas/oil, also for hydrogen burned in the same turbines), biomass (bioenergy), wind and solar; storage
 #   at half its power, as IESO counts 1.48 GW of effective capacity for its 2.96 GW of storage in 2040 (APO Figures 5
-#   to 7);
-# - credit_mw: hydro and imports at IESO's effective capacity for 2040 (APO Figures 6 to 8). GenX's IESO zone has
-#   14.6 GW of hydro, against the 9.3 GW of IESO's hydro that the effective capacity is based on.
-# IESO's demand response is left out, since GenX's IESO zone has none. With the restored fleet, IESO's credit is
-# 33,034 MW in summer and 34,097 MW in winter, so 2,380 MW of turbines are added in every run.
+#   to 7). Hydro's is its effective capacity over its installed capacity in 2040 (6,490 MW in summer and 7,207 MW in
+#   winter, of the 9,295 MW in APO Figures 5 to 7, without new hydro);
+# - credit_mw: imports at IESO's effective capacity for 2040 (APO Figures 6 and 7).
+# IESO's demand response is left out, since GenX's IESO zone has none. With the fleet above and the restored gas, IESO's
+# credit is 38.3 GW in summer and 36.3 GW in winter, against a requirement of 40.1 GW. Winter's shortfall is the larger,
+# 3,858 MW, and turbines count at 0.936 of their capacity, so 4,122 MW are added in every run.
 # fuel: "gas" (the default), at IESO's gas price ([neighbors.fuel_columns]): IESO's expansion planning excludes
 # hydrogen-fired generation and takes new gas as a candidate (APO Capacity Expansion Scenario and Outcomes Module).
 # "hydrogen" (at each policy's hydrogen_fuel_price, with no CO2) and "rng" (renewable natural gas, at fuel_price in
 # $/MMBtu, such as cp_rng's 29.26, with biogenic CO2) test how the turbines' fuel changes the CO2 that New York's
 # imports carry.
 [neighbors.firm.IESO]
-requirement_mw = 35261.6
+reserve_margin = 0.1439
 fuel = "gas"
 [neighbors.firm.IESO.credit.summer]
 nuclear = 0.94
@@ -307,6 +330,7 @@ biomass = 0.978
 wind = 0.1326
 solar = 0.2367
 storage = 0.5
+hydro = 0.698
 [neighbors.firm.IESO.credit.winter]
 nuclear = 0.94
 gas = 0.936
@@ -315,11 +339,10 @@ biomass = 0.978
 wind = 0.2749
 solar = 0.0
 storage = 0.5
+hydro = 0.775
 [neighbors.firm.IESO.credit_mw.summer]
-hydro = 6490
 imports = 302
 [neighbors.firm.IESO.credit_mw.winter]
-hydro = 7207
 imports = 59
 
 # Tie limits (workflow/ties/build_ties.jl), for each policy from its least-cost solution's flows, with its least-cost

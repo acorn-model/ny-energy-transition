@@ -13,10 +13,12 @@
 # (1982-2019), for the monthly load factors; [neighbors]' bus_shares (data/neighbors/pjm_bus_shares.csv, from
 # pjm_bus_shares.jl); when load_scaling.jl has written it, load_scaling.json; with growth = "genx" (the study's
 # setting), the neighbors' load series of [load.levels]' climate and weather year
-# (time_series/historical/neighbors/neighbor_load_2012.csv, from build_load.jl); and with growth = "efs", EFS's profiles
-# of New York and of the neighbor regions' states in --efs-dir (downloaded when absent). The script stops before
+# (time_series/historical/neighbors/neighbor_load_2012.csv, from build_load.jl); when a region of [neighbors.firm] sets
+# reserve_margin (IESO), the neighbors' load series of every factor year; and with growth = "efs", EFS's profiles of New
+# York and of the neighbor regions' states in --efs-dir (downloaded when absent). The script stops before
 # building any run if the GenX files, load_config/, or the series that [neighbors] growth needs are missing: New York's
-# of each factor year with "ny" or "efs", or the neighbors' of 2012 with "genx".
+# of each factor year with "ny" or "efs", or the neighbors' of 2012 with "genx" (and of each factor year with
+# reserve_margin).
 #
 # Writes, for each run, <data root>/runs/<policy>/<run>/:
 # - config/gen/ from GenXTools.build_run: the GenX solution's generators and storage at ACORN's buses, from its rows
@@ -48,9 +50,13 @@
 #   depend on them. Each time load_scaling.jl runs, it rewrites the runs' monthly_factors.csv, so run it again after
 #   [neighbors] growth changes. With growth "genx", the regions of [neighbors] additive_growth (IESO) have their
 #   growth added to their load as a constant MW in each month (monthly_factors.csv's add_mw) rather than scaling it.
-#   The regions of [neighbors] restore_retired (IESO) keep the capacity GenX retired, and each region of
-#   [neighbors.firm] (IESO) gets combustion turbines up to its capacity requirement (GenXTools.FirmCapacity), burning
-#   gas, hydrogen or rng; hydrogen turbines take the policy's hydrogen_fuel_price, as the other hydrogen units do.
+#   The regions of [neighbors] restore_retired (IESO) keep the capacity GenX retired. The technologies of
+#   [neighbors.fleet.<region>] (IESO) take the capacities given there in place of GenX's; config/neighbors/
+#   genx_solution.csv holds the solution's rows with those capacities, which build_neighbors reads. Each region of
+#   [neighbors.firm] (IESO) gets combustion turbines up to its capacity requirement (GenXTools.FirmCapacity):
+#   requirement_mw, or the median annual peak of the region's modeled load (modeled_peak) times 1 + reserve_margin. The
+#   turbines burn gas, hydrogen or rng; hydrogen turbines take the policy's hydrogen_fuel_price, as the other hydrogen
+#   units do.
 #   Each region's gas and coal units take the price column that [neighbors.fuel_columns] gives them, one of the GenX
 #   case's columns in [fuel]'s file.
 # - config/grid/interfaceflow_limits.csv, interfaceflow_mapping.csv, external_interconnects.csv and
@@ -68,7 +74,8 @@
 # A run whose config/gen/capacity_check.csv exists is not built again. A run keeps its neighbor tables if, in its
 # config/neighbors/:
 # - build_settings.json records the [neighbors] settings that build_neighbors applies (growth, additive_growth,
-#   factor_years, thermal, storage, restore_retired, firm and fuel_columns) as study.toml gives them;
+#   factor_years, thermal, storage, restore_retired, fleet, firm and fuel_columns) as study.toml gives them, with a
+#   reserve_margin as the requirement in MW that it leads to;
 # - loads.csv holds the bus shares that build_neighbors would write;
 # - thermal_config.csv and storage_config.csv have each region's thermal and storage capacity and added turbines for
 #   the run's solution.
@@ -84,6 +91,7 @@ using DataFrames
 using GenXTools
 using JSON
 using NYLoadModel
+using Statistics
 
 include(joinpath(@__DIR__, "..", "study.jl"))
 
@@ -109,14 +117,15 @@ end
 
 """The [neighbors] settings that build_neighbors applies to a run's config/neighbors/, as plain values that
 build_runs.jl records in each run's config/neighbors/build_settings.json: growth, additive_growth and factor_years for
-monthly_factors.csv, thermal and storage for the units, restore_retired, each capacity requirement of `firm`
-(`neighbor_firm`) and the fuel price columns of [neighbors.fuel_columns]."""
+monthly_factors.csv, thermal and storage for the units, restore_retired, the capacities of [neighbors.fleet], each
+capacity requirement of `firm` (`neighbor_firm`) and the fuel price columns of [neighbors.fuel_columns]."""
 function neighbor_settings(nb, thermal, storage, restore_retired, firm)
     requirement(f) = Dict(String(k) => getfield(f, k) for k in fieldnames(GenXTools.FirmCapacity))
     return Dict("growth" => get(nb, "growth", "ny"),
                 "additive_growth" => sort(String.(get(nb, "additive_growth", String[]))),
                 "factor_years" => nb["factor_years"], "thermal" => thermal, "storage" => storage,
-                "restore_retired" => sort(restore_retired), "firm" => requirement.(firm),
+                "restore_retired" => sort(restore_retired), "fleet" => get(nb, "fleet", Dict{String,Any}()),
+                "firm" => requirement.(firm),
                 "fuel_columns" => get(nb, "fuel_columns", Dict{String,Any}()))
 end
 
@@ -211,12 +220,77 @@ function current_capacity(units, added, stores, sol, restore_retired, firm)
     return true
 end
 
-"""The capacity requirements of [neighbors.firm], a GenXTools.FirmCapacity for each region, sorted by region. The
-turbines added for a hydrogen requirement take each policy's hydrogen_fuel_price (`price_neighbor_hydrogen!`), so a
-hydrogen requirement must not set fuel_price."""
-function neighbor_firm(nb)
-    firm = GenXTools.FirmCapacity[GenXTools.FirmCapacity(region, d)
-                                  for (region, d) in sort(collect(get(nb, "firm", Dict{String,Any}())); by=first)]
+"""
+    modeled_peak(root, nb, growth, region)
+
+The median, over [neighbors] `factor_years` of its climate, of `region`'s annual peak load (MW) as ACORN models it: the
+load series of build_load.jl with the monthly factors of `growth` (GenXTools.genx_factors) applied.
+"""
+function modeled_peak(root, nb, growth, region)
+    growth isa GenXTools.GenXGrowth ||
+        error("study.toml's [neighbors.firm.$region]: reserve_margin needs [neighbors] growth = \"genx\"")
+    factors = GenXTools.genx_factors(growth.case_dir, growth.neighbor_load; additive=growth.additive)
+    factors = sort(factors[factors.region .== region, :], :month)
+    add = "add_mw" in names(factors) ? factors.add_mw : zeros(12)
+    dir = series_dir(root, nb["climate"], "neighbors")
+    peaks = map(parse_years(nb["factor_years"])) do y
+        path = joinpath(dir, "neighbor_load_$y.csv")
+        isfile(path) || error("no $path, for $region's peak load ([neighbors.firm.$region] reserve_margin): run " *
+                              "workflow/load/build_load.jl first")
+        load = CSV.read(path, DataFrame; select=["datetime", region], types=Dict(:datetime => String))
+        month = parse.(Int, SubString.(load.datetime, 6, 7))
+        maximum(load[!, region] .* factors.factor[month] .+ add[month])
+    end
+    return median(peaks)
+end
+
+"""
+The solution `sol` (study.jl's `solution`) with the capacities of `fleet` ([neighbors.fleet]: region => technology =>
+MW) in place of GenX's, as a table that GenXTools reads: the solution's rows, written to `path`, with EndCap set and
+nothing retired for each technology given. Returns `sol` with that table as its path, or `sol` unchanged when `fleet` is
+empty. A technology that the region
+doesn't have in the solution is an error.
+"""
+function with_fleet(sol, fleet, path)
+    isempty(fleet) && return sol
+    t = GenXTools.select_solution(GenXTools.read_genx_table(sol.path); case_id=sol.case_id, iteration=sol.iteration,
+                                  mga=sol.mga)
+    t = copy(t)
+    zone = GenXTools.to_int_or_missing.(t.Zone)
+    for (region, capacities) in fleet, (technology, mw) in capacities
+        mw >= 0 || error("study.toml's [neighbors.fleet.$region] $technology is negative")
+        rows = [!ismissing(z) && get(GenXTools.NEIGHBOR_ZONES, z, "") == region &&
+                replace(string(r), GenXTools.NEIGHBOR_PREFIX => "") == technology for (z, r) in zip(zone, t.Resource)]
+        count(rows) == 1 || error("study.toml's [neighbors.fleet.$region] $technology matches $(count(rows)) " *
+                                  "resources of $(sol.path), not one")
+        t.EndCap = convert(Vector{Any}, t.EndCap)
+        t.RetCap = convert(Vector{Any}, t.RetCap)
+        t.EndCap[rows] .= Float64(mw)
+        t.RetCap[rows] .= 0.0
+    end
+    mkpath(dirname(path))
+    CSV.write(path, t)
+    return merge(sol, (path=path,))
+end
+
+"""The capacity requirements of [neighbors.firm], a GenXTools.FirmCapacity for each region, sorted by region. A region
+with reserve_margin in place of requirement_mw must cover its own peak load (`peak_of(region)`, MW) plus that share of
+it, rounded to the MW. The turbines added for a hydrogen requirement take each policy's hydrogen_fuel_price
+(`price_neighbor_hydrogen!`), so a hydrogen requirement must not set fuel_price."""
+function neighbor_firm(nb, peak_of)
+    firm = GenXTools.FirmCapacity[]
+    for (region, given) in sort(collect(get(nb, "firm", Dict{String,Any}())); by=first)
+        d = Dict{String,Any}(given)
+        if haskey(d, "reserve_margin")
+            haskey(d, "requirement_mw") &&
+                error("study.toml's [neighbors.firm.$region] gives both requirement_mw and reserve_margin")
+            peak = peak_of(region)
+            d["requirement_mw"] = round((1 + pop!(d, "reserve_margin")) * peak)
+            println("$region: peak load $(round(Int, peak)) MW (median of the years), requirement " *
+                    "$(round(Int, d["requirement_mw"])) MW")
+        end
+        push!(firm, GenXTools.FirmCapacity(region, d))
+    end
     for f in firm
         f.fuel == "hydrogen" && f.fuel_price !== nothing &&
             error("study.toml's [neighbors.firm.$(f.region)]: hydrogen turbines take each policy's " *
@@ -325,13 +399,14 @@ function main(args)
         error("study.toml's [neighbors] renewables is \"units\" or \"bus\", not $(repr(renewables))")
     factor_years = parse_years(nb["factor_years"])
     restore_retired = String.(get(nb, "restore_retired", String[]))
-    firm = neighbor_firm(nb)
-    settings = neighbor_settings(nb, thermal, storage, restore_retired, firm)
+    fleet = get(nb, "fleet", Dict{String,Any}())
     acorn_version = VersionNumber(TOML.parsefile(joinpath(a["acorn"], "Project.toml"))["version"])
     acorn_version >= v"1.5.0" ||
         error("ACORN $acorn_version (--acorn) is too old for this study: batch/production.jl's " *
               "thermal_ratings needs ACORN v1.5.0 or later")
     growth = neighbor_growth(study, a["efs-dir"]; genx_dir=a["genx"], root)
+    firm = neighbor_firm(nb, region -> modeled_peak(root, nb, growth, region))
+    settings = neighbor_settings(nb, thermal, storage, restore_retired, firm)
     growth isa GenXTools.GenXGrowth ||
         check_ny_load(root, nb["climate"], factor_years, "the monthly load factors (study.toml's [neighbors] " *
                       "factor_years)")
@@ -388,7 +463,8 @@ function main(args)
                joinpath(out, "config", "load", "load_$(c)_config.csv"); force=true)
         end
         sim = joinpath(out, "simulation.json")
-        neighbors = current_neighbors(out, bus_shares, sol, restore_retired, firm, settings)
+        nb_sol = with_fleet(sol, fleet, joinpath(out, "config", "neighbors", "genx_solution.csv"))
+        neighbors = current_neighbors(out, bus_shares, nb_sol, restore_retired, firm, settings)
         if a["force"] || !neighbors
             record = joinpath(out, "config", "neighbors", "build_settings.json")
             rm(record; force=true)          # written again once build_neighbors has finished
@@ -397,8 +473,8 @@ function main(args)
                          renewables, hydrogen_fuel, acorn_limits)
             open(log, "a") do io
                 redirect_stdout(io) do
-                    GenXTools.build_neighbors(sol.path, out; mga=sol.mga, iteration=sol.iteration,
-                                              case_id=sol.case_id, load_dir, years=factor_years, bus_shares,
+                    GenXTools.build_neighbors(nb_sol.path, out; mga=nb_sol.mga, iteration=nb_sol.iteration,
+                                              case_id=nb_sol.case_id, load_dir, years=factor_years, bus_shares,
                                               genx_case, growth, thermal, storage, restore_retired, firm,
                                               fuel_columns)
                 end
