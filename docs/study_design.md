@@ -105,8 +105,9 @@ metered plants in the calibration keep the hub heights that EIA-860 gives.
 **Offshore wind.** New York's offshore units take the TGW cell nearest their coordinates, in the New York Bight. The
 neighbors' offshore units take one cell for each region, from `data/weather/offshore_sites.csv`;
 `data/weather/README.md` gives the reasons for each place. Offshore wind has its own speed factor in the calibration,
-the same in every region. It rests on Block Island alone, a 30 MW plant and the only offshore plant that reported a
-full year of generation by 2019.
+the same in every region. It is fitted to two years (2017-2018) of one 30 MW plant, Block Island, the only offshore
+plant that reported a full year of generation by 2019. PJM_East shares New York's cell, so their offshore output is the
+same in every hour.
 
 **PV.** Every PV series is computed from hour means of TGW's instantaneous weather, with the sun's position taken at the
 middle of the hour, and is stamped at the start of its hour, as ACORN's load is.
