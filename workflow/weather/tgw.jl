@@ -11,7 +11,8 @@
 #
 # PV weather: TGW's values are instantaneous at its UTC stamps, and a PV series is computed from hour means, the mean of
 # the values at the two ends of the hour ending at each stamp (GHI, temperature and wind speed), with the sun's position
-# at the middle of the hour (PV_SUN_OFFSET). With a clear-sky index mapping (calibrate.jl's
+# at the middle of the hour (PV_SUN_OFFSET). ACORN's load is stamped at the start of its hour, so the PV series are
+# written at the start of theirs too (start_of_hour). With a clear-sky index mapping (calibrate.jl's
 # data/calibration/kc_mapping_tgw.csv), each cell's GHI is then corrected by RenewableCF.correct_ghi, one weather year
 # at a time: an hour's quantile level is taken within its cell's year (pv_weather).
 #
@@ -306,8 +307,8 @@ end
 
 Capacity factors of RenewableCF's site table `sites`, each site taking the weather of its cell (`cell_of[name]`): for
 wind sites, with the 100 m wind of acorn-julia's profile in its zone (`zone_of[name]`); for PV sites, pv_weather's
-hour means, with GHI corrected by `mapping` unless it is `nothing`, and the sun at the middle of the hour. `weather`
-holds one weather year.
+hour means, with GHI corrected by `mapping` unless it is `nothing`, and the sun at the middle of the hour. Every value
+is stamped at the start of its hour (start_of_hour). `weather` holds one weather year.
 """
 function tgw_capacity_factors(sites, weather, cell_of, zone_of, alpha, mapping)
     w = Dict{String, DataFrame}()
@@ -320,5 +321,21 @@ function tgw_capacity_factors(sites, weather, cell_of, zone_of, alpha, mapping)
             get!(() -> pv_weather(weather[c], s.latitude, s.longitude, mapping), pv, c)
         end
     end
-    return capacity_factors(sites, w; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT, sun_offset=PV_SUN_OFFSET)
+    cf = capacity_factors(sites, w; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT, sun_offset=PV_SUN_OFFSET)
+    return start_of_hour(cf, sites.name[in.(sites.kind, Ref(RenewableCF.PV_KINDS))])
+end
+
+"""
+    start_of_hour(cf, names)
+
+The capacity factors `cf` of one year with the columns `names`, whose values are for the hour ending at each stamp,
+moved to the stamp at which their hour starts, as ACORN's load is stamped. The year's last hour, from 23:00 to 24:00
+UTC on 31 December, gets 0: it is after sunset across the study's regions.
+"""
+function start_of_hour(cf, names)
+    out = copy(cf)
+    for n in names
+        out[!, n] = [cf[2:end, n]; 0.0]
+    end
+    return out
 end
