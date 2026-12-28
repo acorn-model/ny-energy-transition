@@ -357,19 +357,36 @@ peak_years = "1982-2019"
 [ties.sensitivity.htp975]
 Source_PJM_HTP_VFT_81 = 975.0
 
-# Hydro-Québec's ties into New York follow fixed hourly schedules (workflow/ties/hq_schedule.jl; data/ties/README.md
-# gives the data and the method): zone D's ties at Châteauguay and Cedars (Source_HQ_D_48) and CHPE into zone J
-# (Source_HQ_J_81). zone_d is zone D's annual net import: "low" (-5.0 TWh), "central" (+1.0 TWh), "high" (+9.9 TWh),
-# or a number of TWh, which takes the central level's shape. chpe is "temperature" (CHPE's Bid Quantity, 10.4 TWh a
-# year, less cuts on days colder than -15 deg C in Montréal, which reach 56% at -20.5 deg C), "contract" (the Bid
-# Quantity without cuts) or "floor" (the contract's minimum delivery, 40% of the Bid Quantity, applied to each
-# six-month capability period separately, with winter's cuts on the coldest days). Zone D's level is solved over the
-# weather of level_years of level_climate, the same for every climate. site is Montréal-Trudeau airport (latitude,
+# Hydro-Québec's trades with New York and New England follow fixed hourly schedules (workflow/ties/hq_schedule.jl;
+# data/ties/README.md gives the data and the methods). There are four: zone D's ties at Châteauguay and Cedars
+# (Source_HQ_D_48), CHPE into zone J (Source_HQ_J_81), New England's lines in service before 2026 (Source_HQ_NE_35) and
+# the New England Clean Energy Connect, a 1,200 MW line opened in 2026 (NECEC, Source_HQ_NECEC_35).
+# - zone_d: zone D's annual net import. "water" gives each weather year its own, from Québec's inflow and storage, about
+#   -4.7 TWh in a year of normal water. "low" (-5.0 TWh), "central" (+1.0 TWh), "high" (+9.9 TWh) or a number of TWh
+#   (with the central level's shape) holds one level for every year.
+# - chpe: "temperature" (CHPE's Bid Quantity, 10.4 TWh a year, less cuts on days colder than -15 deg C in Montréal, which
+#   reach 56% at -20.5 deg C), "contract" (the Bid Quantity without cuts) or "floor" (the contract's minimum delivery,
+#   40% of the Bid Quantity, applied to each six-month capability period separately, with winter's cuts on the coldest
+#   days).
+# - new_england: the older lines' annual net import. "water" follows Québec's water as zone D does, with about 3.7 TWh in
+#   a year of normal water; a number of TWh holds one level. "none" leaves out both of New England's lines: use it for
+#   runs with neighbors = "sources", which have no load in New England to take their power.
+# - new_england_shape: the older lines' shape, one of new_england_schedule.toml's [shapes].
+# - new_england_limit_mw: the older lines' import limit, their capacity in the GenX case.
+# - necec: "temperature" (necec_twh a year at a constant flow, less CHPE's cuts on cold days) or "contract" (no cuts).
+# - new_england_bus: the ACORN bus where New England's two lines end, Southington (345 kV).
+# The levels are solved over the weather of level_years of level_climate. site is Montréal-Trudeau airport (latitude,
 # longitude), which sites.jl adds to the extraction's site table. The schedules follow the 2 m temperature there,
 # corrected to ERA5 (data/load/).
 [hq]
-zone_d = "central"
+zone_d = "water"
 chpe = "temperature"
+new_england = "water"
+new_england_shape = "recent_2023_2025"
+new_england_limit_mw = 1826.0
+necec = "temperature"
+necec_twh = 9.45
+new_england_bus = 35
 level_climate = "historical"
 level_years = "1982-2019"
 site = [45.467, -73.75]
@@ -386,7 +403,7 @@ _comment = """\
     EV load held at test_run's 1983 series"""
 transmission_ratings = "static"
 tie_limits = "tie_limits_{year}.csv"     # GenX's hourly flows (build_ties.jl), for neighbors = "sources"
-source_schedules = "fixed"          # Hydro-Québec's ties follow tie_schedule_<year>.csv ([hq] above)
+source_schedules = "fixed"          # Hydro-Québec's trades follow tie_schedule_<year>.csv ([hq] above)
 internal_interface_slack = false
 interface_penalty = 5000
 zonal_shedding = true

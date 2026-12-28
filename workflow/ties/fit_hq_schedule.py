@@ -13,7 +13,7 @@ Usage, from the repository root:
 <ISD folder>: NOAA ISD's global-hourly files of Montréal-Trudeau airport, 71627094792_<year>.csv, 2016-2024.
 <GHCNh folder>: GHCNh's files of the same airport, GHCNh_CAN07025251_<year>.psv, 2025 on.
 
-Zone D is NYISO's interface "SCH - HQ - NY" (every scheduled interchange with Hydro-Québec but CHPE's) and CHPE is
+Zone D is NYISO's interface "SCH - HQ - NY" (Châteauguay's scheduled interchange, without Cedars') and CHPE is
 "SCH - HQ_CHPE", both positive into New York. An hour's flow is the mean of its five-minute values, if it has at least
 9 of 12. The fit leaves out spells of 24 hours or more whose flow is under 1 MW in magnitude (outages).
 """
@@ -160,20 +160,20 @@ def design(df, years):
     return np.column_stack(cols), names
 
 
-def fit(df, years):
-    """Least squares of the clipped model, from the unclipped least-squares solution."""
+def fit(df, years, column="zone_d", lo=LO, hi=HI):
+    """Least squares of the clipped model of `column`, from the unclipped least-squares solution."""
     X, names = design(df, years)
-    x = df["zone_d"].values
+    x = df[column].values
     th0 = np.linalg.lstsq(X, x, rcond=None)[0]
 
     def jac(th):
         z = X @ th
-        return X * ((z > LO) & (z < HI))[:, None]
+        return X * ((z > lo) & (z < hi))[:, None]
 
-    sol = least_squares(lambda th: np.clip(X @ th, LO, HI) - x, th0, jac=jac, method="trf", x_scale="jac",
+    sol = least_squares(lambda th: np.clip(X @ th, lo, hi) - x, th0, jac=jac, method="trf", x_scale="jac",
                         max_nfev=200)
     th = pd.Series(sol.x, index=names)
-    pred = np.clip(X @ sol.x, LO, HI)
+    pred = np.clip(X @ sol.x, lo, hi)
     nlev = len(years) + 1
     level = X[:, :nlev] @ sol.x[:nlev]
     th_level = {y: level[df["year"].values == y].mean() for y in years}

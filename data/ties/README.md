@@ -1,19 +1,105 @@
 # data/ties
 
-`hq_schedule.toml` holds the fitted model of Hydro-Québec's two ties into New York; `workflow/ties/fit_hq_schedule.py`
-writes it. `workflow/ties/hq_schedule.jl` turns it into a fixed hourly schedule of both ties for each weather year
-(`tie_schedule_<year>.csv`), which ACORN reads with its option `source_schedules: "fixed"`. The ties are:
+Hydro-Québec trades with New York and New England on four ties, and ACORN follows a fixed hourly schedule of each
+(`tie_schedule_<year>.csv`, read with its option `source_schedules: "fixed"`). This folder holds the data and the fitted
+models behind the schedules. `workflow/ties/hq_schedule.jl` writes them for each weather year, with the settings of
+`study.toml`'s `[hq]`. Flows are in MW and positive into the United States, so a negative flow is an export to Québec.
 
-- the ties into zone D at Châteauguay and Cedars (ACORN's `Source_HQ_D_48`), NYISO's interface "SCH - HQ - NY";
-  below, "zone D" means these ties. By default they take the central level, a net import of 1.0 TWh a year, with the
-  shape fitted to 2023-2026.
-- the Champlain Hudson Power Express (CHPE) into zone J (`Source_HQ_J_81`), NYISO's interface "SCH - HQ_CHPE". By
-  default it delivers its contract's 10.4 TWh a year, with its diurnal shape of August to December 2026, capped at
-  1,250 MW, less cuts on days colder than -15 °C in Montréal.
+| Tie | ACORN's name | Energy by default |
+| --- | --- | --- |
+| Zone D, at Châteauguay and Cedars | `Source_HQ_D_48` | follows Québec's water: -4.7 TWh in a normal year |
+| Zone J, the Champlain Hudson Power Express (CHPE) | `Source_HQ_J_81` | its contract's 10.4 TWh, less cuts on cold days |
+| New England's lines in service before 2026 (Phase II and Highgate) | `Source_HQ_NE_35` | follows Québec's water: 3.7 TWh in a normal year |
+| New England Clean Energy Connect (NECEC), opened in January 2026 | `Source_HQ_NECEC_35` | its contract's 9.45 TWh, less cuts on cold days |
 
-`study.toml`'s `[hq]` table sets the levels. Zone D can instead take its low or high level, or any annual net import
-in TWh (with the central level's shape), and CHPE its contract's level without cuts or its floor. Flows are in MW,
-positive into New York, so a negative zone D flow is an export to Québec.
+| File | Holds | Written by |
+| --- | --- | --- |
+| `quebec_water.csv` | each year's inflow to Québec's hydropower, as a deviation from the mean, 1943-2025 | by hand, from the sources below |
+| `quebec_storage.csv` | the energy stored on 1 January, 2007-2025 | by hand, from the sources below |
+| `quebec_trade.csv` | Québec's generation and use, and its net flows to New York and New England, 2016-2025 | `workflow/ties/fit_new_england_schedule.py` |
+| `hq_water.toml` | the release rule and the levels at normal water | `workflow/ties/fit_hq_water.jl` |
+| `hq_schedule.toml` | the shapes of zone D's flow and CHPE's, and the cuts on cold days | `workflow/ties/fit_hq_schedule.py` |
+| `new_england_schedule.toml` | the shapes of the flow on New England's older lines | `workflow/ties/fit_new_england_schedule.py` |
+
+## Wet and dry years
+
+Hydro-Québec sells more in wet years and less in dry ones. From 2016 to 2022, its reservoirs were full and its net
+sales to New York and New England averaged 24.5 TWh a year. Inflow fell well below normal in 2023, and in 2025 the two
+regions together sent Québec 2.0 TWh. The schedules give each weather year the exports that its own water would allow.
+
+### The release rule
+
+A year's inflow deviation is its inflow less the long-run mean, in TWh. The energy that Hydro-Québec releases beyond a
+normal year's, the release anomaly, is that deviation less the change in storage over the year. Reservoirs spread a dry
+year over several, so the anomaly depends on the energy already stored:
+
+```
+anomaly = 0.351 deviation + 0.374 (storage on 1 January - 113.5 TWh)
+```
+
+`fit_hq_water.jl` fits the rule by least squares to the 18 years with both records, 2007-2024. The coefficients'
+standard errors are 0.08 and 0.09, R² is 0.72, and the residuals' standard deviation is 6.6 TWh. Leaving out one year
+at a time moves the first coefficient between 0.26 and 0.40, and the second between 0.31 and 0.42.
+
+`hq_schedule.jl` applies the rule from 1943 on, starting at normal storage. In 2007-2025, the simulated storage has a
+correlation of 0.93 with the recorded one. Over 1943-2025 it stays between 62 and 171 TWh, within the reservoirs'
+capacity (178.9 TWh in January 2022). In 1982-2019, the anomaly ranges from -20 TWh (1989 and 1991) to 17 TWh (1983).
+
+A historical weather year takes its own water. TGW's future climates repeat the weather of 1980-2019 with warming added,
+so a year of theirs takes the water of the historical year whose weather it repeats: 2022 takes that of 1982. The
+schedules leave out any effect of warming on runoff.
+
+### Each market's share
+
+Over 2016-2025, each region's yearly net flow from Québec follows Québec's generation less its use. The slope is the
+region's share of a change in Québec's surplus: 0.47 for New York (standard error 0.03, R² 0.97) and 0.30 for New
+England (0.02, R² 0.96). The rest is trade with Québec's other
+neighbors.
+
+### Levels at normal water
+
+Two contracts now take energy that Québec used to sell on the older ties: CHPE's 10.4 TWh and NECEC's 9.45 TWh a year.
+We assume that they displace those sales in the same shares. A region's level at normal water is its mean flow in
+2016-2022, less its share of the contracts and of those years' release anomaly (13.2 TWh, standard error 2.3):
+
+| | Mean, 2016-2022 | Share | Level at normal water | Standard error |
+| --- | --- | --- | --- | --- |
+| New York, zone D | 11.0 TWh | 0.47 | -4.7 TWh | 1.5 TWh |
+| New England, older lines | 13.5 TWh | 0.30 | 3.7 TWh | 1.0 TWh |
+
+The standard errors combine those of the shares and of the release anomaly. They do not cover the assumption about the
+contracts.
+
+The flows of 2023-2025, before the contracts, test the shares and the rule. Predicted from the water and storage alone,
+they are:
+
+| TWh | 2023 | 2024 | 2025 |
+| --- | --- | --- | --- |
+| New York, predicted | 1.2 | -4.0 | -4.7 |
+| New York, observed | 2.7 | -1.4 | -4.8 |
+| New England, predicted | 7.4 | 4.1 | 3.6 |
+| New England, observed | 10.5 | 6.1 | 2.8 |
+
+In 2026, with NECEC in service from January and CHPE from April, the two regions together sent Québec 4.4 TWh (to 26
+December). This supports the assumption that the contracts displace other sales.
+
+### Years beyond the limits
+
+Zone D's limits allow at most 8.8 TWh of exports to Québec a year. In 12 of the 38 weather years (1988-1993, 1995-1998,
+2003 and 2010), the water calls for more, down to -14.3 TWh, and zone D exports 1,000 MW in every hour. The energy above
+the limit, 0.9 TWh a year on average, goes to no other tie.
+
+The study's main runs let ACORN cut a scheduled export when New York is short of supply (`cut_scheduled_exports`).
+
+### Limits of the method
+
+- The rule rests on 18 years, and the shares on ten.
+- The two records of inflow give the same years to within about 1 TWh, but their reference periods differ: 1943-2021 in
+  the supply plan and 1943-2025 in HEC Montréal's report, whose value for 2025 is an estimate.
+- For 2024, inflow, the change in storage and Québec's generation disagree by about 14 TWh, against 7 TWh or less in
+  2021-2023.
+- Québec's demand and supply in 2040 will differ from those of 2016-2025. The levels hold them as they were, apart from
+  the two contracts.
 
 ## Zone D
 
@@ -26,9 +112,7 @@ clamp(L + m[month] + d[season, hour] + f(T), -1000, 1500)
 where the month, the season (December-February, March-May, June-August, September-November) and the hour of the
 day are in Eastern prevailing time, and T is Montréal's mean temperature over the local day. The temperature
 response f is piecewise linear, with knots at 10, 0, -10 and -20 °C below which it changes slope (days colder than
--24 °C count as -24 °C) and one at 20 °C above which it changes again. The flows stay for long periods at the
-export limit, -1,000 MW, and the import limit, 1,500 MW, which is about the sum of NYISO's import limits at
-Châteauguay (1,310 MW) and Cedars (about 200 MW).
+-24 °C count as -24 °C) and one at 20 °C above which it changes again.
 
 In the fit, the level L is continuous and piecewise linear in time, with a knot at each 1 January. The model,
 clipped at the limits, is fitted by least squares (SciPy's `least_squares`, with zero gradient in the hours at a
@@ -45,31 +129,84 @@ Before the limits apply, the 2023-2026 shape rises as days cool to -10 °C, wher
 10 °C, and falls below that value only on days colder than about -20 °C (640 MW below it at -22 °C). Days below
 -20 °C are few in the fitted years: 15 in 2016-2022 and 3 in 2023-2026.
 
-In a schedule, L is a constant. `hq_schedule.jl` solves for L so that the mean flow over the weather of `[hq]
-level_years` (1982-2019 of the historical climate) is the level's annual energy over 8,760 hours. It holds L for
-every weather year and climate, so each year's net import depends on its weather: under the central level, a year
-with more days below -20 °C imports less. The levels and their shapes are:
+The fit uses NYISO's interface "SCH - HQ - NY", which leaves out Cedars. In five months of 2019 and 2024, EIA's hourly
+flow between the two systems equals that interface plus "SCH - HQ_CEDARS", to within 16-24 MW on average, and Cedars
+carries 100-180 MW. The levels at normal water come from EIA's flows, which count both ties.
+
+In a schedule, L is a constant for each weather year. `hq_schedule.jl` solves for the L at which the mean flow over the
+weather of `[hq] level_years` (1982-2019 of the historical climate) is the year's energy over 8,760 hours. A year's net
+flow then also depends on its own weather.
+
+`zone_d = "water"`, the default, takes the water's energy for the year and the 2023-2026 shape. Zone D can instead have
+the same level in every year, any annual net import in TWh (with that shape) or one of three names:
 
 | Level | Net import (TWh a year) | Shape | Basis |
 | --- | --- | --- | --- |
 | low | -5.0 | `recent_2023_2026` | zone D's net flows of 2025 and of 2026 to 16 December, -4.4 and -5.6 TWh |
-| central | 1.0 | `recent_2023_2026` | between two estimates for 2040 (below) |
+| central | 1.0 | `recent_2023_2026` | between two estimates for 2040, 3 and -1.4 TWh |
 | high | 9.9 | `surplus_2016_2022` | the mean of 2016-2022 |
 
-The two estimates behind the central level are:
+These levels leave out Cedars, about 1 TWh a year. The two estimates behind the central level start from years when
+Québec's reservoirs were full: its sales of 2021, and its mean generation and use in 2016-2022. The central level is
+therefore too high for a year of normal water.
 
-1. Hydro-Québec sold 36.2 TWh outside Québec in 2021. If it sells the same in 2040, subtracting the firm exports it
-   has committed for 2040 (6.0 TWh to NB Power, 9.45 TWh through the New England Clean Energy Connect, NECEC, and 10.4
-   TWh through CHPE) leaves about 10 TWh. Zone D took 27% of the 2021 sales; at that share it would take about 3 TWh.
-2. A regression of zone D's annual net flow on Québec's generation and the electricity available for use in Québec
-   (Statistics Canada, 2005-2025; R² 0.86) gives -1.4 TWh for 2040. Its inputs are the 2016-2022 means, with
-   generation and use each raised by 60 TWh (the new supply that Québec's integrated resource plan sets for 2040)
-   and use raised by another 19.85 TWh for the NECEC and CHPE contracts.
+## New England
 
-The central level, 1.0 TWh, lies between them, near their midpoint (0.7 TWh). From 2016-2022 to 2024-2025, Québec's
-generation fell by 22 TWh while the electricity available for use in Québec rose by 7.5 TWh (Statistics Canada), and
-Hydro-Québec's Annual Report 2025 says it "must continue to limit its exports due to the context of low runoff".
-Neither estimate can predict Québec's runoff in 2040, so the central level is a scenario, not a forecast.
+### The older lines
+
+The older lines follow the same model as zone D, fitted by `fit_new_england_schedule.py` to EIA's hourly flows between
+ISO New England and Hydro-Québec. 2026 is left out, because EIA's total includes NECEC from that January. The flows of
+2016-2025 stayed between -1,244 and 2,238 MW, and the fit is clipped just outside that range. The two shapes are:
+
+| Shape | Years fitted | Hours | R², hourly | R², daily means |
+| --- | --- | --- | --- | --- |
+| `surplus_2016_2022` | 2016-2022 | 61,344 | 0.24 | 0.25 |
+| `recent_2023_2025` | 2023-2025 | 25,733 | 0.57 | 0.62 |
+
+The default is `recent_2023_2025`, the counterpart of zone D's. In the schedules, imports are capped at 1,826 MW, the
+lines' capacity in GenX.
+
+EIA stamps each hour at its end, in UTC, and the script shifts it to the hour's start. With that shift, EIA's flow
+between New York and Québec matches NYISO's schedules with no lag, in standard and in daylight time: over five months,
+correlations are 0.96-0.99, and at most 0.94 one hour earlier or later.
+
+The two shapes differ most on cold days. In the historical climate's winters, the older lines carry on average:
+
+| Montréal's daily mean | `recent_2023_2025` | `surplus_2016_2022` |
+| --- | --- | --- |
+| -12 to -6 °C | 930 MW | 390 MW |
+| -15 to -12 °C | 1,250 MW | 330 MW |
+| -18 to -15 °C | 1,470 MW | 330 MW |
+| -20.5 to -18 °C | 1,570 MW | 220 MW |
+| below -20.5 °C | 190 MW | 160 MW |
+
+The recent shape's response to cold rests on few days: 26 with a mean below -12 °C, of which two, 3 and 4 February 2023,
+were below -20 °C. The flows of 17 January to 28 February 2026, which include NECEC's, are a test that neither shape
+passes well. With each shape's level set to that period's mean flow, the daily errors are 460 MW with the recent shape
+and 390 MW with the older one, and the flows' own standard deviation is 400 MW. On the ten days between -15 and -12 °C,
+the flow averaged 560 MW, against 940 MW from the recent shape and 570 MW from the older one.
+
+### NECEC
+
+NECEC delivers its contract's 9.45 TWh a year at a constant 1,079 MW, less CHPE's cuts on cold days, below.
+Hydro-Québec did cut NECEC's deliveries in the cold of its first winter. `necec = "contract"` leaves out the cuts.
+Neither contract is cut in dry years.
+
+### The bus
+
+ACORN models New England with three buses, joined by lines without limits. The older lines end in Vermont and
+Massachusetts, and NECEC in Maine. Northfield (bus 29) is the closest, but it also has a line to New York's zone F,
+which may carry 800 MW into New York in the main runs. If the Québec lines ended there and displaced New England's
+supply in its present shares, an import of 2,905 MW would send about 800 MW through that line, all that it may carry.
+We use Southington (bus 35), a 345 kV bus with 66% of New England's modeled load, where the same import lowers the
+line's flow by about 140 MW. Millstone (bus 21), the third, is a generator's 24 kV bus.
+
+`workflow/runs/build_runs.jl` adds the two rows to each run's `external_interconnects.csv`. Their limits are the
+capacity of GenX's line from Québec to New England: 1,826 MW existing for the older lines, and the capacity that the
+run's solution adds, 1,200 MW, for NECEC.
+
+The two New England ties need `neighbors = "nodes"`, which gives New England its own load. With `neighbors = "sources"`,
+New York would take all of their power, so those runs need `new_england = "none"`.
 
 ## CHPE
 
@@ -178,6 +315,21 @@ uv run --script workflow/ties/fit_hq_schedule.py <NYISO folder> <ISD folder> <GH
 The limits, the temperature knots, the levels, CHPE's terms and the fitted years are constants at the top of
 `fit_hq_schedule.py`.
 
+New England's fit needs EIA's six-month files, Statistics Canada's table and the same temperatures. EIA limits how fast
+files can be downloaded, so the loop waits between them. `fit_hq_water.jl` then needs only this folder's tables:
+
+```
+for y in $(seq 2016 2025); do for h in Jan_Jun Jul_Dec; do
+    curl -sf -o <EIA folder>/EIA930_INTERCHANGE_${y}_$h.csv \
+        https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_INTERCHANGE_${y}_$h.csv; sleep 10
+done; done
+curl -sf -o 25100021-eng.zip https://www150.statcan.gc.ca/n1/tbl/csv/25100021-eng.zip
+unzip 25100021-eng.zip 25100021.csv
+uv run --script workflow/ties/fit_new_england_schedule.py <EIA folder> 25100021.csv \
+    <ISD folder> <GHCNh folder> data/ties
+julia +1.12 --project=workflow workflow/ties/fit_hq_water.jl
+```
+
 ## Sources
 
 All accessed in December 2026.
@@ -195,3 +347,8 @@ All accessed in December 2026.
 | Hydro-Québec, Annual Report 2025 | https://pannes.hydroquebec.com/data/documents-donnees/pdf/hq-rapport-annuel-2025-anglais.pdf | sales outside Québec in 2021; low runoff |
 | Hydro-Québec, Form 18-K for 2025 | https://pannes.hydroquebec.com/relations-investisseurs/pdf/18-K-2025.pdf | firm export contracts; CHPE's rating |
 | Statistics Canada, table 25-10-0021 (electric power, electricity supply and disposition) | https://www150.statcan.gc.ca/n1/tbl/csv/25100021-eng.zip | Québec's generation and use, 2005-2025 |
+| U.S. Energy Information Administration, Form EIA-930, hourly interchange | https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/ | Québec's flows to New York and New England, 2016-2026 |
+| Hydro-Québec, supply plan 2023-2032 (R-4210-2022, HQD-2, document 3), table 4.6 | https://www.regie-energie.qc.ca/fr/participants/dossiers/R-4210-2022/doc/R-4210-2022-B-0011-Demande-Piece-2022_11_01.pdf | `supply_plan_2022` in `quebec_water.csv`: inflow deviations of 1943-2021; the reservoirs' capacity (table 4.5) |
+| HEC Montréal, État de l'énergie au Québec 2026, graph 13 | https://energie.hec.ca/wp-content/uploads/2026/02/EEQ2026_web.pdf | `hec_2026`: inflow deviations of 2022-2025 |
+| Hydro-Québec, follow-up to decision D-2022-062, May 2023 | https://www.regie-energie.qc.ca/storage/app/media/Suivis/Suivi%20HQD_PlanAppro2020-2029/Suivi%20D-2022-062-AnnexeA-02062023.pdf | `filing_2023` in `quebec_storage.csv`: storage on 1 January of 2007-2023 |
+| Hydro-Québec, press release of 2025 on its reservoirs | https://nouvelles.hydroquebec.com/nouvelles/communiques/tout-quebec/hydro-quebec-dispose-toute-eau-necessaire-grands-reservoirs-prevoit-progression-stock-energetique-2025.html | `release_2025`: storage on 1 January of 2024 and 2025 |

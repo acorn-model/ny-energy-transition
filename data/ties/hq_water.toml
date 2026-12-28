@@ -1,0 +1,52 @@
+# How Hydro-Québec's exports follow its water, written by workflow/ties/fit_hq_water.jl and read by
+# workflow/ties/hq_schedule.jl; data/ties/README.md describes the method and its sources. TWh; se is a
+# standard error.
+
+# A year's release anomaly (TWh) is inflow times its inflow's deviation plus storage times the energy
+# stored on 1 January above normal_storage_twh.
+[rule]
+years = [2007, 2024]
+inflow = 0.3514
+inflow_se = 0.0839
+storage = 0.3743
+storage_se = 0.0939
+normal_storage_twh = 113.5
+r2 = 0.72
+residual_sd_twh = 6.6
+# the smallest and largest coefficient when one year is left out
+inflow_leave_one_out = [0.26, 0.40]
+storage_leave_one_out = [0.31, 0.42]
+# the simulated storage's correlation with the recorded one, and its range over the simulation
+simulated_years = [1943, 2025]
+simulated_storage_correlation = 0.93
+simulated_storage_twh = [62, 171]
+
+# Each market's share of a change in Québec's release, and its yearly net flow at normal water with the
+# two contracts in force: base_twh less the share times (base_anomaly_twh + contracts_twh).
+[levels]
+base_years = [2016, 2022]
+base_anomaly_twh = 13.2
+base_anomaly_se = 2.3
+contracts_twh = 19.85
+
+[levels.new_york]
+share = 0.474
+share_se = 0.030
+share_r2 = 0.97
+base_twh = 11.02
+normal_twh = -4.67
+normal_se = 1.5
+# 2023-2025, from the water and storage and as observed
+predicted_twh = [1.2, -4.0, -4.7]
+observed_twh = [2.7, -1.4, -4.8]
+
+[levels.new_england]
+share = 0.297
+share_se = 0.022
+share_r2 = 0.96
+base_twh = 13.48
+normal_twh = 3.66
+normal_se = 1.0
+# 2023-2025, from the water and storage and as observed
+predicted_twh = [7.4, 4.1, 3.6]
+observed_twh = [10.5, 6.1, 2.8]
