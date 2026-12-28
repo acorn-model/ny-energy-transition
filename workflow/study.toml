@@ -37,8 +37,8 @@ case = "Current_Policy_p3"
 #   neighbors' in every policy;
 # - hydrogen_fuel (optional): the fuel of the hydrogen units in ACORN's CO2 outputs, "hydrogen" (the default: green
 #   hydrogen, with no CO2) or "rng" (renewable natural gas, whose stack CO2 ACORN reports as biogenic: New York's
-#   units', and the neighbors' with neighbors = "nodes"). Current Policy with RNG sets "rng". Gray hydrogen's CO2, from
-#   making it out of natural gas, would be an upstream factor of ACORN's CO2 attribution instead;
+#   units', and the neighbors' with neighbors = "modeled"). Current Policy with RNG sets "rng". Gray hydrogen's CO2,
+#   from making it out of natural gas, would be an upstream factor of ACORN's CO2 attribution instead;
 # - iterations: the MGA iterations of the Min and Max searches that become runs;
 # - expansion_table: every solution's new transmission capacity, one row per GenX line and solution, keyed as in
 #   mga_table (combined_network_expansion_multIter_p3.csv); build_runs.jl adds its solution's builds to each run's
@@ -95,8 +95,8 @@ iterations = "1-30"
 # widens NYISO's limits by the builds of the run's GenX solution on GenX's lines between New York's zones (the
 # solution's rows in the policy's expansion_table, on the lines in system/Network.csv of the [genx] case), which may
 # duplicate the transmission already in them; it can't be combined with "genx", whose limits include the builds. In
-# every case the limits of the interconnects in external_interconnects.csv, which neighbors = "sources" uses, widen by
-# the builds on GenX's lines to the neighbors, and the interface between PJM_East and PJM_Rest takes GenX's existing
+# every case the limits of the interconnects in external_interconnects.csv, which neighbors = "fixed_price" uses, widen
+# by the builds on GenX's lines to the neighbors, and the interface between PJM_East and PJM_Rest takes GenX's existing
 # plus new capacity.
 [transmission]
 interface_limits = "rna2026"
@@ -215,7 +215,7 @@ efs_year = 2040
 future_large = "godeeep"
 liu_window = 0.25
 
-# The neighbors = "nodes" option's tables (GenXTools.build_neighbors): with growth "ny" or "efs", the monthly load
+# The neighbors = "modeled" option's tables (GenXTools.build_neighbors): with growth "ny" or "efs", the monthly load
 # factors are averaged over factor_years of the climate's load series. bus_shares (relative to the repository) gives
 # PJM_East's and PJM_Rest's buses their shares of the regions' load and capacity, in proportion to their plants' net
 # generation in 2019 (workflow/runs/pjm_bus_shares.jl); ISONE's and IESO's buses keep their shares by tie rating.
@@ -374,7 +374,7 @@ Source_PJM_HTP_VFT_81 = 975.0
 #   days).
 # - new_england: the older lines' annual net import. "water" follows Québec's water, with about 3.7 TWh in a year of
 #   normal water; a number of TWh holds one level. "none" leaves out both of New England's lines: use it for runs with
-#   neighbors = "sources", which have no load in New England to take their power.
+#   neighbors = "fixed_price", which have no load in New England to take their power.
 # - new_england_shape: the older lines' shape, one of new_england_schedule.toml's [shapes]. The two differ most on cold
 #   days.
 # - new_england_limit_mw: the older lines' import limit, their capacity in the GenX case.
@@ -382,7 +382,7 @@ Source_PJM_HTP_VFT_81 = 975.0
 # - new_england_bus: the ACORN bus where New England's two lines end, Southington (345 kV).
 # - ontario: Ontario's annual net import. "water" follows Québec's water as zone D does, with about -1.4 TWh in a year
 #   of normal water; this level isn't lowered for the two contracts. A number of TWh holds one level. "none" leaves the
-#   trade out, as runs with neighbors = "sources" need, since they have no load in Ontario.
+#   trade out, as runs with neighbors = "fixed_price" need, since they have no load in Ontario.
 # - ontario_shape: the trade's shape, one of ontario_schedule.toml's [shapes].
 # - ontario_bus: the ACORN bus where the trade enters Ontario, chosen to put the least on Ontario's line to zone D.
 # The levels are solved over the weather of level_years of level_climate. site is Montréal-Trudeau airport (latitude,
@@ -409,21 +409,25 @@ site = [45.467, -73.75]
 # Options set in every run's simulation.json, besides fuel_price_file (fuel/<the fuel price file>), interface_limits
 # ([transmission]) and load_scaling, in this order after the reference run's own keys. ACORN's README describes each.
 # The solver is left to the batch specification.
+#
+# ny_nuclear_floor is the lowest output of New York's nuclear units, as a share of the capacity that thermal_derating
+# leaves them: 1.0 runs them at all of it in every hour, and 0.6 lets them drop to 60%. It needs thermal_formulation =
+# "full_load_dispatch", which batch/production.jl sets; with other formulations, ACORN ignores it with a warning.
 [options]
 _comment = """\
     GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from \
-    NYLoadModel.jl with TGW temperatures corrected to ERA5 (ComStock 1+8); wind and solar from RenewableCF with TGW \
+    NYLoadModel.jl with TGW temperatures corrected to ERA5 (ComStock 1+8); wind and solar from GridWeather with TGW \
     weather, calibrated (data/calibration); hydro from Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; \
-    in future climates scaled by the ratio that [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants); \
-    EV load held at test_run's 1983 series"""
+    in future climates scaled by the ratio that [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants)"""
 transmission_ratings = "static"
-tie_limits = "tie_limits_{year}.csv"     # GenX's hourly flows (build_ties.jl), for neighbors = "sources"
-source_schedules = "fixed"          # Hydro-Québec's trades follow tie_schedule_<year>.csv ([hq] above)
-internal_interface_slack = false
-interface_penalty = 5000
-zonal_shedding = true
+tie_limits = "tie_limits_{year}.csv"     # GenX's hourly flows (build_ties.jl), for neighbors = "fixed_price"
+scheduled_ties = true                    # Hydro-Québec's trades follow tie_schedule_<year>.csv ([hq] above)
+soft_interface_limits = false
+interface_overload_cost = 5000
+shedding = "every_bus"
 thermal_formulation = "dispatch_no_min"
-source_reservation = false
+ny_nuclear_floor = 1.0
+one_way_trade = false
 mip_gap = 1e-4
 storage_discharge_cost = 1.0
 hydro_energy_periods = true

@@ -54,15 +54,15 @@ None archived yet.
 
 | Model | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| ACORN.jl | v1.5.0, the submodule `ACORN.jl/` | https://github.com/acorn-model/ACORN.jl | https://doi.org/10.5281/zenodo.25616535 |
-| GenXTools | v0.11.0 | https://github.com/acorn-model/GenXTools.jl | https://doi.org/10.5281/zenodo.25616529 |
-| NYLoadModel | v0.4.0 | https://github.com/acorn-model/NYLoadModel.jl | https://doi.org/10.5281/zenodo.25616531 |
-| RenewableCF | v0.2.0 | https://github.com/acorn-model/RenewableCF.jl | https://doi.org/10.5281/zenodo.25616503 |
+| ACORN.jl | v1.7.0, the submodule `ACORN.jl/` | https://github.com/acorn-model/ACORN.jl | https://doi.org/10.5281/zenodo.25618402 |
+| GenXTools | v0.11.1 | https://github.com/acorn-model/GenXTools.jl | https://doi.org/10.5281/zenodo.25616900 |
+| GridWeather | v0.4.0 | https://github.com/acorn-model/GridWeather.jl | https://doi.org/10.5281/zenodo.25723438 |
+| NYLoadModel | v0.4.2 | https://github.com/acorn-model/NYLoadModel.jl | https://doi.org/10.5281/zenodo.25723885 |
 | temperature-correction | v1.0.0 | https://github.com/acorn-model/temperature-correction | https://doi.org/10.5281/zenodo.25616985 |
 | GenX | unknown (its solutions are read here, not computed) | https://github.com/GenXProject/GenX.jl | -- |
 
-`workflow/Project.toml` pins GenXTools, NYLoadModel and RenewableCF. The workflow doesn't run temperature-correction: the
-temperatures it downloads are already corrected.
+`workflow/Project.toml` pins GenXTools, GridWeather and NYLoadModel. The workflow doesn't run temperature-correction:
+the temperatures it downloads are already corrected.
 
 ## Reproduce my experiment
 

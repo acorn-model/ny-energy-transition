@@ -35,7 +35,7 @@ step table below gives the order.
     with the left-out stations;
     `figures/calibration/plot_pv_methods.jl` draws `pv_methods.jl`'s figure.
 - `ratings/` holds the two scripts behind GenXTools' tables of thermal units' ratings, which ACORN's option
-  `thermal_ratings` uses. They need rerunning only if the data or the method changes:
+  `thermal_derating` uses. They need rerunning only if the data or the method changes:
   - `seasonal_ratings.jl` sums the summer and winter capacity of the existing thermal generators by region and type,
     from EIA-860.
   - `rating_temperatures.jl` averages ERA5's temperature at the hours of the summer and winter peaks, by New York zone
@@ -68,7 +68,7 @@ every script includes, gives the data root's folders:
 <data root>/time_series/<climate>/hydro_high/    the same, for its high-hydro sensitivity
 ```
 
-The scripts share one Julia environment, `Project.toml` in this folder, with GenXTools, RenewableCF
+The scripts share one Julia environment, `Project.toml` in this folder, with GenXTools, GridWeather
 (wind and solar capacity factors from gridded weather) and NYLoadModel added from their GitHub
 repositories at tagged versions. Install it with Julia 1.12:
 ```
@@ -99,7 +99,7 @@ Step 2 also needs the neighbors' historical load for every year of `factor_years
 
 `docs/study_design.md` describes the study's choices that step 2 applies: Ontario's demand growth and fleet, the
 policies' shared inputs and hydrogen prices, the fuel prices, and the placement of new wind and solar without the CPA
-table. Step 2 needs `--acorn` to hold ACORN v1.5.0 or later, and stops otherwise. A data root whose runs
+table. Step 2 needs `--acorn` to hold ACORN v1.7.0 or later, and stops otherwise. A data root whose runs
 were built with the CPA table needs steps 3, 4 and 6 again after step 2, because `cp_rng`'s wind and solar sit at other
 buses. Step 8 writes each policy's tie limits, from its own least-cost flows, to `ties/<policy>/` and
 `ties_htp975/<policy>/`. `hydro.jl` (step 5), `cf_neighbors.jl` (step 6) and `load_scaling.jl` (step 7) need one run's
@@ -119,9 +119,9 @@ production batch; each file's header gives the commands.
 
 With `[hq] zone_d`, `new_england` and `ontario` at `"water"`, step 9 sets each weather year's exports from Québec's
 water of that year, down to `zone_d_lowest_twh` for zone D. Step 2 adds New England's two ties with Québec and Ontario's
-one to every run. Runs with `neighbors = "sources"` need `new_england = "none"` and `ontario = "none"` in both steps,
-because they have no load there to take that power. Step 9 stops if a schedule on disk has other ties than the settings
-call for, and otherwise skips the schedules it finds. After any change to `[hq]`, `--force` writes them again.
+one to every run. Runs with `neighbors = "fixed_price"` need `new_england = "none"` and `ontario = "none"` in both
+steps, because they have no load there to take that power. Step 9 stops if a schedule on disk has other ties than the
+settings call for, and otherwise skips the schedules it finds. After any change to `[hq]`, `--force` writes them again.
 
 `weather/ieso_hydro.jl` holds `cf_neighbors.jl`'s IESO hydro series, from the IESO terms in the data root's `ieso/`.
 

@@ -3,13 +3,12 @@
 # median (0.5) and the 90th percentile (0.9). The median gives each fleet its expected capacity out at the hour's
 # temperature; 0.9 is a stress case, with the capacity out that is exceeded one time in ten at its temperatures in every
 # hour. Each runs with the neighboring regions as Sources and as nodes, every job with thermal_formulation =
-# "full_load_dispatch", New York's nuclear floor at 0.6 of Pmax and the duals (price_duals). Variant names are
-# <neighbors>_<off, q50 or q90>.
+# "full_load_dispatch", New York's nuclear floor at 0.6 of Pmax and the duals (price_duals). Variant names are <sources
+# or nodes>_<off, q50 or q90>, where sources is neighbors = "fixed_price" and nodes is neighbors = "modeled".
 #
-# The jobs need an ACORN checkout with thermal_derating (later than v0.6.0), and the series temperature_<year>.csv in
-# time_series/<climate>/shared for each year and the years before and after it (the 7-day overlap). After the chain has
-# built the four runs' series (CLIMATES=rcp85hotter_2020_2059,rcp45cooler_2020_2059), write the temperatures, from the
-# repository root:
+# The jobs need ACORN v1.6.0 or later, and the series temperature_<year>.csv in time_series/<climate>/shared for each
+# year and the years before and after it (the 7-day overlap). After the chain has built the four runs' series
+# (CLIMATES=rcp85hotter_2020_2059,rcp45cooler_2020_2059), write the temperatures, from the repository root:
 #   julia +1.12 --project=workflow workflow/load/temperature_series.jl --data-root <data root> --climate <climate>
 # Then expand and submit:
 #   python <ACORN checkout>/batch/manifest.py workflow/batch/derating_future.toml --data-root <data root>
@@ -21,7 +20,7 @@ name = "derating_future"
 years = [2035, 2045]
 climates = ["rcp85hotter_2020_2059", "rcp45cooler_2020_2059"]
 solver = "site"
-options = { overlap_days = 7, thermal_formulation = "full_load_dispatch", ny_output_floor = 0.6, price_duals = true }
+options = { overlap_days = 7, thermal_formulation = "full_load_dispatch", ny_nuclear_floor = 0.6, price_duals = true }
 
 [[runs]]
 name = "cp_rng/lc"
@@ -64,24 +63,24 @@ series = [
 ]
 [[variants]]
 name = "sources_off"
-options = { neighbors = "sources" }
+options = { neighbors = "fixed_price" }
 
 [[variants]]
 name = "sources_q50"
-options = { neighbors = "sources", thermal_derating = 0.5 }
+options = { neighbors = "fixed_price", thermal_derating = "outages", outage_severity = 0.5 }
 
 [[variants]]
 name = "sources_q90"
-options = { neighbors = "sources", thermal_derating = 0.9 }
+options = { neighbors = "fixed_price", thermal_derating = "outages", outage_severity = 0.9 }
 
 [[variants]]
 name = "nodes_off"
-options = { neighbors = "nodes" }
+options = { neighbors = "modeled" }
 
 [[variants]]
 name = "nodes_q50"
-options = { neighbors = "nodes", thermal_derating = 0.5 }
+options = { neighbors = "modeled", thermal_derating = "outages", outage_severity = 0.5 }
 
 [[variants]]
 name = "nodes_q90"
-options = { neighbors = "nodes", thermal_derating = 0.9 }
+options = { neighbors = "modeled", thermal_derating = "outages", outage_severity = 0.9 }

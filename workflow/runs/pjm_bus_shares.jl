@@ -29,7 +29,7 @@ include(joinpath(@__DIR__, "..", "pjm.jl"))
 using CSV
 using DataFrames
 using Printf
-using RenewableCF: haversine_km
+using GridWeather: haversine_km
 using XLSX
 using ZipArchives
 

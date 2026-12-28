@@ -2,20 +2,17 @@
 # in two TGW future climates. demonstration_historical.toml runs the same runs and variants in three historical years.
 #
 # Formulations, each with thermal_formulation = "full_load_dispatch":
-# - neighbors = "sources" or "nodes": the neighboring regions as Sources that import and export up to the tie limits
-#   at fixed prices, or as load and generators;
-# - ny_output_floor = 0.6 or 1.0: every New York nuclear unit's floor as a fraction of its Pmax. At 1.0 the units
+# - neighbors = "fixed_price" or "modeled": the neighboring regions as Sources that import and export up to the tie
+#   limits at fixed prices, or as load and generators;
+# - ny_nuclear_floor = 0.6 or 1.0: every New York nuclear unit's floor as a fraction of its Pmax. At 1.0 the units
 #   produce their Pmax in every hour, as in ny-clcpa2050's MATLAB model.
 # Each formulation also runs with New York's load 5% lower and 5% higher (ny_load_multiplier = 0.95 and 1.05), which
-# gives the change in New York's CO2, and with "nodes" the neighbors', per MWh of change in New York's load. Every
-# job writes the duals (price_duals), for the shadow prices of the ties and interfaces. Variant names are
-# <neighbors>_floor<floor>[_load<x>].
-# Climates and years: rcp85hotter and rcp45cooler, the warmest and coolest of TGW's 2020-2059 experiments, in 2035
-# and 2045.
+# gives the change in New York's CO2, and with "modeled" the neighbors', per MWh of change in New York's load. Every
+# job writes the duals (price_duals), for the shadow prices of the ties and interfaces. Variant names are <sources or
+# nodes>_floor<floor>[_load<x>], where sources is neighbors = "fixed_price" and nodes is neighbors = "modeled". Climates
+# and years: rcp85hotter and rcp45cooler, the warmest and coolest of TGW's 2020-2059 experiments, in 2035 and 2045.
 #
-# The jobs need ACORN v0.5.0 or later. An older checkout ignores ny_load_multiplier without an error and runs every
-# job at the built load. From v0.5.0, timing.json records the multiplier, so a job whose timing.json lacks it ran at
-# the built load.
+# The jobs need ACORN v1.6.0 or later, for its option names. timing.json records each job's load multiplier.
 #
 # Before submitting, build the four runs' series for the two future climates with workflow/batch/chain.sh:
 #   CLIMATES=rcp85hotter_2020_2059,rcp45cooler_2020_2059 RUNS=cp_rng/lc,cp_hh/lc,hh_nonuc_jk/lc,capnuc_noh2_j/lc
@@ -75,48 +72,48 @@ series = [
 
 [[variants]]
 name = "sources_floor60"
-options = { neighbors = "sources", ny_output_floor = 0.6 }
+options = { neighbors = "fixed_price", ny_nuclear_floor = 0.6 }
 
 [[variants]]
 name = "sources_floor60_load095"
-options = { neighbors = "sources", ny_output_floor = 0.6, ny_load_multiplier = 0.95 }
+options = { neighbors = "fixed_price", ny_nuclear_floor = 0.6, ny_load_multiplier = 0.95 }
 
 [[variants]]
 name = "sources_floor60_load105"
-options = { neighbors = "sources", ny_output_floor = 0.6, ny_load_multiplier = 1.05 }
+options = { neighbors = "fixed_price", ny_nuclear_floor = 0.6, ny_load_multiplier = 1.05 }
 
 [[variants]]
 name = "sources_floor100"
-options = { neighbors = "sources", ny_output_floor = 1.0 }
+options = { neighbors = "fixed_price", ny_nuclear_floor = 1.0 }
 
 [[variants]]
 name = "sources_floor100_load095"
-options = { neighbors = "sources", ny_output_floor = 1.0, ny_load_multiplier = 0.95 }
+options = { neighbors = "fixed_price", ny_nuclear_floor = 1.0, ny_load_multiplier = 0.95 }
 
 [[variants]]
 name = "sources_floor100_load105"
-options = { neighbors = "sources", ny_output_floor = 1.0, ny_load_multiplier = 1.05 }
+options = { neighbors = "fixed_price", ny_nuclear_floor = 1.0, ny_load_multiplier = 1.05 }
 
 [[variants]]
 name = "nodes_floor60"
-options = { neighbors = "nodes", ny_output_floor = 0.6 }
+options = { neighbors = "modeled", ny_nuclear_floor = 0.6 }
 
 [[variants]]
 name = "nodes_floor60_load095"
-options = { neighbors = "nodes", ny_output_floor = 0.6, ny_load_multiplier = 0.95 }
+options = { neighbors = "modeled", ny_nuclear_floor = 0.6, ny_load_multiplier = 0.95 }
 
 [[variants]]
 name = "nodes_floor60_load105"
-options = { neighbors = "nodes", ny_output_floor = 0.6, ny_load_multiplier = 1.05 }
+options = { neighbors = "modeled", ny_nuclear_floor = 0.6, ny_load_multiplier = 1.05 }
 
 [[variants]]
 name = "nodes_floor100"
-options = { neighbors = "nodes", ny_output_floor = 1.0 }
+options = { neighbors = "modeled", ny_nuclear_floor = 1.0 }
 
 [[variants]]
 name = "nodes_floor100_load095"
-options = { neighbors = "nodes", ny_output_floor = 1.0, ny_load_multiplier = 0.95 }
+options = { neighbors = "modeled", ny_nuclear_floor = 1.0, ny_load_multiplier = 0.95 }
 
 [[variants]]
 name = "nodes_floor100_load105"
-options = { neighbors = "nodes", ny_output_floor = 1.0, ny_load_multiplier = 1.05 }
+options = { neighbors = "modeled", ny_nuclear_floor = 1.0, ny_load_multiplier = 1.05 }

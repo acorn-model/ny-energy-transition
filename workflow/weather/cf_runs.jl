@@ -16,10 +16,10 @@
 # - --kc-mapping: the clear-sky index mapping of TGW's GHI (data/calibration/kc_mapping_tgw.csv), which --terms needs;
 #   without --terms it is optional. tgw.jl's header describes how the PV series use it.
 # Each unit takes the extracted cell nearest its coordinates; a name starting with "offshore" marks offshore wind.
-# RenewableCF computes one series per cell and kind, with its default PV systems and its default turbines at a hub
+# GridWeather computes one series per cell and kind, with its default PV systems and its default turbines at a hub
 # height of 100 m.
 #
-# Writes, rounded to 4 decimals, in ACORN's format (RenewableCF.write_sienna_series):
+# Writes, rounded to 4 decimals, in ACORN's format (GridWeather.write_sienna_series):
 # - <data root>/time_series/<climate>/runs/<policy>/<run>/wind_<year>.csv and solar_<year>.csv (utility PV, then
 #   distributed PV columns);
 # - <data root>/time_series/<climate>/runs/summary_<first year>_<last year>.csv: the mean capacity factor by run, year
@@ -121,7 +121,9 @@ function main(args)
                 for row in eachrow(v)
                     t[!, row.Name] = round.(cf[!, row.key]; digits=4)
                 end
-                write_sienna_series(joinpath(d, "$(f)_$y.csv"), t, y; sites=v.Name)
+                # :start writes the values at their own stamps: tgw_capacity_factors has already moved PV to the start of
+                # its hour, and wind is TGW's value at the stamp
+                write_sienna_series(joinpath(d, "$(f)_$y.csv"), t, y; sites=v.Name, stamps=:start)
             end
             for k in unique(u.kind)
                 push!(summary, (r, y, k, mean(Matrix(cf[:, unique(u.key[u.kind .== k])]))))

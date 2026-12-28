@@ -2,7 +2,7 @@
 
 julia_version = "1.12.5"
 manifest_format = "2.0"
-project_hash = "19ac9bed1d27babc0082be1ca023042d6e43e009"
+project_hash = "77b3821ed2b64e6686f4d4b632b8e5b493efb0c5"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -665,15 +665,23 @@ version = "3.9.0"
 
 [[deps.GenXTools]]
 deps = ["ArgParse", "CSV", "DataFrames", "Dates", "JSON", "Printf"]
-git-tree-sha1 = "91e380e11d9f6c5e095903db1fee8ae589fa5874"
-repo-rev = "v0.11.0"
+git-tree-sha1 = "b4ebc0be5dc78896d94903e3a0efb23d293d3c06"
+repo-rev = "v0.11.1"
 repo-url = "https://github.com/acorn-model/GenXTools.jl"
 uuid = "7bdde481-b8a8-467e-989a-339c42c52981"
-version = "0.11.0"
+version = "0.11.1"
 weakdeps = ["XLSX"]
 
     [deps.GenXTools.extensions]
     GenXToolsXLSXExt = "XLSX"
+
+[[deps.GridWeather]]
+deps = ["CSV", "DataFrames", "Dates", "SolarPosition", "Statistics"]
+git-tree-sha1 = "dbf5b8d7bf444c6f19b63860f6bd8201d7b97b62"
+repo-rev = "v0.4.0"
+repo-url = "https://github.com/acorn-model/GridWeather.jl"
+uuid = "400a9ac4-0ea4-445a-82c7-18b3817a62db"
+version = "0.4.0"
 
 [[deps.HDF5_jll]]
 deps = ["Artifacts", "CompilerSupportLibraries_jll", "JLLWrappers", "LibCURL_jll", "Libdl", "MPIABI_jll", "MPICH_jll", "MPIPreferences", "MPItrampoline_jll", "MicrosoftMPI_jll", "OpenMPI_jll", "OpenSSL_jll", "TOML", "Zlib_jll", "aws_c_s3_jll", "dlfcn_win32_jll", "libaec_jll", "mpif_jll"]
@@ -1241,11 +1249,11 @@ version = "0.9.62"
 
 [[deps.NYLoadModel]]
 deps = ["ArgParse", "Artifacts", "CSV", "DataFrames", "Dates", "Downloads", "JSON", "LazyArtifacts", "LinearAlgebra", "Lux", "Optimisers", "Parquet2", "Printf", "Random", "Statistics", "TimeZones", "URIs", "ZipArchives", "Zygote"]
-git-tree-sha1 = "5353b5f86fd132eface6f8df4a0d74d380c1e5aa"
-repo-rev = "v0.4.0"
+git-tree-sha1 = "e14baf7416c9f9da04896b9f7b57ee007913a83d"
+repo-rev = "v0.4.2"
 repo-url = "https://github.com/acorn-model/NYLoadModel.jl"
 uuid = "4da900ca-dbe3-49b8-9439-1d84cc7f998c"
-version = "0.4.0"
+version = "0.4.2"
 
 [[deps.NaNMath]]
 deps = ["OpenLibm_jll"]
@@ -1423,14 +1431,6 @@ version = "0.1.0"
 git-tree-sha1 = "45e428421666073eab6f2da5c9d310d99bb12f9b"
 uuid = "189a3867-3050-52da-a836-e630ba90ab69"
 version = "1.2.2"
-
-[[deps.RenewableCF]]
-deps = ["CSV", "DataFrames", "Dates", "SolarPosition", "Statistics"]
-git-tree-sha1 = "f83eb9ed2c76a0f08f31731235228d33738b1a06"
-repo-rev = "v0.2.0"
-repo-url = "https://github.com/acorn-model/RenewableCF.jl"
-uuid = "835a4650-c2b3-47d5-82c3-4bccdd276ff2"
-version = "0.2.0"
 
 [[deps.SHA]]
 uuid = "ea8e919c-243c-51af-8825-aaa63cd721ce"

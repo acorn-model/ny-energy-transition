@@ -10,7 +10,7 @@ is available, its license or terms of use, and the actions left.
 
 The jobs use Gurobi 13.0.2, through `Gurobi_jll`, which needs a license. HiGHS needs none and can run every job.
 Gurobi returns the same results from the same model and parameters only on the same computer with the same Gurobi
-version. The model can also have several optimal solutions with the same cost: with `neighbors = "sources"`, every
+version. The model can also have several optimal solutions with the same cost: with `neighbors = "fixed_price"`, every
 neighbor's import price is the same fixed $50/MWh, and storage has no charging cost in the model. So a rerun with
 another solver, another solver version or on another computer can return a different hourly dispatch by unit.
 
@@ -22,10 +22,10 @@ yet been compared. The analysis dataset is deposited for that reason, along with
 
 | Repository | Role | License | Release | DOI |
 | --- | --- | --- | --- | --- |
-| [ACORN.jl](https://github.com/acorn-model/ACORN.jl) | the production-cost model | BSD-3-Clause | v1.5.0 | [10.5281/zenodo.25616535](https://doi.org/10.5281/zenodo.25616535) |
-| [GenXTools](https://github.com/acorn-model/GenXTools.jl) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.11.0 | [10.5281/zenodo.25616529](https://doi.org/10.5281/zenodo.25616529) |
-| [RenewableCF.jl](https://github.com/acorn-model/RenewableCF.jl) | wind and solar capacity factors and their calibration | MIT | v0.2.0 | [10.5281/zenodo.25616503](https://doi.org/10.5281/zenodo.25616503) |
-| [NYLoadModel.jl](https://github.com/acorn-model/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.4.0 | [10.5281/zenodo.25616531](https://doi.org/10.5281/zenodo.25616531) |
+| [ACORN.jl](https://github.com/acorn-model/ACORN.jl) | the production-cost model | BSD-3-Clause | v1.7.0 | [10.5281/zenodo.25618402](https://doi.org/10.5281/zenodo.25618402) |
+| [GenXTools](https://github.com/acorn-model/GenXTools.jl) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.11.1 | [10.5281/zenodo.25616900](https://doi.org/10.5281/zenodo.25616900) |
+| [GridWeather.jl](https://github.com/acorn-model/GridWeather.jl) | wind and solar capacity factors and their calibration | MIT | v0.4.0 | [10.5281/zenodo.25723438](https://doi.org/10.5281/zenodo.25723438) |
+| [NYLoadModel.jl](https://github.com/acorn-model/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.4.2 | [10.5281/zenodo.25723885](https://doi.org/10.5281/zenodo.25723885) |
 | [temperature-correction](https://github.com/acorn-model/temperature-correction) | corrects TGW's temperatures to ERA5, before the workflow starts | MIT | v1.0.0 | [10.5281/zenodo.25616985](https://doi.org/10.5281/zenodo.25616985) |
 | [ny-energy-transition](https://github.com/acorn-model/ny-energy-transition) (this repository) | the study: workflow, study file, batch specifications, analysis | MIT | one release per paper | with each release |
 
@@ -62,7 +62,7 @@ Energy) and NYgrid.
 | `test_run`'s network configuration (`config/grid/`) and nuclear units | the network | nygrid2sienna, from NYgrid, modified in sienna_ny | BSD-3-Clause; NYgrid MIT, by its README | ACORN.jl |
 | Weekly fuel prices (`fuelPriceWeekly_2023.csv`) | the layout and oil prices of the runs' fuel prices | nygrid2sienna's `Data/fuelPriceWeekly_2019.csv`, with the natural gas and coal prices replaced by constants of unknown origin, which equal the GenX case's yearly means of New York's zone gas prices and its middle_atlantic coal price | BSD-3-Clause, except the constants (unknown) | ACORN.jl |
 | EV load (`load_ev_1983.csv`, used for every weather year) | load | sienna_ny; origin unknown | unknown | ACORN.jl |
-| Neighbor units' heat rates, costs and storage durations | ACORN's `neighbors = "nodes"` option | placeholders in GenXTools | MIT | GenXTools |
+| Neighbor units' heat rates, costs and storage durations | ACORN's `neighbors = "modeled"` option | placeholders in GenXTools | MIT | GenXTools |
 
 The networks do not train on PJM's Data Miner: without PJM membership, its terms forbid redistributing data derived
 from it.

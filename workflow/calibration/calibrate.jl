@@ -24,14 +24,14 @@
 # of EIA-860's instructions; the design wind speed, converted from miles per hour, is rounded to 0.1 m/s before the
 # comparison. A PV generator keeps its tracking, tilt, azimuth and DC-to-AC ratio, with these replacements:
 # - dual-axis trackers are modeled as single-axis trackers, and east-west fixed arrays as horizontal fixed arrays
-#   (RenewableCF models neither);
-# - every single-axis tracker gets a north-south axis (azimuth 180), because RenewableCF reads a tracker's azimuth as
+#   (GridWeather models neither);
+# - every single-axis tracker gets a north-south axis (azimuth 180), because GridWeather reads a tracker's azimuth as
 #   its axis's, while EIA-860 asks for the unit's; a tracker's tilt above 30 degrees, probably a rotation limit rather
 #   than an axis tilt, becomes 0;
-# - a fixed array's azimuth facing north of east or west becomes 180, and a missing tilt 20 degrees (RenewableCF's
+# - a fixed array's azimuth facing north of east or west becomes 180, and a missing tilt 20 degrees (GridWeather's
 #   distributed PV default);
-# - a missing tracking takes RenewableCF's utility PV defaults, and a DC-to-AC ratio missing or outside 1-2 takes
-#   RenewableCF's 1.1.
+# - a missing tracking takes GridWeather's utility PV defaults, and a DC-to-AC ratio missing or outside 1-2 takes
+#   GridWeather's 1.1.
 # PV generators of the same region in the same cell with the same tracking are one site, with their capacity-weighted
 # mean tilt, azimuth and ratio.
 #
@@ -44,18 +44,18 @@
 # offshore plant. It has been online since December 2016, so its fit takes the years of --fit-years from 2017 on.
 #
 # PV is calibrated in two steps, on hour means of TGW's weather with the sun at the middle of the hour (tgw.jl's
-# pv_weather). First, a clear-sky index mapping corrects TGW's GHI (RenewableCF's fit_kc_mapping): the clear-sky index
+# pv_weather). First, a clear-sky index mapping corrects TGW's GHI (GridWeather's fit_kc_mapping): the clear-sky index
 # kc is the hour's GHI over Haurwitz's clear-sky GHI, in hours with cos z at least 0.15 at the middle of the hour, z the
 # solar zenith angle. The observed sample is the kc of the USCRN stations over --fit-years, the reference sample TGW's
 # kc at the cells of the EIA-860 PV generators over the same years, each pooled over all three regions. For each
 # month, the mapping stores both samples' 1-99% quantiles over a centered three-month window; correct_ghi applies it by
-# quantile delta mapping in its ratio form, each cell a year at a time (tgw.jl). Second, for each region, RenewableCF's
+# quantile delta mapping in its ratio form, each cell a year at a time (tgw.jl). Second, for each region, GridWeather's
 # fit_pv_losses fits the DC losses (one value for the region's sites) for which the generation simulated from the
 # corrected weather equals EIA-923's generation of the plant-years in --fit-years. The residual bias is fitted as a DC
 # loss rather than as an irradiance scale, which would dim again the clear hours that the mapping corrects.
 #
 # The checks then apply the terms as cf_runs.jl does. The years of --test-years are held out of the fit and compared
-# with EIA-923. Uncalibrated PV generation is that of the hour means without the mapping, with RenewableCF's default
+# with EIA-923. Uncalibrated PV generation is that of the hour means without the mapping, with GridWeather's default
 # losses (14.08%).
 #
 # Hourly checks of wind: each region's fleet (every modeled wind generator online, Block Island included) against
@@ -65,7 +65,7 @@
 # observed hour is compared with the simulated value at its end, half an hour after its middle: for a simulation with
 # the right timing, the lagged correlation should peak at about -0.5 h, between shifts -1 and 0. The same lag check for
 # solar compares EIA-930's solar of ISONE and PJM with the uncalibrated utility PV fleet, whose hour means should peak
-# at shift 0 for hour-ending observations. RenewableCF's fit_wind with method = :least_squares, fitted to the same
+# at shift 0 for hour-ending observations. GridWeather's fit_wind with method = :least_squares, fitted to the same
 # hours, gives the scale and offset with the smallest hourly error, for comparison.
 #
 # Writes:
@@ -75,7 +75,7 @@
 #   (plants fitted) and source ("fit", or the row whose terms a row copies: offshore wind takes ISONE's offshore terms,
 #   which are Block Island's, in every region; distributed PV takes its region's utility PV terms; and IESO, which
 #   EIA-860 and EIA-923 don't cover, takes NYIS's);
-# - --kc-mapping: the clear-sky index mapping (RenewableCF.kc_mapping_table's table, one row per month and quantile
+# - --kc-mapping: the clear-sky index mapping (GridWeather.kc_mapping_table's table, one row per month and quantile
 #   level), which cf_runs.jl and cf_neighbors.jl read with the terms;
 # - in --checks: plant_years.csv (each fitted or held-out plant-year's observed, uncalibrated and calibrated MWh),
 #   annual.csv (the same by region, kind and year, with each year's bias), monthly.csv (the same by region, kind,
@@ -178,7 +178,7 @@ end
 """
     wind_sites(g)
 
-RenewableCF's site table of the wind generators that have a hub height and a design wind speed, with capacity,
+GridWeather's site table of the wind generators that have a hub height and a design wind speed, with capacity,
 online_date and retirement_date for the fits, and plant_code, region and cell.
 """
 function wind_sites(g)
@@ -198,24 +198,24 @@ end
 
 """A PV generator's modeled tracking, tilt and azimuth (the header lists the replacements) and DC-to-AC ratio."""
 function pv_config(tracking, tilt, azimuth, dc, ac)
-    d = RenewableCF.PV_DEFAULTS.utility_pv
+    d = GridWeather.PV_DEFAULTS.utility_pv
     ratio = coalesce(dc / ac, NaN)
     ratio = DC_AC_RANGE[1] <= ratio <= DC_AC_RANGE[2] ? ratio : d.dc_ac_ratio
     ismissing(tracking) && return ("single_axis", d.tilt, d.azimuth, ratio)
     facing(a) = ismissing(a) || !(90 <= a <= 270) ? 180.0 : Float64(a)
     if tracking in ("single_axis", "dual_axis")
         t = tracking == "dual_axis" || ismissing(tilt) || tilt > MAX_TRACKER_TILT ? 0.0 : Float64(tilt)
-        return ("single_axis", t, 180.0, ratio)     # RenewableCF's tracker azimuth is the axis's: north-south
+        return ("single_axis", t, 180.0, ratio)     # GridWeather's tracker azimuth is the axis's: north-south
     end
     tracking == "east_west_fixed" && return ("fixed", 0.0, 180.0, ratio)
-    return ("fixed", ismissing(tilt) ? RenewableCF.PV_DEFAULTS.distributed_pv.tilt : Float64(tilt), facing(azimuth),
+    return ("fixed", ismissing(tilt) ? GridWeather.PV_DEFAULTS.distributed_pv.tilt : Float64(tilt), facing(azimuth),
             ratio)
 end
 
 """
     pv_sites(g)
 
-The PV generators with their modeled configuration and site (pv|<region>|<cell>|<tracking>), and RenewableCF's site
+The PV generators with their modeled configuration and site (pv|<region>|<cell>|<tracking>), and GridWeather's site
 table of the sites: one per region, cell and tracking, with the capacity-weighted mean tilt, azimuth and DC-to-AC
 ratio.
 """
@@ -429,7 +429,7 @@ end
     station_kc(stations, folder, years, cells)
 
 The clear-sky index kc of each station in `stations` (data/calibration/uscrn_stations.csv's table) over `years`, from
-its files in `folder`: RenewableCF.kc_table of its hourly GHI, with the sun at the middle of the hour, keeping the
+its files in `folder`: GridWeather.kc_table of its hourly GHI, with the sun at the middle of the hour, keeping the
 hours with a kc, stacked, with columns station and site. Also returns a table of the stations with their region,
 coordinates, the nearest extracted cell of `cells` and its distance (km), and the hours with a kc.
 """
@@ -455,7 +455,7 @@ end
     cell_kc(cells, dir_of, years)
 
 TGW's clear-sky index kc at each of `cells` (a table with cell, cell_latitude and cell_longitude) over every hour of
-`years`, one year at a time: RenewableCF.kc_table of the hour means of its GHI (pv_weather's, without a mapping),
+`years`, one year at a time: GridWeather.kc_table of the hour means of its GHI (pv_weather's, without a mapping),
 keeping the hours with a kc. Returns a Dict from cell to its table (time, month, cos_zenith, kc).
 """
 function cell_kc(cells, dir_of, years)
@@ -476,7 +476,7 @@ end
 """
     write_mapping(path, mapping)
 
-Write a clear-sky index mapping as RenewableCF.kc_mapping_table's table, with floats to six significant digits, and
+Write a clear-sky index mapping as GridWeather.kc_mapping_table's table, with floats to six significant digits, and
 return the mapping read back from it, so that the fit uses the mapping as cf_runs.jl reads it.
 """
 function write_mapping(path, mapping)
@@ -491,7 +491,7 @@ const KC_SEASONS = (all=1:12, DJF=(12, 1, 2), MAM=(3, 4, 5), JJA=(6, 7, 8), SON=
 """
     mapped_by_year(mapping, t)
 
-The kc of one cell's table `t` (cell_kc's) corrected by `mapping` (RenewableCF.apply_kc_mapping) one year at a time,
+The kc of one cell's table `t` (cell_kc's) corrected by `mapping` (GridWeather.apply_kc_mapping) one year at a time,
 as correct_ghi corrects a year of weather in cf_runs.jl.
 """
 function mapped_by_year(mapping, t)
@@ -570,7 +570,7 @@ end
     fit_capacity(sites, times, py, plant_gens, gen_site, gen_capacity)
 
 Capacity online (MW) of each PV site in each hour of `times`, counting only the generators of the plant-years `py` in
-their year: the capacity table for RenewableCF's fits with one row per year (all of a year's plant-years together).
+their year: the capacity table for GridWeather's fits with one row per year (all of a year's plant-years together).
 """
 function fit_capacity(sites, times, py, plant_gens, gen_site, gen_capacity)
     cap = DataFrame(time=times)
@@ -786,7 +786,7 @@ function main(args)
             fleet[hours[y]] = pv_fleet_mw(gens, cf_u)
         end
         say("$region utility PV: losses $(r4(f.losses)) (observed over simulated with the mapping and " *
-            "$(r4(RenewableCF.PVWATTS_LOSSES)) losses: $(r4(f.epsilon)); over uncalibrated: " *
+            "$(r4(GridWeather.PVWATTS_LOSSES)) losses: $(r4(f.epsilon)); over uncalibrated: " *
             "$(r4(sum(py.mwh[fit]) / sum(unc[fit])))); $n plants, $(count(fit)) plant-years; " *
             "$(round(Int, time() - t0)) s")
         push!(monthly, monthly_rows("utility_pv", region, py, unc_m, cal_m, e923, "PV", fit_years))

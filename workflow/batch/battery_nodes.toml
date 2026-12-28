@@ -1,4 +1,4 @@
-# The battery of runs with the neighboring regions as load and generators (ACORN's neighbors = "nodes"), for
+# The battery of runs with the neighboring regions as load and generators (ACORN's neighbors = "modeled"), for
 # eleven runs (the least-cost run and five each of the MGA Min and Max iterations) in weather years 2012-2019.
 # From the repository root, expand with
 #   python <ACORN checkout>/batch/manifest.py workflow/batch/battery_nodes.toml
@@ -49,4 +49,4 @@ name = "cp_rng/max12"
 [[variants]]
 name = "nodes"
 series_add = ["time_series/{climate}/neighbors"]
-options = { neighbors = "nodes" }
+options = { neighbors = "modeled" }

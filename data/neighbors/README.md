@@ -1,7 +1,7 @@
 # data/neighbors
 
 `pjm_bus_shares.csv` gives each of ACORN's external PJM buses its share of its region's load and capacity, for ACORN's
-`"neighbors": "nodes"` option. `workflow/runs/build_runs.jl` passes it to GenXTools' `build_neighbors` (study.toml's
+`"neighbors": "modeled"` option. `workflow/runs/build_runs.jl` passes it to GenXTools' `build_neighbors` (study.toml's
 `[neighbors]` `bus_shares`), which uses it in place of the shares by tie rating for PJM_East and PJM_Rest. ISONE's
 and IESO's buses keep their shares by tie rating.
 

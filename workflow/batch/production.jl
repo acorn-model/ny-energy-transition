@@ -1,31 +1,31 @@
 # The batch specification of the production runs, for ACORN's batch/manifest.py: the runs that --runs names, in every
 # weather year of the climates of --climates. Each run lists the folders of its series: the shared series, its own wind
 # and solar series, time_series/<climate>/ties/ (Hydro-Québec's schedules, which every policy shares) and the neighbors'
-# series. It doesn't list its policy's hourly tie limits (ties/<policy>/), which only runs with neighbors = "sources"
-# need. A specification has one list of years, so the climates of one specification must share their years: the
-# historical climate (1982-2019) in one, and TGW's four 2020-2059 experiments, whose study years are 2022-2059, in
-# another.
+# series. It doesn't list its policy's hourly tie limits (ties/<policy>/), which only runs with
+# neighbors = "fixed_price" need. A specification has one list of years, so the climates of one specification must share
+# their years: the historical climate (1982-2019) in one, and TGW's four 2020-2059 experiments, whose study years are
+# 2022-2059, in another.
 #
 # Every job runs with study.toml's [options], which build_runs.jl wrote into each run, and these ACORN options
 # (PRODUCTION_OPTIONS), which replace study.toml's where both set one (tie_limits and thermal_formulation):
-# - neighbors = "nodes" and overlap_days = 7: the neighboring regions as load and generators, and a 7-day overlap at
+# - neighbors = "modeled" and overlap_days = 7: the neighboring regions as load and generators, and a 7-day overlap at
 #   each end of the year, as in experiments.toml's base variant;
 # - tie_limits = "rna2026": the flows between New York and ISO-NE, PJM and IESO (Ontario) stay within the limits of
 #   NYISO's 2026 Reliability Needs Assessment in every hour, as New York's interfaces do. The neighbors' own load and
 #   generators decide what they can send. Hydro-Québec's ties keep their fixed schedules (study.toml's [hq]);
 # - cut_scheduled_exports = true: the model can cut the scheduled exports to Hydro-Québec where a MWh cut saves more
 #   than half a MWh of shedding, in New York or in a neighbor region;
-# - thermal_formulation = "full_load_dispatch", with each New York nuclear unit's floor at 60% of its Pmax
-#   (ny_output_floor), as in the demonstration batches' 0.6 variants;
-# - thermal_derating = 0.5: in each hour, every thermal unit loses the average forced outage rate of its unit type at the
-#   temperature of its zone or region (Murphy, Lavin and Apt 2020, Table 5). It covers nuclear and hydrogen units and
-#   the neighbors' thermal units. 0.9 instead gives a stress case, the capacity out that each fleet exceeds one time in
-#   ten. ACORN reads the temperatures from temperature_<year>.csv, which workflow/load/build_load.sbatch writes with
-#   the load series;
-# - thermal_ratings = "temperature": each thermal unit's capacity also follows its zone's or region's temperature, along
-#   the line through its winter and summer ratings, and stays at the winter rating in colder hours. The outage rates
-#   above apply to what is left. GenXTools writes the ratings (workflow/ratings/ derives them from EIA-860 and ERA5). It
-#   needs ACORN v1.5.0 or later, and manifest.py's check stops on an older ACORN;
+# - thermal_formulation = "full_load_dispatch", which holds New York's nuclear units at or above study.toml's
+#   ny_nuclear_floor, a share of the capacity that thermal_derating leaves them;
+# - thermal_derating = "both": in each hour, two effects lower the capacity of every thermal unit, nuclear and hydrogen
+#   units and the neighbors' included, with the temperature of its zone or region:
+#   - ratings: the capacity follows the line through the unit's winter and summer ratings, and stays at the winter
+#     rating in colder hours. GenXTools writes the ratings (workflow/ratings/ derives them from EIA-860 and ERA5);
+#   - forced outages, which apply to what is left: with outage_severity = 0.5, the unit loses the share of capacity
+#     given by its type's average outage rate at that temperature (Murphy, Lavin and Apt 2020, Table 5).
+#     outage_severity = 0.9 would give a stress case, the capacity out that each fleet exceeds one time in ten.
+#   ACORN reads the temperatures from temperature_<year>.csv, which workflow/load/build_load.sbatch writes with the load
+#   series;
 # - tie_hurdle = 1.0: a cost of 1 $/MWh on each neighbor's net flow with New York. Without it, sending power between
 #   New York and a neighbor that are both shedding load costs nothing, since the shedding penalties are equal;
 # - price_duals = true: zonal prices and the shadow prices of the lines and interfaces, about 21 MB more of results in
@@ -65,10 +65,9 @@
 include(joinpath(@__DIR__, "..", "study.jl"))
 
 # The options of every production job, in the specification's order
-const PRODUCTION_OPTIONS = ["neighbors" => "nodes", "overlap_days" => 7, "tie_limits" => "rna2026",
-                            "cut_scheduled_exports" => true,
-                            "thermal_formulation" => "full_load_dispatch", "ny_output_floor" => 0.6,
-                            "thermal_derating" => 0.5, "thermal_ratings" => "temperature", "tie_hurdle" => 1.0,
+const PRODUCTION_OPTIONS = ["neighbors" => "modeled", "overlap_days" => 7, "tie_limits" => "rna2026",
+                            "cut_scheduled_exports" => true, "thermal_formulation" => "full_load_dispatch",
+                            "thermal_derating" => "both", "outage_severity" => 0.5, "tie_hurdle" => 1.0,
                             "price_duals" => true]
 # Each policy's variants besides "base", which every policy's jobs run in, with their options in the specification's
 # order. rng_gas's price, 29.26, is cp_rng's hydrogen_fuel_price in study.toml, the price of renewable natural gas

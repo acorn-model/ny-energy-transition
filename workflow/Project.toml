@@ -6,21 +6,21 @@ DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
 Downloads = "f43a241f-c20a-4ad4-852c-f6b1247861c6"
 GenXTools = "7bdde481-b8a8-467e-989a-339c42c52981"
+GridWeather = "400a9ac4-0ea4-445a-82c7-18b3817a62db"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
 NCDatasets = "85f8d34a-cbdd-5861-8df4-14fed0d494ab"
 NYLoadModel = "4da900ca-dbe3-49b8-9439-1d84cc7f998c"
 Parquet2 = "98572fba-bba0-415d-956f-fa77e587d26d"
 Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
-RenewableCF = "835a4650-c2b3-47d5-82c3-4bccdd276ff2"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
 XLSX = "fdbf4ff8-1666-58a4-91e7-1b58723a45e0"
 ZipArchives = "49080126-0e18-4c2a-b176-c102e4b3760c"
 
 [sources]
-GenXTools = {url = "https://github.com/acorn-model/GenXTools.jl", rev = "v0.11.0"}
-NYLoadModel = {url = "https://github.com/acorn-model/NYLoadModel.jl", rev = "v0.4.0"}
-RenewableCF = {url = "https://github.com/acorn-model/RenewableCF.jl", rev = "v0.2.0"}
+GenXTools = {url = "https://github.com/acorn-model/GenXTools.jl", rev = "v0.11.1"}
+GridWeather = {url = "https://github.com/acorn-model/GridWeather.jl", rev = "v0.4.0"}
+NYLoadModel = {url = "https://github.com/acorn-model/NYLoadModel.jl", rev = "v0.4.2"}
 
 [compat]
 ArgParse = "1.2"
