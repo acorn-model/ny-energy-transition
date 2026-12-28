@@ -32,6 +32,8 @@ are not all zero. The bias is the observed over the uncalibrated generation in t
   10 m and lowest-level winds (`docs/study_design.md`, "Wind and PV series"). No constant is added to the speed.
   Staffell and Pfenninger (2016, https://doi.org/10.1016/j.energy.2016.08.068) pair the factor with a constant, which
   keeps turbines running in calm hours, when the simulated output is already too high.
+- Offshore wind gets a factor of its own, fitted in the same way to Block Island's wind farm (30 MW, in ISONE), the only
+  offshore plant in EIA-923 in these years. Every region's offshore wind takes this factor (see "Offshore wind" below).
 - Utility PV is calibrated in two steps, on hour means of TGW's weather (the mean of each hour's two instantaneous
   values) with the sun's position taken at the middle of the hour. First, a clear-sky index mapping corrects TGW's GHI.
   The clear-sky index kc is GHI over Haurwitz's clear-sky GHI, in hours with the sun at least 8.6° up (cos z ≥ 0.15) at
@@ -64,19 +66,20 @@ after a change in the terms or the wind model.
 
 ## Terms
 
-`terms_tgw.csv`, fitted on 2012-2018:
+`terms_tgw.csv`, fitted on 2012-2018 (offshore wind on 2017-2018):
 
 | Region | Kind | bias | speed_scale | losses | Plants | Plant-years |
 | --- | --- | --- | --- | --- | --- | --- |
 | NYIS | onshore_wind | 0.553 | 0.703 | | 24 | 148 |
 | ISONE | onshore_wind | 0.714 | 0.820 | | 54 | 257 |
 | PJM | onshore_wind | 0.706 | 0.806 | | 88 | 502 |
+| ISONE | offshore_wind | 0.805 | 0.837 | | 1 | 2 |
 | NYIS | utility_pv | | | 0.185 | 56 | 150 |
 | ISONE | utility_pv | | | 0.199 | 313 | 956 |
 | PJM | utility_pv | | | 0.166 | 398 | 1,555 |
 
-The file's other rows (offshore wind, distributed PV and IESO) copy these (see "Assumptions"). `bias` is for
-information: `tgw.jl` reads only `speed_scale` and `losses`.
+The file's other rows (offshore wind outside ISONE, distributed PV and IESO) copy these (see "Assumptions"). `bias` is
+for information: `tgw.jl` reads only `speed_scale` and `losses`.
 
 RenewableCF's default wind sites have no losses (`losses = 0`: no availability, wake or curtailment losses), so the
 speed scale includes their effect. For PV, the fitted losses of 0.17-0.20 replace PVWatts' 0.1408. With the mapping and
@@ -94,11 +97,12 @@ wind.
 
 | Target | Result | Met |
 | --- | --- | --- |
-| Fitted bias within 0.5-1.5 | wind 0.553-0.714 (PV has fitted losses instead) | yes |
-| 2019 (held out) within about 5% of EIA-923 in each region | wind: NYIS +1.6%, ISONE -0.8%, PJM -4.0%; PV: NYIS +3.1%, ISONE +2.3%, PJM +1.3% | yes |
+| Fitted bias within 0.5-1.5 | onshore wind 0.553-0.714 (PV has fitted losses instead) | yes |
+| 2019 (held out) within about 5% of EIA-923 in each region | onshore wind: NYIS +1.6%, ISONE -0.8%, PJM -4.0%; PV: NYIS +3.1%, ISONE +2.3%, PJM +1.3% | yes |
 | Hourly correlation with NYISO's wind no lower than before calibration | 0.888 uncalibrated, 0.913 calibrated (2016-2019, 34,514 hours) | yes |
 
-Without calibration, the simulated 2019 generation was 35-78% above EIA-923's for wind and 30-35% above for PV.
+Without calibration, the simulated 2019 generation was 35-78% above EIA-923's for onshore wind and 30-35% above for PV.
+The targets were not set for offshore wind, whose 2019 generation comes out 10% low (see "Offshore wind").
 
 The yearly bias (`annual.csv`) varies around the fitted value: 0.53-0.57 for NYIS wind, 0.62-0.77 for ISONE wind and
 0.66-0.74 for PJM wind. ISONE's rose from 0.62 in 2012 to 0.77 in 2015, and PJM's from 0.66 in 2012 to 0.73 in 2016.
@@ -124,11 +128,31 @@ closer (`wind_shape.png`, `wind_quantiles.png`). Three differences remain:
 - In ISONE, the calibrated January capacity factor is 0.40 against 0.33 observed, and the 99th percentile 0.86 against
   0.71.
 - In calm hours the simulated output is still too high: the 10th percentile is 0.046 against 0.027 observed in NYIS,
-  0.063 against 0.053 in ISONE and 0.085 against 0.066 in PJM.
+  0.064 against 0.053 in ISONE and 0.085 against 0.066 in PJM.
 - One factor for every hour cannot correct the daily cycle. The observed output is lowest in the hour ending 10:00 or
   11:00 EST and highest in the hour ending 22:00 or 23:00. The calibrated output is lowest at 08:00 and highest at 15:00
   or 16:00. In the hour ending 15:00 it is 0.28 against 0.26 observed in NYIS, 0.31 against 0.26 in ISONE and 0.33
   against 0.29 in PJM.
+
+### Offshore wind
+
+The offshore factor rests on one 30 MW plant. Block Island came online in December 2016, so the fit has two years, 2017
+and 2018, and 2019 is held out:
+
+| Year | EIA-923 (MWh) | Calibrated (MWh) | Calibrated over EIA-923 | Speed scale fitted to that year alone |
+| --- | --- | --- | --- | --- |
+| 2017 | 104,351 | 110,356 | 1.06 | 0.806 |
+| 2018 | 117,362 | 111,356 | 0.95 | 0.870 |
+| 2019 (held out) | 117,792 | 106,102 | 0.90 | 0.904 |
+
+The factor that would match each year rises from one year to the next, and three years are too few to tell a trend from
+chance. A fit to all three years would give 0.859.
+
+By calendar month, the calibrated output over the three years is 0.89-1.06 times EIA-923's. It is 0.97 times in
+December-February and 0.93 times in June-August. Single months range from 0.79 to 1.43 times, and the 36 monthly values
+have a correlation of 0.83. EIA-923 has no hourly generation, so the daily cycle is not checked.
+
+Block Island has five turbines. A large wind farm loses more output to its own wakes, which the factor does not include.
 
 ### Timing
 
@@ -165,10 +189,11 @@ all three regions.
 ### The series of `cf_runs.jl` and `cf_neighbors.jl`
 
 With the sites of `cp_hh`'s least-cost run and the 2019 weather, `cf_runs.jl`'s calibrated wind series are 0.47-0.59
-times the uncalibrated ones (0.59 offshore), and its PV series 0.74-0.78 times. `cf_neighbors.jl`'s regional means are
-0.56 (IESO), 0.74 (ISONE) and 0.71-0.72 (PJM_East and PJM_Rest) times for wind, and 0.73-0.79 times for PV. The PV ratio
-varies by hour: the highest hourly capacity factor of each New York PV series is 0.84-0.96 calibrated and 0.93-1.00
-uncalibrated, while one factor of 0.75 would give 0.70-0.75.
+times the uncalibrated ones onshore and 0.79 times offshore, and its PV series 0.74-0.78 times. `cf_neighbors.jl`'s
+regional means are 0.56 (IESO), 0.74 (ISONE) and 0.71-0.72 (PJM_East and PJM_Rest) times for onshore wind, 0.76-0.79
+times for offshore wind and 0.73-0.79 times for PV. The PV ratio varies by hour: the highest hourly capacity factor of
+each New York PV series is 0.84-0.96 calibrated and 0.93-1.00 uncalibrated, while one factor of 0.75 would give
+0.70-0.75.
 
 ### Files and figures
 
@@ -461,9 +486,10 @@ order; the clear-sky index mapping uses all twelve USCRN stations:
 ## Assumptions
 
 - IESO takes NYIS's terms for every kind: EIA-860 and EIA-923 cover no Ontario plants.
-- Offshore wind takes its region's onshore wind terms. Block Island (30 MW) is the only offshore plant observed. The
-  site table lists it as onshore_wind (`eia860_sites.jl` does not tell offshore wind apart); `calibrate.jl` finds it by
-  its EIA-923 prime mover, WS, leaves it out of the fits and keeps it in the hourly fleet.
+- Every region's offshore wind takes the factor fitted to Block Island. The site table lists the plant as onshore_wind
+  (`eia860_sites.jl` does not tell offshore wind apart). `calibrate.jl` finds it by its EIA-923 prime mover, WS, leaves
+  it out of the onshore fits and keeps it in the hourly fleet. `cf_neighbors.jl` counts it among the 67 sites of
+  ISO-NE's onshore wind, with 2% of their capacity.
 - Distributed PV takes the clear-sky index mapping and its region's utility PV losses: EIA-923 has no plant-level
   generation for it, so its bias is assumed to equal that of the region's utility plants.
 - The fits use IEC class composite power curves at EIA-860's hub heights, while `cf_runs.jl` and `cf_neighbors.jl` use

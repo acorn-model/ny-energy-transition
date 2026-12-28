@@ -1,14 +1,13 @@
 # ACORN's series for the neighboring regions' wind, solar and hydro units (the neighbors = "nodes" option): onshore
-# wind and PV from TGW weather extracted at the neighbors' sites, offshore wind and hydro from New York's series
-# (below). The onshore wind and PV series are uncalibrated unless --terms is given.
+# wind and PV from TGW weather extracted at the neighbors' sites, offshore wind from the weather of one site for each
+# region, and hydro from New York's series (below). The wind and PV series are uncalibrated unless --terms is given.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/weather/cf_neighbors.jl --data-root <data root> --extraction <folder> \
 #       --sites <site table> [--sites <site table> ...] [--eia860 data/calibration/eia860_sites_2019.csv] \
 #       [--climate historical] [--years 2012-2013] [--terms <CSV> --kc-mapping <CSV>] \
 #       [--ieso-hydro <data root>/ieso] [--region-cf-dir <folder>] [--force]
-# Run it after cf_runs.jl (for the least-cost run's wind), hydro.jl and hydro/ieso.jl; cf.sbatch runs cf_runs.jl and
-# then this script on a SLURM cluster.
+# Run it after hydro.jl and hydro/ieso.jl; cf.sbatch runs cf_runs.jl and then this script on a SLURM cluster.
 #
 # Inputs:
 # - --extraction: extract_tgw_sites.jl's out directory, with a folder per TGW experiment (cells.csv, tgw_<year>.arrow);
@@ -16,7 +15,8 @@
 #   generators of ISO-NE and PJM (eia860_ISNE, eia860_PJM; name is the generator's Name in --eia860) and the grid
 #   around southern Ontario (ontario_grid);
 # - --eia860: each generator's kind, capacity, state and coordinates (eia860_sites.jl);
-# - cp_rng/lc's wind_<year>.csv; the shared hydro_<year>.csv (hydro.jl);
+# - data/weather/offshore_sites.csv: the offshore wind site of each region that has offshore wind;
+# - the shared hydro_<year>.csv (hydro.jl);
 # - every run's config/neighbors/renewable_config.csv and hydro_config.csv (build_runs.jl);
 # - --ieso-hydro: the IESO hydro terms ieso_hydro_parameters.csv and ieso_hydro_rest_cf.csv, which
 #   workflow/hydro/ieso.jl derives from IESO's reports into <data root>/ieso;
@@ -30,12 +30,12 @@
 # respectively. PJM's generators go to PJM_East or PJM_Rest by state and coordinates (pjm_region, in pjm.jl). A site's
 # weight is the capacity of the first EIA-860 generator at its coordinates (sites.jl keeps one site per coordinate
 # pair). IESO, which EIA-860 does not cover, takes the unweighted mean over the Ontario grid's points for every
-# technology; the grid (42.0-45.5 N, 83.0-74.5 W) also covers New York's zones A-C. A region and technology without a
-# site is an error. Wind speeds come from tgw.jl's hub-height profile. Proxies where no sites were extracted: offshore
-# wind takes the mean of the least-cost run's New York offshore wind columns; hydro in ISO-NE, PJM_East and PJM_Rest
-# takes the mean of New York's four hydro units other than Niagara and St. Lawrence. Hydro in IESO combines New York's
-# Niagara and St. Lawrence series, rescaled to the Ontario plants on the same rivers, with a climatology of the rest of
-# Ontario's hydro (ieso_hydro.jl; data/hydro/README.md).
+# technology; the grid (42.0-45.5 N, 83.0-74.5 W) also covers New York's zones A-C. Offshore wind in ISO-NE, PJM_East
+# and PJM_Rest takes the extracted cell nearest the region's site in offshore_sites.csv (data/weather/README.md); IESO
+# has none. A region and technology without a site is an error. Wind speeds come from tgw.jl's hub-height profile.
+# Hydro in ISO-NE, PJM_East and PJM_Rest takes the mean of New York's four hydro units other than Niagara and
+# St. Lawrence. Hydro in IESO combines New York's Niagara and St. Lawrence series, rescaled to the Ontario plants on the
+# same rivers, with a climatology of the rest of Ontario's hydro (ieso_hydro.jl; data/hydro/README.md).
 #
 # Writes <data root>/time_series/<climate>/neighbors/neighbor_wind_<year>.csv, neighbor_solar_<year>.csv and
 # neighbor_hydro_<year>.csv: a datetime column (ACORN's 2019 calendar, UTC), then one column per unit of any run's
@@ -50,6 +50,9 @@ include(joinpath(@__DIR__, "..", "study.jl"))
 include(joinpath(@__DIR__, "..", "pjm.jl"))
 include(joinpath(@__DIR__, "tgw.jl"))
 include(joinpath(@__DIR__, "ieso_hydro.jl"))
+
+const OFFSHORE_SITES = joinpath(REPO, "data", "weather", "offshore_sites.csv")
+const MAX_OFFSHORE_KM = 5                      # farther from its cell, an offshore site could take a cell over land
 
 const NEIGHBOR_REGIONS = ("ISONE", "PJM_East", "PJM_Rest", "IESO")
 # each region with EIA-860 sites => the balancing authority of its generators
@@ -101,13 +104,14 @@ region_of(g, ba) =
     ba == "PJM" ? pjm_region(g.state, g.latitude, g.longitude) : only(r for (r, b) in REGIONS_860 if b == ba)
 
 """
-    site_groups(nb, eia)
+    site_groups(nb, eia, cells)
 
 The sites of each region and technology, keyed (region, technology): a table of cell and weight (the capacity of the
-EIA-860 generator that names the site, the first at its coordinates, or 1 on the Ontario grid). A group without a site
-is an error, since its capacity factors would be 0.
+EIA-860 generator that names the site, the first at its coordinates, or 1 on the Ontario grid). A region's offshore wind
+has one site, the cell of `cells` nearest its row of offshore_sites.csv. A group without a site is an error, since its
+capacity factors would be 0.
 """
-function site_groups(nb, eia)
+function site_groups(nb, eia, cells)
     eia_idx = Dict(r.Name => r for r in eachrow(eia))
     groups = Dict{Tuple{String, String}, DataFrame}()
     for (region, ba) in REGIONS_860
@@ -122,6 +126,12 @@ function site_groups(nb, eia)
     on = nb[nb.source .== "ontario_grid", :]
     for (tech, _) in TECHNOLOGIES
         groups[("IESO", tech)] = DataFrame(cell=on.cell, weight=ones(nrow(on)))
+    end
+    for s in eachrow(CSV.read(OFFSHORE_SITES, DataFrame; types=Dict(:region => String)))
+        cell, km = nearest_cell(cells, s.latitude, s.longitude)
+        km <= MAX_OFFSHORE_KM ||
+            error("$(s.region)'s offshore site is $(round(km; digits=1)) km from the nearest extracted cell")
+        groups[(s.region, "offshore_wind")] = DataFrame(cell=[cell], weight=[1.0])
     end
     empty = [group_name(g) for (g, d) in groups if nrow(d) == 0]
     isempty(empty) || error("no sites for $(join(sort(empty), ", ")) in the site tables")
@@ -170,7 +180,6 @@ function main(args)
     study = read_study(a["study"])
     root, climate = a["data-root"], a["climate"]
     years = climate_years(study, climate, a["years"])
-    lc = reference_lc(study)                     # the least-cost run of [runs] reference_policy
     out = series_dir(root, climate, "neighbors")
     renewable, nruns = neighbor_units(root, study, "renewable_config.csv", [:Name, :region, :kind, :technology])
     hydro, _ = neighbor_units(root, study, "hydro_config.csv", [:Name, :region])
@@ -206,14 +215,14 @@ function main(args)
             isempty(absent) || error("$(length(absent)) neighbor sites are not in $(joinpath(dir, "cells.csv")), " *
                                      "e.g. $(first(absent))")
             sites_nb = transform(nb, :Name => ByRow(n -> site_cell[n]) => :cell)
-            groups = site_groups(sites_nb, eia)
+            cpos = read_cells(dir)
+            groups = site_groups(sites_nb, eia, cpos)
             for (g, d) in groups
                 println("$(group_name(g)): $(nrow(d)) sites in $(length(unique(d.cell))) cells, " *
                         "weight $(round(sum(d.weight)))")
             end
             keys_ = unique(reduce(vcat, [group_keys(g, d) for (g, d) in groups]))
             parts = split.(keys_, "|")
-            cpos = read_cells(dir)
             pos = Dict(c.cell => (c.cell_latitude, c.cell_longitude) for c in eachrow(cpos))
             sites = site_table_for(keys_, [String(p[2]) for p in parts], [pos[p[1]][1] for p in parts],
                                    [pos[p[1]][2] for p in parts], [String(p[3]) for p in parts], terms)
@@ -237,14 +246,11 @@ function main(args)
         length(region_cf.time) == 8760 || error("$y: $(length(region_cf.time)) hours, not 8760")
         stamps = Dates.format.(DateTime.(2019, month.(region_cf.time), day.(region_cf.time), hour.(region_cf.time)),
                                dateformat"yyyy-mm-dd HH:MM:SS")
-        wind_lc = CSV.read(joinpath(series_dir(root, climate, "runs", lc), "wind_$y.csv"), DataFrame;
-                           types=Dict(:datetime => String))
-        offshore = row_mean(wind_lc, filter(c -> startswith(c, "offshore"), names(wind_lc)))
         shared = CSV.read(joinpath(series_dir(root, climate, "shared"), "hydro_$y.csv"), DataFrame;
                           types=Dict(:datetime => String))
         for kind in ("wind", "solar")
             write_units(joinpath(out, "neighbor_$(kind)_$y.csv"), stamps, renewable[renewable.kind .== kind, :],
-                        u -> u.technology == "offshore_wind" ? offshore : region_cf[!, "$(u.region)_$(u.technology)"])
+                        u -> region_cf[!, group_name((u.region, u.technology))])
         end
         ieso_cf = ieso_hydro_cf(shared, DateTime.(stamps, dateformat"yyyy-mm-dd HH:MM:SS"), ieso)
         write_units(joinpath(out, "neighbor_hydro_$y.csv"), stamps, hydro,

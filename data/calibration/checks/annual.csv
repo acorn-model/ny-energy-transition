@@ -1,4 +1,7 @@
 region,kind,year,set,plants,observed,uncalibrated,calibrated,bias,calibrated_over_observed
+ISONE,offshore_wind,2017,fit,1,104351,136928,110356,0.762089,1.05754
+ISONE,offshore_wind,2018,fit,1,117362,138551,111356,0.847064,0.948821
+ISONE,offshore_wind,2019,test,1,117792,132778,106102,0.887136,0.900759
 ISONE,onshore_wind,2012,fit,18,809077,1.29591e+06,912076,0.62433,1.1273
 ISONE,onshore_wind,2013,fit,29,1.68433e+06,2.44545e+06,1.73878e+06,0.688762,1.03233
 ISONE,onshore_wind,2014,fit,31,1.84561e+06,2.52671e+06,1.79901e+06,0.730441,0.974746

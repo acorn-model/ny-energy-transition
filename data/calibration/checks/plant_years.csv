@@ -1,4 +1,7 @@
 region,kind,plant_code,year,set,observed,uncalibrated,calibrated
+ISONE,offshore_wind,58035,2017,fit,104351,136928,110356
+ISONE,offshore_wind,58035,2018,fit,117362,138551,111356
+ISONE,offshore_wind,58035,2019,test,117792,132778,106102
 ISONE,onshore_wind,7381,2012,fit,12172,17176.1,11772.3
 ISONE,onshore_wind,7501,2012,fit,3988,10021.7,7026.25
 ISONE,onshore_wind,10823,2012,fit,1643.4,2926.24,1975.6
