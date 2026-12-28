@@ -1,6 +1,6 @@
-# Hourly capacity factors of ACORN's six New York hydro units, one file per weather year, from two hydropower data sets,
-# for the historical climate and for TGW's future experiments (data/hydro/README.md gives the sources and the files
-# expected).
+# Hourly capacity factors of ACORN's six New York hydro units and of the hydro in New England and PJM, in files for
+# each weather year, from two hydropower data sets, for the historical climate and for TGW's future experiments
+# (data/hydro/README.md gives the sources and the files expected).
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/hydro/hydro.jl --data-root <data root> --liu-dir <folder> \
@@ -24,7 +24,12 @@
 #   29 February), then one column per unit, with 5 decimals;
 # - hydro_periods_<year>.csv: the same datetime column, then, for the two Liu units, the quarter-month (1-48) of each
 #   hour, for ACORN's hydro_energy_periods option. Liu et al.'s output is constant within each quarter-month, and ACORN
-#   holds each unit to the quarter-month's energy, which it may produce in any of the period's hours.
+#   holds each unit to the quarter-month's energy, which it may produce in any of the period's hours;
+# - hydro_regions_<year>.csv: the same datetime column, then ISONE, PJM_East and PJM_Rest, the capacity factor of each
+#   neighboring region's hydro plants, for cf_neighbors.jl: GODEEEP's weekly mean output of the plants it assigns to
+#   ISO-NE and PJM, summed over the region and divided by their nameplate capacity. PJM's plants go to PJM_East or
+#   PJM_Rest by state and coordinates (pjm_region, in pjm.jl). For a future climate they come from the scenario's
+#   weekly file, as the other GODEEEP units' do.
 # The units' columns of hydro_<year>.csv:
 # - hydro_00 (Robert Moses Niagara) and hydro_03 (Robert Moses - St. Lawrence): Liu et al.'s hourly output divided by
 #   the unit's Pmax, shifted 5 hours from local standard time (hour ending) to UTC; the year's last 5 hours wrap to
@@ -55,8 +60,8 @@
 # Each folder's hydro_delta.csv gives, for each experiment, the method, its source (GODEEEP's scenario or Liu et al.'s
 # scenario numbers) and the two plants' energy ratio, before the cap, over the years named in its ratio_years column.
 #
-# Years whose file exists are skipped, unless --force is given. hydro.jl stops if shared/ holds series written by the
-# other method, unless --force is given.
+# A year whose hydro_<year>.csv and hydro_regions_<year>.csv both exist is skipped, unless --force is given. hydro.jl
+# stops if shared/ holds series written by the other method, unless --force is given.
 
 using CSV
 using DataFrames
@@ -66,6 +71,7 @@ using Printf
 using Statistics
 
 include(joinpath(@__DIR__, "..", "study.jl"))
+include(joinpath(@__DIR__, "..", "pjm.jl"))
 
 """Liu et al.'s file prefix of each of the two large plants."""
 const LIU = Dict("Robert Moses Niagara" => "RMN", "Robert Moses - St. Lawrence" => "STL")
@@ -78,6 +84,7 @@ const GODEEEP_HIST = "hist"                             # version 1.2.0's name o
 const METHODS = ("godeeep", "liu")                      # study.toml's [hydro] future_large
 const TGW_FIRST_YEAR = 1980                             # the first year of TGW's historical experiment
 const RANK_YEARS = 1980:2019                            # the years over which hydro_low and hydro_high are chosen
+const NEIGHBOR_REGIONS = ["ISONE", "PJM_East", "PJM_Rest"]          # hydro_regions_<year>.csv's columns
 const CAP_YEARS = 1980:2019                             # years of Liu et al.'s files: their highest output is the cap
 const UTC_SHIFT = 5                                     # local hour ending 01:00 is 05:00-06:00 UTC
 const LIU_VARIANTS = ("median" => "shared", "low" => "hydro_low", "high" => "hydro_high")
@@ -165,16 +172,15 @@ function read_godeeep_weekly(path)
 end
 
 """
-GODEEEP's weekly output of each New York plant, by plant name (columns start, the week's first day; mw, its mean output;
-and cf, mw over the nameplate capacity, from 0 to 1), and the file's scenarios. GODEEEP counts weeks from 1 January, so
-the 53rd week of a year has only one or two days, in which most plants run at their maximum. That week is left out, and
-its days take the output of the week before (week_index).
+The output of each New York plant, by plant name, from GODEEEP's weekly table `w` (columns start, the week's first day;
+mw, its mean output; and cf, mw over the nameplate capacity, from 0 to 1), and the table's scenarios. GODEEEP counts
+weeks from 1 January, so the 53rd week of a year has only one or two days, in which most plants run at their maximum.
+That week is left out, and its days take the output of the week before (week_index).
 """
-function godeeep_weeks(weekly_path, plants_path)
+function godeeep_weeks(w, plants_path)
     plants = CSV.read(plants_path, DataFrame; types=Dict(:plant => String, :state => String))
     plants = plants[coalesce.(plants.state .== "NY", false), :]
     cap = Dict(zip(plants.eia_id, Float64.(plants.nameplate_capacity)))
-    w = read_godeeep_weekly(weekly_path)
     scenarios = sort(unique(String.(w.scenario)))
     w = w[haskey.(Ref(cap), w.eia_id) .& (dayofyear.(w.datetime) .< SHORT_WEEK), :]
     w.start = w.datetime
@@ -182,6 +188,31 @@ function godeeep_weeks(weekly_path, plants_path)
     w.cf = clamp.(w.mw ./ [cap[i] for i in w.eia_id], 0, 1)
     weeks = Dict(String(g.plant[1]) => sort(g[:, [:start, :mw, :cf]], :start) for g in groupby(w, :plant))
     return weeks, scenarios
+end
+
+"""
+The weekly capacity factor of the hydro in each region of ISO-NE and PJM, by region, from GODEEEP's weekly table `w`
+(columns start, the week's first day, and cf, the plants' summed mean output over their summed nameplate capacity, from
+0 to 1). A region's plants are those of its balancing authority in GODEEEP's plant table. The 53rd week is left out, as
+in godeeep_weeks.
+"""
+function region_weeks(w, plants_path)
+    plants = CSV.read(plants_path, DataFrame; types=Dict(:plant => String, :state => String, :ba => String))
+    plants = plants[in.(coalesce.(plants.ba, ""), Ref(("ISNE", "PJM"))), :]
+    region = Dict(p.eia_id => p.ba == "ISNE" ? "ISONE" : pjm_region(p.state, p.lat, p.lon) for p in eachrow(plants))
+    cap = Dict(zip(plants.eia_id, Float64.(plants.nameplate_capacity)))
+    w = w[haskey.(Ref(cap), w.eia_id) .& (dayofyear.(w.datetime) .< SHORT_WEEK), :]
+    rows = DataFrame(region=[region[i] for i in w.eia_id], start=w.datetime, cap=[cap[i] for i in w.eia_id])
+    rows.mw = clamp.(Float64.(w.p_avg), 0, rows.cap)
+    weeks = Dict{String, DataFrame}()
+    for r in NEIGHBOR_REGIONS
+        x = combine(groupby(rows[rows.region .== r, :], :start; sort=true), nrow => :n, :mw => sum => :mw,
+                    :cap => sum => :cap)
+        n = count(==(r), values(region))
+        n > 0 && all(==(n), x.n) || error("GODEEEP's weekly file lacks some weeks of $r's $n plants")
+        weeks[r] = DataFrame(start=x.start, cf=x.mw ./ x.cap)
+    end
+    return weeks
 end
 
 """The index of each day's GODEEEP week in `x`, after checking that the weeks cover the days."""
@@ -294,9 +325,9 @@ first_year(experiment) = parse(Int, match(r"_(\d{4})_\d{4}$", experiment)[1])
 """The TGW scenario of an experiment (rcp45cooler_2020_2059 -> rcp45cooler)."""
 scenario_name(experiment) = replace(experiment, r"_\d{4}_\d{4}$" => "")
 
-function write_year(out, y, stamps, names_, cols, periods)
-    mkpath(out)
-    open(joinpath(out, "hydro_$y.csv"), "w") do io
+"""Write capacity factors with 5 decimals: a datetime column, then one column per name."""
+function write_cf(path, stamps, names_, cols)
+    open(path, "w") do io
         println(io, join(["datetime"; names_], ","))
         for i in eachindex(stamps)
             print(io, stamps[i])
@@ -306,6 +337,11 @@ function write_year(out, y, stamps, names_, cols, periods)
             println(io)
         end
     end
+end
+
+function write_year(out, y, stamps, names_, cols, periods)
+    mkpath(out)
+    write_cf(joinpath(out, "hydro_$y.csv"), stamps, names_, cols)
     open(joinpath(out, "hydro_periods_$y.csv"), "w") do io
         println(io, join(["datetime"; first.(periods)], ","))
         for i in eachindex(stamps)
@@ -321,7 +357,9 @@ function main(args)
     future = climate != HISTORICAL
     years = climate_years(study, climate, a["years"])
     units = hydro_units(root, study)
-    weeks, found = godeeep_weeks(a["godeeep-weekly"], a["godeeep-plants"])
+    weekly = read_godeeep_weekly(a["godeeep-weekly"])
+    weeks, found = godeeep_weeks(weekly, a["godeeep-plants"])
+    regions = region_weeks(weekly, a["godeeep-plants"])
     calendar = DateTime(2019, 1, 1):Hour(1):DateTime(2019, 12, 31, 23)
     stamps = Dates.format.(calendar, dateformat"yyyy-mm-dd HH:MM:SS")
 
@@ -360,7 +398,7 @@ function main(args)
         ratio_of(rs) = (round(rs["Robert Moses Niagara"]; digits=4), round(rs["Robert Moses - St. Lawrence"]; digits=4))
         if method == "godeeep"
             a["godeeep-hist"] === nothing && error("future_large = \"godeeep\" needs --godeeep-hist")
-            hist, hfound = godeeep_weeks(a["godeeep-hist"], a["godeeep-plants"])
+            hist, hfound = godeeep_weeks(read_godeeep_weekly(a["godeeep-hist"]), a["godeeep-plants"])
             hist_check(a["godeeep-hist"], hfound)
             climate_all = climate_years(study, climate, nothing)
             for e in experiments
@@ -420,13 +458,15 @@ function main(args)
         end
     end
 
+    region_means = DataFrame([:year => Int[]; [Symbol(r) => Float64[] for r in NEIGHBOR_REGIONS]])
     means = DataFrame(year=Int[])
     for name in units.Name
         means[!, name] = Float64[]
     end
     for y in years
-        main_path = joinpath(series_dir(root, climate, "shared"), "hydro_$y.csv")
-        !a["force"] && isfile(main_path) && continue
+        shared = series_dir(root, climate, "shared")
+        region_path = joinpath(shared, "hydro_regions_$y.csv")
+        !a["force"] && isfile(joinpath(shared, "hydro_$y.csv")) && isfile(region_path) && continue
         e = future ? experiment(study, climate, y) : ""
         h = future ? TGW_FIRST_YEAR + (y - first_year(e)) : y      # the historical weather year
         days = [Date(y, month(t), day(t)) for t in calendar]
@@ -467,13 +507,17 @@ function main(args)
             write_year(series_dir(root, climate, folder), y, stamps, units.Name, cols, periods)
             folder == "shared" && push!(means, [y; mean.(cols)])
         end
+        cf = [x.cf[week_index(x, r, days)] for (r, x) in ((r, regions[r]) for r in NEIGHBOR_REGIONS)]
+        write_cf(region_path, stamps, NEIGHBOR_REGIONS, cf)
+        push!(region_means, [y; mean.(cf)])
     end
     if nrow(means) == 0
         println("hydro: every year's file exists")
     else
         println("hydro: wrote $(nrow(means)) years of $climate to $(series_dir(root, climate)) " *
                 "($(join(string.(folders, "/"), ", "))); mean capacity factor by unit over them (shared/): " *
-                join(["$n $(round(mean(means[!, n]); digits=3))" for n in units.Name], ", "))
+                join(["$n $(round(mean(means[!, n]); digits=3))" for n in units.Name], ", ") * "; by region " *
+                join(["$r $(round(mean(region_means[!, r]); digits=3))" for r in NEIGHBOR_REGIONS], ", "))
         future && println("hydro: energy of shared/'s series over these years relative to the historical years': " *
                           join(["$p $(round(v[1] / v[3]; digits=4)) ($(round(v[2] / v[3]; digits=4)) before the cap " *
                                 "at $(round(Int, highest[p])) MW)" for (p, v) in sort(collect(applied))], ", "))

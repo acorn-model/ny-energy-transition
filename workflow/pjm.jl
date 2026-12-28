@@ -1,5 +1,6 @@
 # GenX's two PJM zones, PJM_East and PJM_Rest, for plants placed by state and coordinates. cf_neighbors.jl uses it to
-# group the EIA-860 sites of PJM's wind and solar, and pjm_bus_shares.jl to split PJM's generation between the zones.
+# group the EIA-860 sites of PJM's wind and solar, pjm_bus_shares.jl to split PJM's generation between the zones, and
+# hydro.jl to assign GODEEEP's plants to them.
 
 """
     pjm_region(state, latitude, longitude)

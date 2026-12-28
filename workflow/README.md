@@ -58,7 +58,8 @@ every script includes, gives the data root's folders:
 <data root>/runs/<run>/                          config/, simulation.json
 <data root>/fuel/, load_config/, load_scaling.json
 <data root>/time_series/<climate>/shared/        load_{baseline,resstock,comstock,ev}_<year>.csv, hydro_<year>.csv,
-                                                 hydro_periods_<year>.csv and, for a future climate, hydro_delta.csv
+                                                 hydro_periods_<year>.csv, hydro_regions_<year>.csv and, for a future
+                                                 climate, hydro_delta.csv
 <data root>/time_series/<climate>/runs/<run>/    wind_<year>.csv, solar_<year>.csv
 <data root>/time_series/<climate>/ties/          tie_limits_<year>.csv, tie_schedule_<year>.csv
 <data root>/time_series/<climate>/ties_htp975/   the same files, for the HTP/VFT sensitivity

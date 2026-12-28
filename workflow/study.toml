@@ -418,7 +418,8 @@ _comment = """\
     GenX solution downscaled with GenXTools by ny-energy-transition's workflow/ (study.toml); load from \
     NYLoadModel.jl with TGW temperatures corrected to ERA5 (ComStock 1+8); wind and solar from GridWeather with TGW \
     weather, calibrated (data/calibration); hydro from Liu et al. (Niagara, St. Lawrence, on quarter-month energy periods; \
-    in future climates scaled by the ratio that [hydro] future_large chooses) and GODEEEP v1.2.0 (small plants)"""
+    in future climates scaled by the ratio that [hydro] future_large chooses) and GODEEEP v1.2.0 (New York's small \
+    plants, New England and PJM)"""
 transmission_ratings = "static"
 tie_limits = "tie_limits_{year}.csv"     # GenX's hourly flows (build_ties.jl), for neighbors = "fixed_price"
 scheduled_ties = true                    # Hydro-Québec's trades follow tie_schedule_<year>.csv ([hq] above)

@@ -1,6 +1,6 @@
 # ACORN's series for the neighboring regions' wind, solar and hydro units (the neighbors = "modeled" option): onshore
 # wind and PV from TGW weather extracted at the neighbors' sites, offshore wind from the weather of one site for each
-# region, and hydro from New York's series (below). The wind and PV series are uncalibrated unless --terms is given.
+# region, and hydro from hydro.jl's series (below). The wind and PV series are uncalibrated unless --terms is given.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/weather/cf_neighbors.jl --data-root <data root> --extraction <folder> \
@@ -16,7 +16,7 @@
 #   around southern Ontario (ontario_grid);
 # - --eia860: each generator's kind, capacity, state and coordinates (eia860_sites.jl);
 # - data/weather/offshore_sites.csv: the offshore wind site of each region that has offshore wind;
-# - the shared hydro_<year>.csv (hydro.jl);
+# - the shared hydro_<year>.csv and hydro_regions_<year>.csv (hydro.jl);
 # - every run's config/neighbors/renewable_config.csv and hydro_config.csv (build_runs.jl);
 # - --ieso-hydro: the IESO hydro terms ieso_hydro_parameters.csv and ieso_hydro_rest_cf.csv, which
 #   workflow/hydro/ieso.jl derives from IESO's reports into <data root>/ieso;
@@ -33,16 +33,17 @@
 # technology; the grid (42.0-45.5 N, 83.0-74.5 W) also covers New York's zones A-C. Offshore wind in ISO-NE, PJM_East
 # and PJM_Rest takes the extracted cell nearest the region's site in offshore_sites.csv (data/weather/README.md); IESO
 # has none. A region and technology without a site is an error. Wind speeds come from tgw.jl's hub-height profile.
-# Hydro in ISO-NE, PJM_East and PJM_Rest takes the mean of New York's four hydro units other than Niagara and
-# St. Lawrence. Hydro in IESO combines New York's Niagara and St. Lawrence series, rescaled to the Ontario plants on the
-# same rivers, with a climatology of the rest of Ontario's hydro (ieso_hydro.jl; data/hydro/README.md).
+# Hydro in ISO-NE, PJM_East and PJM_Rest takes the capacity factor of the region's own plants, from
+# hydro_regions_<year>.csv.
+# Hydro in IESO combines New York's Niagara and St. Lawrence series, rescaled to the Ontario plants on the same rivers,
+# with a climatology of the rest of Ontario's hydro (ieso_hydro.jl; data/hydro/README.md).
 #
 # Writes <data root>/time_series/<climate>/neighbors/neighbor_wind_<year>.csv, neighbor_solar_<year>.csv and
 # neighbor_hydro_<year>.csv: a datetime column (ACORN's 2019 calendar, UTC), then one column per unit of any run's
 # config/neighbors, sorted by name, rounded to 4 decimals. With --region-cf-dir, also each year's regional capacity
 # factors, region_cf_<year>.csv (time, then <region>_<technology>). A year whose three files exist with a column for
-# each unit is skipped, unless --force is given; as in cf_runs.jl, series written with other terms, such as the
-# earlier PV terms or the earlier IESO hydro (the mean of Niagara and St. Lawrence), need --force to be written again.
+# each unit is skipped, unless --force is given; as in cf_runs.jl, series written with other terms or from other hydro
+# series need --force to be written again.
 # Units of the region PJM, from runs built before PJM was split, are an error: build_runs.jl --force rebuilds those
 # runs.
 
@@ -62,10 +63,6 @@ const REGIONS_860 = (("ISONE", "ISNE"), ("PJM_East", "PJM"), ("PJM_Rest", "PJM")
 const TERMS_REGION = Dict("ISONE" => "ISONE", "PJM_East" => "PJM", "PJM_Rest" => "PJM", "IESO" => "IESO")
 # the region's technology => the EIA-860 kind whose plants stand for it
 const TECHNOLOGIES = (("onshore_wind", "onshore_wind"), ("utility_pv", "utility_pv"), ("distributed_pv", "utility_pv"))
-# each region but IESO => the New York hydro units whose mean it takes (IESO: ieso_hydro.jl)
-const HYDRO_PROXY = Dict("ISONE" => ["hydro_01", "hydro_02", "hydro_04", "hydro_05"],
-                         "PJM_East" => ["hydro_01", "hydro_02", "hydro_04", "hydro_05"],
-                         "PJM_Rest" => ["hydro_01", "hydro_02", "hydro_04", "hydro_05"])
 
 function arguments(args)
     s = add_common_args!(ArgParseSettings(; description="Series for the neighboring regions' wind, solar and hydro"))
@@ -156,16 +153,6 @@ function neighbor_units(root, study, file, cols)
     return sort!(unique(t, :Name), :Name), length(runs)
 end
 
-"""Row means of the given columns, summed in column order (as pandas does)."""
-function row_mean(t, cols)
-    isempty(cols) && error("no columns to average")
-    s = zeros(nrow(t))
-    for c in cols
-        s .+= Float64.(t[!, c])
-    end
-    return s ./ length(cols)
-end
-
 """Write a table of a datetime column and the given named columns, rounded to 4 decimals."""
 function write_units(path, stamps, units, column)
     t = DataFrame(datetime=stamps)
@@ -246,15 +233,17 @@ function main(args)
         length(region_cf.time) == 8760 || error("$y: $(length(region_cf.time)) hours, not 8760")
         stamps = Dates.format.(DateTime.(2019, month.(region_cf.time), day.(region_cf.time), hour.(region_cf.time)),
                                dateformat"yyyy-mm-dd HH:MM:SS")
-        shared = CSV.read(joinpath(series_dir(root, climate, "shared"), "hydro_$y.csv"), DataFrame;
-                          types=Dict(:datetime => String))
+        shared, regions = (CSV.read(joinpath(series_dir(root, climate, "shared"), "$(f)_$y.csv"), DataFrame;
+                                    types=Dict(:datetime => String)) for f in ("hydro", "hydro_regions"))
+        regions.datetime == stamps ||
+            error("$y: hydro_regions_$y.csv and the wind and solar series have different hours")
         for kind in ("wind", "solar")
             write_units(joinpath(out, "neighbor_$(kind)_$y.csv"), stamps, renewable[renewable.kind .== kind, :],
                         u -> region_cf[!, group_name((u.region, u.technology))])
         end
         ieso_cf = ieso_hydro_cf(shared, DateTime.(stamps, dateformat"yyyy-mm-dd HH:MM:SS"), ieso)
         write_units(joinpath(out, "neighbor_hydro_$y.csv"), stamps, hydro,
-                    u -> u.region == "IESO" ? ieso_cf : row_mean(shared, HYDRO_PROXY[u.region]))
+                    u -> u.region == "IESO" ? ieso_cf : regions[!, u.region])
         println("$y: $(round(Int, time() - t0)) s; regional means " *
                 join(["$(group_name(g)) $(round(mean(region_cf[!, group_name(g)]); digits=3))" for (g, _) in s.groups],
                      ", "))
