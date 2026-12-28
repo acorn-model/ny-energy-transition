@@ -364,14 +364,16 @@ Source_PJM_HTP_VFT_81 = 975.0
 # - zone_d: zone D's annual net import. "water" gives each weather year its own, from Québec's inflow and storage, about
 #   -4.7 TWh in a year of normal water. "low" (-5.0 TWh), "central" (+1.0 TWh), "high" (+9.9 TWh) or a number of TWh
 #   (with the central level's shape) holds one level for every year.
+# - zone_d_lowest_twh: the lowest annual net import that "water" gives zone D, its lowest over any 12 months on record.
 # - chpe: "temperature" (CHPE's Bid Quantity, 10.4 TWh a year, less cuts on days colder than -15 deg C in Montréal, which
 #   reach 56% at -20.5 deg C), "contract" (the Bid Quantity without cuts) or "floor" (the contract's minimum delivery,
 #   40% of the Bid Quantity, applied to each six-month capability period separately, with winter's cuts on the coldest
 #   days).
-# - new_england: the older lines' annual net import. "water" follows Québec's water as zone D does, with about 3.7 TWh in
-#   a year of normal water; a number of TWh holds one level. "none" leaves out both of New England's lines: use it for
-#   runs with neighbors = "sources", which have no load in New England to take their power.
-# - new_england_shape: the older lines' shape, one of new_england_schedule.toml's [shapes].
+# - new_england: the older lines' annual net import. "water" follows Québec's water, with about 3.7 TWh in a year of
+#   normal water; a number of TWh holds one level. "none" leaves out both of New England's lines: use it for runs with
+#   neighbors = "sources", which have no load in New England to take their power.
+# - new_england_shape: the older lines' shape, one of new_england_schedule.toml's [shapes]. The two differ most on cold
+#   days.
 # - new_england_limit_mw: the older lines' import limit, their capacity in the GenX case.
 # - necec: "temperature" (necec_twh a year at a constant flow, less CHPE's cuts on cold days) or "contract" (no cuts).
 # - new_england_bus: the ACORN bus where New England's two lines end, Southington (345 kV).
@@ -380,9 +382,10 @@ Source_PJM_HTP_VFT_81 = 975.0
 # corrected to ERA5 (data/load/).
 [hq]
 zone_d = "water"
+zone_d_lowest_twh = -6.6
 chpe = "temperature"
 new_england = "water"
-new_england_shape = "recent_2023_2025"
+new_england_shape = "surplus_2016_2022"
 new_england_limit_mw = 1826.0
 necec = "temperature"
 necec_twh = 9.45

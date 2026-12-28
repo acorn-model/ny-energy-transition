@@ -20,7 +20,7 @@ Writes <out folder>/new_england_schedule.toml and <out folder>/quebec_trade.csv.
 EIA stamps each hour at its end in UTC. An hour here is named by its start, as in NYISO's files: with that shift, EIA's
 New York-Québec flow follows NYISO's schedules at Châteauguay and Cedars with no lag. EIA counts exports from the
 reporting system as positive, so the signs are reversed: flows are positive into the United States. 2026 is left out,
-since the New England Clean Energy Connect's flows are in New England's total from that January.
+since New England's total seems to include the New England Clean Energy Connect until the middle of that February.
 """
 import glob
 import sys
