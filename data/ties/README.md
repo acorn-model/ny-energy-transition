@@ -238,11 +238,18 @@ Ontario's level at normal water is its mean flow in 2018-2022, 3.9 TWh, less its
 (13.9 TWh, standard error 2.4). The share is the slope of its yearly flow on Québec's generation less its use in
 2018-2025: 0.38 (standard error 0.04, R² 0.95). The level is then -1.4 TWh a year (standard error 1.1 TWh).
 
-CHPE and NECEC do not end in Ontario, so nothing is deducted for them. The first months of the contracts agree with
-this. Québec's generation less its use was 2 TWh lower in the 12 months to October 2026 than in the 12 months before,
-and Ontario's flow was 1 TWh lower, close to its share of that change. If the level also fell by Ontario's share of the
-two contracts, Ontario would send Québec 9 TWh in a year of normal water and up to 17 TWh in a dry one, about twice the
-most on record.
+Nothing is deducted for CHPE and NECEC. This differs from the rule for zone D and New England's older lines, whose
+levels fall by their shares of the two contracts.
+
+The contracts' first months give the only evidence on this choice. From March to October 2026 they delivered about 7.4
+TWh, and Québec's generation less its use was 3.2 TWh higher than in the same months of 2025. Ontario's share of that
+increase alone would have raised its flow by 1.2 TWh. With its share of the contracts deducted as well, the flow would
+have fallen by 1.6 TWh. It fell by less than half a TWh, which lies between the two, so the contracts may displace some
+of Québec's sales to Ontario, but less than Ontario's full share. The evidence is weak: eight months of one dry year.
+
+The full share would lower Ontario's level by 7.6 TWh, to -9.0 TWh in a year of normal water. That is close to its
+lowest net flow over any 12 months since 2018. In the driest years, the level would be about -17 TWh, or nearly 1,930 MW
+of exports in every hour, far more than any year on record.
 
 In 1982-2019 the schedules range from -9.2 TWh (1989) to 5.4 TWh (1983), and with the weather of `rcp45hotter` from -8.6
 to 5.9 TWh. The recorded years, 2018-2026, range from about -9 to 5 TWh. Predicted from the water and storage alone, the
@@ -270,6 +277,8 @@ Like New England's ties, Ontario's needs `neighbors = "nodes"`; runs with `neigh
 
 ### Limits of the schedule
 
+- If the contracts do displace some sales to Ontario, its level is too high, and it would send Québec more than the
+  schedules say.
 - The real trade follows Ontario's price within the day and the month, and a fixed schedule cannot. In a cold spell,
   Ontario exports to Québec even when its own supply is tight. ACORN cuts the export only to avoid shedding load, in
   Ontario, New York or another region (`cut_scheduled_exports`).

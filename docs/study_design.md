@@ -67,8 +67,10 @@ Hydro-Québec's trades with New York, New England and Ontario follow fixed hourl
   portfolio, and the schedules hold ACORN's flows on both. The two ties end at Southington, the 345 kV bus with most of
   New England's modeled load.
 - **Ontario.** The trade follows Québec's water, and Ontario takes 38% of the release above or below normal. In a year
-  of normal water, Ontario exports 1.4 TWh to Québec. The schedule stays within the 1,930 MW of GenX's line and enters
-  Ontario near Niagara, where it sends the least power through New York's zone D.
+  of normal water, Ontario exports 1.4 TWh to Québec. Unlike the levels of zone D and New England, this one isn't
+  lowered for the two contracts, because Ontario's trade changed little in their first months. The schedule stays
+  within the 1,930 MW of GenX's line and enters Ontario near Niagara, where it sends the least power through New York's
+  zone D.
 
 ## Fuel prices
 

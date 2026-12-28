@@ -18,8 +18,9 @@ IESO stamps each hour at its end, in Eastern Standard Time all year. An hour her
 shift, IESO's flow to New York follows NYISO's schedules with Ontario with no lag, in winter and in summer. IESO counts
 exports from Ontario as positive, so the signs are reversed: flows are positive into Ontario.
 
-The two export contracts that started in 2026 do not enter Ontario's level (README). IESO's hourly and yearly flows are
-not written, because its terms do not allow passing them on.
+Nothing is deducted from Ontario's level for the two export contracts that started in 2026, unlike the levels of
+fit_hq_water.jl (the README gives the evidence). IESO's hourly and yearly flows are not written, because its terms do
+not allow passing them on.
 """
 import glob
 import os

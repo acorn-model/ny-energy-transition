@@ -377,8 +377,8 @@ Source_PJM_HTP_VFT_81 = 975.0
 # - necec: "temperature" (necec_twh a year at a constant flow, less CHPE's cuts on cold days) or "contract" (no cuts).
 # - new_england_bus: the ACORN bus where New England's two lines end, Southington (345 kV).
 # - ontario: Ontario's annual net import. "water" follows Québec's water as zone D does, with about -1.4 TWh in a year
-#   of normal water; a number of TWh holds one level. "none" leaves the trade out, as runs with neighbors = "sources"
-#   need, since they have no load in Ontario.
+#   of normal water; this level isn't lowered for the two contracts. A number of TWh holds one level. "none" leaves the
+#   trade out, as runs with neighbors = "sources" need, since they have no load in Ontario.
 # - ontario_shape: the trade's shape, one of ontario_schedule.toml's [shapes].
 # - ontario_bus: the ACORN bus where the trade enters Ontario, chosen to send little of it through New York.
 # The levels are solved over the weather of level_years of level_climate. site is Montréal-Trudeau airport (latitude,
