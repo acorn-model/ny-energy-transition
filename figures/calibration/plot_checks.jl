@@ -7,12 +7,13 @@
 #
 # Reads annual.csv, monthly.csv, kc.csv, hourly.csv, diurnal.csv, seasonal.csv, quantiles.csv, lag.csv and
 # solar_lag.csv from the checks folder, and the terms table. Writes PNG files to the output folder:
-# - bias_by_year.png: each year's bias (observed over uncalibrated generation) by region, for wind and utility PV,
-#   from EIA-923's plant-years and, for wind, from the hourly series in years with at least three quarters of their
+# - bias_by_year.png: each year's bias (observed over uncalibrated generation) by region, for onshore wind and utility
+#   PV, from EIA-923's plant-years and, for wind, from the hourly series in years with at least three quarters of their
 #   hours; the fitted wind bias as a dashed line (PV has none: its terms are the clear-sky index mapping and losses);
-# - holdout.png: the held-out years' simulated over observed generation, uncalibrated and calibrated;
+# - holdout.png: the held-out years' simulated over observed generation, uncalibrated and calibrated, by region and
+#   kind, offshore wind (Block Island) included;
 # - monthly.png: calibrated over observed generation by calendar month, summed over the fit years, with the held-out
-#   years' months as points, by region, for utility PV and wind;
+#   years' months as points, by region, for utility PV and onshore wind;
 # - kc_quantiles.png: quantiles of the clear-sky index by season at the USCRN stations, in TGW at the PV cells, and in
 #   TGW corrected by the mapping;
 # - wind_shape.png: mean wind capacity factor by hour of the day (Eastern Standard Time, hour ending) and by month;
@@ -67,7 +68,7 @@ function holdout(checks)
     t = combine(groupby(annual[annual.set .== "test", :], [:region, :kind]),
                 [:uncalibrated, :observed] => ((u, o) -> sum(u) / sum(o)) => :uncalibrated,
                 [:calibrated, :observed] => ((c, o) -> sum(c) / sum(o)) => :calibrated)
-    t.label = [string(r, ", ", replace(k, "onshore_wind" => "wind", "utility_pv" => "utility PV"))
+    t.label = [string(r, ", ", replace(k, "_wind" => " wind", "utility_pv" => "utility PV"))
                for (r, k) in zip(t.region, t.kind)]
     sort!(t, [:kind, order(:region; by=r -> findfirst(==(r), REGIONS))]; rev=true)
     y = 1:nrow(t)

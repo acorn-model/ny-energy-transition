@@ -35,12 +35,13 @@
 # PV generators of the same region in the same cell with the same tracking are one site, with their capacity-weighted
 # mean tilt, azimuth and ratio.
 #
-# The fit uses each plant's annual EIA-923 generation (the sum of its twelve months, prime mover WT for wind and PV for
-# PV) in the years in which every one of its generators of that kind was online for the whole year by EIA-860's
-# operating and retirement months; a plant-year whose twelve months are all zero is taken as a missing report and left
-# out of the fit and the hold-out. Block Island, the only offshore plant (prime mover WS), is left out of the wind
-# fits. For each region, fit_speed_scale finds the one factor on onshore wind speed at hub height for which the
-# generation simulated over the plant-years of --fit-years equals EIA-923's.
+# The fit uses each plant's annual EIA-923 generation (the sum of its twelve months; prime mover WT for onshore wind,
+# WS for offshore wind and PV for PV) in the years in which every one of its generators of that kind was online for the
+# whole year by EIA-860's operating and retirement months; a plant-year whose twelve months are all zero is taken as a
+# missing report and left out of the fit and the hold-out. For each region, fit_speed_scale finds the one factor on
+# onshore wind speed at hub height for which the generation simulated over the plant-years of --fit-years equals
+# EIA-923's. Offshore wind has a factor of its own, fitted the same way to Block Island (30 MW, in ISONE), the only
+# offshore plant. It has been online since December 2016, so its fit takes the years of --fit-years from 2017 on.
 #
 # PV is calibrated in two steps, on hour means of TGW's weather with the sun at the middle of the hour (tgw.jl's
 # pv_weather). First, a clear-sky index mapping corrects TGW's GHI (RenewableCF's fit_kc_mapping): the clear-sky index
@@ -71,8 +72,9 @@
 # - --terms: calibration terms (tgw.jl's header describes the format) for each region (NYIS, ISONE, PJM, IESO) and kind
 #   (onshore_wind, offshore_wind, utility_pv, distributed_pv): bias (wind: observed over uncalibrated generation in
 #   the fitted plant-years, for information), speed_scale (wind), losses (PV: the fitted DC losses), fit_years, plants
-#   (plants fitted) and source ("fit", or the row whose terms a row copies: offshore wind takes its region's onshore
-#   wind terms, distributed PV its region's utility PV terms, and IESO, which EIA-860 and EIA-923 don't cover, NYIS's);
+#   (plants fitted) and source ("fit", or the row whose terms a row copies: offshore wind takes ISONE's offshore terms,
+#   which are Block Island's, in every region; distributed PV takes its region's utility PV terms; and IESO, which
+#   EIA-860 and EIA-923 don't cover, takes NYIS's);
 # - --kc-mapping: the clear-sky index mapping (RenewableCF.kc_mapping_table's table, one row per month and quantile
 #   level), which cf_runs.jl and cf_neighbors.jl read with the terms;
 # - in --checks: plant_years.csv (each fitted or held-out plant-year's observed, uncalibrated and calibrated MWh),
@@ -98,6 +100,7 @@ const IEC_CURVES = ((7.5, "IEC_Class3_Normalized_Industry_Composite"),
 const MAX_TRACKER_TILT = 30.0
 const DC_AC_RANGE = (1.0, 2.0)
 const MAX_CELL_KM = 15.0
+const WIND_PRIME_MOVERS = ("onshore_wind" => "WT", "offshore_wind" => "WS")   # each kind's prime mover in EIA-923
 const NYISO_SAMPLES = 12
 const LAGS = -6:6
 const SPEED_SCALES = (0.4, 1.4)             # the range searched for a region's speed scale
@@ -154,8 +157,11 @@ iec_curve(v::Real) = last(IEC_CURVES[findfirst(c -> round(v; digits=1) <= first(
 whole_year(online, retired, year) = !ismissing(online) && online < Date(year, 1, 1) &&
                                     (ismissing(retired) || retired >= Date(year + 1, 1, 1))
 
-"""The EIA-860 generators with their cell, cell coordinates and region."""
-function generators(path, cells)
+"""
+The EIA-860 generators with their cell, cell coordinates and region. The wind plants whose codes are in `offshore` get
+the kind offshore_wind, because the EIA-860 site table lists them as onshore_wind.
+"""
+function generators(path, cells, offshore)
     g = CSV.read(path, DataFrame; types=Dict(:Name => String, :generator_id => String, :ba => String,
                                              :kind => String, :tracking => String))
     m = [nearest_cell(cells, a, b) for (a, b) in zip(g.latitude, g.longitude)]
@@ -165,6 +171,7 @@ function generators(path, cells)
     g.cell_latitude = [pos[c][1] for c in g.cell]
     g.cell_longitude = [pos[c][2] for c in g.cell]
     g.region = [BA_REGION[b] for b in g.ba]
+    g.kind[in.(g.plant_code, Ref(offshore)) .& (g.kind .== "onshore_wind")] .= "offshore_wind"
     return g
 end
 
@@ -175,14 +182,14 @@ RenewableCF's site table of the wind generators that have a hub height and a des
 online_date and retirement_date for the fits, and plant_code, region and cell.
 """
 function wind_sites(g)
-    w = g[g.kind .== "onshore_wind", :]
+    w = g[in.(g.kind, Ref(first.(WIND_PRIME_MOVERS))), :]
     bad = ismissing.(w.hub_height_m) .| ismissing.(w.design_wind_speed_ms)
     for r in eachrow(w[bad, :])
         say("left out: wind generator $(r.Name) ($(r.plant_name), $(r.capacity_mw) MW) has no hub height or " *
                 "design wind speed")
     end
     w = w[.!bad, :]
-    return site_table(DataFrame(name=w.Name, kind="onshore_wind", latitude=w.cell_latitude,
+    return site_table(DataFrame(name=w.Name, kind=w.kind, latitude=w.cell_latitude,
                                 longitude=w.cell_longitude, turbine=iec_curve.(w.design_wind_speed_ms),
                                 hub_height=Float64.(w.hub_height_m), capacity=Float64.(w.capacity_mw),
                                 online_date=w.online, retirement_date=w.retired, plant_code=w.plant_code,
@@ -611,9 +618,8 @@ function main(args)
     years = sort(union(fit_years, test_years))
     dir_of(y) = joinpath(a["extraction"], experiment(study, "historical", y))
     cells = read_cells(dir_of(first(years)))
-    g = generators(a["eia860"], cells)
     e923 = CSV.read(a["eia923"], DataFrame; types=Dict(:prime_mover => String))
-    offshore = Set(e923.plant_code[e923.prime_mover .== "WS"])
+    g = generators(a["eia860"], cells, Set(e923.plant_code[e923.prime_mover .== "WS"]))
     plant_rows, annual_rows = DataFrame[], DataFrame[]
     terms = DataFrame(region=String[], kind=String[], bias=Union{Missing, Float64}[],
                       speed_scale=Union{Missing, Float64}[], losses=Union{Missing, Float64}[], fit_years=String[],
@@ -628,46 +634,46 @@ function main(args)
     say("wind: $(nrow(ws)) generators in $(length(wind_cells)) cells; weather of $(year_range(years)) " *
             "read in $(round(Int, time() - t0)) s (at most $filled hours filled in a cell and year)")
     weather = Dict(s.name => record[s.cell] for s in eachrow(ws))
-    wg = g[g.kind .== "onshore_wind", :]
+    wg = g[in.(g.kind, Ref(first.(WIND_PRIME_MOVERS))), :]
     wg.used = in.(wg.Name, Ref(Set(ws.name)))
-    wg = wg[.!in.(wg.plant_code, Ref(offshore)), :]
-    py_all = plant_years(wg, e923, "WT", years)
+    py_all = vcat((insertcols!(plant_years(wg[wg.kind .== kind, :], e923, prime_mover, years), 1, :kind => kind)
+                   for (kind, prime_mover) in WIND_PRIME_MOVERS)...)
+    py_all.region = [only(unique(wg.region[wg.plant_code .== p])) for p in py_all.plant_code]
     plant_gens = Dict(k.plant_code => v.Name for (k, v) in pairs(groupby(wg, :plant_code)))
     gen_site = Dict(n => n for n in ws.name)
     gen_capacity = Dict(r.name => r.capacity for r in eachrow(ws))
     t0 = time()
     cf_unc = capacity_factors(ws, weather; WIND_MODEL...)
-    py_all.region = [only(unique(wg.region[wg.plant_code .== p])) for p in py_all.plant_code]
     py_all.uncalibrated = simulated_years(py_all, cf_unc, gen_site, gen_capacity, plant_gens)
     all(isfinite, py_all.uncalibrated) || error("wind: hours with missing weather in a plant-year")
     calibrated = copy(ws)
     calibrated.speed_offset .= 0.0
     fit_weather = Dict(c => w[in.(year.(w.time), Ref(fit_years)), :] for (c, w) in record)
-    for region in REGIONS
-        py = py_all[(py_all.region .== region) .& in.(py_all.year, Ref(fit_years)), :]
+    for (kind, _) in WIND_PRIME_MOVERS, region in REGIONS
+        py = py_all[(py_all.kind .== kind) .& (py_all.region .== region) .& in.(py_all.year, Ref(fit_years)), :]
+        nrow(py) == 0 && continue
         names_ = unique(reduce(vcat, [plant_gens[p] for p in py.plant_code]))
         sites = ws[in.(ws.name, Ref(Set(names_))), :]
         scale, simulated = fit_speed_scale(sites, Dict(s.name => fit_weather[s.cell] for s in eachrow(sites)), py,
                                            plant_gens, gen_site, gen_capacity)
-        calibrated.speed_scale[ws.region .== region] .= scale
+        calibrated.speed_scale[(ws.kind .== kind) .& (ws.region .== region)] .= scale
         bias = sum(py.mwh) / sum(py.uncalibrated)
         n = length(unique(py.plant_code))
-        say("$region onshore wind: bias $(r4(bias)), speed_scale $(r4(scale)), simulated over observed " *
+        say("$region $kind: bias $(r4(bias)), speed_scale $(r4(scale)), simulated over observed " *
                 "$(r4(simulated / sum(py.mwh))); $n plants, $(nrow(py)) plant-years")
-        push!(terms, (region, "onshore_wind", bias, scale, missing, year_range(fit_years), n, "fit"))
+        push!(terms, (region, kind, bias, scale, missing, year_range(sort(unique(py.year))), n, "fit"))
     end
     cf_cal = capacity_factors(calibrated, weather; WIND_MODEL...)
     say("wind: speed scales and capacity factors in $(round(Int, time() - t0)) s")
     py_all.calibrated = simulated_years(py_all, cf_cal, gen_site, gen_capacity, plant_gens)
-    for region in REGIONS
-        i = findall(==(region), py_all.region)
-        py = py_all[i, :]
-        push!(monthly, monthly_rows("onshore_wind", region, py,
+    for (kind, prime_mover) in WIND_PRIME_MOVERS, region in REGIONS
+        py = py_all[(py_all.kind .== kind) .& (py_all.region .== region), :]
+        nrow(py) == 0 && continue
+        push!(monthly, monthly_rows(kind, region, py,
                                     simulated_months(py, cf_unc, gen_site, gen_capacity, plant_gens),
-                                    simulated_months(py, cf_cal, gen_site, gen_capacity, plant_gens), e923, "WT",
-                                    fit_years))
+                                    simulated_months(py, cf_cal, gen_site, gen_capacity, plant_gens), e923,
+                                    prime_mover, fit_years))
     end
-    insertcols!(py_all, 1, :kind => "onshore_wind")
     push!(plant_rows, py_all)
 
     # wind, hourly: each region's whole fleet, Block Island included
@@ -688,9 +694,11 @@ function main(args)
         for (k, t) in pairs(tables)
             push!(hourly_tables[k], t)
         end
+        # fit_wind fits sites of one kind; Block Island's 30 MW are fitted with the onshore plants here
         sites = ws[ws.region .== region, :]
+        sites.kind .= "onshore_wind"
         l = fit_wind(sites, weather, o; method=:least_squares, WIND_MODEL...)
-        scale = only(unique(calibrated.speed_scale[ws.region .== region]))
+        scale = only(unique(calibrated.speed_scale[(ws.region .== region) .& (ws.kind .== "onshore_wind")]))
         push!(ls_rows, (region=region, first_hour=minimum(o.time), last_hour=maximum(o.time), hours=nrow(l.series),
                         speed_scale=scale, ls_speed_scale=l.speed_scale,
                         ls_speed_offset=only(unique(l.speed_offset)),
@@ -798,12 +806,15 @@ function main(args)
         GC.gc()
     end
 
-    # terms: copies for offshore wind, distributed PV and IESO
-    fitted = copy(terms)
-    for r in eachrow(fitted)
-        other = r.kind == "onshore_wind" ? "offshore_wind" : "distributed_pv"
-        push!(terms, (r.region, other, r.bias, r.speed_scale, r.losses, r.fit_years, r.plants,
-                      "$(r.region) $(r.kind)"))
+    # terms: copies for offshore wind (Block Island's, in ISONE, for every region), distributed PV and IESO
+    row(r, region, kind) = (region, kind, r.bias, r.speed_scale, r.losses, r.fit_years, r.plants,
+                            "$(r.region) $(r.kind)")
+    offshore = only(eachrow(terms[terms.kind .== "offshore_wind", :]))
+    for region in setdiff(REGIONS, [offshore.region])
+        push!(terms, row(offshore, region, "offshore_wind"))
+    end
+    for r in eachrow(terms[terms.kind .== "utility_pv", :])
+        push!(terms, row(r, r.region, "distributed_pv"))
     end
     for r in eachrow(terms[terms.region .== "NYIS", :])
         push!(terms, ("IESO", r.kind, r.bias, r.speed_scale, r.losses, r.fit_years, r.plants,

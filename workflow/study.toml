@@ -128,9 +128,8 @@ NG_K = ["ny_z_k_naturalgas"]
 # The runs of each policy: the least-cost solution, and each of the policy's iterations of the MGA table's Min and Max
 # searches, named min<i> and max<i>. A run is named <policy>/<run> in the data root and in the scripts' --runs, such as
 # cp_hh/min7. mga_case_id gives the MGA table's case id of iteration {i}. reference_policy's least-cost run (cp_rng/lc)
-# stands in for every run where a script needs one run's units: the offshore wind series that stand in for the
-# neighbors' (cf_neighbors.jl), the hydro units, which every run shares (hydro.jl), and the distributed PV that
-# load_scaling.jl reports.
+# stands in for every run where a script needs one run's units: the hydro units, which every run shares (hydro.jl), and
+# the distributed PV that load_scaling.jl reports.
 [runs]
 least_cost = "lc"
 mga = ["Min", "Max"]

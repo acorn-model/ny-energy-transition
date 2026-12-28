@@ -102,15 +102,21 @@ with `AUTO_LEVELS_OPT` = 2).
 The runs' wind units have hubs at 100 m, as in Doering et al. (2023, https://doi.org/10.1093/ooenergy/oiad003). The
 metered plants in the calibration keep the hub heights that EIA-860 gives.
 
+**Offshore wind.** New York's offshore units take the TGW cell nearest their coordinates, in the New York Bight. The
+neighbors' offshore units take one cell for each region, from `data/weather/offshore_sites.csv`;
+`data/weather/README.md` gives the reasons for each place. Offshore wind has its own speed factor in the calibration,
+the same in every region. It rests on Block Island alone, a 30 MW plant and the only offshore plant that reported a
+full year of generation by 2019.
+
 **PV.** Every PV series is computed from hour means of TGW's instantaneous weather, with the sun's position taken at the
 middle of the hour, and is stamped at the start of its hour, as ACORN's load is.
 
 **Calibration.** With `data/calibration/terms_tgw.csv` (`--terms`; `TERMS` in `cf.sbatch`), the wind speed at hub height
-is multiplied by one factor for each region, the same in every hour, climate and weather year. The terms' PV losses were
-fitted with the clear-sky index mapping, so the terms need it (`--kc-mapping data/calibration/kc_mapping_tgw.csv`;
-`KC_MAPPING` in `cf.sbatch`). Each PV series takes GHI corrected by the mapping, a year at a time, and its region's
-fitted DC losses. Without terms, the wind and PV series are RenewableCF's uncalibrated series.
-`data/calibration/README.md` gives the method and its checks.
+is multiplied by a factor that is the same in every hour, climate and weather year. Each region's onshore wind has one
+factor, and all offshore wind shares another. The terms' PV losses were fitted with the clear-sky index mapping, so the
+terms need it (`--kc-mapping data/calibration/kc_mapping_tgw.csv`; `KC_MAPPING` in `cf.sbatch`). Each PV series takes
+GHI corrected by the mapping, a year at a time, and its region's fitted DC losses. Without terms, the wind and PV series
+are RenewableCF's uncalibrated series. `data/calibration/README.md` gives the method and its checks.
 
 `cf_runs.jl` and `cf_neighbors.jl` skip a year whose files exist; `--force` writes it again after a change in the terms
 or the wind model.
