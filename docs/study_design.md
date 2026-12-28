@@ -52,7 +52,7 @@ their candidate project areas instead.
 
 ## Hydro-Québec's exports
 
-Hydro-Québec's trades with New York and New England follow fixed hourly schedules (`[hq]`;
+Hydro-Québec's trades with New York, New England and Ontario follow fixed hourly schedules (`[hq]`;
 [data/ties/README.md](../data/ties/README.md) gives the data, the fits and their errors).
 
 - **Wet and dry years.** Exports on the older ties follow Québec's water. A rule fitted to 2007-2024 turns each year's
@@ -66,6 +66,9 @@ Hydro-Québec's trades with New York and New England follow fixed hourly schedul
 - **New England.** GenX has a line from Québec to New England, with 1,826 MW existing and 1,200 MW new in every
   portfolio, and the schedules hold ACORN's flows on both. The two ties end at Southington, the 345 kV bus with most of
   New England's modeled load.
+- **Ontario.** The trade follows Québec's water, and Ontario takes 38% of the release above or below normal. In a year
+  of normal water, Ontario exports 1.4 TWh to Québec. The schedule stays within the 1,930 MW of GenX's line and enters
+  Ontario near Niagara, where it sends the least power through New York's zone D.
 
 ## Fuel prices
 

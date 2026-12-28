@@ -1,9 +1,10 @@
 # data/ties
 
-Hydro-Québec trades with New York and New England on four ties, and ACORN follows a fixed hourly schedule of each
-(`tie_schedule_<year>.csv`, read with its option `source_schedules: "fixed"`). This folder holds the data and the fitted
-models behind the schedules. `workflow/ties/hq_schedule.jl` writes them for each weather year, with the settings of
-`study.toml`'s `[hq]`. Flows are in MW and positive into the United States, so a negative flow is an export to Québec.
+Hydro-Québec trades with New York and New England on four ties and with Ontario on a fifth, and ACORN follows a fixed
+hourly schedule of each (`tie_schedule_<year>.csv`, read with its option `source_schedules: "fixed"`). This folder
+holds the data and the fitted models behind the schedules. `workflow/ties/hq_schedule.jl` writes them for each weather
+year, with the settings of `study.toml`'s `[hq]`. Flows are in MW and positive out of Québec, so a negative flow is an
+export to Québec.
 
 | Tie | ACORN's name | Energy by default |
 | --- | --- | --- |
@@ -11,6 +12,7 @@ models behind the schedules. `workflow/ties/hq_schedule.jl` writes them for each
 | Zone J, the Champlain Hudson Power Express (CHPE) | `Source_HQ_J_81` | its contract's 10.4 TWh, less cuts on cold days |
 | New England's lines in service before 2026 (Phase II and Highgate) | `Source_HQ_NE_35` | follows Québec's water: 3.7 TWh in a normal year |
 | New England Clean Energy Connect (NECEC), opened in January 2026 | `Source_HQ_NECEC_35` | its contract's 9.45 TWh, less cuts on cold days |
+| Ontario, all its ties with Québec together | `Source_HQ_ON_103` | follows Québec's water: -1.4 TWh in a normal year |
 
 | File | Holds | Written by |
 | --- | --- | --- |
@@ -20,6 +22,7 @@ models behind the schedules. `workflow/ties/hq_schedule.jl` writes them for each
 | `hq_water.toml` | the release rule and the levels at normal water | `workflow/ties/fit_hq_water.jl` |
 | `hq_schedule.toml` | the shapes of zone D's flow and CHPE's, and the cuts on cold days | `workflow/ties/fit_hq_schedule.py` |
 | `new_england_schedule.toml` | the shapes of the flow on New England's older lines | `workflow/ties/fit_new_england_schedule.py` |
+| `ontario_schedule.toml` | the shapes of Ontario's flow and its level at normal water | `workflow/ties/fit_ontario_schedule.py` |
 
 ## Wet and dry years
 
@@ -208,6 +211,71 @@ run's solution adds, 1,200 MW, for NECEC.
 The two New England ties need `neighbors = "nodes"`, which gives New England its own load. With `neighbors = "sources"`,
 New York would take all of their power, so those runs need `new_england = "none"`.
 
+## Ontario
+
+Ontario's trade with Québec follows the same model as zone D's. GenX has a line between them with 1,930 MW in each
+direction, and the schedule's limits are its capacity.
+
+### The shape
+
+`fit_ontario_schedule.py` fits the model to the sum of the nine ties with Québec in IESO's yearly intertie reports,
+with the sign reversed. IESO stamps each hour at its end, in Eastern Standard Time all year, and the script shifts it to
+the hour's start. With that shift, IESO's flow to New York matches NYISO's schedules with Ontario with no lag: over five
+months of 2019 and 2024, in standard and in daylight time, correlations are 0.74-0.91, and lower one hour earlier or
+later in every month. There are two shapes:
+
+| Shape | Years fitted | Hours | R², hourly | R², daily means |
+| --- | --- | --- | --- | --- |
+| `surplus_2018_2022` | 2018-2022 | 43,800 | 0.38 | 0.35 |
+| `recent_2023_2026` | 2023 to 27 December 2026 | 34,848 | 0.54 | 0.62 |
+
+The default is `recent_2023_2026`. Fitted without 2026, the recent shape predicts that year's daily flows better than
+the older one: its errors are 324 MW against 365 MW in January and February, and 409 MW against 452 MW over the year.
+
+### The level
+
+Ontario's level at normal water is its mean flow in 2018-2022, 3.9 TWh, less its share of those years' release anomaly
+(13.9 TWh, standard error 2.4). The share is the slope of its yearly flow on Québec's generation less its use in
+2018-2025: 0.38 (standard error 0.04, R² 0.95). The level is then -1.4 TWh a year (standard error 1.1 TWh).
+
+CHPE and NECEC do not end in Ontario, so nothing is deducted for them. The first months of the contracts agree with
+this. Québec's generation less its use was 2 TWh lower in the 12 months to October 2026 than in the 12 months before,
+and Ontario's flow was 1 TWh lower, close to its share of that change. If the level also fell by Ontario's share of the
+two contracts, Ontario would send Québec 9 TWh in a year of normal water and up to 17 TWh in a dry one, about twice the
+most on record.
+
+In 1982-2019 the schedules range from -9.2 TWh (1989) to 5.4 TWh (1983), and with the weather of `rcp45hotter` from -8.6
+to 5.9 TWh. The recorded years, 2018-2026, range from about -9 to 5 TWh. Predicted from the water and storage alone, the
+flows of 2023-2025 have a root-mean-square error of 2.2 TWh, and each prediction is lower than the flow.
+
+### The bus
+
+ACORN models Ontario with three buses: 100, near Cornwall, and 102 and 103, near Niagara. Most of Québec's lines land in
+eastern Ontario, but bus 100 has its own line to New York's zone D, limited to 300 MW. Power that enters Ontario at one
+bus and serves load at the others flows partly through New York. With 1,930 MW entering, and Ontario's supply reduced
+in the shares of its load at each bus, the flows into New York (MW) are:
+
+| Bus | 100 to 48 (limit 300 MW) | 102 to 54 | 103 to 54 |
+| --- | --- | --- | --- |
+| 100 | 572 | -316 | -255 |
+| 102 | -201 | 520 | -319 |
+| 103 | -195 | -301 | 496 |
+
+We use bus 103, which puts the least on the line to zone D. The two lines at Niagara share a limit of 1,450 to 1,800
+MW, which depends on the season and the direction, and their flows mostly cancel. `workflow/runs/build_runs.jl` adds the
+tie's row to each run's `external_interconnects.csv`.
+
+Like New England's ties, Ontario's needs `neighbors = "nodes"`; runs with `neighbors = "sources"` need
+`ontario = "none"`.
+
+### Limits of the schedule
+
+- The real trade follows Ontario's price within the day and the month, and a fixed schedule cannot. In a cold spell,
+  Ontario exports to Québec even when its own supply is tight. ACORN cuts the export only to avoid shedding load, in
+  Ontario, New York or another region (`cut_scheduled_exports`).
+- The shares of New York, New England and Ontario come to more than 1. Québec's trade with its other neighbors,
+  Labrador and New Brunswick, moves the other way.
+
 ## CHPE
 
 CHPE's terms come from Agreement No. 177015 of 29 November 2021, its Tier 4 agreement between NYSERDA and H.Q.
@@ -330,6 +398,20 @@ uv run --script workflow/ties/fit_new_england_schedule.py <EIA folder> 25100021.
 julia +1.12 --project=workflow workflow/ties/fit_hq_water.jl
 ```
 
+Ontario's fit needs IESO's yearly reports and the same temperatures, and it reads this folder's tables and
+`hq_water.toml`, so it runs last:
+
+```
+for y in $(seq 2018 2026); do
+    curl -sf -o <IESO folder>/PUB_IntertieScheduleFlowYear_$y.csv \
+        https://reports-public.ieso.ca/public/IntertieScheduleFlowYear/PUB_IntertieScheduleFlowYear_$y.csv
+done
+uv run --script workflow/ties/fit_ontario_schedule.py <IESO folder> <ISD folder> <GHCNh folder> data/ties
+```
+
+IESO's Terms of Use grant a non-sublicensable license to use and reproduce its reports, so this folder holds the fitted
+parameters and none of IESO's hourly or yearly flows. The script prints the yearly flows.
+
 ## Sources
 
 All accessed in December 2026.
@@ -347,6 +429,7 @@ All accessed in December 2026.
 | Hydro-Québec, Annual Report 2025 | https://pannes.hydroquebec.com/data/documents-donnees/pdf/hq-rapport-annuel-2025-anglais.pdf | sales outside Québec in 2021; low runoff |
 | Hydro-Québec, Form 18-K for 2025 | https://pannes.hydroquebec.com/relations-investisseurs/pdf/18-K-2025.pdf | firm export contracts; CHPE's rating |
 | Statistics Canada, table 25-10-0021 (electric power, electricity supply and disposition) | https://www150.statcan.gc.ca/n1/tbl/csv/25100021-eng.zip | Québec's generation and use, 2005-2025 |
+| IESO, yearly intertie schedule and flow reports (hourly, by tie), under its [Terms of Use](https://www.ieso.ca/Terms-of-Use) | https://reports-public.ieso.ca/public/IntertieScheduleFlowYear/ | Ontario's flows with Québec, 2018 to 27 December 2026 |
 | U.S. Energy Information Administration, Form EIA-930, hourly interchange | https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/ | Québec's flows to New York and New England, 2016-2026 |
 | Hydro-Québec, supply plan 2023-2032 (R-4210-2022, HQD-2, document 3), table 4.6 | https://www.regie-energie.qc.ca/fr/participants/dossiers/R-4210-2022/doc/R-4210-2022-B-0011-Demande-Piece-2022_11_01.pdf | `supply_plan_2022` in `quebec_water.csv`: inflow deviations of 1943-2021; the reservoirs' capacity (table 4.5) |
 | HEC Montréal, État de l'énergie au Québec 2026, graph 13 | https://energie.hec.ca/wp-content/uploads/2026/02/EEQ2026_web.pdf | `hec_2026`: inflow deviations of 2022-2025 |

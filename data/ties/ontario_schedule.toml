@@ -1,0 +1,60 @@
+# Ontario's trade with Québec, fitted by workflow/ties/fit_ontario_schedule.py and read by
+# workflow/ties/hq_schedule.jl; data/ties/README.md describes it. MW, deg C; hours and months in Eastern
+# prevailing time; positive into Ontario. Fitted to data that are Copyright 2004-2026 Independent Electricity
+# System Operator, all rights reserved, and subject to the Terms of Use on www.ieso.ca.
+fit_through = "2026-12-28 04:00 UTC"
+lo_mw = -1930.0
+hi_mw = 1930.0
+tmin_c = -24.0
+cold_hinges_c = [10.0, 0.0, -10.0, -20.0]
+warm_hinges_c = [20.0]
+seasons = ["DJF", "MAM", "JJA", "SON"]   # Dec-Feb, Mar-May, Jun-Aug, Sep-Nov
+
+# Ontario's share of a change in Québec's release, and its yearly net flow at normal water: base_twh less
+# the share times base_anomaly_twh, the mean release anomaly of base_years. TWh; se is a standard error.
+[level]
+base_years = [2018, 2022]
+base_anomaly_twh = 13.9
+base_anomaly_se = 2.4
+share = 0.381
+share_se = 0.036
+share_r2 = 0.95
+base_twh = 3.90
+normal_twh = -1.40
+normal_se = 1.1
+# root-mean-square error of the yearly flow predicted from the water and storage in 2023-2025
+check_rmse_twh = 2.2
+
+[shapes.surplus_2018_2022]
+years = [2018, 2019, 2020, 2021, 2022]
+hours = 43800
+r2_hourly = 0.380
+r2_daily = 0.353
+# mean fitted level by year, MW, for reference (hq_schedule.jl solves its own)
+mean_level_mw = { "2018" = -50.2, "2019" = -429.9, "2020" = -316.6, "2021" = -192.0, "2022" = -181.4 }
+# MW per deg C below each cold hinge and above each warm hinge
+cold = [46.358, -33.831, -110.412, -109.635]
+warm = [73.407]
+# January to December; January is 0
+month = [0.0, 255.62, 244.7, 38.12, 54.68, 260.62, 792.79, 909.97, 483.26, 98.87, 25.99, -60.44]
+diurnal_DJF = [0.0, -129.46, -223.41, -280.4, -271.15, -122.29, 29.44, 67.07, 153.32, 232.27, 256.89, 318.04, 351.73, 353.79, 320.71, 365.89, 416.56, 468.41, 469.6, 430.65, 395.28, 390.6, 313.66, 161.88]
+diurnal_MAM = [0.0, -112.61, -193.75, -238.12, -210.24, -30.07, 144.97, 203.01, 251.7, 247.9, 246.64, 286.8, 309.96, 307.78, 247.08, 218.87, 286.33, 353.4, 442.74, 537.32, 593.48, 537.23, 361.91, 174.56]
+diurnal_JJA = [0.0, -274.65, -522.23, -718.13, -801.6, -673.22, -459.11, -247.57, -64.35, 68.55, 186.31, 258.79, 305.57, 348.92, 353.18, 393.54, 480.4, 552.49, 595.97, 608.63, 579.58, 562.71, 425.31, 248.62]
+diurnal_SON = [0.0, -173.68, -295.83, -374.71, -370.79, -156.33, 106.74, 241.72, 323.2, 336.68, 329.03, 352.11, 361.5, 356.88, 351.56, 418.32, 525.65, 650.25, 702.65, 728.92, 690.98, 580.78, 390.7, 191.84]
+
+[shapes.recent_2023_2026]
+years = [2023, 2024, 2025, 2026]
+hours = 34848
+r2_hourly = 0.537
+r2_daily = 0.624
+# mean fitted level by year, MW, for reference (hq_schedule.jl solves its own)
+mean_level_mw = { "2023" = -500.3, "2024" = -1246.1, "2025" = -1433.7, "2026" = -1412.6 }
+# MW per deg C below each cold hinge and above each warm hinge
+cold = [11.552, -16.919, 0.11, -315.466]
+warm = [117.658]
+# January to December; January is 0
+month = [0.0, 83.14, 216.22, 276.67, 233.93, 157.25, 201.44, 173.74, 280.57, 259.4, 23.21, -31.84]
+diurnal_DJF = [0.0, -20.43, -48.19, -77.85, -66.94, -16.26, 51.38, 101.55, 134.47, 151.12, 154.59, 150.21, 158.32, 164.62, 168.89, 177.9, 240.02, 308.32, 314.67, 269.05, 168.12, 121.29, 73.05, 33.36]
+diurnal_MAM = [0.0, -34.91, -42.37, -61.57, -48.47, 9.81, 117.32, 191.23, 212.09, 157.74, 138.08, 142.52, 143.63, 141.38, 126.63, 125.24, 150.5, 233.86, 305.45, 426.82, 430.38, 269.89, 137.08, 65.06]
+diurnal_JJA = [0.0, -21.04, -42.57, -47.6, -74.08, -77.1, -48.6, 2.04, 78.49, 169.18, 246.36, 307.17, 373.65, 451.75, 517.43, 581.01, 675.94, 783.87, 842.18, 853.22, 720.51, 539.11, 307.86, 136.87]
+diurnal_SON = [0.0, -0.45, -15.38, -23.99, -20.6, 15.66, 109.87, 171.3, 171.26, 141.53, 140.33, 129.42, 137.62, 146.7, 176.76, 235.5, 361.62, 521.78, 577.64, 527.88, 365.94, 199.61, 85.75, 22.94]

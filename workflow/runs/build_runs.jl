@@ -70,7 +70,8 @@
 #   With [hq] new_england, external_interconnects.csv also gets New England's trades with Hydro-Québec, which
 #   GenXTools' line map leaves out (add_new_england!): HQ_NE, the lines in service before 2026, at the GenX line's
 #   existing capacity, and HQ_NECEC at the capacity that the run's solution adds to it, both at [hq] new_england_bus.
-#   ACORN's runs with neighbors = "nodes" hold them to the schedules of ties/hq_schedule.jl.
+#   ACORN's runs with neighbors = "nodes" hold them to the schedules of ties/hq_schedule.jl. With [hq] ontario, the file
+#   gets Ontario's trade with Québec in the same way (add_ontario!): HQ_ON, at the capacity of GenX's line between them.
 # It also writes [fuel]'s weekly fuel prices to <data root>/fuel/<[fuel] file> (write_fuel_prices) and each run's build
 # log to <data root>/logs/<policy>/build_<run>.log. ACORN does not read config/gen/'s COST_1; for New York's gas units
 # it holds their heat rate times their zone's mean gas price in [acorn] fuel_prices, which equals the zone's yearly mean
@@ -100,6 +101,7 @@ using Statistics
 include(joinpath(@__DIR__, "..", "study.jl"))
 
 const GENX_NEW_ENGLAND_LINE = "HQ_to_NENG_Rest"          # GenX's line from Hydro-Québec to New England
+const GENX_ONTARIO_LINE = "IESO_to_HQ"                   # GenX's line between Ontario and Hydro-Québec
 
 function arguments(args)
     s = add_common_args!(ArgParseSettings(; description="ACORN run folders for the study's GenX solutions"))
@@ -365,6 +367,34 @@ function add_new_england!(out, genx_case, hq)
     return limits
 end
 
+"""
+    add_ontario!(out, genx_case, hq)
+
+Add Ontario's trade with Hydro-Québec, HQ_ON, to a run's config/grid/external_interconnects.csv at `hq`'s ontario_bus
+(study.toml's [hq]), with the existing capacity of GenX's line between them as its limits. Every solution leaves the
+line's capacity as it is. Returns the limit in MW, or `nothing` when `hq`'s ontario is "none".
+"""
+function add_ontario!(out, genx_case, hq)
+    hq["ontario"] == "none" && return nothing
+    grid, bus = joinpath(out, "config", "grid"), Int(hq["ontario_bus"])
+    buses = CSV.read(joinpath(grid, "bus_config.csv"), DataFrame; select=[:busIdx, :zone])
+    any((buses.busIdx .== bus) .& isequal.(buses.zone, "IESO")) ||
+        error("study.toml's [hq] ontario_bus is $bus, which is not a bus of IESO in $grid")
+    lines = GenXTools.genx_lines(genx_case)
+    i = findfirst(==(GENX_ONTARIO_LINE), lines.path)
+    i === nothing && error("the GenX case has no line $GENX_ONTARIO_LINE")
+    report = GenXTools.read_table(joinpath(grid, "transmission_expansion.csv"))
+    any(isequal(GENX_ONTARIO_LINE), report.genx_line) &&
+        error("the solution changes the capacity of $GENX_ONTARIO_LINE, which add_ontario! doesn't allow for")
+    mw = lines.existing_mw[i]
+    path = joinpath(grid, "external_interconnects.csv")
+    ext = GenXTools.read_table(path)
+    push!(ext, (; name="HQ_ON", bus_id=bus, interface="HQ", if_min_mw=-mw, if_max_mw=mw, border_branches=missing);
+          promote=true)
+    GenXTools.write_table(path, ext)
+    return mw
+end
+
 """Set this study's options, interface_limits, neighbor_ev (removed when false), neighbor_renewables (removed when
 "units"), hydrogen_fuel (removed when `nothing`) and load_scaling (removed when `scaling` is `nothing`) in a run's
 simulation.json, keeping the order of its keys."""
@@ -540,6 +570,8 @@ function main(args)
                 limits = add_new_england!(out, genx_case, study["hq"])
                 isempty(limits) || println("Hydro-Québec to New England: ",
                                            join(["$name $mw MW" for (name, mw) in limits], ", "))
+                ontario = add_ontario!(out, genx_case, study["hq"])
+                ontario === nothing || println("Hydro-Québec to Ontario: HQ_ON $ontario MW")
             end
         end
         println("$run: $(built && !a["force"] ? "kept" : "built") config/gen; " *
