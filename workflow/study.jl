@@ -313,10 +313,10 @@ function check_ny_load(root, climate, years, what; components=("baseline", "ress
 end
 
 """The arguments every script takes: --data-root and --study."""
-function add_common_args!(s::ArgParseSettings)
+function add_common_args!(s::ArgParseSettings; data_root=true)
     @add_arg_table! s begin
         "--data-root"
-            required = true
+            required = data_root
             help = "the data root (folders as in workflow/study.jl)"
         "--study"
             default = STUDY

@@ -117,7 +117,7 @@ warmed climates replay one weather sequence, so the catalog does not measure how
 | --- | --- |
 | `ACORN.jl/` | submodule: the model |
 | `workflow/` | the Julia workflow that builds and runs the study ([workflow/README.md](workflow/README.md)) |
-| `data/` | small inputs tracked in git, each folder with a README: calibration, hydro, ties, the neighbors' bus shares and wind-shear exponents |
+| `data/` | small inputs tracked in git, each folder with a README: calibration, hydro, ties, the neighbors' bus shares |
 | `docs/` | data availability and the study's design |
 | `analysis/`, `figures/` | analysis and figure scripts |
 | `runs/genx_lc/` | an earlier least-cost run, built with the Python predecessor of GenXTools |

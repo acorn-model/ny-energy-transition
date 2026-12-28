@@ -3,24 +3,21 @@
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/weather/cf_runs.jl --data-root <data root> --extraction <folder> \
 #       [--climate historical] [--years 2012-2013] [--runs cp_rng/lc,cp_hh] [--terms <CSV> --kc-mapping <CSV>] \
-#       [--calibration-years 2012-2019] [--alpha <CSV>] [--force]
+#       [--force]
 # cf.sbatch runs it on a SLURM cluster, one array task per group of years.
 #
 # Inputs:
 # - --extraction: extract_tgw_sites.jl's out directory, with a folder per TGW experiment of the climate (study.toml's
 #   [climates]) holding cells.csv and tgw_<year>.arrow;
 # - each run's config/gen/wind_config.csv, solar_upv_config.csv and solar_dpv_config.csv (build_runs.jl);
-# - --alpha: acorn-julia's wind-shear exponents (default data/weather/alpha_2007_2013.csv; tgw.jl describes the
-#   profile);
 # - --terms: calibration terms by region and kind (tgw.jl describes the table; default none, uncalibrated), such as
-#   data/calibration/terms_tgw.csv. The runs' units are in region NYIS. Where the terms give a wind bias (epsilon),
-#   each wind series' offset is found once over --calibration-years (default 2012-2019) of the weather in the
-#   extraction's historical experiment, whatever the climate, so that every climate and weather year has the same
-#   calibration. Each PV series takes NYIS's losses for its kind;
+#   data/calibration/terms_tgw.csv. The runs' units are in region NYIS. Each wind series takes NYIS's speed scale and
+#   each PV series its losses, by kind;
 # - --kc-mapping: the clear-sky index mapping of TGW's GHI (data/calibration/kc_mapping_tgw.csv), which --terms needs;
 #   without --terms it is optional. tgw.jl's header describes how the PV series use it.
 # Each unit takes the extracted cell nearest its coordinates; a name starting with "offshore" marks offshore wind.
-# RenewableCF computes one series per cell, kind and (for wind) NYISO zone, with its default turbines and PV systems.
+# RenewableCF computes one series per cell and kind, with its default PV systems and its default turbines at a hub
+# height of 100 m.
 #
 # Writes, rounded to 4 decimals, in ACORN's format (RenewableCF.write_sienna_series):
 # - <data root>/time_series/<climate>/runs/<policy>/<run>/wind_<year>.csv and solar_<year>.csv (utility PV, then
@@ -28,8 +25,7 @@
 # - <data root>/time_series/<climate>/runs/summary_<first year>_<last year>.csv: the mean capacity factor by run, year
 #   and kind, over the distinct series of each kind.
 # A year whose files exist for every run is skipped, unless --force is given. The check looks only at the files, so
-# series written with other terms, such as the earlier PV terms (an irradiance scale, then epsilon, both on
-# instantaneous weather), need --force to be written again.
+# series written with other terms or an earlier wind model need --force to be written again.
 
 include(joinpath(@__DIR__, "..", "study.jl"))
 include(joinpath(@__DIR__, "tgw.jl"))
@@ -50,12 +46,6 @@ function arguments(args)
             help = "calibration terms by region and kind (default: none)"
         "--kc-mapping"
             help = "clear-sky index mapping of TGW's GHI (needed with --terms)"
-        "--calibration-years"
-            default = "2012-2019"
-            help = "historical weather years over which the wind series' offsets are found, for terms with epsilon"
-        "--alpha"
-            default = ALPHA
-            help = "acorn-julia's wind-shear exponents"
         "--force"
             action = :store_true
             help = "rewrite files that exist"
@@ -63,27 +53,25 @@ function arguments(args)
     return parse_args(args, s)
 end
 
-"""A run's wind and solar units: Name, kind, file (wind or solar), latitude, longitude and zone (wind only)."""
+"""A run's wind and solar units: Name, kind, file (wind or solar), latitude and longitude."""
 function unit_table(run_dir)
     g = joinpath(run_dir, "config", "gen")
-    table(f) = CSV.read(joinpath(g, f), DataFrame; types=Dict(:Name => String, :zone => String))
+    table(f) = CSV.read(joinpath(g, f), DataFrame; types=Dict(:Name => String))
     w, u, d = table("wind_config.csv"), table("solar_upv_config.csv"), table("solar_dpv_config.csv")
     wk = [startswith(n, "offshore") ? "offshore_wind" : "onshore_wind" for n in w.Name]
-    return vcat(DataFrame(Name=w.Name, kind=wk, file="wind", latitude=w.latitude, longitude=w.longitude, zone=w.zone),
-                DataFrame(Name=u.Name, kind="utility_pv", file="solar", latitude=u.latitude, longitude=u.longitude,
-                          zone="-"),
-                DataFrame(Name=d.Name, kind="distributed_pv", file="solar", latitude=d.latitude, longitude=d.longitude,
-                          zone="-"))
+    return vcat(DataFrame(Name=w.Name, kind=wk, file="wind", latitude=w.latitude, longitude=w.longitude),
+                DataFrame(Name=u.Name, kind="utility_pv", file="solar", latitude=u.latitude, longitude=u.longitude),
+                DataFrame(Name=d.Name, kind="distributed_pv", file="solar", latitude=d.latitude, longitude=d.longitude))
 end
 
-"""Each run's units with their cell and series key (cell|kind|zone), for the cells of one experiment."""
+"""Each run's units with their cell and series key (cell|kind), for the cells of one experiment."""
 function assign_cells(root, runs, cells)
     units = Dict{String, DataFrame}()
     for r in runs
         u = unit_table(joinpath(root, "runs", r))
         m = [nearest_cell(cells, a, b) for (a, b) in zip(u.latitude, u.longitude)]
         u.cell, u.km = first.(m), last.(m)
-        u.key = u.cell .* "|" .* u.kind .* "|" .* u.zone
+        u.key = u.cell .* "|" .* u.kind
         maximum(u.km) > 15 && println("$r: farthest unit $(round(maximum(u.km); digits=1)) km from its cell")
         units[r] = u
     end
@@ -96,11 +84,8 @@ function main(args)
     root, climate = a["data-root"], a["climate"]
     years = climate_years(study, climate, a["years"])
     runs = select_runs(study, a["runs"])
-    alpha = read_alpha(a["alpha"])
     terms = read_terms(a["terms"])
     mapping = read_kc_mapping(a["kc-mapping"], terms)
-    calibration_years = parse_years(a["calibration-years"])
-    history(y) = joinpath(a["extraction"], experiment(study, "historical", y))
     out_root = series_dir(root, climate, "runs")
     done(y) = all(isfile(joinpath(out_root, r, "$(f)_$y.csv")) for r in runs for f in ("wind", "solar"))
     todo = a["force"] ? years : filter(!done, years)
@@ -121,15 +106,12 @@ function main(args)
             sites = site_table_for(keys_, [String(p[2]) for p in parts], [pos[p[1]][1] for p in parts],
                                    [pos[p[1]][2] for p in parts], fill("NYIS", length(keys_)), terms)
             cell_of = Dict(k => String(p[1]) for (k, p) in zip(keys_, parts))
-            zone_of = Dict(k => String(p[3]) for (k, p) in zip(keys_, parts))
-            sites = calibrate_sites(sites, fill("NYIS", nrow(sites)), terms, cell_of, zone_of, alpha, history,
-                                    calibration_years)
-            setup[exp] = (units=units, sites=sites, cell_of=cell_of, zone_of=zone_of)
-            println("$exp: $(length(runs)) runs, $(nrow(sites)) series (cell, kind and zone)")
+            setup[exp] = (units=units, sites=sites, cell_of=cell_of)
+            println("$exp: $(length(runs)) runs, $(nrow(sites)) series (cell and kind)")
         end
         s = setup[exp]
         weather, filled = year_weather(dir, y)
-        cf = tgw_capacity_factors(s.sites, weather, s.cell_of, s.zone_of, alpha, mapping)
+        cf = tgw_capacity_factors(s.sites, weather, s.cell_of, mapping)
         for r in runs
             u = s.units[r]
             d = joinpath(out_root, r)

@@ -7,7 +7,7 @@
 #
 # Reads annual.csv, monthly.csv, kc.csv, hourly.csv, diurnal.csv, seasonal.csv, quantiles.csv, lag.csv and
 # solar_lag.csv from the checks folder, and the terms table. Writes PNG files to the output folder:
-# - epsilon_by_year.png: each year's bias (observed over uncalibrated generation) by region, for wind and utility PV,
+# - bias_by_year.png: each year's bias (observed over uncalibrated generation) by region, for wind and utility PV,
 #   from EIA-923's plant-years and, for wind, from the hourly series in years with at least three quarters of their
 #   hours; the fitted wind bias as a dashed line (PV has none: its terms are the clear-sky index mapping and losses);
 # - holdout.png: the held-out years' simulated over observed generation, uncalibrated and calibrated;
@@ -34,7 +34,7 @@ const MIN_HOURS = 0.75 * 8760
 default(; fontfamily="Helvetica", titlefontsize=10, guidefontsize=9, tickfontsize=8, legendfontsize=8,
         framestyle=:box, grid=false, dpi=200)
 
-function epsilon_by_year(checks, terms)
+function bias_by_year(checks, terms)
     annual = CSV.read(joinpath(checks, "annual.csv"), DataFrame)
     hourly = CSV.read(joinpath(checks, "hourly.csv"), DataFrame)
     test = unique(annual.year[annual.set .== "test"])
@@ -43,17 +43,17 @@ function epsilon_by_year(checks, terms)
         p = plot(; title=title, xlabel="Year", ylabel="Observed / uncalibrated generation", legend=:outertopright,
                  xticks=years)
         vspan!(p, [minimum(test) - 0.5, maximum(test) + 0.5]; color=:gray90, linewidth=0, label="held out")
-        kind == "onshore_wind" && hline!(p, [NaN]; color=:gray40, linestyle=:dash, label="fitted epsilon")
+        kind == "onshore_wind" && hline!(p, [NaN]; color=:gray40, linestyle=:dash, label="fitted bias")
         for region in REGIONS
             a = sort(annual[(annual.region .== region) .& (annual.kind .== kind), :], :year)
             c = REGION_COLOR[region]
-            plot!(p, a.year, a.epsilon; color=c, marker=:circle, markersize=3, label="$region, EIA-923")
-            fitted = collect(skipmissing(terms.epsilon[(terms.region .== region) .& (terms.kind .== kind)]))
+            plot!(p, a.year, a.bias; color=c, marker=:circle, markersize=3, label="$region, EIA-923")
+            fitted = collect(skipmissing(terms.bias[(terms.region .== region) .& (terms.kind .== kind)]))
             isempty(fitted) || hline!(p, fitted; color=c, linestyle=:dash, label="")
             if kind == "onshore_wind"
                 # the hourly series' years with at least three quarters of their hours (EIA-930 starts in July 2018)
                 h = hourly[(hourly.region .== region) .& (hourly.year .> 0) .& (hourly.hours .>= MIN_HOURS), :]
-                scatter!(p, h.year, h.epsilon; color=:white, markerstrokecolor=c, marker=:diamond, markersize=4,
+                scatter!(p, h.year, h.bias; color=:white, markerstrokecolor=c, marker=:diamond, markersize=4,
                          label="$region, $(HOURLY_SOURCE[region])")
             end
         end
@@ -186,7 +186,7 @@ function main(args)
     checks, terms_path, out = args
     terms = CSV.read(terms_path, DataFrame)
     mkpath(out)
-    savefig(epsilon_by_year(checks, terms), joinpath(out, "epsilon_by_year.png"))
+    savefig(bias_by_year(checks, terms), joinpath(out, "bias_by_year.png"))
     savefig(holdout(checks), joinpath(out, "holdout.png"))
     savefig(monthly(checks), joinpath(out, "monthly.png"))
     savefig(kc_quantiles(checks), joinpath(out, "kc_quantiles.png"))

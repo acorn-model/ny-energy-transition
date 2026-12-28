@@ -7,12 +7,12 @@
 # fitted losses. The workflow does not run this script.
 #
 # Usage, from the repository root:
-#   julia +1.12 --project=workflow workflow/calibration/checks/pv_methods.jl --data-root <data root> \
+#   julia +1.12 --project=workflow workflow/calibration/checks/pv_methods.jl \
 #       --extraction <folder> --eia923 <CSV> --nyiso <CSV> --eia930 <CSV> --uscrn <folder> --demand <CSV> \
 #       --out <folder>
 #
 # Inputs: calibrate.jl's arguments and defaults (--fit-years 2012-2018 and so on; --terms and --kc-mapping are read,
-# and --alpha, --stations and --checks are ignored), and --demand, eia930_demand.jl's hourly demand by BA. It reads
+# and --stations and --checks are ignored), and --demand, eia930_demand.jl's hourly demand by BA. It reads
 # calibrate.jl without its final main(ARGS) to share its functions.
 #
 # For each of ISONE and PJM, the fleet is every modeled utility PV generator online, as in calibrate.jl's solar lag
@@ -110,11 +110,8 @@ function main_methods(args)
     fit_years, test_years = parse_years(a["fit-years"]), parse_years(a["test-years"])
     years = sort(union(fit_years, test_years))
     dir_of(y) = joinpath(a["extraction"], experiment(study, "historical", y))
-    cells = read_cells(dir_of(first(parse_years(a["calibration-years"]))))
-    gen = joinpath(a["data-root"], "runs", reference_lc(study), "config", "gen")
-    ny = vcat([CSV.read(joinpath(gen, f), DataFrame; select=[:zone, :latitude, :longitude], types=Dict(:zone => String))
-               for f in ("wind_config.csv", "solar_upv_config.csv")]...)
-    g = generators(a["eia860"], cells, ny)
+    cells = read_cells(dir_of(first(parse_years(a["fit-years"]))))
+    g = generators(a["eia860"], cells)
     e923 = CSV.read(a["eia923"], DataFrame; types=Dict(:prime_mover => String))
     _, observed_solar = observed_hourly(a["nyiso"], a["eia930"])
     demand = CSV.read(demand_path, DataFrame; types=Dict(:time => DateTime, :ba => String),
@@ -162,11 +159,11 @@ function main_methods(args)
         for y in sim_years
             hy = findall(==(y), year.(times[h]))
             wy = Dict(s.name => by_cell[s.cell][h[hy], :] for s in eachrow(sites))
-            unc[hy] = pv_fleet_mw(gens, capacity_factors(sites, wy; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT))
-            scl[hy] = pv_fleet_mw(gens, capacity_factors(scaled, wy; profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT))
+            unc[hy] = pv_fleet_mw(gens, capacity_factors(sites, wy; WIND_MODEL...))
+            scl[hy] = pv_fleet_mw(gens, capacity_factors(scaled, wy; WIND_MODEL...))
             pw = Dict(c => pv_weather(by_cell[c][h[hy], :], pos[c]..., mapping) for c in unique(sites.cell))
             cf_k = capacity_factors(calibrated, Dict(s.name => pw[s.cell] for s in eachrow(sites));
-                                    profile=WIND_PROFILE, wind_height=PROFILE_HEIGHT, sun_offset=PV_SUN_OFFSET)
+                                    WIND_MODEL..., sun_offset=PV_SUN_OFFSET)
             kcm[hy] = pv_fleet_mw(gens, cf_k)
         end
         online = capacity_online(gens, times[h])

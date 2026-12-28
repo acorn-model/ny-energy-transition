@@ -63,14 +63,30 @@ take New York's prices.
 ## Wind and PV series
 
 `weather/tgw.jl` holds the helpers that `cf_runs.jl`, `cf_neighbors.jl` and `calibration/calibrate.jl` share: TGW's
-weather tables, hub-height wind from the exponents in `data/weather/alpha_2007_2013.csv` (`data/weather/README.md` gives
-their source), the hour means of TGW's weather for PV, and the calibration terms. Every PV series is computed from hour
-means of TGW's instantaneous weather, with the sun's position taken at the middle of the hour. Without calibration terms
-(`--terms`), the wind and PV series are RenewableCF's uncalibrated series. With `data/calibration/terms_tgw.csv`
-(`TERMS` in `cf.sbatch`), each wind series takes its region's speed scale (0.6 epsilon + 0.2) and its own offset, found
-once over the 2012-2019 historical weather at its cell and held fixed for every climate and weather year. The terms' PV
-losses were fitted with the clear-sky index mapping, so the terms need it (`--kc-mapping
-data/calibration/kc_mapping_tgw.csv`, `KC_MAPPING` in `cf.sbatch`): each PV series takes GHI corrected by the mapping, a
-year at a time, and its region's fitted DC losses. For the wind offsets, the extraction must hold the historical
-experiment's 2012-2019 weather, whatever the climate. Series written with other terms, such as the earlier PV terms (an
-irradiance scale, then epsilon), need `--force`: both scripts skip a year whose files exist.
+weather tables, the wind at hub height, the hour means of TGW's weather for PV, and the calibration terms.
+
+**Wind at hub height.** The wind at hub height comes from TGW's 10 m wind by a power law. Its exponent is found each
+hour from TGW's own wind at two heights: 10 m and the lowest model level, about 25 m above the ground (RenewableCF's
+`TwoHeightPowerLaw`). The exponent therefore follows the weather of each hour, over land and sea and in every climate.
+It is kept between 0 and 0.6, and is 1/7 in hours when either wind is below 0.5 m/s. In simulations of Saudi Arabia,
+Crippa et al. (2021, https://doi.org/10.1016/j.apenergy.2021.117378) find that an exponent that varies by hour lowers
+the root-mean-square error of the wind speed by 23-33%, compared with simpler choices of the exponent.
+
+The 25 m is the middle of TGW's lowest layer. The attributes of TGW's files give that layer's thickness: 50 m (`DZBOT`,
+with `AUTO_LEVELS_OPT` = 2).
+
+The runs' wind units have hubs at 100 m, as in Doering et al. (2023, https://doi.org/10.1093/ooenergy/oiad003). The
+metered plants in the calibration keep the hub heights that EIA-860 gives.
+
+**PV.** Every PV series is computed from hour means of TGW's instantaneous weather, with the sun's position taken at the
+middle of the hour, and is stamped at the start of its hour, as ACORN's load is.
+
+**Calibration.** With `data/calibration/terms_tgw.csv` (`--terms`; `TERMS` in `cf.sbatch`), the wind speed at hub height
+is multiplied by one factor for each region, the same in every hour, climate and weather year. The terms' PV losses were
+fitted with the clear-sky index mapping, so the terms need it (`--kc-mapping data/calibration/kc_mapping_tgw.csv`;
+`KC_MAPPING` in `cf.sbatch`). Each PV series takes GHI corrected by the mapping, a year at a time, and its region's
+fitted DC losses. Without terms, the wind and PV series are RenewableCF's uncalibrated series.
+`data/calibration/README.md` gives the method and its checks.
+
+`cf_runs.jl` and `cf_neighbors.jl` skip a year whose files exist; `--force` writes it again after a change in the terms
+or the wind model.

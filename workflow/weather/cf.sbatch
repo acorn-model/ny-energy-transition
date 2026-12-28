@@ -18,10 +18,8 @@
 # with nothing after it for uncalibrated series), KC_MAPPING the clear-sky index mapping of TGW's GHI (--kc-mapping,
 # which TERMS needs; default data/calibration/kc_mapping_tgw.csv), and JULIA the Julia command (default julia, e.g.
 # "julia +1.12" with juliaup).
-# FORCE=1 writes existing series again (both scripts' --force), which series written with other calibration terms
-# need. With TERMS that give a wind bias, such as data/calibration/terms_tgw.csv, each extraction must also hold the
-# historical experiment's 2012-2019 weather, whatever the climate: each task finds the wind series' offsets over those
-# years (cf_runs.jl's --calibration-years).
+# FORCE=1 writes existing series again (both scripts' --force), after a change in the calibration terms or the
+# wind model.
 #
 # Writes the files that cf_runs.jl and cf_neighbors.jl describe, in the data root.
 #SBATCH --job-name=tgw-cf
