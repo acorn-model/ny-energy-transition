@@ -22,8 +22,8 @@ yet been compared. The analysis dataset is deposited for that reason, along with
 
 | Repository | Role | License | Release | DOI |
 | --- | --- | --- | --- | --- |
-| [ACORN.jl](https://github.com/acorn-model/ACORN.jl) | the production-cost model | BSD-3-Clause | v1.7.0 | [10.5281/zenodo.25618402](https://doi.org/10.5281/zenodo.25618402) |
-| [GenXTools](https://github.com/acorn-model/GenXTools.jl) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.11.1 | [10.5281/zenodo.25616900](https://doi.org/10.5281/zenodo.25616900) |
+| [ACORN.jl](https://github.com/acorn-model/ACORN.jl) | the production-cost model | BSD-3-Clause | v1.8.0 | [10.5281/zenodo.25728459](https://doi.org/10.5281/zenodo.25728459) |
+| [GenXTools](https://github.com/acorn-model/GenXTools.jl) | turns GenX solutions into ACORN runs; writes tie limits and neighbor fleets | MIT | v0.12.0 | [10.5281/zenodo.25728008](https://doi.org/10.5281/zenodo.25728008) |
 | [GridWeather.jl](https://github.com/acorn-model/GridWeather.jl) | wind and solar capacity factors and their calibration | MIT | v0.4.0 | [10.5281/zenodo.25723438](https://doi.org/10.5281/zenodo.25723438) |
 | [NYLoadModel.jl](https://github.com/acorn-model/NYLoadModel.jl) | New York's and the neighbors' load from temperature | MIT | v0.4.2 | [10.5281/zenodo.25723885](https://doi.org/10.5281/zenodo.25723885) |
 | [temperature-correction](https://github.com/acorn-model/temperature-correction) | corrects TGW's temperatures to ERA5, before the workflow starts | MIT | v1.0.0 | [10.5281/zenodo.25616985](https://doi.org/10.5281/zenodo.25616985) |
@@ -61,7 +61,8 @@ Energy) and NYgrid.
 | NYISO real-time fuel mix | calibration checks | NYISO | to check | the processed table, in the study's deposit |
 | `test_run`'s network configuration (`config/grid/`) and nuclear units | the network | nygrid2sienna, from NYgrid, modified in sienna_ny | BSD-3-Clause; NYgrid MIT, by its README | ACORN.jl |
 | Weekly fuel prices (`fuelPriceWeekly_2023.csv`) | the layout and oil prices of the runs' fuel prices | nygrid2sienna's `Data/fuelPriceWeekly_2019.csv`, with the natural gas and coal prices replaced by constants of unknown origin, which equal the GenX case's yearly means of New York's zone gas prices and its middle_atlantic coal price | BSD-3-Clause, except the constants (unknown) | ACORN.jl |
-| EV load (`load_ev_1983.csv`, used for every weather year) | load | sienna_ny; origin unknown | unknown | ACORN.jl |
+| EVI-Pro Lite's charging profiles | load: EV charging at each weather year's temperatures | NREL | to check | NYLoadModel.jl |
+| How EV load is divided among a zone's buses (`load_ev_config.csv`) | load | sienna_ny; origin unknown | unknown | ACORN.jl |
 | Neighbor units' heat rates, costs and storage durations | ACORN's `neighbors = "modeled"` option | placeholders in GenXTools | MIT | GenXTools |
 
 The networks do not train on PJM's Data Miner: without PJM membership, its terms forbid redistributing data derived
@@ -97,7 +98,7 @@ step from GenX solutions to ACORN runs.
 1. Ask the GenX group to deposit the case and the MGA tables, and for their neighbor zones' `Generators_data`.
 2. Check the terms of TGW (for redistributing a subset), Liu et al.'s data, NYISO's load and fuel mix, ISO-NE's and
    IESO's load, FERC Form 714, and NREL's ResStock, ComStock and EFS data.
-3. Find the source of ACORN.jl's EV load.
+3. Check the terms of EVI-Pro Lite's charging profiles, and find how `load_ev_config.csv` was made.
 4. Build the batch image from the released ACORN.jl commit, and record its digest with each batch.
 5. Decide the analysis dataset's contents, including the totals a rerun is compared on (generation by type, imports
    and exports), and write the workflow step that produces it.

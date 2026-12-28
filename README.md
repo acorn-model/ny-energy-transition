@@ -54,8 +54,8 @@ None archived yet.
 
 | Model | Version | Repository Link | DOI |
 | --- | --- | --- | --- |
-| ACORN.jl | v1.7.0, the submodule `ACORN.jl/` | https://github.com/acorn-model/ACORN.jl | https://doi.org/10.5281/zenodo.25618402 |
-| GenXTools | v0.11.1 | https://github.com/acorn-model/GenXTools.jl | https://doi.org/10.5281/zenodo.25616900 |
+| ACORN.jl | v1.8.0, the submodule `ACORN.jl/` | https://github.com/acorn-model/ACORN.jl | https://doi.org/10.5281/zenodo.25728459 |
+| GenXTools | v0.12.0 | https://github.com/acorn-model/GenXTools.jl | https://doi.org/10.5281/zenodo.25728008 |
 | GridWeather | v0.4.0 | https://github.com/acorn-model/GridWeather.jl | https://doi.org/10.5281/zenodo.25723438 |
 | NYLoadModel | v0.4.2 | https://github.com/acorn-model/NYLoadModel.jl | https://doi.org/10.5281/zenodo.25723885 |
 | temperature-correction | v1.0.0 | https://github.com/acorn-model/temperature-correction | https://doi.org/10.5281/zenodo.25616985 |
