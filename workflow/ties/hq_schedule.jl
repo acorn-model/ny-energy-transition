@@ -25,8 +25,10 @@
 # new_england = "water", each weather year has its own energy: the market's level at normal water plus its share of the
 # year's release anomaly, which the rule of hq_water.toml gives from Québec's inflow since 1943 (`release_anomaly`). A
 # historical weather year takes its own water, and a year of a warmed climate the water of the historical year whose
-# weather it repeats (`water_deviation`). An energy beyond the limits puts every hour at the limit. With a constant
-# level, L is the same for every weather year and climate. In both cases a year's net flow also depends on its weather.
+# weather it repeats (`water_deviation`). Zone D's energy goes no lower than [hq] zone_d_lowest_twh, so that its flow
+# still varies from hour to hour in the driest years. An energy beyond the limits puts every hour at the limit. With a
+# constant level, L is the same for every weather year and climate. In both cases a year's net flow also depends on its
+# weather.
 # Ontario's flow has the same form, with [hq] ontario and the level and share of ontario_schedule.toml.
 #
 # CHPE: its diurnal shape times a factor, capped at cap_mw. With [hq] chpe = "contract", the factor makes each season's
@@ -320,8 +322,8 @@ function schedule_sources(hq)
 end
 
 """A market whose level this script solves: the name of its level at normal water (from hq_water.toml's [levels] or
-ontario_schedule.toml's [level]), the model of its shape and its shape's terms, its limits (MW), and its constant
-annual energy (TWh), or `nothing` when it follows the water."""
+ontario_schedule.toml's [level]), the model of its shape and its shape's terms, its limits (MW), its constant annual
+energy (TWh), or `nothing` when it follows the water, and the lowest annual energy (TWh) that the water can give it."""
 struct Market
     name::String
     model::Dict{String, Any}
@@ -329,6 +331,7 @@ struct Market
     lo::Float64
     hi::Float64
     twh::Union{Nothing, Float64}
+    lowest::Float64
 end
 
 function main(args)
@@ -374,7 +377,7 @@ function main(args)
                 "$(l["share"]) of the year's release anomaly" : "$(m.twh) TWh a year")
         return function (y, loc)
             anomaly = release_anomaly(record, water["rule"], study, climate, y)
-            L = fixed === nothing ? level(l["normal_twh"] + l["share"] * anomaly) : fixed
+            L = fixed === nothing ? level(max(m.lowest, l["normal_twh"] + l["share"] * anomaly)) : fixed
             return clamp.(L .+ flow_shape(m.model, m.shape, loc, tday), m.lo, m.hi)
         end
     end
@@ -383,19 +386,19 @@ function main(args)
     # order of `sources`
     twh, shape = zone_d_level(params, hq)
     flows = Function[market_flow(Market("new_york", params, params["zone_d"]["shapes"][shape], params["lo_mw"],
-                                        params["hi_mw"], twh)),
+                                        params["hi_mw"], twh, hq["zone_d_lowest_twh"])),
                      (y, loc) -> chpe_series(params["chpe"], loc, tday, mode)]
     if hq["new_england"] != "none"
         ne = model("new_england_schedule.toml")
         push!(flows, market_flow(Market("new_england", ne, ne["shapes"][hq["new_england_shape"]], ne["fit_lo_mw"],
-                                        hq["new_england_limit_mw"], region_level(hq, "new_england"))))
+                                        hq["new_england_limit_mw"], region_level(hq, "new_england"), -Inf)))
         push!(flows, (y, loc) -> necec_series(hq["necec_twh"], params["chpe"]["cold"], loc, tday, necec))
     end
     if hq["ontario"] != "none"
         on = model("ontario_schedule.toml")
         water["levels"]["ontario"] = on["level"]
         push!(flows, market_flow(Market("ontario", on, on["shapes"][hq["ontario_shape"]], on["lo_mw"], on["hi_mw"],
-                                        region_level(hq, "ontario"))))
+                                        region_level(hq, "ontario"), -Inf)))
     end
     length(flows) == length(sources) || error("$(length(sources)) Sources but $(length(flows)) flows")
     for y in todo
