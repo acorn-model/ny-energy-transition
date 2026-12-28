@@ -9,6 +9,12 @@
 # hour, over land and sea and in every climate (docs/study_design.md). The runs' wind units have hubs at 100 m
 # (HUB_HEIGHT).
 #
+# Sunlight: in most weeks WRF computes it every 12 minutes, for the sun's position at the middle of the 12 minutes that
+# follow, and keeps it until the next computation. In a week with a fixed time step, every hour falls at the same place
+# in this interval, so its sunlight is for the sun the same number of minutes earlier or later (at most 6).
+# weather_tables corrects these values (sunlight_at_stamp) with the shifts in data/weather/tgw_radiation.csv
+# (tgw_radiation.jl).
+#
 # PV weather: TGW's values are instantaneous at its UTC stamps, and a PV series is computed from hour means, the mean of
 # the values at the two ends of the hour ending at each stamp (GHI, temperature and wind speed), with the sun's position
 # at the middle of the hour (PV_SUN_OFFSET). ACORN's load is stamped at the start of its hour, so the PV series are
@@ -44,6 +50,8 @@ const TERMS_REGIONS = ("NYIS", "ISONE", "PJM", "IESO")    # the terms' regions, 
 const LOWEST_LEVEL = 25.0                   # m, TGW's lowest model level: the middle of a 50 m layer (DZBOT)
 const WIND_MODEL = (profile=TwoHeightPowerLaw(), wind_height=10, upper_height=LOWEST_LEVEL)
 const HUB_HEIGHT = 100.0                    # m, of the runs' wind units
+const RADIATION_PATH = joinpath(REPO, "data", "weather", "tgw_radiation.csv")
+const MIN_COS_ZENITH = 0.065                # the sun 3.7 degrees up: the clearness index's usual floor (as in erbs)
 const WIND_COLUMNS = [:wind_speed, :wind_speed_upper, :temperature, :pressure, :specific_humidity]
 
 """
@@ -81,23 +89,99 @@ function read_kc_mapping(path, terms)
 end
 
 """
+    read_radiation(experiment; path = RADIATION_PATH)
+
+When a TGW experiment's sunlight was computed, from tgw_radiation.jl's table: first_hour, last_hour (UTC), time_step
+("fixed" or "adaptive") and sun_shift (minutes), one row for each period with the same settings and shift.
+"""
+function read_radiation(experiment::AbstractString; path=RADIATION_PATH)
+    t = CSV.read(path, DataFrame; types=Dict(:experiment => String, :time_step => String))
+    t = t[t.experiment .== experiment, :]
+    isempty(t) && error("$path has no rows for $experiment: write them with workflow/weather/tgw_radiation.jl")
+    bad = setdiff(t.time_step, ("fixed", "adaptive"))
+    isempty(bad) || error("$path: time_step must be fixed or adaptive, not $(join(bad, ", "))")
+    any(ismissing, t.sun_shift[t.time_step .== "fixed"]) && error("$path: a fixed time step without a sun_shift")
+    return t
+end
+
+"""
+    sun_shifts(times, radiation)
+
+For each of `times` (UTC, in order), the minutes from it to the time of the sun's position that TGW's sunlight was
+computed for: sun_shift in weeks with a fixed time step, and 0 in weeks with an adaptive one, where these minutes
+average out. `radiation` is read_radiation's table.
+"""
+function sun_shifts(times::AbstractVector{DateTime}, radiation::AbstractDataFrame)
+    out = fill(NaN, length(times))
+    for r in eachrow(radiation)
+        rows = searchsortedfirst(times, r.first_hour):searchsortedlast(times, r.last_hour)
+        out[rows] .= r.time_step == "fixed" ? r.sun_shift : 0.0
+    end
+    none = findfirst(isnan, out)
+    none === nothing || error("$RADIATION_PATH doesn't cover $(times[none])")
+    return out
+end
+
+"""
+    sunlight_at_stamp(ghi, times, latitude, longitude, shifts)
+
+TGW's GHI (SWDOWN) at `times`, corrected to the sun's position at each stamp. `shifts` (from sun_shifts) gives the
+minutes from each stamp to the time WRF computed the sunlight for.
+
+WRF computes sunlight at intervals (12 minutes in most weeks), for the sun's position at the middle of the interval
+that follows, and holds the value until the next computation (WRF 4.2.1's module_radiation_driver.F; TGW ran without
+its interpolation, swint_opt = 0). With a fixed time step, every hour's stamp falls at the same place in the interval,
+so the shift is the same in every hour of a period.
+
+Each value is multiplied by the ratio of the cosines of the sun's zenith angle at the stamp and at that other time,
+which leaves the share of the sunlight that the atmosphere lets through unchanged. WRF's interpolation starts from the
+same ratio. Near the horizon the ratio would grow without limit, so neither cosine counts as less than MIN_COS_ZENITH;
+with the sun below the horizon at the stamp, the value is 0.
+"""
+function sunlight_at_stamp(ghi::AbstractVector, times::AbstractVector{DateTime}, latitude::Real, longitude::Real,
+                           shifts::AbstractVector{Float64})
+    out = Float64.(ghi)
+    for s in unique(shifts)
+        s == 0 && continue
+        rows = findall(==(s), shifts)
+        now = cosd.(sun_position(latitude, longitude, times[rows]).zenith)
+        shifted = cosd.(sun_position(latitude, longitude, times[rows]; offset=Second(round(Int, 60s))).zenith)
+        for (i, a, b) in zip(rows, now, shifted)
+            out[i] = a <= 0 ? 0.0 : out[i] * max(a, MIN_COS_ZENITH) / max(b, MIN_COS_ZENITH)
+        end
+    end
+    return out
+end
+
+"""
     weather_tables(path; cells = nothing)
 
-The weather tables of one tgw_<year>.arrow, by cell, in GridWeather's columns: time, wind_speed (the 10 m wind's
-speed from U10 and V10), wind_speed_upper (the lowest model level's, WSPD), temperature (T2), pressure (PSFC),
-specific_humidity (from the mixing ratio Q2) and ghi (SWDOWN). With `cells`, only those cells.
+The weather tables of one tgw_<year>.arrow, by cell, in GridWeather's columns: time, wind_speed (the 10 m wind's speed
+from U10 and V10), wind_speed_upper (the lowest model level's, WSPD), temperature (T2), pressure (PSFC),
+specific_humidity (from the mixing ratio Q2) and ghi (SWDOWN, corrected to the sun's position at its stamp by
+sunlight_at_stamp). The file's folder is named after its TGW experiment and holds the extraction's cells.csv. With
+`cells`, only those cells.
 """
 function weather_tables(path::AbstractString; cells=nothing)
     a = Arrow.Table(path)
     rows = cells === nothing ? (1:length(a.cell)) : findall(in(Set(String.(cells))), a.cell)
     t = DataFrame([c => getproperty(a, c)[rows] for c in (:time, :cell, :U10, :V10, :WSPD, :T2, :PSFC, :Q2, :SWDOWN)])
     t.cell = String.(t.cell)
+    dir = dirname(abspath(path))
+    radiation = read_radiation(basename(dir))
+    pos = Dict(c.cell => (c.cell_latitude, c.cell_longitude) for c in eachrow(read_cells(dir)))
     out = Dict{String, DataFrame}()
+    all_times, shifts = DateTime[], Float64[]
     for g in groupby(t, :cell)
-        out[g.cell[1]] = DataFrame(time=DateTime.(g.time), wind_speed=Float64.(hypot.(g.U10, g.V10)),
+        times = DateTime.(g.time)
+        if times != all_times                   # the cells of a file have the same hours
+            all_times, shifts = times, sun_shifts(times, radiation)
+        end
+        ghi = sunlight_at_stamp(g.SWDOWN, times, pos[g.cell[1]]..., shifts)
+        out[g.cell[1]] = DataFrame(time=times, wind_speed=Float64.(hypot.(g.U10, g.V10)),
                                    wind_speed_upper=Float64.(g.WSPD),
                                    temperature=Float64.(g.T2), pressure=Float64.(g.PSFC),
-                                   specific_humidity=Float64.(g.Q2 ./ (1 .+ g.Q2)), ghi=Float64.(g.SWDOWN))
+                                   specific_humidity=Float64.(g.Q2 ./ (1 .+ g.Q2)), ghi=ghi)
     end
     return out
 end

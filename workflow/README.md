@@ -13,6 +13,8 @@ step table below gives the order.
   one or more climates as SLURM jobs ("On a cluster" below).
 - `weather/extract_tgw_sites.jl` (with `extract_tgw_sites.sbatch` for a SLURM cluster) extracts TGW's hourly weather at
   the grid cells nearest the wind and solar units of one or more site tables, such as a run's `config/gen/` files.
+- `weather/tgw_radiation.jl` writes `data/weather/tgw_radiation.csv`, the timing of TGW's sunlight, from TGW's files.
+  The table in git covers all nine experiments, so the script is needed only for TGW files that it doesn't cover.
 - `calibration/` holds the Julia scripts that write the EIA-860 site table, download the observed generation and fit
   the calibration of the wind and solar capacity factors (each header gives its arguments; `common.jl` holds the
   downloaders' shared helpers):
