@@ -58,7 +58,7 @@ Hydro-Québec's trades with New York, New England and Ontario follow fixed hourl
 - **Wet and dry years.** Exports on the older ties follow Québec's water. A rule fitted to 2007-2024 turns each year's
   inflow and stored energy into a release above or below normal, and New York takes 47% of the difference and New
   England 30%. A year of a warmed climate takes the water of the historical year whose weather it repeats. The schedules
-  leave out any effect of warming on runoff.
+  leave out any effect of warming on runoff, unless `runoff_change` adds the change in TGW's runoff.
 - **Normal years.** In a year of normal water, zone D exports 4.7 TWh to Québec and New England's older lines import
   3.7 TWh. Both levels assume that the two contracts below displace other sales in the same shares.
 - **Dry years.** Zone D's level goes no lower than -6.6 TWh a year, its lowest net flow over any 12 months since July

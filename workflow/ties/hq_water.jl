@@ -8,6 +8,12 @@ function read_water(path)
     return Dict(Int.(w.year) .=> Float64.(w.deviation_twh))
 end
 
+"""TGW's yearly runoff over Hydro-Québec's basins (mm), (experiment, year) => mm, from data/ties/quebec_runoff.csv."""
+function read_runoff(path)
+    r = CSV.read(path, DataFrame)
+    return Dict(zip(String.(r.experiment), Int.(r.year)) .=> Float64.(r.runoff_mm))
+end
+
 """
     simulate_release(deviations, inflow, storage)
 

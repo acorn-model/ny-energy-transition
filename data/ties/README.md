@@ -20,9 +20,10 @@ neighboring region (`cut_scheduled_exports`).
 | File | Holds | Written by |
 | --- | --- | --- |
 | `quebec_water.csv` | each year's inflow to Québec's hydropower, as a deviation from the mean, 1943-2025 | by hand, from the sources below |
+| `quebec_runoff.csv` | TGW's yearly runoff over the basins of Hydro-Québec's large reservoirs, 1980-2019 and four climates of 2020-2059 | `workflow/ties/tgw_runoff.py` |
 | `quebec_storage.csv` | the energy stored on 1 January, 2007-2025 | by hand, from the sources below |
 | `quebec_trade.csv` | Québec's generation and use, and its net flows to New York and New England, 2016-2025 | `workflow/ties/fit_new_england_schedule.py` |
-| `hq_water.toml` | the release rule and the levels at normal water | `workflow/ties/fit_hq_water.jl` |
+| `hq_water.toml` | the release rule, the levels at normal water and the energy of TGW's runoff | `workflow/ties/fit_hq_water.jl` |
 | `hq_schedule.toml` | the shapes of zone D's flow and CHPE's, and the cuts on cold days | `workflow/ties/fit_hq_schedule.py` |
 | `new_england_schedule.toml` | the shapes of the flow on New England's older lines | `workflow/ties/fit_new_england_schedule.py` |
 | `ontario_schedule.toml` | the shapes of Ontario's flow and its level at normal water | `workflow/ties/fit_ontario_schedule.py` |
@@ -54,7 +55,48 @@ capacity (178.9 TWh in January 2022). In 1982-2019, the anomaly ranges from -20 
 
 A historical weather year takes its own water. The future climates of TGW, the study's weather dataset, repeat the
 weather of 1980-2019 with warming added. Each future year takes the water of the historical year whose weather it
-repeats: 2022 takes that of 1982. The schedules leave out any effect of warming on runoff.
+repeats: 2022 takes that of 1982. By default, the schedules leave out any effect of warming on runoff.
+
+### Warming and runoff
+
+With `[hq] runoff_change = "tgw"`, the schedules add to a future year's water the change in TGW's runoff since the
+historical year whose weather it repeats:
+
+```
+deviation = historical year's deviation + 0.364 TWh/mm (runoff - historical year's runoff)
+```
+
+The runoff is TGW's surface and underground runoff over the calendar year, averaged over the basins of La Grande, the
+Eastmain, the Rupert, the Caniapiscau, the Manicouagan, the Outardes and the Betsiamites. These rivers feed most of
+Hydro-Québec's large reservoirs. Churchill Falls lies outside TGW's map. We left out the Saint-Maurice, the Outaouais
+and the Romaine, whose runoff follows the recorded inflow less closely.
+
+Over 1980-2019, TGW's runoff and the recorded inflow have a correlation of 0.89. A line fitted to the other years
+predicts each year's inflow with a root-mean-square error of 7.7 TWh, against a standard deviation of 16.6 TWh. That
+line's slope is 0.197 TWh/mm, not the option's 0.364, because TGW's runoff varies by 12% from year to year and the
+recorded inflow by 7.5%.
+
+The table gives the mean change in runoff and inflow over the 38 weather years, and each tie's mean flow with the option
+on:
+
+| Climate | More runoff | More inflow | Zone D's mean flow | New England's older lines | Ontario |
+| --- | --- | --- | --- | --- | --- |
+| 1982-2019 | | | -4.4 TWh | 2.8 TWh | -2.5 TWh |
+| `rcp45cooler` | 6.5% | 14.4 TWh | 0.8 TWh | 7.0 TWh | 3.2 TWh |
+| `rcp45hotter` | 8.8% | 19.5 TWh | 3.4 TWh | 8.7 TWh | 5.5 TWh |
+| `rcp85cooler` | 6.8% | 15.2 TWh | 1.4 TWh | 7.4 TWh | 3.7 TWh |
+| `rcp85hotter` | 12.0% | 26.7 TWh | 5.6 TWh | 10.3 TWh | 7.7 TWh |
+
+These gains are upper estimates, for two reasons:
+
+- The option assumes that inflow changes by the same percentage as runoff: 0.364 TWh/mm is the mean inflow (222.4 TWh a
+  year) over the mean runoff (612 mm). The fitted slope would give about half the gain. For a single year, the factor
+  overstates the change even if the mean gain is right.
+- Québec would probably use some of a lasting gain itself, or plan less new supply. The schedules raise these exports by
+  slightly more than the gain, because the shares add up to 1.15, and leave out the growth in Québec's demand and
+  supply.
+
+The option is therefore off by default. It is for testing how much the results depend on Québec's runoff.
 
 ### Each market's share
 
@@ -292,10 +334,10 @@ year.
 The full share would lower Ontario's level by 7.6 TWh, to -9.0 TWh in a year of normal water. In the driest years, the
 level would be about -17 TWh, or nearly 1,930 MW of exports in every hour, far more than any year on record.
 
-In 1982-2019 the schedules range from -9.2 TWh (1989) to 5.4 TWh (1983), and with the weather of `rcp45hotter` from -8.6
-to 5.9 TWh. The recorded years, 2018-2026, range from about -9 to 5 TWh. Predicted from the water and storage alone, the
-flows of 2023-2025 have a root-mean-square error of 2.2 TWh, and each prediction is lower than the flow. This isn't an
-independent test, because the share's fit includes these years.
+In 1982-2019 the schedules range from -9.2 TWh (1989) to 5.4 TWh (1983), and with the weather of `rcp45hotter`, without
+the change in runoff, from -8.6 to 5.9 TWh. The recorded years, 2018-2026, range from about -9 to 5 TWh. Predicted from
+the water and storage alone, the flows of 2023-2025 have a root-mean-square error of 2.2 TWh, and each prediction is
+lower than the flow. This isn't an independent test, because the share's fit includes these years.
 
 ### The bus
 
@@ -447,6 +489,16 @@ uv run --script workflow/ties/fit_new_england_schedule.py <EIA folder> 25100021.
 julia +1.12 --project=workflow workflow/ties/fit_hq_water.jl
 ```
 
+`quebec_runoff.csv`, which `fit_hq_water.jl` also reads, needs TGW's hourly files and HydroBASINS' level 7 for North
+America:
+
+```
+julia +1.12 --project=workflow workflow/ties/extract_runoff.jl <TGW folder> <extraction folder> historical_1980_2019 \
+    rcp45cooler_2020_2059 rcp45hotter_2020_2059 rcp85cooler_2020_2059 rcp85hotter_2020_2059
+uv run --script workflow/ties/tgw_runoff.py <HydroBASINS folder>/hybas_na_lev07_v1c.shp <extraction folder> \
+    data/ties/quebec_runoff.csv
+```
+
 Ontario's fit needs IESO's yearly reports and the same temperatures, and it reads this folder's tables and
 `hq_water.toml`, so it runs last:
 
@@ -480,6 +532,8 @@ All accessed in December 2026.
 | Statistics Canada, table 25-10-0021 (electric power, electricity supply and disposition) | https://www150.statcan.gc.ca/n1/tbl/csv/25100021-eng.zip | Québec's generation and use, 2005-2025 |
 | Statistics Canada, table 25-10-0016 (the same, monthly) | https://www150.statcan.gc.ca/n1/tbl/csv/25100016-eng.zip | the test of the contracts' assumption, to October 2026 |
 | IESO, yearly intertie schedule and flow reports (hourly, by tie), under its [Terms of Use](https://www.ieso.ca/Terms-of-Use) | https://reports-public.ieso.ca/public/IntertieScheduleFlowYear/ | Ontario's flows with Québec, 2018 to 27 December 2026 |
+| TGW, historical and 2020-2059 experiments | https://doi.org/10.57931/1885756 | runoff over Québec, 1980-2059 |
+| HydroBASINS, level 7 for North America (Lehner and Grill, 2013, Hydrological Processes 27(15), 2171-2186) | https://data.hydrosheds.org/file/hydrobasins/standard/hybas_na_lev07_v1c.zip | the rivers' basins |
 | U.S. Energy Information Administration, Form EIA-930, hourly interchange | https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/ | Québec's flows to New York and New England, 2016-2026 |
 | Hydro-Québec, supply plan 2023-2032 (R-4210-2022, HQD-2, document 3), table 4.6 | https://www.regie-energie.qc.ca/fr/participants/dossiers/R-4210-2022/doc/R-4210-2022-B-0011-Demande-Piece-2022_11_01.pdf | `supply_plan_2022` in `quebec_water.csv`: inflow deviations of 1943-2021; the reservoirs' capacity (table 4.5) |
 | HEC Montréal, État de l'énergie au Québec 2026, graph 13 | https://energie.hec.ca/wp-content/uploads/2026/02/EEQ2026_web.pdf | `hec_2026`: inflow deviations of 2022-2025 |
