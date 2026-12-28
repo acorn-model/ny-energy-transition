@@ -431,4 +431,5 @@ ny_nuclear_floor = 1.0
 one_way_trade = false
 mip_gap = 1e-4
 storage_discharge_cost = 1.0
+storage_minimum = 0.0                    # the lowest level of a storage unit, as a share of its energy capacity
 hydro_energy_periods = true

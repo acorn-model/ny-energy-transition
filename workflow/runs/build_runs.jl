@@ -489,8 +489,8 @@ function main(args)
     restore_retired = String.(get(nb, "restore_retired", String[]))
     fleet = get(nb, "fleet", Dict{String,Any}())
     acorn_version = VersionNumber(TOML.parsefile(joinpath(a["acorn"], "Project.toml"))["version"])
-    acorn_version >= v"1.7.0" ||
-        error("ACORN $acorn_version (--acorn) is too old for this study, which uses ACORN v1.7.0")
+    acorn_version >= v"1.8.0" ||
+        error("ACORN $acorn_version (--acorn) is too old for this study, which uses ACORN v1.8.0")
     growth = neighbor_growth(study, a["efs-dir"]; genx_dir=a["genx"], root)
     firm = neighbor_firm(nb, region -> modeled_peak(root, nb, growth, region))
     settings = neighbor_settings(nb, thermal, storage, restore_retired, firm)
