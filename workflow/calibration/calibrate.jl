@@ -41,7 +41,8 @@
 # missing report and left out of the fit and the hold-out. For each region, fit_speed_scale finds the one factor on
 # onshore wind speed at hub height for which the generation simulated over the plant-years of --fit-years equals
 # EIA-923's. Offshore wind has a factor of its own, fitted the same way to Block Island (30 MW, in ISONE), the only
-# offshore plant. It has been online since December 2016, so its fit takes the years of --fit-years from 2017 on.
+# offshore plant in EIA-923 in these years. It has been online since December 2016, so its fit takes the years of
+# --fit-years from 2017 on.
 #
 # PV is calibrated in two steps, on hour means of TGW's weather with the sun at the middle of the hour (tgw.jl's
 # pv_weather). First, a clear-sky index mapping corrects TGW's GHI (RenewableCF's fit_kc_mapping): the clear-sky index

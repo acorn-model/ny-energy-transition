@@ -104,8 +104,8 @@ wind.
 Without calibration, the simulated 2019 generation was 35-78% above EIA-923's for onshore wind and 30-35% above for PV.
 The targets were not set for offshore wind, whose 2019 generation comes out 10% low (see "Offshore wind").
 
-The yearly bias (`annual.csv`) varies around the fitted value: 0.53-0.57 for NYIS wind, 0.62-0.77 for ISONE wind and
-0.66-0.74 for PJM wind. ISONE's rose from 0.62 in 2012 to 0.77 in 2015, and PJM's from 0.66 in 2012 to 0.73 in 2016.
+The yearly bias of onshore wind (`annual.csv`) varies around the fitted value: 0.53-0.57 for NYIS, 0.62-0.77 for ISONE
+and 0.66-0.74 for PJM. ISONE's rose from 0.62 in 2012 to 0.77 in 2015, and PJM's from 0.66 in 2012 to 0.73 in 2016.
 PJM's yearly bias since 2016 (0.726-0.738) is above the fitted 0.706, so its 2019 wind comes out 4.0% low. For PV,
 observed over uncalibrated generation is 0.73-0.84 by year. Calibrated PV is 0.91-1.03 times EIA-923's by year in NYIS
 (0.91-0.96 in 2012-2015, 1.02-1.03 in 2016-2019; 2012's 0.91 rests on one plant), 0.96-1.03 in ISONE and 0.97-1.04 in
@@ -152,7 +152,8 @@ By calendar month, the calibrated output over the three years is 0.89-1.06 times
 December-February and 0.93 times in June-August. Single months range from 0.79 to 1.43 times, and the 36 monthly values
 have a correlation of 0.83. EIA-923 has no hourly generation, so the daily cycle is not checked.
 
-Block Island has five turbines. A large wind farm loses more output to its own wakes, which the factor does not include.
+The factor includes the wake losses of Block Island's five turbines. A large wind farm loses a larger share to wakes, so
+its calibrated output may be too high.
 
 ### Timing
 
@@ -286,13 +287,13 @@ to EIA-923's total. Averaged over the twelve months it is 0.03 (NYIS), 0.07 (ISO
 | 11 | 0.88 | 0.95 | 0.89 | 0.96 | 0.90 | 0.94 |
 | 12 | 0.98 | 1.15 | 0.88 | 1.02 | 0.86 | 1.00 |
 
-Over December-February the mapped generation is 1.00 (NYIS), 1.03 (ISONE) and 0.95 (PJM) times EIA-923's, against
-1.14, 1.18 and 1.07 with one factor; over June-August it is 1.00, 0.98 and 1.03, against 0.94, 0.93 and 0.98.
-November and December come out low in all three regions (0.92, 0.88 and 0.88 over the two months), and
-these checks do not show why. ISONE's January comes out 30% high and its March 13% high, consistent with snow on the
-panels, which RenewableCF does not model. In the held-out 2019, the monthly ratios are 0.88-1.12 (NYIS), 0.82-1.21
-(ISONE) and 0.89-1.10 (PJM). Wind, whose terms do not vary by month, has monthly ratios of 0.92-1.14 over 2012-2018,
-highest in PJM from July to September.
+Over December-February the mapped generation is 1.00 (NYIS), 1.03 (ISONE) and 0.95 (PJM) times EIA-923's, against 1.14,
+1.18 and 1.07 with one factor; over June-August it is 1.00, 0.98 and 1.03, against 0.94, 0.93 and 0.98. November and
+December come out low in all three regions (0.92, 0.88 and 0.88 over the two months), and these checks do not show why.
+ISONE's January comes out 30% high and its March 13% high, consistent with snow on the panels, which RenewableCF does
+not model. In the held-out 2019, the monthly ratios are 0.88-1.12 (NYIS), 0.82-1.21 (ISONE) and 0.89-1.10 (PJM). Onshore
+wind, whose terms do not vary by month, has monthly ratios of 0.92-1.14 over 2012-2018, highest in PJM from July to
+September.
 
 ### Leaving out one site
 
@@ -485,7 +486,7 @@ order; the clear-sky index mapping uses all twelve USCRN stations:
 
 ## Assumptions
 
-- IESO takes NYIS's terms for every kind: EIA-860 and EIA-923 cover no Ontario plants.
+- IESO takes NYIS's onshore wind and PV terms: EIA-860 and EIA-923 cover no Ontario plants.
 - Every region's offshore wind takes the factor fitted to Block Island. The site table lists the plant as onshore_wind
   (`eia860_sites.jl` does not tell offshore wind apart). `calibrate.jl` finds it by its EIA-923 prime mover, WS, leaves
   it out of the onshore fits and keeps it in the hourly fleet. `cf_neighbors.jl` counts it among the 67 sites of
