@@ -25,7 +25,8 @@
 # new_england = "water", each weather year has its own energy: the market's level at normal water plus its share of the
 # year's release anomaly, which the rule of hq_water.toml gives from Québec's inflow since 1943 (`release_anomaly`). A
 # historical weather year takes its own water, and a year of a warmed climate the water of the historical year whose
-# weather it repeats (`water_deviation`). Zone D's energy goes no lower than [hq] zone_d_lowest_twh, so that its flow
+# weather it repeats (`water_deviation`). With [hq] runoff_change = "tgw", that water also has the change in TGW's runoff
+# over Hydro-Québec's basins between the two years, in energy. Zone D's energy goes no lower than [hq] zone_d_lowest_twh, so that its flow
 # still varies from hour to hour in the driest years. An energy beyond the limits puts every hour at the limit. With a
 # constant level, L is the same for every weather year and climate. In both cases a year's net flow also depends on its
 # weather.
@@ -57,6 +58,7 @@ include(joinpath(@__DIR__, "..", "weather", "tgw.jl"))
 include(joinpath(@__DIR__, "hq_water.jl"))
 
 const PARAMS = joinpath(REPO, "data", "ties")
+const HISTORICAL = "historical_1980_2019"
 const FIRST_WEATHER_YEAR = 1980        # TGW's experiments of 40 years repeat the weather from this year on
 const TEMPERATURES = joinpath(REPO, "data", "load", "montreal_temperatures")
 const ACORN_HOURS = DateTime(2019, 1, 1):Hour(1):DateTime(2019, 12, 31, 23)
@@ -190,17 +192,38 @@ function years_after(study, climate, y)
     return parse(Int, m[1]) - FIRST_WEATHER_YEAR
 end
 
-"""The deviation of Québec's inflow from its mean (TWh) in year `y` of `climate`: that of the historical year `after`
-years earlier in `record` (quebec_water.csv), whatever the climate."""
-water_deviation(record, climate, y, after) = record[y - after]
+"""TGW's runoff over Hydro-Québec's basins and its energy, for `water_deviation`: `mm` by experiment and year, and
+`twh_per_mm` of inflow."""
+struct Runoff
+    mm::Dict{Tuple{String, Int}, Float64}
+    twh_per_mm::Float64
+end
+
+"""
+    water_deviation(record, runoff, experiment, y, after)
+
+The deviation of Québec's inflow from its mean (TWh) in year `y` of a TGW `experiment`: that of the historical year
+`after` years earlier in `record` (quebec_water.csv). With a `runoff` (`nothing` leaves it out), it adds the energy of
+the change in TGW's runoff between the two years, from the experiment's first year on.
+"""
+function water_deviation(record, runoff, experiment, y, after)
+    base = record[y - after]
+    (runoff === nothing || after == 0 || y - after < FIRST_WEATHER_YEAR) && return base
+    mm(e, t) = get(runoff.mm, (e, t)) do
+        error("quebec_runoff.csv has no year $t of $e: run extract_runoff.jl and tgw_runoff.py for it, or set " *
+              "study.toml's [hq] runoff_change to none")
+    end
+    return base + runoff.twh_per_mm * (mm(experiment, y) - mm(HISTORICAL, y - after))
+end
 
 """The energy that Hydro-Québec releases beyond a normal year's (TWh) in the weather year `y` of `climate`: the release
-rule `rule` (hq_water.toml), simulated from the first year of `record`."""
-function release_anomaly(record, rule, study, climate, y)
+rule `rule` (hq_water.toml), simulated from the first year of `record`, with `runoff`'s change (`water_deviation`)."""
+function release_anomaly(record, runoff, rule, study, climate, y)
     after = years_after(study, climate, y)
     haskey(record, y - after) || error("quebec_water.csv has no year $(y - after)")
     years = (minimum(keys(record)) + after):y
-    release, _ = simulate_release([water_deviation(record, climate, t, after) for t in years], rule["inflow"],
+    e = experiment(study, climate, y)
+    release, _ = simulate_release([water_deviation(record, runoff, e, t, after) for t in years], rule["inflow"],
                                   rule["storage"])
     return last(release)
 end
@@ -352,6 +375,10 @@ function main(args)
     model(name) = TOML.parsefile(joinpath(a["params"], name))
     params, water = model("hq_schedule.toml"), model("hq_water.toml")
     record = read_water(joinpath(a["params"], "quebec_water.csv"))
+    hq["runoff_change"] in ("none", "tgw") ||
+        error("study.toml's [hq] runoff_change is $(hq["runoff_change"]): give none or tgw")
+    runoff = hq["runoff_change"] == "none" ? nothing :
+             Runoff(read_runoff(joinpath(a["params"], "quebec_runoff.csv")), water["runoff"]["twh_per_mm"])
     mode, necec = hq["chpe"], hq["necec"]
     mode in ("contract", "floor", "temperature") ||
         error("study.toml's [hq] chpe is $mode: give contract, floor or temperature")
@@ -376,7 +403,7 @@ function main(args)
         println("$(m.name): ", m.twh === nothing ? "$(l["normal_twh"]) TWh a year at normal water, plus " *
                 "$(l["share"]) of the year's release anomaly" : "$(m.twh) TWh a year")
         return function (y, loc)
-            anomaly = release_anomaly(record, water["rule"], study, climate, y)
+            anomaly = release_anomaly(record, runoff, water["rule"], study, climate, y)
             L = fixed === nothing ? level(max(m.lowest, l["normal_twh"] + l["share"] * anomaly)) : fixed
             return clamp.(L .+ flow_shape(m.model, m.shape, loc, tday), m.lo, m.hi)
         end
@@ -407,7 +434,7 @@ function main(args)
         write_schedule(out(y), columns)
         println("$y: ", join([@sprintf("%s %.2f TWh", s, sum(c) / 1e6) for (s, c) in columns], ", "),
                 @sprintf("; the water's release anomaly %.1f TWh",
-                         release_anomaly(record, water["rule"], study, climate, y)))
+                         release_anomaly(record, runoff, water["rule"], study, climate, y)))
         flush(stdout)
     end
 end

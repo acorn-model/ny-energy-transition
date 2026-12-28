@@ -366,6 +366,9 @@ Source_PJM_HTP_VFT_81 = 975.0
 #   -4.7 TWh in a year of normal water. "low" (-5.0 TWh), "central" (+1.0 TWh), "high" (+9.9 TWh) or a number of TWh
 #   (with the central level's shape) holds one level for every year.
 # - zone_d_lowest_twh: the lowest annual net import that "water" gives zone D, its lowest over any 12 months on record.
+# - runoff_change: the change in Québec's water with warming, in the future climates' years whose exports follow it.
+#   "none" gives each year the water of the historical year whose weather it repeats. "tgw" adds the change in TGW's
+#   runoff over Hydro-Québec's basins between the two years, 14 to 27 TWh a year on average.
 # - chpe: "temperature" (CHPE's Bid Quantity, 10.4 TWh a year, less cuts on days colder than -15 deg C in Montréal, which
 #   reach 56% at -20.5 deg C), "contract" (the Bid Quantity without cuts) or "floor" (the contract's minimum delivery,
 #   40% of the Bid Quantity, applied to each six-month capability period separately, with winter's cuts on the coldest
@@ -389,6 +392,7 @@ Source_PJM_HTP_VFT_81 = 975.0
 [hq]
 zone_d = "water"
 zone_d_lowest_twh = -6.6
+runoff_change = "none"
 chpe = "temperature"
 new_england = "water"
 new_england_shape = "surplus_2016_2022"
