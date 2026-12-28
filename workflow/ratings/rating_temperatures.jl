@@ -1,5 +1,5 @@
 # The temperatures at which thermal units' summer and winter ratings hold in New York's zones and the neighbor regions:
-# the table src/data/rating_temperatures.csv of GenXTools, for ACORN's option thermal_ratings.
+# the table src/data/rating_temperatures.csv of GenXTools, for ACORN's option thermal_derating.
 #
 # Usage, from the repository root:
 #   julia +1.12 --project=workflow workflow/ratings/rating_temperatures.jl <ERA5 zones> <EIA-930 folder> \

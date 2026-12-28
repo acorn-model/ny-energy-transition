@@ -2,7 +2,7 @@
 # irradiance scale for PV" and "Clear-sky index mapping for PV" (data/calibration/README.md). It compares three
 # simulated fleets with EIA-930's hourly solar for ISONE and PJM: the uncalibrated fleet from TGW's instantaneous
 # weather (divided by its mean, the same series as the epsilon correction used until 15 December 2026), the same with
-# an irradiance scale fitted to the same plant-years (RenewableCF's fit_pv, used until 14 December 2026), and the fleet
+# an irradiance scale fitted to the same plant-years (GridWeather's fit_pv, used until 14 December 2026), and the fleet
 # that cf_runs.jl computes with the terms: hour means, GHI corrected by the clear-sky index mapping, and the region's
 # fitted losses. The workflow does not run this script.
 #

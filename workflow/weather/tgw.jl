@@ -1,11 +1,11 @@
 # Helpers for TGW weather extracted at grid cells by extract_tgw_sites.jl, shared by cf_runs.jl, cf_neighbors.jl and
 # calibration/calibrate.jl (each includes study.jl first, then this file): an extraction's weather tables, the 8,760
-# hours of a year without 29 February (RenewableCF.standard_hours), the weather of several years at once, the wind
+# hours of a year without 29 February (GridWeather.standard_hours), the weather of several years at once, the wind
 # model, the PV weather (hour means, with GHI corrected by the clear-sky index mapping), the nearest extracted cell of a
 # site, calibration terms and the capacity factors.
 #
 # Hub-height wind: a power law whose exponent is found each hour from TGW's own wind at two heights, 10 m (U10 and V10)
-# and the lowest model level (WSPD): RenewableCF's TwoHeightPowerLaw. The exponent therefore follows the weather of each
+# and the lowest model level (WSPD): GridWeather's TwoHeightPowerLaw. The exponent therefore follows the weather of each
 # hour, over land and sea and in every climate (docs/study_design.md). The runs' wind units have hubs at 100 m
 # (HUB_HEIGHT).
 #
@@ -13,17 +13,17 @@
 # the values at the two ends of the hour ending at each stamp (GHI, temperature and wind speed), with the sun's position
 # at the middle of the hour (PV_SUN_OFFSET). ACORN's load is stamped at the start of its hour, so the PV series are
 # written at the start of theirs too (start_of_hour). With a clear-sky index mapping (calibrate.jl's
-# data/calibration/kc_mapping_tgw.csv), each cell's GHI is then corrected by RenewableCF.correct_ghi, one weather year
+# data/calibration/kc_mapping_tgw.csv), each cell's GHI is then corrected by GridWeather.correct_ghi, one weather year
 # at a time: an hour's quantile level is taken within its cell's year (pv_weather).
 #
 # Calibration terms (optional): a CSV table with columns region (NYIS for New York, or ISONE, PJM or IESO), kind
 # (onshore_wind, offshore_wind, utility_pv or distributed_pv) and any of:
-# - one or both of RenewableCF's site-table columns speed_scale and speed_offset, which each wind site of the row's
+# - one or both of GridWeather's site-table columns speed_scale and speed_offset, which each wind site of the row's
 #   region and kind takes as they are. calibrate.jl fits speed_scale alone.
-# - losses (PV only): the DC losses of each PV site of the row's region and kind (RenewableCF's site-table column),
+# - losses (PV only): the DC losses of each PV site of the row's region and kind (GridWeather's site-table column),
 #   fitted to the weather corrected by the clear-sky index mapping. Terms therefore need the mapping (read_kc_mapping).
 # Other columns are ignored, such as bias, fit_years, plants and source in the table calibrate.jl writes
-# (data/calibration/terms_tgw.csv). Wind sites without a row keep RenewableCF's defaults, which leave the capacity
+# (data/calibration/terms_tgw.csv). Wind sites without a row keep GridWeather's defaults, which leave the capacity
 # factors uncalibrated. Every PV site needs losses: with terms, a PV site whose region and kind have no row, or blank
 # losses, is an error (site_table_for). A table with an epsilon column, from an earlier calibrate.jl, is an error too:
 # its wind series would be uncalibrated. The regions are balancing authorities: cf_neighbors.jl gives PJM_East's and
@@ -33,7 +33,7 @@ using Arrow
 using CSV
 using DataFrames
 using Dates
-using RenewableCF
+using GridWeather
 using Statistics
 
 const CALIBRATION_COLUMNS = ("speed_scale", "speed_offset")
@@ -50,9 +50,9 @@ const WIND_COLUMNS = [:wind_speed, :wind_speed_upper, :temperature, :pressure, :
     pv_weather(w, latitude, longitude, mapping)
 
 The PV weather of a cell (at `latitude`, `longitude`) from its weather table `w` (one weather year of TGW's
-instantaneous values): time and hour means of ghi, temperature and wind_speed (RenewableCF.hour_means; an hour that
+instantaneous values): time and hour means of ghi, temperature and wind_speed (GridWeather.hour_means; an hour that
 follows a gap in `w`, such as 1 March 00:00 without 29 February, keeps its own values), with GHI corrected by the
-clear-sky index mapping `mapping` (RenewableCF.correct_ghi) unless it is `nothing`.
+clear-sky index mapping `mapping` (GridWeather.correct_ghi) unless it is `nothing`.
 """
 function pv_weather(w::AbstractDataFrame, latitude::Real, longitude::Real, mapping)
     out = DataFrame(time=w.time)
@@ -67,7 +67,7 @@ end
 """
     read_kc_mapping(path, terms)
 
-The clear-sky index mapping of TGW's GHI in `path` (RenewableCF.KcMapping, from a table such as calibrate.jl's
+The clear-sky index mapping of TGW's GHI in `path` (GridWeather.KcMapping, from a table such as calibrate.jl's
 data/calibration/kc_mapping_tgw.csv), or `nothing` if `path` is `nothing`. Calibration terms (`terms`, not `nothing`)
 without a mapping are an error, since their PV losses were fitted to the corrected weather.
 """
@@ -83,7 +83,7 @@ end
 """
     weather_tables(path; cells = nothing)
 
-The weather tables of one tgw_<year>.arrow, by cell, in RenewableCF's columns: time, wind_speed (the 10 m wind's
+The weather tables of one tgw_<year>.arrow, by cell, in GridWeather's columns: time, wind_speed (the 10 m wind's
 speed from U10 and V10), wind_speed_upper (the lowest model level's, WSPD), temperature (T2), pressure (PSFC),
 specific_humidity (from the mixing ratio Q2) and ghi (SWDOWN). With `cells`, only those cells.
 """
@@ -106,7 +106,7 @@ end
     fill_hours(w, year)
     fill_hours(w, hours)
 
-Every standard hour of `year` (RenewableCF.standard_hours), or the given `hours`. An hour the extraction lacks takes
+Every standard hour of `year` (GridWeather.standard_hours), or the given `hours`. An hour the extraction lacks takes
 the weather of the next hour it has, or of the last hour at the end. Returns the table and the number of hours filled.
 """
 fill_hours(w::AbstractDataFrame, year::Integer) = fill_hours(w, standard_hours(year))
@@ -187,7 +187,7 @@ function read_terms(path)
     unknown = setdiff(unique(t.region), TERMS_REGIONS)
     isempty(unknown) || error("$path has rows for $(join(unknown, ", ")): the terms' regions are the balancing " *
                               "authorities $(join(TERMS_REGIONS, ", "))")
-    pv = in.(t.kind, Ref(RenewableCF.PV_KINDS))
+    pv = in.(t.kind, Ref(GridWeather.PV_KINDS))
     label(rows) = join(t.region[rows] .* " " .* t.kind[rows], ", ")
     if LOSSES_COLUMN in names(t)
         bad = [!ismissing(x) && !(0 <= x < 1) for x in t.losses]
@@ -201,20 +201,20 @@ end
 """
     site_table_for(site_names, kinds, latitudes, longitudes, regions, terms)
 
-RenewableCF's site table for the given sites, with wind hubs at HUB_HEIGHT, each wind site's calibration columns
-(speed_scale, speed_offset) and each PV site's losses from `terms` (by region and kind), or RenewableCF's defaults
+GridWeather's site table for the given sites, with wind hubs at HUB_HEIGHT, each wind site's calibration columns
+(speed_scale, speed_offset) and each PV site's losses from `terms` (by region and kind), or GridWeather's defaults
 where `terms` is `nothing` or has no row for a wind site. With `terms`, a PV site without losses (no row for its
 region and kind, or a blank value) is an error.
 """
 function site_table_for(site_names, kinds, latitudes, longitudes, regions, terms)
     sites = DataFrame(name=site_names, kind=kinds, latitude=latitudes, longitude=longitudes,
-                      hub_height=[k in RenewableCF.WIND_KINDS ? HUB_HEIGHT : missing for k in kinds])
+                      hub_height=[k in GridWeather.WIND_KINDS ? HUB_HEIGHT : missing for k in kinds])
     if terms !== nothing
         rows = Dict((r.region, r.kind) => r for r in eachrow(terms))
         for c in intersect(names(terms), CALIBRATION_COLUMNS)
             sites[!, c] = [haskey(rows, (r, k)) ? rows[(r, k)][c] : missing for (r, k) in zip(regions, kinds)]
         end
-        pv = in.(kinds, Ref(RenewableCF.PV_KINDS))
+        pv = in.(kinds, Ref(GridWeather.PV_KINDS))
         loss(r, k) = haskey(rows, (r, k)) && LOSSES_COLUMN in names(terms) ? rows[(r, k)][LOSSES_COLUMN] : missing
         sites[!, LOSSES_COLUMN] = [p ? loss(r, k) : missing for (p, r, k) in zip(pv, regions, kinds)]
         none = findall(pv .& ismissing.(sites[!, LOSSES_COLUMN]))
@@ -230,7 +230,7 @@ end
 """
     tgw_capacity_factors(sites, weather, cell_of, mapping)
 
-Capacity factors of RenewableCF's site table `sites`, each site taking the weather of its cell (`cell_of[name]`): for
+Capacity factors of GridWeather's site table `sites`, each site taking the weather of its cell (`cell_of[name]`): for
 wind sites, the wind at hub height by WIND_MODEL; for PV sites, pv_weather's hour means, with GHI corrected by
 `mapping` unless it is `nothing`, and the sun at the middle of the hour, stamped at the start of the hour
 (start_of_hour). `weather` holds one weather year.
@@ -240,11 +240,11 @@ function tgw_capacity_factors(sites, weather, cell_of, mapping)
     pv = Dict{String, DataFrame}()          # by cell: a cell's PV sites share its PV weather
     for s in eachrow(sites)
         c = cell_of[s.name]
-        w[s.name] = s.kind in RenewableCF.WIND_KINDS ? weather[c] :
+        w[s.name] = s.kind in GridWeather.WIND_KINDS ? weather[c] :
                     get!(() -> pv_weather(weather[c], s.latitude, s.longitude, mapping), pv, c)
     end
     cf = capacity_factors(sites, w; WIND_MODEL..., sun_offset=PV_SUN_OFFSET)
-    return start_of_hour(cf, sites.name[in.(sites.kind, Ref(RenewableCF.PV_KINDS))])
+    return start_of_hour(cf, sites.name[in.(sites.kind, Ref(GridWeather.PV_KINDS))])
 end
 
 """

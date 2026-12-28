@@ -43,7 +43,7 @@ are not all zero. The bias is the observed over the uncalibrated generation in t
   its ratio form (Cannon et al. 2015, https://doi.org/10.1175/JCLI-D-14-00754.1): an hour's kc x, at quantile level τ
   within its cell's year, becomes Q_stations(τ) x / Q_TGW(τ), capped at the largest station kc in the month's window.
   Hours with the sun lower are scaled by the month's low-sun factor: the ratio of corrected to uncorrected GHI over
-  TGW's hours with cos z from 0.15 to 0.30. Second, RenewableCF's `fit_pv_losses` fits each region's DC losses, one
+  TGW's hours with cos z from 0.15 to 0.30. Second, GridWeather's `fit_pv_losses` fits each region's DC losses, one
   value in place of PVWatts' 0.1408, so that the generation simulated from the corrected weather matches EIA-923's over
   the fitted plant-years. The remaining bias goes into the losses rather than into an irradiance scale, which would
   again lower the irradiance of the clear hours that the mapping corrects. Each generator keeps its tracking, tilt,
@@ -81,7 +81,7 @@ after a change in the terms or the wind model.
 The file's other rows (offshore wind outside ISONE, distributed PV and IESO) copy these (see "Assumptions"). `bias` is
 for information: `tgw.jl` reads only `speed_scale` and `losses`.
 
-RenewableCF's default wind sites have no losses (`losses = 0`: no availability, wake or curtailment losses), so the
+GridWeather's default wind sites have no losses (`losses = 0`: no availability, wake or curtailment losses), so the
 speed scale includes their effect. For PV, the fitted losses of 0.17-0.20 replace PVWatts' 0.1408. With the mapping and
 PVWatts' losses, the simulated generation over 2012-2018 is 3% (PJM), 5% (NYIS) and 7% (ISONE) above EIA-923's, against
 29-33% above without the mapping; the extra 3-6 points of loss take up that remainder, whatever its cause (availability,
@@ -225,7 +225,7 @@ bias), `holdout.png` (2019, simulated over observed), `monthly.png` (calibrated 
 In "TGW's irradiance at ground stations" below, TGW's GHI is 6-7% above the stations' in hours clear at both and
 52-60% above in hours cloudy at a station, and TGW is clear in 60-68% of daytime hours against 35-47% at the stations.
 One factor of 0.75-0.79 on the irradiance or on the output lowers the clear hours by 21-25%. The clear-sky index
-mapping ("Method") corrects the distribution of TGW's clear-sky index kc instead; RenewableCF's README gives its
+mapping ("Method") corrects the distribution of TGW's clear-sky index kc instead; GridWeather's README gives its
 formulas.
 
 ### Stations
@@ -290,7 +290,7 @@ to EIA-923's total. Averaged over the twelve months it is 0.03 (NYIS), 0.07 (ISO
 Over December-February the mapped generation is 1.00 (NYIS), 1.03 (ISONE) and 0.95 (PJM) times EIA-923's, against 1.14,
 1.18 and 1.07 with one factor; over June-August it is 1.00, 0.98 and 1.03, against 0.94, 0.93 and 0.98. November and
 December come out low in all three regions (0.92, 0.88 and 0.88 over the two months), and these checks do not show why.
-ISONE's January comes out 30% high and its March 13% high, consistent with snow on the panels, which RenewableCF does
+ISONE's January comes out 30% high and its March 13% high, consistent with snow on the panels, which GridWeather does
 not model. In the held-out 2019, the monthly ratios are 0.88-1.12 (NYIS), 0.82-1.21 (ISONE) and 0.89-1.10 (PJM). Onshore
 wind, whose terms do not vary by month, has monthly ratios of 0.92-1.14 over 2012-2018, highest in PJM from July to
 September.
@@ -327,7 +327,7 @@ at Ithaca and Elkins and 50% at Cape Charles. In December-February the left-out 
 
 ## Epsilon against an irradiance scale for PV
 
-Before the clear-sky index mapping, PV was calibrated by RenewableCF's `fit_pv` until 14 December 2026, and until 15
+Before the clear-sky index mapping, PV was calibrated by GridWeather's `fit_pv` until 14 December 2026, and until 15
 December by epsilon, one factor on the output: the observed over the uncalibrated generation. `fit_pv` fits one scale
 for each region on TGW's GHI, applied before the PV model and chosen so that the simulated generation matches EIA-923's
 summed over the fit years. Fitted to the same plant-years as epsilon, it is 0.770 for ISONE and 0.794 for PJM; NYIS has
@@ -494,7 +494,7 @@ order; the clear-sky index mapping uses all twelve USCRN stations:
 - Distributed PV takes the clear-sky index mapping and its region's utility PV losses: EIA-923 has no plant-level
   generation for it, so its bias is assumed to equal that of the region's utility plants.
 - The fits use IEC class composite power curves at EIA-860's hub heights, while `cf_runs.jl` and `cf_neighbors.jl` use
-  RenewableCF's default turbines (NREL's 2020 ATB 5.5 MW reference turbine onshore, 15 MW offshore) at 100 m. We assume
+  GridWeather's default turbines (NREL's 2020 ATB 5.5 MW reference turbine onshore, 15 MW offshore) at 100 m. We assume
   that the speed scale fitted with the IEC curves at those heights holds for the default turbines at 100 m.
 - Each wind generator's IEC class comes from its design wind speed (class III up to 7.5 m/s, II up to 8.5 m/s, I above).
   EIA-860 also reports a wind quality class, which is not used. Holiday Hill Community Wind (ISONE, 5 MW) has neither a
@@ -515,7 +515,7 @@ order; the clear-sky index mapping uses all twelve USCRN stations:
 - One mapping serves every region and site: the stations and TGW's cells are pooled over NYIS, ISONE and PJM. "Leaving
   out one site" gives the error this leaves at each station: TGW's GHI 0.95-1.04 times the station's over the year,
   0.93-1.12 in December-February.
-- RenewableCF does not model snow on the panels. The fitted losses take up its effect on annual generation, but not its
+- GridWeather does not model snow on the panels. The fitted losses take up its effect on annual generation, but not its
   timing (see "Monthly generation").
 - Hours with the sun below 8.6° at the middle of the hour (cos z under 0.15) take the month's low-sun factor rather
   than a mapping of their own: the clear-sky GHI is small at low sun, so a small error in it changes kc by a large

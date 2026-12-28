@@ -1,5 +1,5 @@
 # Timing and memory experiments on the production series, before the production batch: three runs, four weather
-# years and six variants (72 jobs), with the neighboring regions as load and generators (ACORN's neighbors = "nodes").
+# years and six variants (72 jobs), with the neighboring regions as load and generators (ACORN's neighbors = "modeled").
 #
 # Runs of the policy cp_rng (Current Policy with RNG), from data/genx/cp_rng/combined_capacity_multIter_p3.csv:
 # - cp_rng/lc, the least-cost solution;
@@ -51,7 +51,7 @@ climates = ["historical"]
 solver = "site"
 series = ["time_series/{climate}/shared", "time_series/{climate}/runs/{run}", "time_series/{climate}/ties",
           "time_series/{climate}/ties/cp_rng", "time_series/{climate}/neighbors"]
-options = { neighbors = "nodes", overlap_days = 7 }
+options = { neighbors = "modeled", overlap_days = 7 }
 
 [[runs]]
 name = "cp_rng/lc"
@@ -79,7 +79,7 @@ options = { results_detail = "full" }
 
 [[variants]]
 name = "sources"
-options = { neighbors = "sources" }
+options = { neighbors = "fixed_price" }
 
 [[variants]]
 name = "old_defaults"

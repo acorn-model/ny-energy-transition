@@ -2,7 +2,7 @@
 
 The study models Hydro-Québec's trade with New York and New England as four ties, and with Ontario as a fifth. ACORN,
 the study's hourly model of New York's grid, follows a fixed hourly schedule of each (`tie_schedule_<year>.csv`, read
-with its option `source_schedules: "fixed"`). This folder holds the data and the fitted models behind the schedules.
+with its option `scheduled_ties: true`). This folder holds the data and the fitted models behind the schedules.
 `workflow/ties/hq_schedule.jl` writes them for each weather year, with the settings of `study.toml`'s `[hq]`. Flows are
 in MW and positive out of Québec, so a negative flow is an export to Québec.
 
@@ -290,8 +290,8 @@ line's flow by about 140 MW. Millstone (bus 21), the third, is a generator's 24 
 capacity of GenX's line from Québec to New England: 1,826 MW existing for the older lines, and the capacity that the
 run's solution adds, 1,200 MW, for NECEC.
 
-The two New England ties need `neighbors = "nodes"`, which gives New England its own load. With `neighbors = "sources"`,
-New York would take all of their power, so those runs need `new_england = "none"`.
+The two New England ties need `neighbors = "modeled"`, which gives New England its own load. With
+`neighbors = "fixed_price"`, New York would take all of their power, so those runs need `new_england = "none"`.
 
 ## Ontario
 
@@ -356,7 +356,7 @@ We use bus 103, which puts the least on the line to zone D. The two lines at Nia
 MW, which depends on the season and the direction, and their flows mostly cancel. `workflow/runs/build_runs.jl` adds the
 tie's row to each run's `external_interconnects.csv`.
 
-Like New England's ties, Ontario's needs `neighbors = "nodes"`; runs with `neighbors = "sources"` need
+Like New England's ties, Ontario's needs `neighbors = "modeled"`; runs with `neighbors = "fixed_price"` need
 `ontario = "none"`.
 
 ### Limits of the schedule

@@ -31,11 +31,11 @@
 # - simulation.json with study.toml's [options], fuel_price_file (fuel/<[fuel] file>), neighbor_ev = true when [load]
 #   neighbor_ev_efs is true, neighbor_renewables = "bus" when [neighbors] renewables is "bus" (ACORN then builds one
 #   wind, one solar and one hydro unit per neighbor bus), hydrogen_fuel when the policy sets it (with "rng", ACORN
-#   reports the stack CO2 of New York's hydrogen units as biogenic, and with neighbors = "nodes" also the neighbors',
+#   reports the stack CO2 of New York's hydrogen units as biogenic, and with neighbors = "modeled" also the neighbors',
 #   in co2_biogenic_t rather than co2_t), and load_scaling from load_scaling.json.
 #   Before load_scaling.jl has written that file (it needs the runs' distributed PV series), the reference run's
 #   load_scaling is removed, so that ACORN stops on a run whose levels are not yet set;
-# - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "nodes" option: the neighboring regions'
+# - config/neighbors/ from GenXTools.build_neighbors, for ACORN's neighbors = "modeled" option: the neighboring regions'
 #   fleets from GenX's neighbor zones of the same solution, their load buses, and the monthly load factors.
 #   PJM_East's and PJM_Rest's buses take the shares of bus_shares, and ISONE's and IESO's their tie-rating shares.
 #   Their nuclear units are priced from the GenX case, and their hydrogen units take their heat rates from it and the
@@ -70,8 +70,9 @@
 #   With [hq] new_england, external_interconnects.csv also gets New England's trades with Hydro-Québec, which
 #   GenXTools' line map leaves out (add_new_england!): HQ_NE, the lines in service before 2026, at the GenX line's
 #   existing capacity, and HQ_NECEC at the capacity that the run's solution adds to it, both at [hq] new_england_bus.
-#   ACORN's runs with neighbors = "nodes" hold them to the schedules of ties/hq_schedule.jl. With [hq] ontario, the file
-#   gets Ontario's trade with Québec in the same way (add_ontario!): HQ_ON, at the capacity of GenX's line between them.
+#   ACORN's runs with neighbors = "modeled" hold them to the schedules of ties/hq_schedule.jl. With [hq] ontario, the
+#   file gets Ontario's trade with Québec in the same way (add_ontario!): HQ_ON, at the capacity of GenX's line between
+#   them.
 # It also writes [fuel]'s weekly fuel prices to <data root>/fuel/<[fuel] file> (write_fuel_prices) and each run's build
 # log to <data root>/logs/<policy>/build_<run>.log. ACORN does not read config/gen/'s COST_1; for New York's gas units
 # it holds their heat rate times their zone's mean gas price in [acorn] fuel_prices, which equals the zone's yearly mean
@@ -88,6 +89,7 @@
 # --force. The load buses, the neighbors' hydrogen price and the options are set every time. Run folders of the layout
 # before the policy level (runs/lc/, runs/min<i>/, runs/max<i>/) are left as they are, and the scripts no longer read
 # them.
+# A run whose simulation.json has options under names from before ACORN v1.6.0 is an error: rebuild it with --force.
 # A run built before PJM was split into PJM_East and PJM_Rest, whose config/grid/bus_config.csv has the zone PJM, is
 # an error: rebuild it with --force, from an ACORN checkout whose reference run has the two regions.
 
@@ -395,12 +397,20 @@ function add_ontario!(out, genx_case, hq)
     return mw
 end
 
+# The names before ACORN v1.6.0 of the options that study.toml or ACORN's reference run sets. ACORN stops on a run that
+# sets an option under both its old and its new name.
+const OLD_OPTION_NAMES = ("interconnect_prices", "source_schedules", "internal_interface_slack", "interface_penalty",
+                          "zonal_shedding", "source_reservation")
+
 """Set this study's options, interface_limits, neighbor_ev (removed when false), neighbor_renewables (removed when
 "units"), hydrogen_fuel (removed when `nothing`) and load_scaling (removed when `scaling` is `nothing`) in a run's
 simulation.json, keeping the order of its keys."""
 function set_options!(path, options, order, fuel, scaling, neighbor_ev::Bool, renewables, hydrogen_fuel,
                       interface_limits)
     config = JSON.parsefile(path)
+    old = filter(k -> haskey(config, k), collect(OLD_OPTION_NAMES))
+    isempty(old) || error("$path has options under names from before ACORN v1.6.0 ($(join(old, ", "))): rebuild the " *
+                          "run with --force")
     config["_comment"] = options["_comment"]
     config["fuel_price_file"] = "fuel/$fuel"
     for k in order
@@ -479,9 +489,8 @@ function main(args)
     restore_retired = String.(get(nb, "restore_retired", String[]))
     fleet = get(nb, "fleet", Dict{String,Any}())
     acorn_version = VersionNumber(TOML.parsefile(joinpath(a["acorn"], "Project.toml"))["version"])
-    acorn_version >= v"1.5.0" ||
-        error("ACORN $acorn_version (--acorn) is too old for this study: batch/production.jl's " *
-              "thermal_ratings needs ACORN v1.5.0 or later")
+    acorn_version >= v"1.7.0" ||
+        error("ACORN $acorn_version (--acorn) is too old for this study, which uses ACORN v1.7.0")
     growth = neighbor_growth(study, a["efs-dir"]; genx_dir=a["genx"], root)
     firm = neighbor_firm(nb, region -> modeled_peak(root, nb, growth, region))
     settings = neighbor_settings(nb, thermal, storage, restore_retired, firm)

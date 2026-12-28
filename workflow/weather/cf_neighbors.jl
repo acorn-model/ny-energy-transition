@@ -1,4 +1,4 @@
-# ACORN's series for the neighboring regions' wind, solar and hydro units (the neighbors = "nodes" option): onshore
+# ACORN's series for the neighboring regions' wind, solar and hydro units (the neighbors = "modeled" option): onshore
 # wind and PV from TGW weather extracted at the neighbors' sites, offshore wind from the weather of one site for each
 # region, and hydro from New York's series (below). The wind and PV series are uncalibrated unless --terms is given.
 #
@@ -26,7 +26,7 @@
 #
 # Each region's capacity factor of a technology: ISO-NE's, PJM_East's and PJM_Rest's onshore wind is the weighted mean
 # over the sites of their EIA-860 onshore wind generators, and their utility and distributed PV the weighted mean over
-# the sites of their utility PV generators, computed with RenewableCF's utility PV and distributed PV models
+# the sites of their utility PV generators, computed with GridWeather's utility PV and distributed PV models
 # respectively. PJM's generators go to PJM_East or PJM_Rest by state and coordinates (pjm_region, in pjm.jl). A site's
 # weight is the capacity of the first EIA-860 generator at its coordinates (sites.jl keeps one site per coordinate
 # pair). IESO, which EIA-860 does not cover, takes the unweighted mean over the Ontario grid's points for every
