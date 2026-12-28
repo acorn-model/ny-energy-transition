@@ -1,21 +1,21 @@
-# When TGW's sunlight was computed: whether WRF ran each week with a fixed or an adaptive time step, how often it
-# computed sunlight and, in the weeks with a fixed step, which sun the sunlight at the hours' stamps is for. tgw.jl's
-# sunlight_at_stamp uses the last to correct those weeks.
+# The timing of TGW's sunlight: for each week, whether WRF ran with a fixed or an adaptive time step, how often it
+# computed sunlight and, with a fixed step, the minutes from each hour to the sun's position it used. sunlight_at_stamp
+# in tgw.jl corrects those weeks with these minutes.
 #
 # Usage, from the repository root, on a machine that holds the TGW files (<TGW directory>/<experiment>/hourly/*.nc):
 #   julia +1.12 --project=workflow workflow/weather/tgw_radiation.jl <TGW directory>
 #   julia +1.12 --project=workflow workflow/weather/tgw_radiation.jl <TGW directory> --experiments historical_1980_2019
 # It reads the attributes of every weekly file, and two hours of the sunlight in the weeks with a fixed step. --out
-# writes another file.
+# names another output file.
 #
-# Writes data/weather/tgw_radiation.csv, which is in git: one row for each run of weeks with the same settings, with the
-# columns
+# Writes data/weather/tgw_radiation.csv, which is in git: one row for each period with the same settings and shift, with
+# the columns
 # - experiment: the TGW experiment's folder;
 # - first_hour, last_hour: the hours covered (UTC), from the first file's first hour to the last file's last;
 # - time_step: "adaptive" if the files have WRF's attribute ADAPT_DT_MAX, which WRF writes only for runs with an
 #   adaptive time step, otherwise "fixed";
 # - radiation_minutes: the time between computations of sunlight (RADT);
-# - sun_shift: with a fixed step, the minutes from an hour's stamp to the time whose sun the sunlight is for, negative
+# - sun_shift: with a fixed step, the minutes from an hour's stamp to the sun's position used for its sunlight, negative
 #   if earlier (sun_shift below); blank with an adaptive step, where it differs from hour to hour;
 # - weeks: the number of files.
 # It stops if a file has SWINT_OPT other than 0: WRF then interpolated the sunlight itself.
@@ -33,8 +33,8 @@ const SHIFT_HOUR = 12            # UTC, an hour in which the line between night 
 """
     cos_zenith(time, latitude, longitude)
 
-The cosine of the sun's zenith angle as WRF 4.2.1 computes it (radconst and calc_coszen in module_radiation_driver.F),
-so that sun_shift finds WRF's sun rather than the difference between two ways to compute it.
+The cosine of the sun's zenith angle as WRF 4.2.1 computes it (radconst and calc_coszen in module_radiation_driver.F).
+sun_shift uses WRF's own formula, so a difference between two formulas isn't counted as a shift.
 """
 function cos_zenith(time::DateTime, latitude, longitude)
     minutes = Dates.value(time - DateTime(year(time))) / 60_000
@@ -50,9 +50,9 @@ end
 """
     sun_shift(sunlight, time, latitude, longitude)
 
-The minutes from `time` to the time whose sun the map of sunlight (SWDOWN) is for: the shift at which the places with
-the sun up match the places with sunlight best, to a quarter of a minute. If several shifts match equally well, their
-middle.
+The minutes from `time` to the time of the sun's position that the map of sunlight (SWDOWN) was computed for: the
+shift, to a quarter of a minute, at which the places where the sun is up best match the places with sunlight. If
+several shifts match equally well, it returns their middle.
 """
 function sun_shift(sunlight, time::DateTime, latitude, longitude)
     lit = sunlight .> 0
@@ -89,7 +89,7 @@ function file_settings(path)
 end
 
 """The files' settings (in time order), with neighboring files of the same settings in one row. Weeks whose shifts are
-within half a minute of each other have the same shift, and their row has the median."""
+within half a minute of each other count as having the same shift, and their row has the median."""
 function merge_weeks(experiment, files)
     same(a, b) = a.time_step == b.time_step && a.radiation_minutes == b.radiation_minutes &&
                  a.last_hour + Hour(1) == b.first_hour &&
@@ -107,7 +107,7 @@ function merge_weeks(experiment, files)
 end
 
 function main(args)
-    s = ArgParseSettings(; description="When TGW's sunlight was computed")
+    s = ArgParseSettings(; description="The timing of TGW's sunlight")
     @add_arg_table! s begin
         "tgw_dir"
             required = true

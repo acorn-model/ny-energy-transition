@@ -1,7 +1,8 @@
 # data/weather
 
 - `offshore_sites.csv`: the place whose weather each neighboring region's offshore wind takes.
-- `tgw_radiation.csv`: when TGW's runs computed sunlight, by week.
+- `tgw_radiation.csv`: how often TGW's runs computed sunlight, and by how many minutes its sun's position is off, for
+  each period.
 
 ## Offshore sites
 
@@ -47,10 +48,10 @@ together: in ERA5, the daily mean winds at their two points have a correlation o
 ERA5 is Copernicus Climate Change Service's hourly data on single levels (https://doi.org/10.24381/cds.adbb2d47), read
 through Open-Meteo, and the buoy's record comes from NOAA's National Data Buoy Center (station 44025).
 
-## When TGW's sunlight was computed
+## Timing of TGW's sunlight
 
-TGW's WRF runs computed sunlight at intervals and kept each value until the next time. `tgw_radiation.csv` has one row
-for each run of weeks with the same settings, for all nine experiments:
+TGW's weather model, WRF, computed sunlight at intervals and kept each value until the next computation.
+`tgw_radiation.csv` has one row for each period with the same settings and shift, for all nine TGW experiments:
 
 | Column | Meaning |
 | --- | --- |
@@ -58,11 +59,11 @@ for each run of weeks with the same settings, for all nine experiments:
 | `first_hour`, `last_hour` | the hours covered, UTC |
 | `time_step` | `adaptive` or `fixed` |
 | `radiation_minutes` | the minutes between two computations of sunlight (WRF's `RADT`) |
-| `sun_shift` | with a fixed time step, the minutes from each hour to the time whose sun its sunlight is for, negative if earlier; blank with an adaptive one, where it differs from hour to hour |
+| `sun_shift` | with a fixed time step, the minutes from each hour to the sun's position used for its sunlight (-5: the sun 5 minutes before the hour); blank with an adaptive time step, where it differs from hour to hour |
 | `weeks` | the number of weekly files |
 
 `workflow/weather/tgw_radiation.jl` writes the table from TGW's weekly files (Jones et al., 2022,
-https://doi.org/10.57931/1885756). It finds `sun_shift` from the line between night and day in TGW's sunlight at 12:00
-UTC, on the first and last day of each week with a fixed time step. All 938 such weeks have the same shift on both days.
-`workflow/weather/tgw.jl` uses the table to correct the sunlight of these weeks; `docs/study_design.md` ("Wind and PV
-series") explains why.
+https://doi.org/10.57931/1885756). It finds `sun_shift` by matching the line between night and day in TGW's sunlight to
+the sun's position, at 12:00 UTC on the first and last day of each week with a fixed time step. In all 938 such weeks,
+the two days give the same shift. `workflow/weather/tgw.jl` uses the table to correct the sunlight of these weeks;
+`docs/study_design.md` ("Wind and PV series") explains why.

@@ -9,10 +9,10 @@
 # hour, over land and sea and in every climate (docs/study_design.md). The runs' wind units have hubs at 100 m
 # (HUB_HEIGHT).
 #
-# Sunlight: WRF recomputes it every 12 minutes in most weeks, for the sun at the middle of the interval that follows,
-# and holds it until the next time. In the weeks that TGW ran with a fixed time step, every hour's stamp falls at the
-# same place in this interval, so the sunlight is always for a sun up to 6 minutes earlier or later. weather_tables
-# moves these values to the stamp (sunlight_at_stamp), by the shifts in data/weather/tgw_radiation.csv
+# Sunlight: in most weeks WRF computes it every 12 minutes, for the sun's position at the middle of the 12 minutes that
+# follow, and keeps it until the next computation. In a week with a fixed time step, every hour falls at the same place
+# in this interval, so its sunlight is for the sun the same number of minutes earlier or later (at most 6).
+# weather_tables corrects these values (sunlight_at_stamp) with the shifts in data/weather/tgw_radiation.csv
 # (tgw_radiation.jl).
 #
 # PV weather: TGW's values are instantaneous at its UTC stamps, and a PV series is computed from hour means, the mean of
@@ -92,7 +92,7 @@ end
     read_radiation(experiment; path = RADIATION_PATH)
 
 When a TGW experiment's sunlight was computed, from tgw_radiation.jl's table: first_hour, last_hour (UTC), time_step
-("fixed" or "adaptive") and sun_shift (minutes), one row for each run of weeks with the same settings.
+("fixed" or "adaptive") and sun_shift (minutes), one row for each period with the same settings and shift.
 """
 function read_radiation(experiment::AbstractString; path=RADIATION_PATH)
     t = CSV.read(path, DataFrame; types=Dict(:experiment => String, :time_step => String))
@@ -107,9 +107,9 @@ end
 """
     sun_shifts(times, radiation)
 
-For each of `times` (UTC, in order), the minutes from it to the time whose sun TGW's sunlight is for: sun_shift in
-weeks with a fixed time step, and 0 in weeks with an adaptive one, where these minutes average out. `radiation` is
-read_radiation's table.
+For each of `times` (UTC, in order), the minutes from it to the time of the sun's position that TGW's sunlight was
+computed for: sun_shift in weeks with a fixed time step, and 0 in weeks with an adaptive one, where these minutes
+average out. `radiation` is read_radiation's table.
 """
 function sun_shifts(times::AbstractVector{DateTime}, radiation::AbstractDataFrame)
     out = fill(NaN, length(times))
@@ -125,16 +125,18 @@ end
 """
     sunlight_at_stamp(ghi, times, latitude, longitude, shifts)
 
-TGW's GHI (SWDOWN) at `times`, for the sun at each stamp, given the minutes from each stamp to the time whose sun WRF
-used (`shifts`, from sun_shifts).
+TGW's GHI (SWDOWN) at `times`, corrected to the sun's position at each stamp. `shifts` (from sun_shifts) gives the
+minutes from each stamp to the time WRF computed the sunlight for.
 
-WRF computes sunlight at intervals (12 minutes in most weeks), for the sun at the middle of the interval that follows,
-and holds the value until the next time (WRF 4.2.1's module_radiation_driver.F; TGW ran without its interpolation,
-swint_opt = 0). With a fixed time step, every hour's stamp falls at the same place in the interval, so the shift is
-the same in every hour of a run of weeks. Each value is multiplied by the ratio of the cosines of the sun's zenith
-angle at the stamp and at that other time, which keeps the share of the sunlight that the atmosphere lets through.
-WRF's interpolation starts from the same ratio. Near the horizon the ratio would grow without limit, so neither cosine
-counts as less than MIN_COS_ZENITH; with the sun below the horizon at the stamp, the value is 0.
+WRF computes sunlight at intervals (12 minutes in most weeks), for the sun's position at the middle of the interval
+that follows, and holds the value until the next computation (WRF 4.2.1's module_radiation_driver.F; TGW ran without
+its interpolation, swint_opt = 0). With a fixed time step, every hour's stamp falls at the same place in the interval,
+so the shift is the same in every hour of a period.
+
+Each value is multiplied by the ratio of the cosines of the sun's zenith angle at the stamp and at that other time,
+which leaves the share of the sunlight that the atmosphere lets through unchanged. WRF's interpolation starts from the
+same ratio. Near the horizon the ratio would grow without limit, so neither cosine counts as less than MIN_COS_ZENITH;
+with the sun below the horizon at the stamp, the value is 0.
 """
 function sunlight_at_stamp(ghi::AbstractVector, times::AbstractVector{DateTime}, latitude::Real, longitude::Real,
                            shifts::AbstractVector{Float64})
@@ -156,8 +158,9 @@ end
 
 The weather tables of one tgw_<year>.arrow, by cell, in GridWeather's columns: time, wind_speed (the 10 m wind's speed
 from U10 and V10), wind_speed_upper (the lowest model level's, WSPD), temperature (T2), pressure (PSFC),
-specific_humidity (from the mixing ratio Q2) and ghi (SWDOWN, moved to its stamp by sunlight_at_stamp). The file's
-folder is named after its TGW experiment and holds the extraction's cells.csv. With `cells`, only those cells.
+specific_humidity (from the mixing ratio Q2) and ghi (SWDOWN, corrected to the sun's position at its stamp by
+sunlight_at_stamp). The file's folder is named after its TGW experiment and holds the extraction's cells.csv. With
+`cells`, only those cells.
 """
 function weather_tables(path::AbstractString; cells=nothing)
     a = Arrow.Table(path)

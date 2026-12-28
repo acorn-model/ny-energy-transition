@@ -112,26 +112,37 @@ same in every hour.
 **PV.** Every PV series is computed from hour means of TGW's instantaneous weather, with the sun's position taken at the
 middle of the hour, and is stamped at the start of its hour, as ACORN's load is.
 
-**The time of TGW's sunlight.** WRF doesn't compute sunlight at every time step. In most weeks, TGW's runs did so every
-12 minutes, for the sun at the middle of the interval that follows, and kept the value until the next computation ([WRF
-4.2.1's radiation driver](https://github.com/wrf-model/WRF/blob/v4.2.1/phys/module_radiation_driver.F)). TGW's hourly
-values are the values held at each hour.
+**Timing of TGW's sunlight.** WRF, TGW's weather model, doesn't compute sunlight (GHI) at every time step. In most weeks
+it did so every 12 minutes, for the sun's position at the middle of the 12 minutes that follow, and kept the value until
+the next computation ([WRF 4.2.1's radiation
+driver](https://github.com/wrf-model/WRF/blob/v4.2.1/phys/module_radiation_driver.F)). TGW's hourly values are the ones
+in use at each hour, so they can be for the sun up to 6 minutes earlier or later.
 
-Most weeks ran with an adaptive time step. There, each hour falls at a different place in the interval, so its sunlight
-is for a sun a few minutes earlier or later, and the differences average out. The weeks with a fixed time step are the
-problem: every hour falls at the same place, so the sunlight is off by the same number of minutes in all of them. In the
-historical climate these weeks are July 1987 to July 1999, whose sunlight is for the sun 5 minutes earlier, February to
-December 2002 (1 minute earlier) and seven single weeks. The other climates have spells of up to 13 weeks.
+In most weeks, WRF adjusted its time step as it ran (an adaptive time step). Each hour then falls at a different place
+in the 12 minutes, and the differences average out. In a week with a fixed time step, every hour falls at the same
+place, so all its sunlight is for the sun the same number of minutes earlier or later. We call this number the shift.
 
-A few minutes matter for PV that follows the sun, because GridWeather splits the sunlight into its direct and diffuse
-parts by the sun's height. In the fixed-step months of 1987 and 1999, at 14 of the extracted cells, a clear day's
-utility PV output was centered about 20 minutes after solar noon, against about 1 minute in the other months.
+In the historical climate, the shift is -5 minutes (the sun 5 minutes earlier) from 2 July 1987 to 16 July 1999 and -1
+minute from 19 February to 10 December 2002. Seven single weeks between 2003 and 2017 have shifts of -3 to +5 minutes.
+The study's four future climates have shorter periods with a fixed time step, of up to 13 weeks, and shifts of -5 to +5
+minutes.
 
-`weather/tgw.jl` (`sunlight_at_stamp`) therefore multiplies each value of these weeks by the ratio of the cosines of the
-sun's zenith angle at the stamp and at the time whose sun WRF used, as WRF's own interpolation does in its simplest
-form. After that, the same PV output is centered about 3 minutes after solar noon, and its yearly energy is within 0.3%
-of what it was. `weather/tgw_radiation.jl` measures each week's difference from the line between night and day in TGW's
-sunlight and writes it to `data/weather/tgw_radiation.csv`.
+A shift of 5 minutes moves the output of utility PV, whose panels follow the sun, by more than 5 minutes. GridWeather
+estimates how much of the sunlight is direct by comparing it with the sunlight above the atmosphere at the sun's
+position. Sunlight for an earlier sun looks too weak in the morning and too strong in the afternoon, so the panels get
+too little direct sunlight in the morning and too much in the afternoon.
+
+`weather/tgw.jl` (`sunlight_at_stamp`) corrects these weeks. It multiplies each value by the cosine of the sun's zenith
+angle at the hour, divided by the cosine at the time WRF computed the sunlight for.
+
+We tested the correction on utility PV at 14 of the extracted cells, with the highest output at each hour of the day in
+each month as a clear day. The middle of this day is its output-weighted mean time. In the fixed-step months of 1987 and
+1999, it was 20 minutes after solar noon before the correction and is 3 minutes after noon with it. In the other months
+it is about 1 minute after noon, and in 2018, which has no week with a fixed time step, 2 minutes. Yearly output changes
+by at most 0.2%, for utility and rooftop PV.
+
+`weather/tgw_radiation.jl` finds each week's shift by matching the line between night and day in TGW's sunlight to the
+sun's position, and writes `data/weather/tgw_radiation.csv`.
 
 **Calibration.** With `data/calibration/terms_tgw.csv` (`--terms`; `TERMS` in `cf.sbatch`), the wind speed at hub height
 is multiplied by a factor that is the same in every hour, climate and weather year. Each region's onshore wind has one
