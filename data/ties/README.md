@@ -171,6 +171,11 @@ This limit is an assumption from the record, not a physical limit. In the rule, 
 driest of the weather years, but CHPE had barely started. With CHPE in full service, zone D may export up to the 8.8 TWh
 that its limits allow, 250 MW more on average.
 
+As a sensitivity, we ran the least-cost portfolios of `cp_hh` and `capnuc_noh2_j` through 1989 and 1996, two dry years,
+with the lowest level at -8.8 TWh. The largest change in New York's unserved load was for `capnuc_noh2_j` in 1996, from
+439 to 449 GWh, with the increase in zones A-F. The largest change in New York's CO2 was for `cp_hh` in 1989, from 9.5
+to 9.8 Mt. The study keeps -6.6 TWh, the lowest on record.
+
 New England's older lines have no lowest level. In the driest year, they send Québec 2.4 TWh.
 
 ### Limits of the method
