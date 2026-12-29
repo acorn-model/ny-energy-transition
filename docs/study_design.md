@@ -62,7 +62,9 @@ Hydro-Québec's trades with New York, New England and Ontario follow fixed hourl
 - **Normal years.** In a year of normal water, zone D exports 4.7 TWh to Québec and New England's older lines import
   3.7 TWh. Both levels assume that the two contracts below displace other sales in the same shares.
 - **Dry years.** Zone D's level goes no lower than -6.6 TWh a year, its lowest net flow over any 12 months since July
-  2015. 16 of the 38 weather years take this level.
+  2015. 16 of the 38 weather years take this level. As a sensitivity, we ran two policies' least-cost portfolios through
+  two dry years with a level of -8.8 TWh, the most that zone D's limits let it export. New York's unserved load changed
+  by 10 GWh or less, and its CO2 by 0.32 Mt or less.
 - **Contracts.** CHPE delivers 10.4 TWh a year to New York City and the New England Clean Energy Connect 9.45 TWh to New
   England. Both lose energy on days colder than -15 °C in Montréal and neither is cut in dry years.
 - **New England.** GenX has a line from Québec to New England, with 1,826 MW existing and 1,200 MW new in every
